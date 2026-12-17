@@ -40,3 +40,6 @@ body .weight-set-row>summary{display:flex!important;align-items:center!important
 #meetHome>summary,#dlMonthly>summary{padding:3px 0}
 #meetHome>summary{font-size:15px}
 #dlMonths>p{margin:6px 0;font-size:13px}
+
+/* 대회 진입 화면: 기존 테마 변수 사용 */
+#competitionChooser{width:min(92vw,440px);max-height:85dvh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:18px}#competitionChooser::backdrop{background:#0008}#competitionChooser button{width:100%;margin:6px 0;min-height:44px}#competitionEntry{border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0}#competitionEntry[hidden],#competitionSelected[hidden],#competitionChange[hidden]{display:none!important}.competition-toggle{display:flex!important;align-items:center;gap:10px;margin:0!important;font-weight:650}.competition-toggle input{width:20px!important;height:20px!important;margin:0!important;accent-color:#1678e8}#competitionEntry.competition-active{border-color:#1678e8}#competitionSelected{margin:10px 0;font-size:14px;overflow-wrap:anywhere}.competition-result-summary{font-size:12px;color:var(--blue-text)}

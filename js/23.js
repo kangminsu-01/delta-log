@@ -13,6 +13,33 @@ const raceLog=(()=>{
  });
  const knockout=k=>['r32','r16','qf','sf','bronze','final'].includes(k);
  const kind=w=>w.meetId&&w.round&&!['p1','p2'].includes(w.round)?'official':'training';
+ // 대회 전용 진입 화면: 기존 대회 ID와 시도 저장 구조를 그대로 사용한다.
+ const chooser=document.createElement('dialog');
+ chooser.id='competitionChooser'; chooser.setAttribute('translate','no');
+ chooser.innerHTML='<h2 data-en44="Competition entry" data-ko44="대회 기록 입력"></h2><p data-en44="Select an event for this date, or register a new one." data-ko44="선택한 날짜의 대회를 선택하거나 새 대회를 등록해."></p><div id="competitionChoices"></div><button type="button" class="primary" id="competitionCreate" data-en44="Register new event" data-ko44="새 대회 등록"></button><button type="button" class="secondary-button" id="competitionClose" data-en44="Cancel" data-ko44="취소"></button>';
+ document.body.append(chooser);
+ const entry=document.createElement('div');entry.id='competitionEntry';entry.setAttribute('translate','no');
+ entry.innerHTML='<label class="competition-toggle"><input type="checkbox" id="competitionCheck"><span data-en44="Competition" data-ko44="대회 기록"></span></label><div id="competitionSelected" hidden></div><button type="button" class="secondary-button" id="competitionChange" hidden data-en44="Change event" data-ko44="대회 변경"></button>';
+ $('date').closest('label').after(entry);
+ function chooseEvent(){
+   const date=$('date').value;
+   if(!date){alert(t('날짜를 먼저 선택해 줘.','Select a date first.'));syncForm();return;}
+   if($('category').value!=='Speed'||$('speedType').value!=='full'||loadMode()){
+     alert(t('대회 기록은 일반 스피드 풀루트에서 입력할 수 있어.','Competition entry requires normal speed full runs.'));syncForm();return;
+   }
+   const list=$('competitionChoices');list.replaceChildren();
+   for(const m of meets().filter(m=>m.start<=date&&date<=m.end).sort((a,b)=>b.start.localeCompare(a.start))){
+     const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=m.name+' · '+m.start+(m.start===m.end?'':' – '+m.end);
+     b.onclick=()=>{$('meetChoice').value=m.id;chooser.close();syncForm();};list.append(b);
+   }
+   if(!list.children.length){const p=document.createElement('p');p.textContent=t('이 날짜에 등록된 대회가 없어.','No event registered for this date.');list.append(p);}
+   chooser.showModal();
+ }
+ $('competitionCheck').onchange=()=>{if($('competitionCheck').checked)chooseEvent();else{$('meetChoice').value='';syncForm();}};
+ $('competitionChange').onclick=chooseEvent;
+ $('competitionCreate').onclick=()=>{chooser.close();editMeet();};
+ $('competitionClose').onclick=()=>chooser.close();
+ chooser.addEventListener('close',syncForm);
  const full=()=>$('category').value==='Speed'&&$('speedType').value==='full';
  const basis=()=>'time';
  const pbName=k=>k==='official'?t('공식 PB','Official PB'):t('훈련 PB','Training PB');
@@ -94,10 +121,15 @@ const raceLog=(()=>{
    const info=document.createElement('p');
    info.textContent=[m.start+(m.start===m.end?'':' – '+m.end),m.type,m.location].filter(Boolean).join(' · ');
    d.append(h,info);
+   const official=attempts.filter(w=>kind(w)==='official');
+   const valid=official.filter(w=>measured(w,'time')!==null);
+   const summary=document.createElement('p');summary.className='competition-result-summary';
+   summary.textContent=t('연습 ','Practice ')+(attempts.length-official.length)+' · '+t('공식 ','Official ')+official.length+' · '+t('공식 최고 ','Official best ')+(valid.length?seconds(Math.min(...valid.map(w=>w.time))):'—');
+   d.append(summary);
    for(const w of attempts){
      const row=document.createElement('button');
      row.type='button';row.className='race-line';
-     row.textContent=w.date.slice(5)+'  '+caption(w)+'  '+(w.attemptCode||seconds(w.time));
+     row.textContent=w.date.slice(5)+'  '+caption(w)+'  '+(w.attemptCode||seconds(w.time))+(w.reaction!=null?' · RT '+seconds(w.reaction):'')+(w.netTime>0?' · NET '+seconds(w.netTime):'');
      row.onclick=()=>editWorkout(w.id);
      d.append(row);
    }
@@ -135,6 +167,7 @@ const raceLog=(()=>{
    if(confirm(t('대회 일정을 삭제할까?','Delete this event?'))&&saveProfileFields({speedMeets:meets().filter(m=>m.id!==editingMeet)}))$('meetDialog').close();
  };
  $('meetCancel').onclick=()=>$('meetDialog').close();
+ $('meetDialog').addEventListener('close',syncForm);
  $('meetNew').onclick=$('raceNew').onclick=()=>editMeet();
  $('meetYear').onchange=$('meetFilter').onchange=stats;
  function calendar(){
@@ -208,6 +241,13 @@ const raceLog=(()=>{
    const active=full();
    $('workoutForm').classList.toggle('full44',active);
    $('meetBar').hidden=!active;
+   const event=findMeet($('meetChoice').value);
+   entry.hidden=!active;
+   $('competitionCheck').checked=!!event;
+   $('competitionSelected').hidden=!event;
+   $('competitionChange').hidden=!event;
+   $('competitionSelected').textContent=event?event.name+' · '+event.start+(event.start===event.end?'':' – '+event.end):'';
+   entry.classList.toggle('competition-active',!!event);
    for(const row of rows()){
      const controls=row.querySelector('.race-round');
      if(!controls)continue;
