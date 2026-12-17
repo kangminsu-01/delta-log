@@ -38,7 +38,7 @@ function safeToReload(){return !dirty&&!syncBusy&&!conflict&&!$('entryPage').cla
 async function check(manual=false){if(checking)return;if(!navigator.onLine){if(manual)alert(updateText('인터넷 연결이 필요합니다.','Internet connection required.'));return;}checking=true;try{
  const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('version');const info=await r.json();if(info.environment!=='PROD')throw Error('environment');
  if(registration)await registration.update();
- if(info.version==='3.11.0'){if(manual)alert(updateText('현재 최신 버전입니다.','Current version.'));return;}
+ if(info.version==='3.11.2'){if(manual)alert(updateText('현재 최신 버전입니다.','Current version.'));return;}
  if(!manual&&offered===info.version)return;
  if(!safeToReload()){if(manual)alert(updateText('훈련 작성 및 동기화를 완료한 후 업데이트하세요.','Finish editing and syncing before updating.'));return;}
  offered=info.version;

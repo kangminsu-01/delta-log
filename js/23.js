@@ -24,22 +24,45 @@ const raceLog=(()=>{
  function chooseEvent(){
    const date=$('date').value;
    if(!date){alert(t('날짜를 먼저 선택해 줘.','Select a date first.'));syncForm();return;}
-   if($('category').value!=='Speed'||$('speedType').value!=='full'||loadMode()){
-     alert(t('대회 기록은 일반 스피드 풀루트에서 입력할 수 있어.','Competition entry requires normal speed full runs.'));syncForm();return;
-   }
+
    const list=$('competitionChoices');list.replaceChildren();
    for(const m of meets().filter(m=>m.start<=date&&date<=m.end).sort((a,b)=>b.start.localeCompare(a.start))){
      const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=m.name+' · '+m.start+(m.start===m.end?'':' – '+m.end);
-     b.onclick=()=>{$('meetChoice').value=m.id;chooser.close();syncForm();};list.append(b);
+     b.onclick=()=>{activateEvent(m.id);chooser.close();syncForm();};list.append(b);
    }
    if(!list.children.length){const p=document.createElement('p');p.textContent=t('이 날짜에 등록된 대회가 없어.','No event registered for this date.');list.append(p);}
    chooser.showModal();
  }
- $('competitionCheck').onchange=()=>{if($('competitionCheck').checked)chooseEvent();else{$('meetChoice').value='';syncForm();}};
+ $('competitionCheck').onchange=()=>{if($('competitionCheck').checked)chooseEvent();else{$('meetChoice').value='';$('trainingLocation').value='';syncForm();}};
  $('competitionChange').onclick=chooseEvent;
  $('competitionCreate').onclick=()=>{chooser.close();editMeet();};
  $('competitionClose').onclick=()=>chooser.close();
  chooser.addEventListener('close',syncForm);
+ // 대회 전용 입력: 기존 저장 형식은 유지하고 불필요한 선택지만 숨긴다.
+ const phases={practice:['p1','p2'],qualification:['q1','q2'],finals:['r32','r16','qf','sf','bronze','final']};
+ const phaseOf=r=>Object.keys(phases).find(k=>phases[k].includes(r));
+ const timeBox=document.createElement('div');timeBox.id='competitionTimes';timeBox.hidden=true;
+ timeBox.innerHTML=Object.keys(phases).map((k,i)=>`<label><span data-ko44="${['연습 시작 시각','예선 시작 시각','본선 시작 시각'][i]}" data-en44="${['Practice start','Qualification start','Finals start'][i]}"></span><input type="time" id="compTime_${k}"></label>`).join('');
+ $('meetBar').after(timeBox);
+ let timeContext='';
+ function activateEvent(id){
+   $('category').value='Speed';$('speedType').value='full';$('speedLoadMode').value='';
+   $('category').dispatchEvent(new Event('change'));$('speedType').dispatchEvent(new Event('change'));$('speedLoadMode').dispatchEvent(new Event('change'));
+   $('meetChoice').value=id;syncForm();
+ }
+ function syncTimes(event){
+   const key=event?event.id+'|'+$('date').value:'';
+   if(key!==timeContext){timeContext=key;for(const k of Object.keys(phases))$('compTime_'+k).value=event?(workouts.find(w=>w.meetId===event.id&&w.date===$('date').value&&phaseOf(w.round)===k&&w.roundStart)?.roundStart||''):'';}
+   timeBox.hidden=!event;
+ }
+ function place(m){return [m.country,m.region,m.venue].filter(Boolean).join(' · ')||m.location||'';}
+ function placeOptions(){
+   for(const [key,id,list] of [['name','meetName','raceNames'],['country','meetCountry','raceCountries'],['region','meetRegion','raceRegions'],['venue','meetVenue','raceVenues']]){
+     const items=meets().filter(m=>key==='region'?(!$('meetCountry').value||m.country===$('meetCountry').value):key==='venue'?((!$('meetCountry').value||m.country===$('meetCountry').value)&&(!$('meetRegion').value||m.region===$('meetRegion').value)):true);
+     $(list).replaceChildren(...[...new Set(items.map(m=>m[key]||(key==='venue'?m.location:'')).filter(Boolean))].map(v=>new Option(v,v)));
+   }
+ }
+ $('meetCountry').addEventListener('input',placeOptions);$('meetRegion').addEventListener('input',placeOptions);
  const full=()=>$('category').value==='Speed'&&$('speedType').value==='full';
  const basis=()=>'time';
  const pbName=k=>k==='official'?t('공식 PB','Official PB'):t('훈련 PB','Training PB');
@@ -119,7 +142,7 @@ const raceLog=(()=>{
    const attempts=workouts.filter(w=>w.meetId===m.id).sort((a,b)=>a.date.localeCompare(b.date)||Object.keys(stages()).indexOf(a.round)-Object.keys(stages()).indexOf(b.round));
    h.textContent=m.name+(m.rank?' · #'+m.rank:'');
    const info=document.createElement('p');
-   info.textContent=[m.start+(m.start===m.end?'':' – '+m.end),m.type,m.location].filter(Boolean).join(' · ');
+   info.textContent=[m.start+(m.start===m.end?'':' – '+m.end),m.type,place(m)].filter(Boolean).join(' · ');
    d.append(h,info);
    const official=attempts.filter(w=>kind(w)==='official');
    const valid=official.filter(w=>measured(w,'time')!==null);
@@ -129,7 +152,7 @@ const raceLog=(()=>{
    for(const w of attempts){
      const row=document.createElement('button');
      row.type='button';row.className='race-line';
-     row.textContent=w.date.slice(5)+'  '+caption(w)+'  '+(w.attemptCode||seconds(w.time))+(w.reaction!=null?' · RT '+seconds(w.reaction):'')+(w.netTime>0?' · NET '+seconds(w.netTime):'');
+     row.textContent=w.date.slice(5)+'  '+(w.roundStart?w.roundStart+' · ':'')+caption(w)+'  '+(w.attemptCode||seconds(w.time))+(w.reaction!=null?' · RT '+seconds(w.reaction):'')+(w.netTime>0?' · NET '+seconds(w.netTime):'');
      row.onclick=()=>editWorkout(w.id);
      d.append(row);
    }
@@ -146,7 +169,7 @@ const raceLog=(()=>{
    $('meetStart').value=m?.start||date||today();
    $('meetEnd').value=m?.end||$('meetStart').value;
    $('meetType').value=m?.type||'';
-   $('meetPlace').value=m?.location||'';
+   $('meetCountry').value=m?.country||'';$('meetRegion').value=m?.region||'';$('meetVenue').value=m?.venue||m?.location||'';placeOptions();
    $('meetRank').value=m?.rank||'';
    $('meetDelete').hidden=!m;
    $('meetDialog').showModal();
@@ -154,12 +177,12 @@ const raceLog=(()=>{
  $('meetStart').onchange=()=>{if($('meetEnd').value<$('meetStart').value||!editingMeet)$('meetEnd').value=$('meetStart').value;};
  $('meetForm').onsubmit=e=>{
    e.preventDefault();
-   const m={id:editingMeet||newWeightId(),name:$('meetName').value.trim(),start:$('meetStart').value,end:$('meetEnd').value,type:$('meetType').value.trim(),location:$('meetPlace').value.trim(),rank:Number($('meetRank').value)||null};
+   const m={id:editingMeet||newWeightId(),name:$('meetName').value.trim(),start:$('meetStart').value,end:$('meetEnd').value,type:$('meetType').value.trim(),country:$('meetCountry').value.trim(),region:$('meetRegion').value.trim(),venue:$('meetVenue').value.trim(),location:[$('meetCountry').value,$('meetRegion').value,$('meetVenue').value].map(x=>x.trim()).filter(Boolean).join(' · '),rank:Number($('meetRank').value)||null};
    if(!m.name||m.start>m.end)return alert(t('대회명과 날짜를 확인해 줘.','Check the event name and dates.'));
    if(workouts.some(w=>w.meetId===m.id&&(w.date<m.start||w.date>m.end)))return alert(t('기존 대회 기록 날짜를 포함해 줘.','Include the dates of existing attempts.'));
    if(saveProfileFields({speedMeets:[...meets().filter(x=>x.id!==m.id),m]})){
      $('meetDialog').close();
-     if($('entryPage').classList.contains('active')){$('meetChoice').value=m.id;syncForm();}
+     if($('entryPage').classList.contains('active')){activateEvent(m.id);syncForm();}
    }
  };
  $('meetDelete').onclick=()=>{
@@ -222,7 +245,7 @@ const raceLog=(()=>{
  function meta(row){
    const get=k=>row.querySelector('[data-race='+k+']').value;
    if(!$('meetChoice').value)return {};
-   return {meetId:$('meetChoice').value,round:get('round'),lane:get('lane'),outcome:knockout(get('round'))?get('outcome'):''};
+   return {meetId:$('meetChoice').value,round:get('round'),lane:get('lane'),outcome:knockout(get('round'))?get('outcome'):'',roundStart:$('compTime_'+phaseOf(get('round')))?.value||null};
  }
  function preview(){
    if(!full())return;
@@ -242,7 +265,10 @@ const raceLog=(()=>{
    $('workoutForm').classList.toggle('full44',active);
    $('meetBar').hidden=!active;
    const event=findMeet($('meetChoice').value);
-   entry.hidden=!active;
+   entry.hidden=false;
+   $('workoutForm').classList.toggle('competition-mode',!!event);syncTimes(event);
+   if(event){$('trainingLocation').value=place(event);}
+   $('meetBar').hidden=!active||!!event;
    $('competitionCheck').checked=!!event;
    $('competitionSelected').hidden=!event;
    $('competitionChange').hidden=!event;
@@ -266,7 +292,7 @@ const raceLog=(()=>{
    $('raceround').value=w?.round||'p1';
    $('racelane').value=w?.lane||'A';
    $('raceoutcome').value=w?.outcome||'';
-   syncForm();
+   timeContext='';syncForm();
  }
  function assign(batch){
    const id=$('meetChoice').value;
@@ -277,7 +303,7 @@ const raceLog=(()=>{
      return false;
    }
    const inputs=rows();
-   batch.forEach((w,i)=>Object.assign(w,meta(inputs[i])));
+   batch.forEach((w,i)=>Object.assign(w,meta(inputs[i]),{rpe:null,sessionNumber:'1',sessionPeriod:'Morning'}));
    return true;
  }
  function showPB(){

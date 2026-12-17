@@ -127,7 +127,8 @@ $('workoutForm').onsubmit = e => {
         sequenceWeights(batch,w);
         if(!editingId)batch=batch.map(rmFill);
     }
-    const retained=workouts.filter(x=>String(x.id)!==String(editingId)).map(x=>x.date===w.date&&String(x.sessionNumber)===w.sessionNumber?{...x,sessionPeriod:w.sessionPeriod}:x);
+    const retained=workouts.filter(x=>String(x.id)!==String(editingId)).map(x=>!w.meetId&&!x.meetId&&x.date===w.date&&String(x.sessionNumber)===w.sessionNumber?{...x,sessionPeriod:w.sessionPeriod}:x);
+    if(w.meetId){const phase=r=>['p1','p2'].includes(r)?'practice':['q1','q2'].includes(r)?'qualification':'finals';for(let i=0;i<retained.length;i++){const x=retained[i];if(x.meetId===w.meetId&&x.date===w.date){const input=$('compTime_'+phase(x.round));if(input)retained[i]={...x,roundStart:input.value||null};}}}
     if(category==='Weights'){
         const position=editingId?workouts.findIndex(x=>String(x.id)===String(editingId)):retained.length;
         retained.splice(position<0?retained.length:position,0,...batch);
