@@ -30,6 +30,7 @@ function updateSpeedSub(preferred) {
     }
     if (speed)
         $('exercise').value = type === 'full' ? 'FULL RUN' : $('speedSub').value;
+    if(typeof refreshSpeedCodeLayout==='function')refreshSpeedCodeLayout();
 }
 $('speedType').onchange = () => updateSpeedSub();
 $('speedSub').onchange = () => {

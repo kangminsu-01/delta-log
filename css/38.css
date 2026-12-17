@@ -1,7 +1,7 @@
 /* 세트 카드 공통 정렬: 기존 EA 및 복수 세트 표시 유지 */
 body .weight-set-row>summary{display:flex!important;align-items:center!important;padding:9px 12px!important;gap:10px!important;flex-wrap:nowrap!important}body .weight-set-row .weight-set-values{display:flex!important;justify-content:flex-end;align-items:center;gap:10px;flex:1;min-width:0}body .weight-set-row>summary::after{flex-shrink:0!important}#addRun,#addPlyo{background:#1768c7!important;color:#fff!important;min-height:40px;font-weight:700}
 /* 풀루트만 입력 칸을 압축하고, 긴 기록도 4열 안에 표시 */
-#meetDialog{width:min(92vw,420px);max-height:88dvh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:18px;color:var(--text);padding:16px}
+#meetDialog{width:100%;max-height:none;overflow:visible;color:var(--text)}
 #meetDialog::backdrop{background:#0008}
 .race-details summary{font-weight:650;cursor:pointer;overflow-wrap:anywhere;padding:8px 0}
 .race-details details{border-top:1px solid var(--border);margin-top:10px;padding:5px 0}
@@ -20,9 +20,9 @@ body .weight-set-row>summary{display:flex!important;align-items:center!important
 .full44 .race-grid .race-abbr,.full44 .race-grid .race-percent{display:block!important;font-size:11px!important;font-weight:650;letter-spacing:.02em}
 .full44 .race-grid input,.full44 .race-grid output{display:flex;align-items:center;height:40px!important;min-height:0!important;font-size:16px!important;line-height:1.1!important;font-variant-numeric:tabular-nums;letter-spacing:-.04em;padding:4px!important;margin:5px 0 0!important;width:100%;min-width:0}
 .full44 .race-grid output{justify-content:center;color:var(--blue-text);font-size:14px!important}
-.full44 #queuedSpeed .weight-extra{padding:10px 6px;margin:10px 0}
+.full44 :is(#queuedSpeed,.compRows) .weight-extra{padding:10px 6px;margin:10px 0}
 .full44 .attempt-number{margin:8px 0 4px;font-size:12px}
-#workoutForm.full44 .speed-code-buttons button{min-height:34px!important;padding:4px!important}
+#workoutForm.full44 .speed-code-buttons button{min-height:44px!important;padding:4px!important}
 .full44 #queuedSpeed .speed-code-buttons,.full44 #timeFields>.speed-code-buttons{margin:5px 0!important}
 .attempt-info{font-size:12px;color:var(--blue-text);overflow-wrap:anywhere}
 .compact-set>summary:has(.attempt-info){flex-wrap:wrap!important;gap:6px!important}
@@ -49,4 +49,28 @@ body .weight-set-row>summary{display:flex!important;align-items:center!important
 #competitionTimes:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;}
 #competitionTimes input{min-width:0;width:100%;} @media(max-width:420px){#competitionTimes:not([hidden]){grid-template-columns:1fr;}}
 #competitionEntry:not(.competition-active),#meetBar:not([hidden]){display:none!important}
-#independentCompetition{width:min(94vw,640px);max-height:88vh;overflow:auto}#independentCompetition label{display:block;margin:8px 0}#independentCompetition input,#independentCompetition select,#independentCompetition textarea{width:100%;min-width:0}#independentCompetition details{margin:12px 0;padding:10px;border:1px solid #8885;border-radius:10px}#independentCompetition .compGrid{display:flex;gap:8px;align-items:center}#independentCompetition .compGrid>*{flex:1;min-width:0}#independentCompetition .compAttempt{border-bottom:1px solid #8885;padding:8px 0}#independentCompetition button{margin:5px 0}#addCompetitionDate{width:100%;margin-top:8px}
+/* 대회 입력은 일반 훈련의 카드, 풀루트 시도 및 버튼 스타일을 재사용한다. */
+#independentCompetition{width:100%;max-height:none;overflow:visible}
+#compIndependentForm input,#compIndependentForm select,#compIndependentForm textarea{min-width:0}
+#compSleepFields[hidden]{display:none!important}
+#compSleepEdit{margin-bottom:12px}
+#compIndependentForm .compPhase{margin:16px 0;padding:12px;border:1px solid var(--border);border-radius:12px}
+#compIndependentForm .compPhase summary{cursor:pointer;font-weight:700;margin-bottom:12px;font-size:16px}
+#compIndependentForm .race-round select{min-height:42px;height:42px;padding:0 8px!important;line-height:normal!important}
+#compIndependentForm .race-grid input{font-size:clamp(14px,4.2vw,16px)!important}
+#compIndependentForm button{min-height:44px!important}
+#compDraft{margin-bottom:8px}
+#compIndependentForm .speed-code-buttons{display:flex;gap:8px!important;margin:5px 0!important}
+#compIndependentForm .speed-code-buttons button{flex:1;min-width:0;width:auto;margin:0;border-radius:10px;padding:6px 2px}
+#compIndependentForm .speed-code-buttons button.active{background:#1678e8!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#64a8ff!important}
+/* 달력 추가 버튼 여백은 공통 컨테이너에서 관리 */
+
+/* 동일 폭의 한 줄 상태 버튼: 풀루트 4개, 대회 3개. */
+#workoutForm.full44 .speed-code-buttons,#compIndependentForm .speed-code-buttons{flex-wrap:nowrap!important;}
+#workoutForm.full44 .speed-code-buttons button,#compIndependentForm .speed-code-buttons button{flex:1 1 0!important;min-width:0;width:auto;}
+
+/* 모바일 우선: 장소 입력 1:1:2, 기존 입력창 스타일 유지 */
+#compIndependentForm .comp-location{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:8px}
+#compIndependentForm .comp-location label,#compIndependentForm .comp-location input{min-width:0;width:100%;box-sizing:border-box}
+#workoutForm .speed-code-buttons button[hidden]{display:none!important}
+#compIndependentForm .speed-code-buttons button:not(.active){color:#22252b!important;-webkit-text-fill-color:#22252b!important}

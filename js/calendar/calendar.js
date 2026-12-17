@@ -29,7 +29,7 @@ function renderCalendar() {
  let d=dateString(new Date(y,m,i)),r=sleepRecords[d],v='';
  if(calendarMode==='training') v=[...new Set(workouts.filter(w=>w.date===d&&!w.meetId).map(w=>w.category))].map(c=>`<span class="dot" style="background:${colors[c]||'#aaa'}"></span>`).join('');
  else if(r) v=sleepBadge(r,calendarMode);
- if(calendarMode==='training'){const events=(profile.speedMeets||[]).filter(e=>e.start<=d&&d<=e.end);v=events.map(e=>'<span class="calendar-comp-name">'+esc(e.shortName||e.name||'Comp')+'</span>'+(d===e.end&&e.rank?'<span class="calendar-comp-rank">#'+esc(String(e.rank))+(e.participants?'/'+esc(String(e.participants)):'')+'</span>':'')).join('')+v;}
+ if(calendarMode==='training'){const events=(profile.speedMeets||[]).filter(e=>e.participated!==false&&e.start<=d&&d<=e.end);v=events.map(e=>'<span class="calendar-comp-name">'+esc(e.shortName||e.name||'Comp')+'</span>'+(d===e.end&&e.rank?'<span class="calendar-comp-rank">#'+esc(String(e.rank))+(e.participants?'/'+esc(String(e.participants)):'')+'</span>':'')).join('')+v;}
  h+=`<button class="day ${d===today()?'today':''} ${d===selectedDate?'selected':''}" onclick="selectDate('${d}')">${i}<br><small>${v}</small></button>`;
  }
  $('calendarGrid').innerHTML=h; $('sleepLegend').innerHTML=calendarMode==='training'?'':(calendarMode==='score'?['90–100','80–89','70–79','0–69']:['8h or more','7–<8h','6–<7h','<6h']).map((t,i)=>`<span class="sleep-tone tone-${i}">${t}</span>`).join(''); $('selectedDateTitle').textContent=selectedDate;

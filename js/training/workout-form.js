@@ -2,9 +2,19 @@
 function rtSeconds(n){return n===null?null:n<100?n/100:n/1000;}
 // 풀런 6초 이상 통계 제외 조건
 function excludedTime(w){return w.category==='Speed'&&typeOf(w)==='full'&&w.time>=6;}
-// FNS 상태 코드 판별 및 숫자 기록 변환
-function speedCode(v){return /^[FNS]$/i.test(v.trim())?v.trim().replace(/\s+/g,' ').toUpperCase():null;}
+// 상태 코드 판별: FS(부정 출발)는 F(실패)와 독립적으로 저장한다.
+function speedCode(v){return /^(?:F|FS|N|S)$/i.test(v.trim())?v.trim().replace(/\s+/g,' ').toUpperCase():null;}
 function speedValue(v){return speedCode(v)||!v.trim()?null:Number(v);}
+function speedAttemptPlaceholder(full){return full?'5.450 / F / FS / N / S':'5.450 / F / N / S';}
+// 풀루트에서만 FS 버튼을 표시하고 기존 템포·파트 상태 선택지는 유지한다.
+function refreshSpeedCodeLayout(){
+ const full=$('speedType').value==='full';
+ const help=$('speedCodeHelp');
+ help.textContent=full?'F = Failed · FS = False start · N = Untimed · S = Satisfactory untimed':'F = Failed · N = Untimed · S = Satisfactory untimed';
+ $('time').placeholder=$('category').value==='Speed'?speedAttemptPlaceholder(full):'Time (s)';
+ for(const b of $('workoutForm').querySelectorAll('.speed-code-buttons [data-speed-code=FS]')){b.hidden=!full;b.style.display=full?'':'none';}
+ for(const input of $('queuedSpeed').querySelectorAll('[data-field=time]'))input.placeholder=speedAttemptPlaceholder(full);
+}
 $('time').addEventListener('input',()=>{if($('category').value==='Speed')$('time').value=$('time').value.toUpperCase();calculateNetTime();});
 // 순기록 자동 계산
 function calculateNetTime(){
@@ -27,7 +37,7 @@ function updateFields() {
         $(id).hidden = !s;
     $('timeRow').style.gridTemplateColumns = s ? 'repeat(3,minmax(0,1fr))' : '1fr';
     $('time').type='text'; $('time').inputMode='decimal';
-    $('time').placeholder=s?'5.450 / F / N / S':'Time (s)';
+    $('time').placeholder=s?speedAttemptPlaceholder($('speedType').value==='full'):'Time (s)';
     $('time').disabled=false; if(document.querySelector('#timeFields .speed-code-buttons'))document.querySelector('#timeFields .speed-code-buttons').style.display=s?'flex':'none';
     calculateNetTime();
 }
@@ -68,6 +78,7 @@ $('workoutForm').onsubmit = e => {
     e.preventDefault();
     
     const category = $('category').value, exercise = $('exercise').value.trim().replace(/\s+/g,' ').toUpperCase(), code = category==='Speed'?speedCode($('time').value):null, failed = code==='F', time = category==='Speed'?speedValue($('time').value):num('time'), reaction = code || num('reaction') === null ? null : rtSeconds(num('reaction')), weight = num('weight'), reps = num('reps'), sets = num('sets'), rpe = num('rpe');
+    if(category==='Speed' && code==='FS' && $('speedType').value!=='full')return alert(dlText('FS는 풀루트에서만 선택할 수 있습니다.','FS is available only for full-route attempts.'));
     if(category==='Weights' && !['main','accessory'].includes($('weightRole').value)) return alert('Select Main or Accessory.');
     if(category==='Weights' && !$('supersetFields').hidden && !['main','accessory'].includes($('partnerRole').value)) return alert('Select the superset exercise type.');
     if (!exercise)
@@ -103,6 +114,7 @@ $('workoutForm').onsubmit = e => {
         const get=k=>row.querySelector('[data-field='+k+']');
         const t=get('time').value.trim(), r=get('reaction').value.trim(), code=speedCode(t), f=code==='F';
         const time=speedValue(t), rt=code||r===''?null:rtSeconds(Number(r));
+        if(code==='FS'&&$('speedType').value!=='full')return alert(dlText('FS는 풀루트에서만 선택할 수 있습니다.','FS is available only for full-route attempts.'));
         if((!f&&time!==null&&(!Number.isFinite(time)||time<=0))||(rt!==null&&(!Number.isFinite(rt)||rt<0||(!f&&time!==null&&rt>=time))))return alert('Check additional attempt times.');
         if(get('status').value==='recorded'&&!row.failureErrors.length)return alert('Add an error or select Not analyzed.');
         extra.push({...w,id:newWeightId(),attemptCode:code||(time===null?'N':null),time:f?0:time,reaction:rt,netTime:!f&&time!==null&&rt!==null?Number((time-rt).toFixed(3)):null,failed:f,failurePosition:f?row.failureErrors.map(e=>e.hold).join(', '):'',errors:validErrors(row.failureErrors),errorStatus:get('status').value,rpe:0,memo:get('memo').value});
@@ -128,7 +140,7 @@ $('workoutForm').onsubmit = e => {
         if(!editingId)batch=batch.map(rmFill);
     }
     const retained=workouts.filter(x=>String(x.id)!==String(editingId)).map(x=>!w.meetId&&!x.meetId&&x.date===w.date&&String(x.sessionNumber)===w.sessionNumber?{...x,sessionPeriod:w.sessionPeriod}:x);
-    if(w.meetId){const phase=r=>['p1','p2'].includes(r)?'practice':['q1','q2'].includes(r)?'qualification':'finals';for(let i=0;i<retained.length;i++){const x=retained[i];if(x.meetId===w.meetId&&x.date===w.date){const input=$('compTime_'+phase(x.round));if(input)retained[i]={...x,roundStart:input.value||null};}}}
+    if(w.meetId){const phase=r=>['p1','p2'].includes(r)?'practice':['q1','q2','q3','q4'].includes(r)?'qualification':'finals';for(let i=0;i<retained.length;i++){const x=retained[i];if(x.meetId===w.meetId&&x.date===w.date){const input=$('compTime_'+phase(x.round));if(input)retained[i]={...x,roundStart:input.value||null};}}}
     if(category==='Weights'){
         const position=editingId?workouts.findIndex(x=>String(x.id)===String(editingId)):retained.length;
         retained.splice(position<0?retained.length:position,0,...batch);
@@ -163,7 +175,7 @@ function editWorkout(id) {
         $(k).value = w[k] || (k === 'weight' && w.category === 'Weights' ? 0 : '');
     $('reaction').value = w.reaction == null ? '' : (w.reaction * 100).toFixed(1).replace(/\.0$/, "");
     $('speedType').value = typeOf(w);
-    if(w.category==='Speed')$('time').value=w.failed?'F':(['N','S'].includes(w.attemptCode)?w.attemptCode:(w.time||'N'));
+    if(w.category==='Speed')$('time').value=w.failed?'F':(['FS','N','S'].includes(w.attemptCode)?w.attemptCode:(w.time||'N'));
     $('failurePosition').value = w.failurePosition || '';
     $('formTitle').textContent = 'Edit workout';
     $('saveButton').textContent = 'Save changes';

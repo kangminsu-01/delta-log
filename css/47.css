@@ -5,6 +5,6 @@
 @media(min-width:500px) and (max-width:899px) and (hover:hover) and (pointer:fine){
  body.authorized{padding-left:56px;}
  body.authorized>nav{width:56px!important;padding:16px 4px!important;}
- body.authorized>nav:hover,body.authorized>nav:focus-within{width:220px!important;}
+ body.authorized>nav:hover,body.authorized>nav:focus-within{width:242px!important;}
  #nav .nav-button,#desktopBrand396,#desktopSettings396{padding:0 11px!important;}
 }

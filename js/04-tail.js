@@ -4,7 +4,7 @@
 // 검색 결과 필터링
 function renderSearch() {
     const q = $('searchInput').value.toLowerCase(), c = $('searchCategory').value, o = $('searchOutcome').value;
-    const a = workouts.filter(w => (!c || w.category === c) && (!o || (w.category === 'Speed' && (o === 'F' ? w.failed === true : !w.failed))) && [
+    const a = workouts.filter(w => (!c || w.category === c) && (!o || (w.category === 'Speed' && (o === 'FS' ? w.attemptCode==='FS' : o === 'F' ? w.failed === true : !w.failed&&w.attemptCode!=='FS'))) && [
         w.exercise, w.category, w.date, w.memo, w.failurePosition, w.failed ? 'F' : (w.attemptCode||''), w.speedType, w.speedSub
     ].join(' ').toLowerCase().includes(q));
     $('searchCount').textContent = `Search results: ${a.length}`;

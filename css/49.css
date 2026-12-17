@@ -1,1 +1,14 @@
 #deltaSettingsGear svg{width:24px;height:24px;display:block;flex:none}#deltaSettingsGear>span:first-child{display:flex;align-items:center;justify-content:center}
+/* 대회 달력 표시 및 데스크톱 하위 메뉴 */
+#commonCompetition{margin-top:8px;width:100%} .calendar-comp-name,.calendar-comp-rank{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:1.2;color:#e34b4b} #calendarGrid .day small{display:block;min-width:0;max-width:100%} #calendarGrid .day.meet-day{box-shadow:none;height:auto;min-height:48px}
+/* DL-008: 모바일 우선 하단 저장 액션, 기존 테마와 동일한 색상 */
+.dl-action-bar{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:8px;position:sticky;bottom:calc(82px + env(safe-area-inset-bottom));z-index:12;background:var(--card);padding:8px 0;margin-top:12px;box-shadow:0 -5px 12px #00000008}
+.dl-action-bar>button{width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;border-radius:12px!important;font-weight:700!important;padding:8px 4px!important}
+.dl-action-bar>button.secondary-button,.lane-options>button:not(.active){background:#DEDEE3!important;color:#17181B!important;-webkit-text-fill-color:#17181B!important;border:0!important}
+[data-theme=dark] .dl-action-bar>button.secondary-button,[data-theme=dark] .lane-options>button:not(.active){background:#303034!important;color:#F5F5F7!important;-webkit-text-fill-color:#F5F5F7!important}
+.dl-action-bar>button.primary,.lane-options>button.active{background:#1678E8!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important}
+.lane-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.lane-options button{min-height:44px;border-radius:12px;margin:0;width:100%;font-weight:700}
+#independentCompetition[data-lanes="2"] .opponent-row:not([data-opponent="0"]){display:none}
+.comp-opponents{margin:8px 0}.comp-opponents .row{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+[data-theme=dark] #compIndependentForm .speed-code-buttons button:not(.active){color:#F5F5F7!important;-webkit-text-fill-color:#F5F5F7!important}
+@media(min-width:501px){.dl-action-bar{bottom:0}}

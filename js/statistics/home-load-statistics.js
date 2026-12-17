@@ -11,6 +11,20 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.11.25',['대회 검색 카드 디자인 정리 및 본섭 인증 적용'],['Competition cards and production authentication']],
+ ['3.11.24',['대회 검색 화면의 중복 미참가 대회 추가 버튼 제거'],['Removed redundant add button from competition search']],
+ ['3.11.23',['달력 추가 버튼 위치 및 문구 통일'],['Aligned calendar add buttons and labels']],
+ ['3.11.22',['달력 버튼 통일, 본인 기록 입력 안내, 선수 기록 추이 및 대회 상세 개선'],['Calendar buttons, personal import feedback, performance trend and competition details']],
+ ['3.11.21',['대회 결과 적용 누락 방지 및 선수 대회 이력 개선'],['Prevent unapplied imports and improve athlete competition history']],
+ ['3.11.20',['대회 날짜 이동 및 기존 대회 선택 제거'],['Move competition dates and remove existing event selector']],
+ ['3.11.19',['종합 경기 결과 가져오기 및 본인 경기 자동 입력'],['Combined results and automatic personal attempts']],
+ ['3.11.18',['저장된 대회 수정 및 테마별 글자 대비 개선'],['Edit saved competitions and improve theme contrast']],
+ ['3.11.14',['대회 CSV/JSON 가져오기 및 선수 검색·통계'],['Competition import and athlete search/statistics']],
+ ['3.11.13',['2·4 레인 선택 및 예선 자동 구성','훈련·대회 하단 저장 버튼 통일'],['Lane selection and automatic qualification layout','Shared bottom save actions']],
+ ['3.11.12',['대회 시도 추가 수정 및 장소 1:1:2 배치','풀루트 FS 버튼 표시 수정'],['Fix competition attempt entry and location layout','Fix full-route FS visibility']],
+ ['3.11.11',['대회 시도 상태 F / FS / N 적용','일반 풀루트 F / FS / N / S 한 줄 배치 및 FS 기록·통계 구분'],['Competition: F / FS / N','Full-route training: F / FS / N / S in one row; track false starts separately']],
+ ['3.11.10',['대회 입력을 일반 훈련 레이아웃과 통일','풀루트 시도 카드와 추가·삭제·저장 버튼 스타일 통일'],['Align competition and workout entry layouts','Reuse full-route attempt cards and consistent action buttons']],
+ ['3.11.9',['훈련·대회 입력 경로 분리 및 자동 전환 오류 수정'],['Fix workout and competition entry routing']],
  ['3.11.5',['공통 기록 입력 및 대회 달력 표시 개선'],['Shared record entry and competition calendar labels']],
  ['3.11.4',['업데이트 확인 및 캐시 다운로드 개선'],['Faster update checks and cache downloads']],
  ['3.11.3',['대회 독립 입력 및 임시 저장'],['Independent competition entry and drafts']],
@@ -73,9 +87,9 @@ const releaseNotes=[
  ['1.37.0',['기간별 훈련 통계','엑셀레이트 및 웨이트 스피드','중량별 통계','업데이트 내역 및 안내'],['Period-based training statistics','Accelerate and weighted speed','Load statistics','Changelog and update notice']]
 ];
 const card=document.createElement('div');card.className='card';card.id='deltaChangelog';card.innerHTML='<details><summary></summary><div class="release-notes"></div></details>';$('profile').append(card);
-const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V3.11.5</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
-function renderReleaseNotes(){const ko=document.documentElement.lang==='ko';const notes=releaseNotes.map(([v,k,e])=>'<details class=release-version><summary>V'+v+'</summary><ul>'+ (ko?k:e).map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('');card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V3.11.5';card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>2026.12.13 이전 / Before rebrand · 상세 이력 미확인 / Unverified history</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · 상세 이력 미확인 / Unverified history</p></details>';/* 공지는 최신 버전만, 설정의 히스토리는 전체 유지 */const [currentVersion,currentKo,currentEn]=releaseNotes[0];dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
+const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V3.11.25</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
+function renderReleaseNotes(){const ko=document.documentElement.lang==='ko';const notes=releaseNotes.map(([v,k,e])=>'<details class=release-version><summary>V'+v+'</summary><ul>'+ (ko?k:e).map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('');card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V3.11.25';card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>2026.12.13 이전 / Before rebrand · 상세 이력 미확인 / Unverified history</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · 상세 이력 미확인 / Unverified history</p></details>';/* 공지는 최신 버전만, 설정의 히스토리는 전체 유지 */const [currentVersion,currentKo,currentEn]=releaseNotes[0];dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
 renderReleaseNotes();new MutationObserver(renderReleaseNotes).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-dialog.querySelector('button').onclick=()=>{deltaProdLocal.setItem('deltaSeenVersion','3.11.5');dialog.close();};try{if(deltaProdLocal.getItem('deltaSeenVersion')!=='3.11.5')dialog.showModal();}catch(e){}
+dialog.querySelector('button').onclick=()=>{deltaProdLocal.setItem('deltaSeenVersion','3.11.25');dialog.close();};try{if(deltaProdLocal.getItem('deltaSeenVersion')!=='3.11.25')dialog.showModal();}catch(e){}
 sync();homeStats();loadStats();
 })();

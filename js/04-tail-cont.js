@@ -34,24 +34,27 @@ $('addWeightRow').onclick=()=>{
  $('extraWeightRows').append(row);if(!$('supersetFields').hidden)$('supersetRows').append(partner);row.querySelector('button').onclick=()=>{const i=Array.from($('extraWeightRows').children).indexOf(row);$('supersetRows').children[i+1]?.remove();row.remove();};};
 $('toggleSuperset').onclick=()=>{if(editingId)return alert('Edit existing records individually. Add new supersets in New workout.');const el=$('supersetFields');el.hidden=!el.hidden;$('toggleSuperset').textContent=el.hidden?'＋ Add superset exercise':'Cancel superset';$('supersetRows').replaceChildren();if(!el.hidden)for(let i=0;i<=$('extraWeightRows').children.length;i++)$('supersetRows').append(makeWeightRow(true));};
 
-// 풀런 FNS 버튼 생성: 클릭 및 입력 연결
-function addSpeedCodeButtons(input){
+// 상태 버튼 공통 컴포넌트: 일반 풀루트는 4개, 대회는 3개.
+function addSpeedCodeButtons(input,codes=['F','FS','N','S']){
  const box=document.createElement('div');box.style.cssText='display:flex;gap:4px;margin-top:5px';box.className='speed-code-buttons';
- for(const code of ['F','N','S']){const b=document.createElement('button');b.type='button';b.textContent=code;b.style.cssText='flex:1;padding:6px 2px;min-height:30px';b.onclick=()=>{input.value=code;input.dispatchEvent(new Event('input',{bubbles:true}));};box.append(b);}input.closest('.row').after(box); const sync=()=>{const code=speedCode(input.value);for(const b of box.children)b.classList.toggle('active',b.textContent===code);}; input.addEventListener('input',sync);input.addEventListener('change',sync);sync();return box;
+ for(const code of codes){const b=document.createElement('button');b.type='button';b.textContent=code;b.dataset.speedCode=code;b.setAttribute('aria-pressed','false');if(code==='FS')b.title='False start';b.style.cssText='flex:1;padding:6px 2px;min-height:30px';b.onclick=()=>{input.value=code;input.dispatchEvent(new Event('input',{bubbles:true}));};box.append(b);}input.closest('.row').after(box); const sync=()=>{const code=speedCode(input.value);for(const b of box.children){b.classList.toggle('active',b.textContent===code);b.setAttribute('aria-pressed',String(b.textContent===code));}}; input.addEventListener('input',sync);input.addEventListener('change',sync);sync();return box;
 }
-const mainSpeedButtons=addSpeedCodeButtons($('time'));
+const mainSpeedButtons=addSpeedCodeButtons($('time'),['F','FS','N','S']);
+refreshSpeedCodeLayout();
 $('category').addEventListener('change',()=>{mainSpeedButtons.style.display=$('category').value==='Speed'?'flex':'none';});
 // 추가 풀런 시도 번호 갱신
 function renumberSpeedAttempts(){Array.from($('queuedSpeed').children).forEach((row,i)=>{row.querySelector('.attempt-number').textContent='ATTEMPT '+(i+2);row.querySelector('.attempt-time-label').textContent=(i+2)+' · Time (s)';});}
 function renderSpeedQueue(){ $('queuedSpeed').replaceChildren(); }
+// 풀루트 훈련·대회 공용 시간 입력 UI
+function fullAttemptTimingMarkup(){return `<div class="row"><label><span class="attempt-time-label">Time (s)</span><input data-field="time" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="characters" placeholder="5.450 / F / FS / N / S"></label><label>Reaction time (0.01 s)<input data-field="reaction" inputmode="numeric" placeholder="18"></label><label>Net time (sec)<input data-field="net" readonly placeholder="Auto-calculated"></label></div>`;}
 $('addSpeedAttempt').onclick=()=>{
  const row=document.createElement('div');row.className='weight-extra';
- row.innerHTML=`<div class="attempt-number">ATTEMPT</div><div class="row"><label><span class="attempt-time-label">Time (s)</span><input data-field="time" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="characters" placeholder="5.450 / F / N / S"></label><label>Reaction time (0.01 s)<input data-field="reaction" inputmode="numeric" placeholder="18"></label><label>Net time (sec)<input data-field="net" readonly placeholder="Auto-calculated"></label></div><input type="hidden" data-field="location"><label>Failure info</label><select data-field="status"><option value="unknown">Not analyzed</option><option value="clean">Clean</option><option value="recorded">Failure location</option></select><details data-field="errorDetails"><summary>ERROR LOG (<span data-field="errorCount">0</span>)</summary><div class="error-wall" data-field="wall"></div><ul data-field="errors"></ul></details><label>Notes<input data-field="memo"></label><button type="button" class="secondary-button">Remove attempt</button>`;
+ row.innerHTML=`<div class="attempt-number">ATTEMPT</div>${fullAttemptTimingMarkup()}<input type="hidden" data-field="location"><label>Failure info</label><select data-field="status"><option value="unknown">Not analyzed</option><option value="clean">Clean</option><option value="recorded">Failure location</option></select><details data-field="errorDetails"><summary>ERROR LOG (<span data-field="errorCount">0</span>)</summary><div class="error-wall" data-field="wall"></div><ul data-field="errors"></ul></details><label>Notes<input data-field="memo"></label><button type="button" class="secondary-button">Remove attempt</button>`;
  const get=k=>row.querySelector('[data-field='+k+']');
  const update=()=>{const t=get('time'),r=get('reaction'),code=speedCode(t.value);t.value=t.value.toUpperCase();r.disabled=!!code;if(code)r.value='';get('location').disabled=code!=='F';const a=Number(t.value),b=rtSeconds(Number(r.value));get('net').value=!code&&t.value.trim()&&r.value.trim()&&a>0&&b>=0&&b<a?(a-b).toFixed(3):'';};
  row.addEventListener('input',update);row.addEventListener('change',update);
  const marker={};speedQueue.push(marker);row.querySelector('.secondary-button').onclick=()=>{speedQueue.splice(speedQueue.indexOf(marker),1);row.remove();renumberSpeedAttempts();};
- $('queuedSpeed').append(row);window.race44.makeFields(row);setupQueuedFailure(row);renumberSpeedAttempts();addSpeedCodeButtons(get('time'));get('time').focus();
+ $('queuedSpeed').append(row);window.race44.makeFields(row);setupQueuedFailure(row);renumberSpeedAttempts();addSpeedCodeButtons(get('time'));refreshSpeedCodeLayout();get('time').focus();
 };
 resetForm();
 loadProfile();

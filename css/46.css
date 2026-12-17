@@ -6,7 +6,7 @@
  body.authorized{padding-left:72px;box-sizing:border-box}
  body.authorized #homeProfile{display:none!important}
  body.authorized>nav{position:fixed!important;inset:0 auto 0 0!important;width:72px!important;height:100dvh!important;max-width:none!important;transform:none!important;border-radius:0!important;padding:16px 10px!important;box-sizing:border-box;overflow:hidden;background:var(--background)!important;border:0!important;border-right:1px solid var(--border)!important;box-shadow:none!important;backdrop-filter:none!important;transition:width .2s ease;z-index:1000}
- body.authorized>nav:hover,body.authorized>nav:focus-within{width:220px!important;box-shadow:8px 0 24px #0002!important}
+ body.authorized>nav:hover,body.authorized>nav:focus-within{width:242px!important;box-shadow:8px 0 24px #0002!important}
  #nav{display:flex!important;flex-direction:column;align-items:stretch;gap:10px;height:100%;width:100%;max-width:none;margin:0;overflow:hidden}
  #nav .nav-button,#desktopBrand396,#desktopSettings396{display:flex!important;align-items:center;justify-content:flex-start!important;flex:0 0 48px!important;gap:14px;padding:0 12px!important;min-width:0;width:100%;height:48px;box-sizing:border-box;border:0;border-radius:10px;background:transparent;color:var(--text)!important;text-align:left;white-space:nowrap;font-size:15px;font-weight:600;cursor:pointer}
  #nav .nav-button svg,#desktopSettings396 svg,#desktopBrand396 svg,#navAvatar{width:26px;height:26px;flex:0 0 26px;margin:0!important}

@@ -3,11 +3,11 @@ $('calendarGrid').closest('.card').insertAdjacentHTML('beforebegin','<details id
 // 3.9.4 대회 일정은 프로필에, 개별 라운드와 레인은 해당 시도에 저장한다.
 const raceLog=(()=>{
  const t=dlText;
- const meets=()=>profile.speedMeets||[];
+ const meets=()=>(profile.speedMeets||[]).filter(m=>m.participated!==false);
  const findMeet=id=>meets().find(m=>m.id===id);
  const stages=()=>({
    p1:t('연습 1','Practice 1'),p2:t('연습 2','Practice 2'),
-   q1:t('예선 1','Qualification 1'),q2:t('예선 2','Qualification 2'),
+   q1:t('예선 1','Qualification 1'),q2:t('예선 2','Qualification 2'),q3:t('예선 3','Qualification 3'),q4:t('예선 4','Qualification 4'),
    r32:t('32강','Round of 32'),r16:t('16강','Round of 16'),qf:t('8강','Quarterfinal'),
    sf:t('준결승','Semifinal'),bronze:t('3·4위전','Small final'),final:t('결승','Final')
  });
@@ -39,7 +39,7 @@ const raceLog=(()=>{
  $('competitionClose').onclick=()=>chooser.close();
  chooser.addEventListener('close',syncForm);
  // 대회 전용 입력: 기존 저장 형식은 유지하고 불필요한 선택지만 숨긴다.
- const phases={practice:['p1','p2'],qualification:['q1','q2'],finals:['r32','r16','qf','sf','bronze','final']};
+ const phases={practice:['p1','p2'],qualification:['q1','q2','q3','q4'],finals:['r32','r16','qf','sf','bronze','final']};
  const phaseOf=r=>Object.keys(phases).find(k=>phases[k].includes(r));
  const timeBox=document.createElement('div');timeBox.id='competitionTimes';timeBox.hidden=true;
  timeBox.innerHTML=Object.keys(phases).map((k,i)=>`<label><span data-ko44="${['연습 시작 시각','예선 시작 시각','본선 시작 시각'][i]}" data-en44="${['Practice start','Qualification start','Finals start'][i]}"></span><input type="time" id="compTime_${k}"></label>`).join('');
@@ -158,9 +158,20 @@ const raceLog=(()=>{
    }
    const edit=document.createElement('button');
    edit.type='button';edit.className='secondary-button';edit.textContent=t('대회 수정','Edit event');
-   edit.onclick=()=>editMeet(m);
-   d.append(edit);parent.append(d);
+   edit.onclick=()=>window.dlEditCompetition(m.id,parent.id==='raceDay'?selectedDate:null);
+   const heading=document.createElement('div');heading.className='dl-comp-edit-head';heading.append(edit);d.insertBefore(heading,info);
+   window.dlAthletes?.eventResults(m,d);parent.append(d);
  }
+ // 기존 대회 일정 편집도 팝업 대신 일반 페이지로 표시한다.
+ const oldMeetDialog=$('meetDialog'), meetPage=document.createElement('section');
+ meetPage.id='meetDialog';meetPage.className='page';oldMeetDialog.id='retiredMeetDialog';
+ const meetCard=document.createElement('div');meetCard.className='card';meetPage.append(meetCard);
+ while(oldMeetDialog.firstChild)meetCard.append(oldMeetDialog.firstChild);
+ $('entryPage').after(meetPage);oldMeetDialog.remove();
+ let meetOrigin='home';
+ meetPage.showModal=()=>{meetOrigin=document.querySelector('.page.active')?.id||'home';openPage(meetPage.id);};
+ meetPage.close=()=>{openPage(meetOrigin);meetPage.dispatchEvent(new Event('close'));};
+ const meetBack=document.createElement('button');meetBack.type='button';meetBack.className='secondary-button';meetBack.textContent='‹ '+t('뒤로','Back');meetBack.onclick=()=>meetPage.close();meetCard.prepend(meetBack);
  let editingMeet=null;
  function editMeet(m){
    editingMeet=m?.id||null;
@@ -177,17 +188,16 @@ const raceLog=(()=>{
  $('meetStart').onchange=()=>{if($('meetEnd').value<$('meetStart').value||!editingMeet)$('meetEnd').value=$('meetStart').value;};
  $('meetForm').onsubmit=e=>{
    e.preventDefault();
-   const m={id:editingMeet||newWeightId(),name:$('meetName').value.trim(),start:$('meetStart').value,end:$('meetEnd').value,type:$('meetType').value.trim(),country:$('meetCountry').value.trim(),region:$('meetRegion').value.trim(),venue:$('meetVenue').value.trim(),location:[$('meetCountry').value,$('meetRegion').value,$('meetVenue').value].map(x=>x.trim()).filter(Boolean).join(' · '),rank:Number($('meetRank').value)||null};
+   const m={...meets().find(x=>x.id===editingMeet),id:editingMeet||newWeightId(),name:$('meetName').value.trim(),start:$('meetStart').value,end:$('meetEnd').value,type:$('meetType').value.trim(),country:$('meetCountry').value.trim(),region:$('meetRegion').value.trim(),venue:$('meetVenue').value.trim(),location:[$('meetCountry').value,$('meetRegion').value,$('meetVenue').value].map(x=>x.trim()).filter(Boolean).join(' · '),rank:Number($('meetRank').value)||null};
    if(!m.name||m.start>m.end)return alert(t('대회명과 날짜를 확인해 줘.','Check the event name and dates.'));
    if(workouts.some(w=>w.meetId===m.id&&(w.date<m.start||w.date>m.end)))return alert(t('기존 대회 기록 날짜를 포함해 줘.','Include the dates of existing attempts.'));
-   if(saveProfileFields({speedMeets:[...meets().filter(x=>x.id!==m.id),m]})){
-     $('meetDialog').close();
-     if($('entryPage').classList.contains('active')){activateEvent(m.id);syncForm();}
+   if(saveProfileFields({speedMeets:[...(profile.speedMeets||[]).filter(x=>x.id!==m.id),m]})){
+     openPage('home');
    }
  };
  $('meetDelete').onclick=()=>{
    if(workouts.some(w=>w.meetId===editingMeet))return alert(t('연결된 시도를 먼저 수정해 줘.','Reassign linked attempts first.'));
-   if(confirm(t('대회 일정을 삭제할까?','Delete this event?'))&&saveProfileFields({speedMeets:meets().filter(m=>m.id!==editingMeet)}))$('meetDialog').close();
+   if(confirm(t('대회 일정을 삭제할까?','Delete this event?'))&&saveProfileFields({speedMeets:(profile.speedMeets||[]).filter(m=>m.id!==editingMeet)}))$('meetDialog').close();
  };
  $('meetCancel').onclick=()=>$('meetDialog').close();
  $('meetDialog').addEventListener('close',syncForm);
@@ -265,7 +275,7 @@ const raceLog=(()=>{
    $('workoutForm').classList.toggle('full44',active);
    $('meetBar').hidden=!active;
    const event=findMeet($('meetChoice').value);
-   entry.hidden=false;
+   entry.hidden=true;
    $('workoutForm').classList.toggle('competition-mode',!!event);syncTimes(event);
    if(event){$('trainingLocation').value=place(event);}
    $('meetBar').hidden=!active||!!event;

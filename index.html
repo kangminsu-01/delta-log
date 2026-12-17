@@ -12,12 +12,12 @@
  <link rel="stylesheet" href="./css/02.css"><link id="v32-dock" rel="stylesheet" href="./css/03.css"><link rel="stylesheet" href="./css/04.css">
 <link rel="stylesheet" href="./css/05.css"><link rel="stylesheet" href="./css/06.css"><link rel="stylesheet" href="./css/07.css"><link rel="stylesheet" href="./css/08.css">
 <link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./css/09.css"><link rel="stylesheet" href="./css/10.css"><link rel="stylesheet" href="./css/11.css"></head>
- <body><link rel="stylesheet" href="./css/12.css"><section id="authGate"><div class="auth-brand"><img src="./assets/brand-logo.png" alt=""><h1>DELTA LOG <span class="app-version">V3.11.4</span></h1></div><p id="authMessage" role="status" aria-live="polite">Please sign in to your account.</p><form id="authForm" onsubmit="event.preventDefault();document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';"><div id="signupFields" hidden><label>Name<input id="memberName" autocomplete="name"></label><label>Team<input id="memberTeam" autocomplete="organization"></label></div><label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label><label class="auth-session"><input id="staySignedIn" type="checkbox" role="switch" checked><span>Stay signed in</span></label><button id="authSubmit" type="button" onclick="document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';">Sign in</button></form><div class="auth-links" id="authLinks"><button id="forgotPassword" type="button">Forgot password</button><span aria-hidden="true">·</span><button id="authToggle" type="button">Create account</button></div><div id="approvalActions" hidden><button id="retryAuth" type="button">Check approval / retry</button><button id="gateLogout" type="button">Sign out</button></div></section>
+ <body><link rel="stylesheet" href="./css/12.css"><section id="authGate"><div class="auth-brand"><img src="./assets/brand-logo.png" alt=""><h1>DELTA LOG <span class="app-version">V3.11.25</span></h1></div><p id="authMessage" role="status" aria-live="polite">Please sign in to your account.</p><form id="authForm" onsubmit="event.preventDefault();document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';"><div id="signupFields" hidden><label>Name<input id="memberName" autocomplete="name"></label><label>Team<input id="memberTeam" autocomplete="organization"></label></div><label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label><label class="auth-session"><input id="staySignedIn" type="checkbox" role="switch" checked><span>Stay signed in</span></label><button id="authSubmit" type="button" onclick="document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';">Sign in</button></form><div class="auth-links" id="authLinks"><button id="forgotPassword" type="button">Forgot password</button><span aria-hidden="true">·</span><button id="authToggle" type="button">Create account</button></div><div id="approvalActions" hidden><button id="retryAuth" type="button">Check approval / retry</button><button id="gateLogout" type="button">Sign out</button></div></section>
   <main>
    
 <!-- 홈: 훈련 입력 및 최근 기록 -->
    <section class="page active" id="home">
-    <h1 style="display:flex;align-items:center;gap:10px"><img src="./assets/brand-logo.png" alt="" style="width:48px;height:48px;object-fit:contain">DELTA LOG<span class="app-version" style="font-size:10px;color:var(--secondary,#777);font-weight:400;letter-spacing:0;white-space:nowrap;margin-left:-5px;flex-shrink:0">v3.11.4</span><button id="homeProfile" type="button" aria-label="Profile" onclick="openPage('profile')"><span id="homeAvatarFallback">?</span><img id="homeAvatar" hidden alt=""></button></h1>
+    <h1 style="display:flex;align-items:center;gap:10px"><img src="./assets/brand-logo.png" alt="" style="width:48px;height:48px;object-fit:contain">DELTA LOG<span class="app-version" style="font-size:10px;color:var(--secondary,#777);font-weight:400;letter-spacing:0;white-space:nowrap;margin-left:-5px;flex-shrink:0">v3.11.25</span><button id="homeProfile" type="button" aria-label="Profile" onclick="openPage('profile')"><span id="homeAvatarFallback">?</span><img id="homeAvatar" hidden alt=""></button></h1>
     
     <div class="summary"><div class="card">Training days<div class="number" id="totalDays"></div></div><div class="card">Speed<div class="number" id="speedRecords"></div></div><div class="card">Weights<div class="number" id="totalRecords"></div></div><div class="card">Running<div class="number" id="runRecords"></div></div></div>
     <div class="card" id="formCard">
@@ -30,7 +30,7 @@
        Date
        <input id="date" required="" type="date"/>
       </label>
-      <div id="sleepGate"><label><span id="dailyWeightLabel">Body weight (kg)</span><input id="dailyWeight" type="number" min="1" step="0.1" inputmode="decimal"></label><label>Sleep score (0–100)<input id="sleepScore" type="number" inputmode="numeric" min="0" max="100" step="1"></label><div class="row"><label>Sleep duration (hours)<input id="sleepHours" type="number" inputmode="numeric" min="0" max="24"></label><label> min<input id="sleepMinutes" type="number" inputmode="numeric" min="0" max="59"></label></div><button type="button" class="primary" id="sleepContinue">Enter workout</button></div><button type="button" class="secondary-button" id="sleepEdit" hidden>Edit sleep record</button><div id="sessionFields"><div class="row" style="grid-template-columns:1fr 1fr"><label>Session<select id="sessionNumber" required><option value="1">Session 1</option><option value="2">Session 2</option><option value="3">Session 3</option></select></label><label>Time of day<select id="sessionPeriod" required><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Evening">Evening</option></select></label></div>
+      <div id="sleepGate"><label><span id="dailyWeightLabel">Body weight (kg)</span><input id="dailyWeight" type="number" min="1" step="0.1" inputmode="decimal"></label><label>Sleep score (0–100)<input id="sleepScore" type="number" inputmode="numeric" min="0" max="100" step="1"></label><div class="row"><label>Sleep duration (hours)<input id="sleepHours" type="number" inputmode="numeric" min="0" max="24"></label><label> min<input id="sleepMinutes" type="number" inputmode="numeric" min="0" max="59"></label></div><button type="button" class="primary" id="sleepContinue">Enter workout</button></div><button type="button" class="secondary-button" id="sleepEdit" hidden>Edit sleep record</button><div id="sessionFields"><div class="row" style="grid-template-columns:1fr 1fr"><label>Session<select id="sessionNumber" required><option value="1">Session 1</option><option value="2">Session 2</option><option value="3">Session 3</option></select></label><label>Time of day<select id="sessionPeriod" required><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Evening">Evening</option></select></label></div><label><span id="locationLabel">Training location</span><input id="trainingLocation" list="locationOptions" autocomplete="off"/><datalist id="locationOptions"></datalist></label>
       <label>
        Category
        <select id="category">
@@ -88,7 +88,7 @@
        <div id="firstAttemptNumber" class="attempt-number" hidden>ATTEMPT 1</div><div class="row" id="timeRow">
         <label>
          <span id="mainTimeLabel">Time (s)</span>
-         <input id="time" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="characters" placeholder="5.450 / F / N / S"/>
+         <input id="time" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="characters" placeholder="5.450 / F / FS / N / S"/>
         </label>
         <label id="reactionField">
          Reaction time (0.01 s)
@@ -101,7 +101,7 @@
        </div>
       </div>
 <!-- FNS 설명 및 추가 풀런 시도 목록 -->
-      <small id="speedCodeHelp">F = Failed · N = Untimed · S = Satisfactory untimed</small><div id="queuedSpeed"></div>
+      <small id="speedCodeHelp">F = Failed · FS = False start · N = Untimed · S = Satisfactory untimed</small><div id="queuedSpeed"></div>
       <div id="speedBatch" hidden style="margin:8px 0 16px"><button type="button" class="speed-add-button" id="addSpeedAttempt">＋ Add speed attempt</button></div>
       <!-- 기존 실패 위치 값은 과거 기록 호환용으로만 유지 -->
 <div id="failureFields" style="display:none!important"><input type="hidden" id="failurePosition"/></div>
@@ -120,9 +120,9 @@
        Notes
        <textarea id="memo" placeholder="Training notes"></textarea>
       </label>
-<label><span id="locationLabel">Training location</span><input id="trainingLocation" list="locationOptions" autocomplete="off"/><datalist id="locationOptions"></datalist></label><button type="button" id="manualDraft" class="secondary-button">SAVE DRAFT</button><small id="draftStatus" role="status"></small><button class="primary" id="saveButton">
+<div class="dl-action-bar"><button type="button" id="manualDraft" class="secondary-button">SAVE DRAFT</button><button class="primary" id="saveButton">
        Save workout
-      </button>
+      </button></div><small id="draftStatus" role="status"></small>
       <button class="cancel-button" hidden="" id="cancelButton" type="button">
        Cancel editing
       </button>
@@ -170,7 +170,7 @@
      <div id="raceDay" class="race-details"></div><div id="dailyWorkouts">
      </div>
      <button class="primary" onclick="addSelectedDate()">
-      Add workout for this date
+      + Add Workout
      </button>
     </div>
    </section>
@@ -271,6 +271,9 @@
      </option>
      <option value="F">
       Failed only
+     </option>
+     <option value="FS">
+      False start only
      </option>
      <option value="success">
       Successful only
@@ -401,5 +404,5 @@
 <link rel="stylesheet" href="./css/47.css">
 <link rel="stylesheet" href="./css/48.css">
 <script src="./js/profile/desktop-pages.js"></script>
-<link rel="stylesheet" href="./css/49.css"><script src="./js/localization/english-labels.js"></script><script src="./js/competition/entry.js"></script></body>
+<link rel="stylesheet" href="./css/49.css"><script src="./js/localization/english-labels.js"></script><script src="./js/competition/entry.js"></script><script src="./js/training/speed-editor.js"></script><link rel="stylesheet" href="./css/athletes.css"><script src="./js/competition/athletes.js"></script></body>
 </html>
