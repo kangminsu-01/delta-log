@@ -20,7 +20,7 @@ dateTitle.addEventListener('click',openDayPicker);dateTitle.addEventListener('ke
 // 수직 스크롤과 입력 조작은 유지하고 명확한 수평 스와이프만 날짜 이동으로 처리한다.
 let swipeStart=null;dayPage.style.touchAction='pan-y pinch-zoom';dayPage.addEventListener('touchstart',e=>{swipeStart=null;if(e.touches.length!==1||e.target.closest('button,input,select,textarea,a,[role=button]'))return;const t=e.touches[0];swipeStart={x:t.clientX,y:t.clientY,id:t.identifier};},{passive:true});dayPage.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});dayPage.addEventListener('touchend',e=>{const start=swipeStart;swipeStart=null;if(!start||e.touches.length)return;const t=[...e.changedTouches].find(t=>t.identifier===start.id);if(!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.7)moveDay(dx<0?1:-1);},{passive:true});
 const nextDay=document.createElement('button');nextDay.type='button';nextDay.className='secondary-button';nextDay.textContent='›';heading.append(nextDay);back.onclick=()=>moveDay(-1);nextDay.onclick=()=>moveDay(1);
-function dayNavLabels(){const ko=document.documentElement.lang==='ko';back.setAttribute('aria-label',ko?'전날':'Previous day');nextDay.setAttribute('aria-label',ko?'다음날':'Next day');back.title=back.getAttribute('aria-label');nextDay.title=nextDay.getAttribute('aria-label');}dayNavLabels();new MutationObserver(dayNavLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+function dayNavLabels(){const ko=document.documentElement.lang==='ko';setHomeNavArrow(back,'left',ko?'전날':'Previous day');setHomeNavArrow(nextDay,'right',ko?'다음날':'Next day');}dayNavLabels();new MutationObserver(dayNavLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 const originalSelect=selectDate;selectDate=function(d){goDay(d);};
 // 입력 중 또는 다른 페이지에서는 날짜 단축키를 사용하지 않는다.
 document.addEventListener('keydown',e=>{
@@ -87,7 +87,7 @@ renderCalendar=function(){
         const items=rows.filter(w=>String(w.sessionNumber||'unassigned')===session);
         if(!items.length)continue;
         const heading=document.createElement('h3');
-        heading.className='day-session';
+        heading.className='day-session';heading.dataset.session=session;
         heading.textContent=session==='unassigned'?'Unassigned session':'Session '+session+' · '+[...new Set(items.map(w=>w.sessionPeriod).filter(Boolean))].join(' / ');
         el.append(heading);
         renderSpeedSummary(items.filter(w=>w.category==='Speed'),el,opened,selectedDate+'|'+session);

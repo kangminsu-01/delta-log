@@ -3,8 +3,44 @@
 const staySwitch=document.getElementById('staySignedIn');
 staySwitch.checked=deltaProdLocal.getItem('deltaStaySignedIn')!=='0';
 let staySignedIn=staySwitch.checked;
-staySwitch.addEventListener('change',()=>{staySignedIn=staySwitch.checked;deltaProdLocal.setItem('deltaStaySignedIn',staySignedIn?'1':'0');if(!staySignedIn)deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');});
-const authStorage={getItem(key){return (staySignedIn?deltaProdLocal:deltaProdSession).getItem(key);},setItem(key,value){const target=staySignedIn?deltaProdLocal:deltaProdSession;const other=staySignedIn?deltaProdSession:deltaProdLocal;target.setItem(key,value);other.removeItem(key);},removeItem(key){deltaProdLocal.removeItem(key);deltaProdSession.removeItem(key);}};
+// SDK의 저장소 어댑터가 실제로 사용한 인증 키만 기록한다.
+const authStorageKeys=new Set();
+// 기존 프로젝트의 저장 키도 포함해 오프라인 시작 직후의 토큰을 안전하게 이동한다.
+const authStoragePrefix='sb-gvdtazabgrrefbzsrmfh-auth-token';
+function setStaySignedIn(next){
+ next=!!next;if(next===staySignedIn){staySwitch.checked=next;return true;}
+ const source=staySignedIn?deltaProdLocal:deltaProdSession,target=next?deltaProdLocal:deltaProdSession;
+ const keys=new Set([...authStorageKeys,'deltaOfflineUser']);
+ let before=[],preference=null;
+ try{
+  for(const store of [source,target])for(let i=0;i<store.length;i++){
+   const key=store.key(i);if(key&&(key===authStoragePrefix||key.startsWith(authStoragePrefix+'-')))keys.add(key);
+  }
+  before=[...keys].map(key=>({key,sourceValue:source.getItem(key),targetValue:target.getItem(key)}));
+  preference=deltaProdLocal.getItem('deltaStaySignedIn');
+  // 저장 대상에 현재 인증 세션 및 오프라인 승인 표식을 먼저 복사하고 확인한다.
+  for(const row of before){
+   if(row.sourceValue===null)target.removeItem(row.key);else target.setItem(row.key,row.sourceValue);
+   if(target.getItem(row.key)!==row.sourceValue)throw Error('Session storage verification failed');
+  }
+  deltaProdLocal.setItem('deltaStaySignedIn',next?'1':'0');
+  for(const row of before)source.removeItem(row.key);
+  staySignedIn=next;staySwitch.checked=next;return true;
+ }catch(error){
+  // 저장 실패 시 기존 정책과 기존 세션을 최대한 복구한다. 운동 데이터는 이동하지 않는다.
+  for(const row of before){
+   try{if(row.sourceValue===null)source.removeItem(row.key);else source.setItem(row.key,row.sourceValue);}catch{}
+   try{if(row.targetValue===null)target.removeItem(row.key);else target.setItem(row.key,row.targetValue);}catch{}
+  }
+  if(before.length)try{if(preference===null)deltaProdLocal.removeItem('deltaStaySignedIn');else deltaProdLocal.setItem('deltaStaySignedIn',preference);}catch{}
+  staySwitch.checked=staySignedIn;return false;
+ }
+}
+window.deltaSetStaySignedIn=setStaySignedIn;
+staySwitch.addEventListener('change',()=>{if(!setStaySignedIn(staySwitch.checked))staySwitch.checked=staySignedIn;});
+// 다른 탭이 정책을 바꾸면 이후 SDK 저장도 새 정책을 따르도록 한다.
+window.addEventListener('storage',e=>{if(e.key==='deltaStaySignedIn'&&e.storageArea===deltaProdLocal){staySignedIn=e.newValue!=='0';staySwitch.checked=staySignedIn;}});
+const authStorage={getItem(key){authStorageKeys.add(key);return (staySignedIn?deltaProdLocal:deltaProdSession).getItem(key);},setItem(key,value){authStorageKeys.add(key);const target=staySignedIn?deltaProdLocal:deltaProdSession;const other=staySignedIn?deltaProdSession:deltaProdLocal;target.setItem(key,value);other.removeItem(key);},removeItem(key){authStorageKeys.add(key);deltaProdLocal.removeItem(key);deltaProdSession.removeItem(key);}};
 const client=deltaPreview?null:window.supabase?.createClient('https://gvdtazabgrrefbzsrmfh.supabase.co','sb_publishable_dHIELpmMTPAFPGbMqA1E3w_-M5VAltz',{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let signup=false, timer, channel, epoch=0, recovery=false;
 const message=t=>$('authMessage').textContent=t, status=t=>{$('cloudStatus').textContent=t;$('resolveConflict').hidden=!conflict;$('cloudStatus').style.color=t==='Synced'?'#9ee4bd':'#e9c68a';};
