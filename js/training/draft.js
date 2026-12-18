@@ -28,9 +28,6 @@ stage='finalize';for(const [id,v] of Object.entries(common)){const x=$(id);if(x&
 }catch(e){blocked=true;mode='idle';console.error('Draft restore',stage,e);alert(dlText('임시저장 복원 실패. 원본은 유지됩니다.','Draft restore failed. Original retained.')+'\n'+stage+': '+e.message);}finally{busy=false;}}
 const open=openPage;openPage=function(p){const wasActive=active();if(!busy&&p!=='entryPage')save();const out=open(p);if(!busy&&p!=='entryPage'&&mode==='edit')mode='idle';if(!busy&&p==='entryPage'&&!wasActive&&mode!=='edit'&&!editingId){owner=key();mode='new';blocked=hasDraft();baseline=JSON.stringify(snapshot());}if(p==='home')show();return out;};
 const reset=resetForm;resetForm=function(...a){const out=reset(...a);if(!busy&&active()&&mode!=='edit'){owner=key();mode='new';blocked=hasDraft();baseline=JSON.stringify(snapshot());}return out;};
-// 세션 일괄 수정에 진입할 때 신규 훈련 임시저장은 유지하고 편집 모드만 전환한다.
-window.deltaDraftBeginSessionEdit=()=>{save();mode='edit';};
-window.deltaDraftEndSessionEdit=()=>{mode='idle';baseline=null;};
 const edit=editWorkout;editWorkout=function(...a){save();mode='edit';busy=true;try{return edit(...a);}finally{busy=false;}};
 const submit=form.onsubmit;form.onsubmit=function(e){const wasEdit=!!editingId||mode==='edit',owned=mode==='new'&&!blocked&&owner===key(),k=key();busy=true;try{submit.call(this,e);}finally{busy=false;}if(submitSaved){if(!wasEdit&&owned&&k)deltaProdLocal.removeItem(k);mode=continueWeightEntry?'new':'idle';blocked=hasDraft();baseline=continueWeightEntry?JSON.stringify(snapshot()):null;show();}};
 $('manualDraft').onclick=()=>{if(editingId||mode==='edit')return;if(blocked){if(!confirm(dlText('기존 임시저장을 새 기록으로 교체할까요?','Replace existing draft with this workout?')))return;blocked=false;}owner=key();mode='new';if(save(true)){show();toast(dlText('임시저장되었습니다.','Draft saved.'));}else if(!active()||!key()||busy){toast(dlText('임시저장할 수 없습니다. 입력 화면을 확인해 주세요.','Draft unavailable. Check the entry screen.'));}};

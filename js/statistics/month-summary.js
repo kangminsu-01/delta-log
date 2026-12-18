@@ -3,7 +3,7 @@
  const b=$('addNextWeight');
  function label(){
     b.textContent=dlText('＋ 종목 추가','＋ Add exercise');
-    updatePeriodSummaryTitle();
+    $('dlMonthlyTitle').textContent=dlText('이달의 요약','Monthly summary');
  }
  label();
  new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -16,21 +16,19 @@ function sportOptions(select){
     select.value=old;
 }
 // 캘린더에서 보고 있는 연월만 집계한다. 펼친 상태로 달을 넘기면 내용도 갱신한다.
-function updatePeriodSummaryTitle(){
- const title={day:['일간 요약','Daily summary'],week:['주간 요약','Weekly summary'],month:['월간 요약','Monthly summary'],year:['연간 요약','Yearly summary']}[calendarPeriod];
- $('dlMonthlyTitle').textContent=dlText(...title);
-}
-let summaryKey='',summaryLimit=31;
 function monthSummary(){
-    const panel=$('dlMonthly'),body=$('dlMonths'),range=calendarBounds();
-    updatePeriodSummaryTitle();$('dlMonthDate').textContent=calendarRangeLabel();
+    const panel=$('dlMonthly'),body=$('dlMonths');
+    const key=dateString(new Date(currentMonth.getFullYear(),currentMonth.getMonth(),1)).slice(0,7);
+    $('dlMonthDate').textContent=key;
     body.replaceChildren();
     if(!panel.open)return;
-    const sport=$('monthSport').value,key=range.start+'|'+range.end+'|'+sport;
-    if(key!==summaryKey){summaryKey=key;summaryLimit=31;}
-    const rows=sorted(workouts.filter(w=>w.date>=range.start&&w.date<range.end&&(!sport||sport===w.category)));
+    const sport=$('monthSport').value;
+    const rows=sorted(workouts.filter(w=>w.date?.slice(0,7)===key&&(!sport||sport===w.category)));
     const days=new Set(rows.map(w=>w.date)).size;
-    if(!days){body.textContent=dlText('기록 없음','No workouts');return;}
+    if(!days){
+        body.textContent=dlText('기록 없음','No workouts');
+        return;
+    }
     const total=document.createElement('p');
     total.textContent=dlText('훈련 일수 '+days+'일','Training days · '+days);
     body.append(total);
@@ -43,9 +41,9 @@ function monthSummary(){
         if(c==='Weights')line.append(' · '+subset.reduce((n,w)=>n+weightVolume(w),0).toLocaleString()+' kg');
         body.append(line);
     }
-    const log=document.createElement('div');body.append(log);
-    renderDayCards(log,rows,summaryLimit);
-    if(days>summaryLimit){const more=document.createElement('button');more.type='button';more.className='secondary-button';more.textContent=dlText('훈련 기록 더 보기','Show more training days');more.onclick=()=>{summaryLimit+=31;monthSummary();};body.append(more);}
+    const log=document.createElement('div');
+    body.append(log);
+    renderDayCards(log,rows,Infinity);
 }
 $('dlMonthly').ontoggle=monthSummary;
 function filterStats(){

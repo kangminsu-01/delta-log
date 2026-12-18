@@ -52,7 +52,7 @@ window.renderDayCards=function(recent,source,limit){
 
     for(const [date,rows] of days){
         const day=document.createElement('section');
-        day.className='recent-day';day.dataset.date=date;
+        day.className='recent-day';
         const heading=document.createElement('h3');
         heading.textContent=date;
         day.append(heading);
@@ -60,7 +60,7 @@ window.renderDayCards=function(recent,source,limit){
         const sessions=[...new Set(rows.map(w=>String(w.sessionNumber||'unassigned')))].sort();
         for(const session of sessions){
             const group=document.createElement('div');
-            group.className='recent-session';group.dataset.session=session;
+            group.className='recent-session';
             if(sessions.length>1||session!=='1'){
                 const label=document.createElement('h4');
                 label.textContent=session==='unassigned'?'Unassigned session':'Session '+session;
