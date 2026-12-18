@@ -12,12 +12,12 @@
  <link rel="stylesheet" href="./css/02.css"><link id="v32-dock" rel="stylesheet" href="./css/03.css"><link rel="stylesheet" href="./css/04.css">
 <link rel="stylesheet" href="./css/05.css"><link rel="stylesheet" href="./css/06.css"><link rel="stylesheet" href="./css/07.css"><link rel="stylesheet" href="./css/08.css">
 <link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./css/09.css"><link rel="stylesheet" href="./css/10.css"><link rel="stylesheet" href="./css/11.css"></head>
- <body><link rel="stylesheet" href="./css/12.css"><section id="authGate"><div class="auth-brand"><img src="./assets/brand-logo.png" alt=""><h1>DELTA LOG <span class="app-version">V3.12.4</span></h1></div><p id="authMessage" role="status" aria-live="polite">Please sign in to your account.</p><form id="authForm" onsubmit="event.preventDefault();document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';"><div id="signupFields" hidden><label>Name<input id="memberName" autocomplete="name"></label><label>Team<input id="memberTeam" autocomplete="organization"></label></div><label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label><label class="auth-session"><input id="staySignedIn" type="checkbox" role="switch" checked><span>Stay signed in</span></label><button id="authSubmit" type="button" onclick="document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';">Sign in</button></form><div class="auth-links" id="authLinks"><button id="forgotPassword" type="button">Forgot password</button><span aria-hidden="true">·</span><button id="authToggle" type="button">Create account</button></div><div id="approvalActions" hidden><button id="retryAuth" type="button">Check approval / retry</button><button id="gateLogout" type="button">Sign out</button></div></section>
+ <body><link rel="stylesheet" href="./css/12.css"><section id="authGate"><div class="auth-brand"><img src="./assets/brand-logo.png" alt=""><h1>DELTA LOG <span class="app-version">V3.13.3</span></h1></div><p id="authMessage" role="status" aria-live="polite">Please sign in to your account.</p><form id="authForm" onsubmit="event.preventDefault();document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';"><div id="signupFields" hidden><label>Name<input id="memberName" autocomplete="name"></label><label>Team<input id="memberTeam" autocomplete="organization"></label></div><label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label><label class="auth-session"><input id="staySignedIn" type="checkbox" role="switch" checked><span>Stay signed in</span></label><button id="authSubmit" type="button" onclick="document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';">Sign in</button></form><div class="auth-links" id="authLinks"><button id="forgotPassword" type="button">Forgot password</button><span aria-hidden="true">·</span><button id="authToggle" type="button">Create account</button></div><div id="approvalActions" hidden><button id="retryAuth" type="button">Check approval / retry</button><button id="gateLogout" type="button">Sign out</button></div></section>
   <main>
    
 <!-- 홈: 훈련 입력 및 최근 기록 -->
    <section class="page active" id="home">
-    <h1 style="display:flex;align-items:center;gap:10px"><img src="./assets/brand-logo.png" alt="" style="width:48px;height:48px;object-fit:contain">DELTA LOG<span class="app-version" style="font-size:10px;color:var(--secondary,#777);font-weight:400;letter-spacing:0;white-space:nowrap;margin-left:-5px;flex-shrink:0">v3.12.4</span><button id="homeProfile" type="button" aria-label="Profile" onclick="openPage('profile')"><span id="homeAvatarFallback">?</span><img id="homeAvatar" hidden alt=""></button></h1>
+    <h1 style="display:flex;align-items:center;gap:10px"><img src="./assets/brand-logo.png" alt="" style="width:48px;height:48px;object-fit:contain">DELTA LOG<span class="app-version" style="font-size:10px;color:var(--secondary,#777);font-weight:400;letter-spacing:0;white-space:nowrap;margin-left:-5px;flex-shrink:0">v3.13.3</span><button id="homeProfile" type="button" aria-label="Profile" onclick="openPage('profile')"><span id="homeAvatarFallback">?</span><img id="homeAvatar" hidden alt=""></button></h1>
     
     <div class="summary"><div class="card">Training days<div class="number" id="totalDays"></div></div><div class="card">Speed<div class="number" id="speedRecords"></div></div><div class="card">Weights<div class="number" id="totalRecords"></div></div><div class="card">Running<div class="number" id="runRecords"></div></div></div>
     <div class="card" id="formCard">
@@ -146,18 +146,18 @@
      TRAINING CALENDAR
     </p>
     <div class="card">
-     <div class="error-controls" id="calendarModes"><button type="button" data-mode="training" class="active">Training type</button><button type="button" data-mode="score">Sleep score</button><button type="button" data-mode="sleep">Sleep duration</button></div><button class="secondary-button" onclick="goToday()">Today</button><div class="calendar-header">
-      <button class="secondary-button" onclick="changeMonth(-1)">
+     <div class="error-controls" id="calendarModes"><button type="button" data-mode="training" class="active">Training type</button><button type="button" data-mode="score">Sleep score</button><button type="button" data-mode="sleep">Sleep duration</button></div><div class="calendar-header">
+      <button type="button" id="calendarPrev317" class="secondary-button" onclick="changeMonth(-1)">
        ‹
       </button>
       <h2 id="monthTitle">
       </h2>
-      <button class="secondary-button" onclick="changeMonth(1)">
+      <button type="button" id="calendarNext317" class="secondary-button" onclick="changeMonth(1)">
        ›
       </button>
      </div>
      <div class="calendar" id="calendarGrid">
-     </div><div id="sleepLegend" class="sleep-legend"></div>
+     </div><div id="sleepLegend" class="sleep-legend"></div><div id="calendarTodayFooter317" hidden><button id="calendarToday317" type="button" class="secondary-button" onclick="goToday()">Go to today</button></div>
     </div>
     <details class="card" id="dlMonthly">
      <summary><strong id="dlMonthlyTitle"></strong><span id="dlMonthDate"></span></summary>
@@ -372,7 +372,7 @@
 <script src="./js/04.js"></script>
 <script src="./js/training/workout-form.js"></script>
 <script src="./js/04-cont.js"></script>
-<script src="./js/calendar/calendar.js"></script>
+<script src="./js/calendar/period.js"></script><script src="./js/calendar/calendar.js"></script>
 <script src="./js/statistics/statistics.js"></script><script src="./js/04-tail.js"></script><script src="./js/statistics/error-heatmap.js"></script><script src="./js/04-tail-cont.js"></script>
 <script src="./js/core/database.js"></script>
 <script src="./js/core/auth.js"></script>
@@ -387,7 +387,7 @@
 <script src="./js/training/speed-sequence.js"></script>
 <link rel="stylesheet" href="./css/21.css"><script src="./js/calendar/day-overview.js"></script>
 <link rel="stylesheet" href="./css/22.css">
-<link rel="stylesheet" href="./css/23.css"><script src="./js/training/plyometrics.js"></script><link rel="stylesheet" href="./css/24.css"><script src="./js/training/draft.js"></script><link rel="stylesheet" href="./css/25.css"><script src="./js/statistics/home-load-statistics.js"></script><link rel="stylesheet" href="./css/26.css"><script src="./js/profile/home-avatar.js"></script><link rel="stylesheet" href="./css/27.css"><script src="./js/profile/back-label.js"></script><link rel="stylesheet" href="./css/28.css"><script src="./js/profile/avatar-sync.js"></script><link rel="stylesheet" href="./css/29.css"><link rel="stylesheet" href="./css/design/theme-overrides.css"><script src="./js/design/theme-and-sheet.js"></script><link rel="stylesheet" href="./css/31.css"><script src="./js/settings/settings.js"></script><link rel="stylesheet" href="./css/32.css"><script src="./js/profile/avatar-fallback.js"></script><link rel="stylesheet" href="./css/design/auth-theme.css"><link rel="stylesheet" href="./css/34.css"><link rel="stylesheet" href="./css/35.css"><link rel="stylesheet" href="./css/36.css"><script src="./js/statistics/month-summary.js"></script><link rel="stylesheet" href="./css/37.css"><script src="./js/22.js"></script><link rel="stylesheet" href="./css/38.css">
+<link rel="stylesheet" href="./css/23.css"><script src="./js/training/plyometrics.js"></script><link rel="stylesheet" href="./css/24.css"><script src="./js/training/draft.js"></script><link rel="stylesheet" href="./css/25.css"><script src="./js/statistics/home-load-statistics.js"></script><link rel="stylesheet" href="./css/26.css"><script src="./js/profile/home-avatar.js"></script><link rel="stylesheet" href="./css/27.css"><script src="./js/profile/back-label.js"></script><link rel="stylesheet" href="./css/28.css"><script src="./js/profile/avatar-sync.js"></script><link rel="stylesheet" href="./css/29.css"><link rel="stylesheet" href="./css/design/theme-overrides.css"><script src="./js/design/theme-and-sheet.js"></script><link rel="stylesheet" href="./css/31.css"><script src="./js/profile/profile-nav-ui.js"></script><script src="./js/settings/settings.js"></script><link rel="stylesheet" href="./css/32.css"><script src="./js/profile/avatar-fallback.js"></script><link rel="stylesheet" href="./css/design/auth-theme.css"><link rel="stylesheet" href="./css/34.css"><link rel="stylesheet" href="./css/35.css"><link rel="stylesheet" href="./css/36.css"><script src="./js/statistics/month-summary.js"></script><link rel="stylesheet" href="./css/37.css"><script src="./js/22.js"></script><link rel="stylesheet" href="./css/38.css">
 <dialog id="meetDialog" translate="no">
 <form id="meetForm">
  <h2 data-ko44="대회 정보" data-en44="Competition">Competition</h2>
@@ -400,9 +400,9 @@
  <button class="primary" type="submit"><span data-ko44="저장" data-en44="Save">Save</span></button>
  <div class="meet-line"><button type="button" id="meetCancel" class="secondary-button"><span data-ko44="취소" data-en44="Cancel">Cancel</span></button><button type="button" id="meetDelete" class="secondary-button"><span data-ko44="삭제" data-en44="Delete">Delete</span></button></div>
 </form></dialog>
-<script src="./js/23.js"></script><link rel="stylesheet" href="./css/39.css"><script src="./js/24.js"></script><link rel="stylesheet" href="./css/40.css"><script src="./js/25.js"></script><link rel="stylesheet" href="./css/41.css"><script src="./js/profile/body-records.js"></script><link rel="stylesheet" href="./css/42.css"><link rel="stylesheet" href="./css/43.css"><script src="./js/profile/record-pages.js"></script><link rel="stylesheet" href="./css/44.css"><link rel="stylesheet" href="./css/45.css"><link rel="stylesheet" href="./css/46.css"><script src="./js/profile/desktop-navigation.js"></script>
+<script src="./js/23.js"></script><link rel="stylesheet" href="./css/39.css"><script src="./js/24.js"></script><link rel="stylesheet" href="./css/40.css"><script src="./js/25.js"></script><link rel="stylesheet" href="./css/41.css"><script src="./js/profile/body-records.js"></script><link rel="stylesheet" href="./css/42.css"><link rel="stylesheet" href="./css/43.css"><link rel="stylesheet" href="./css/design/profile-editor.css"><script src="./js/profile/profile-editor.js"></script><script src="./js/profile/archive-chart.js"></script><script src="./js/profile/record-pages.js"></script><link rel="stylesheet" href="./css/44.css"><link rel="stylesheet" href="./css/45.css"><link rel="stylesheet" href="./css/46.css"><script src="./js/profile/desktop-navigation.js"></script>
 <link rel="stylesheet" href="./css/47.css">
 <link rel="stylesheet" href="./css/48.css">
 <script src="./js/profile/desktop-pages.js"></script>
-<link rel="stylesheet" href="./css/49.css"><script src="./js/localization/english-labels.js"></script><script src="./js/competition/entry.js"></script><script src="./js/training/speed-editor.js"></script><link rel="stylesheet" href="./css/athletes.css"><script src="./js/competition/athletes.js"></script></body>
+<link rel="stylesheet" href="./css/49.css"><script src="./js/localization/english-labels.js"></script><script src="./js/competition/entry.js"></script><script src="./js/training/speed-editor.js"></script><link rel="stylesheet" href="./css/athletes.css"><script src="./js/competition/athletes.js"></script><link rel="stylesheet" href="./css/design/profile-settings.css"><link rel="stylesheet" href="./css/design/calendar-session.css"><script src="./js/training/session-editor.js"></script></body>
 </html>

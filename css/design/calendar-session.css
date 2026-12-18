@@ -1,0 +1,68 @@
+/* 하나의 기간 기준을 공유하는 캘린더와 세션 수정 화면. 다른 탭 디자인은 변경하지 않는다. */
+#calendarGrid[data-period] .day small{display:flex;flex-wrap:wrap;gap:2px;align-items:center;justify-content:center;line-height:1.2;margin-top:3px}
+#calendarGrid[data-period] .calendar-comp-name,#calendarGrid[data-period] .calendar-comp-rank{flex-basis:100%;text-align:center}
+#calendarGrid[data-period] .day .dot{margin:0}
+#calendarGrid[data-period=day]{grid-template-columns:minmax(0,1fr);margin-top:12px}
+#calendarGrid[data-period=day] .day{display:grid;align-content:center;gap:5px;min-height:82px;font-size:18px}
+#calendarGrid[data-period=week]{margin-top:12px}
+#calendarGrid[data-period=year]{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#calendarGrid .calendar-mini-month{display:grid;align-content:start;min-width:0;min-height:0;gap:7px;margin:0;padding:10px 5px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:10px;text-align:left}
+#calendarGrid .calendar-mini-month.current{border-color:var(--accent)}
+#calendarGrid .calendar-mini-month strong{padding-left:4px;font-size:13px;color:var(--text)}
+#calendarGrid .calendar-mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(14px,auto);gap:0;text-align:center;font-variant-numeric:tabular-nums}
+#calendarGrid .mini-day,#calendarGrid .mini-weekday{position:relative;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1.1;min-width:0;height:17px}
+#calendarGrid .mini-weekday{color:var(--secondary);font-size:8px}
+#calendarGrid .mini-day.has-record{color:var(--blue-text);font-weight:700}
+#calendarGrid .mini-day.has-record:after{content:'';position:absolute;height:2px;width:3px;background:var(--accent);bottom:1px;left:calc(50% - 1.5px);border-radius:2px}
+#calendarGrid .mini-day.today,#calendarGrid .mini-day.selected{background:#1678e8;color:white;border-radius:5px}
+#calendarGrid .mini-day.today:after,#calendarGrid .mini-day.selected:after{background:white}
+#calendarGrid .calendar-mini-month:hover{border-color:var(--accent);background:var(--card)}
+#calendarGrid .calendar-mini-month:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#calendarGrid{touch-action:pan-y pinch-zoom}
+.calendar-header #monthTitle{font-size:clamp(13px,3.8vw,21px);text-align:center;margin:0 4px}
+#homeRange #homeDate{font-size:clamp(13px,3.5vw,18px);text-align:center}
+#dlMonthly>summary{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#dlMonthDate{font-size:12px;color:var(--secondary);overflow-wrap:anywhere}
+@media(max-width:375px){#calendarGrid[data-period=year]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:800px){#calendarGrid[data-period=year]{grid-template-columns:repeat(4,minmax(0,1fr))}#calendarGrid .mini-day{font-size:12px;height:22px}#calendarGrid .mini-weekday{font-size:10px}}
+/* 세션 편집: 훈련 입력과 같은 페이지/버튼/색 구성, 팝업 없음. */
+#sessionEditor316[hidden],#entryPage #formCard[hidden]{display:none!important}
+#sessionEditor316 .session-header316{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#sessionEditor316 .session-header316 h2{margin:0}
+#sessionEditor316 .session-meta316{font-size:12px;color:var(--secondary);margin:4px 0 12px;overflow-wrap:anywhere}
+#sessionEditor316 .session-common316{padding:12px;border:1px solid var(--border);border-radius:12px;margin:12px 0 18px;background:var(--surface)}
+#sessionEditor316 .session-common316 label{margin:0}
+#sessionEditor316 .session-category316>h3{font-size:17px;margin:20px 0 10px;color:var(--text)}
+#sessionEditor316 .session-record316{padding:14px 12px;margin:10px 0;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+#sessionEditor316 .session-record-heading316{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px;overflow-wrap:anywhere}
+#sessionEditor316 .session-record-heading316 small{flex:none;color:var(--secondary);font-size:12px}
+#sessionEditor316 .session-fields316{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sessionEditor316 .session-fields-wide316{display:grid;gap:8px;margin-top:8px}
+#sessionEditor316 label{min-width:0;margin:0;font-size:13px;overflow-wrap:anywhere}
+#sessionEditor316 input:not([type=checkbox]),#sessionEditor316 textarea,#sessionEditor316 select{width:100%;min-width:0;box-sizing:border-box;margin-top:5px}
+#sessionEditor316 textarea{min-height:52px;resize:vertical}
+#sessionEditor316 .session-ea316{display:flex;gap:16px;align-items:center}
+#sessionEditor316 .session-ea316 label{display:flex;gap:6px;align-items:center;margin:4px 0}
+#sessionEditor316 .session-ea316 input{margin:0;width:19px;height:19px}
+#sessionEditor316 .session-rpe316>span{font-size:13px}
+#sessionEditor316 .session-rpe-options316{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:7px 0}
+#sessionEditor316 .session-rpe-options316 button{min-height:34px;min-width:0;width:100%;font-size:12px;padding:0;margin:0;border:1px solid transparent;border-radius:6px;opacity:.62}
+#sessionEditor316 .session-rpe-options316 button[aria-pressed=true]{opacity:1;border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text);font-weight:700}
+#sessionEditor316 .session-actions316{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#sessionEditor316 .session-actions316 button{min-height:46px;margin:0;font-size:14px}
+#sessionEditor316 .session-status316{color:var(--f-text);font-size:13px;overflow-wrap:anywhere}
+.session-edit-button316{margin:0!important;min-height:34px;width:auto!important;padding:6px 10px!important;white-space:nowrap;font-size:12px}
+#dailyWorkouts .day-session,.recent-session>h4{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.recent-session>.session-edit-button316{display:block;margin:0 0 8px auto!important}
+@media(min-width:640px){#sessionEditor316 .session-fields316{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* 달력 영역 내부의 조건부 오늘 이동 버튼 */
+#calendarTodayFooter317[hidden]{display:none!important}
+#calendarTodayFooter317{padding-top:8px;margin-top:12px;border-top:1px solid var(--border)}
+#calendarToday317{width:100%;min-height:44px;padding:10px 8px;margin:0;background:transparent!important;color:var(--blue-text)!important;border:0!important;border-radius:10px;font-size:14px;font-weight:700;text-align:center}
+#calendarToday317:hover{background:var(--card)!important}
+#calendarToday317:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#home .home-nav-arrow317{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 44px;min-width:44px;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:10px;line-height:1}
+#home .home-nav-arrow317 svg{display:block;flex:none;width:24px;height:24px}
+#home .home-nav-arrow317:hover{background:var(--control)!important}
+#home .home-nav-arrow317:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
