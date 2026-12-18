@@ -2,4 +2,4 @@
 const deltaProdLocal=window.localStorage,deltaProdSession=window.sessionStorage;
 
 // 로컬 전용 미리보기: 운영 주소에서는 활성화되지 않는다.
-const deltaPreview = false; // PROD: 모든 접속에서 계정 인증 필요
+const deltaPreview = ['127.0.0.1','localhost'].includes(location.hostname); // PREVIEW: 로컬 테스트만 허용

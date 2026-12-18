@@ -1,0 +1,130 @@
+/* 프로필·설정 공통 레이아웃. 기존 DELTA LOG 색상과 버튼 기준을 재사용한다. */
+.delta-back-icon{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;min-width:40px;width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;margin:0!important;background:transparent!important;color:var(--text)!important;border:0!important;border-radius:10px}
+.delta-back-icon svg,#recordSubpage .delta-back-icon svg{width:25px!important;height:25px!important;display:block;flex:none}
+.delta-back-icon:hover{background:var(--card)!important}
+.delta-back-icon:focus-visible,.settings-category314:focus-visible,#desktopMoreMenu314 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#deltaSheetHandle.delta-back-icon{width:100%!important;margin:0 auto!important;justify-content:flex-start;padding-left:4px!important}
+#deltaSheetHandle.delta-back-icon:before,#deltaSheetHandle.delta-back-icon:after{content:none!important;display:none!important}
+#recordSubpage>.delta-back-icon{margin-bottom:8px!important}
+#deltaSettings #settingsLayout314{min-width:0}
+#deltaSettings .settings-header314{display:flex;gap:8px;align-items:center;margin:0 0 16px;min-height:44px}
+#deltaSettings .settings-header314 h1{margin:0;font-size:23px;line-height:1.25}
+#settingsCategories314,#settingsDetail314{min-width:0}
+#settingsCategoryList314{display:grid;gap:6px}
+#deltaSettings .settings-category314{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 13px;margin:0;text-align:left;font-size:15px;font-weight:600;border:1px solid transparent;border-radius:10px;color:var(--text)!important;background:transparent!important;white-space:normal}
+#deltaSettings .settings-category314:hover{background:var(--card)!important}
+#deltaSettings .settings-category314[aria-pressed=true]{background:var(--icon-bg)!important;color:var(--blue-text)!important;border-color:var(--border)}
+.settings-chevron314{font-size:22px;font-weight:400;line-height:1;color:var(--secondary)}
+.settings-panel314[hidden]{display:none!important}
+#deltaSettings .settings-panel314 .card{min-width:0;margin:0 0 12px}
+#deltaSettings .settings-panel314 p{overflow-wrap:anywhere}
+#settingsDetail314{display:none}
+#deltaSettings.settings-detail-open314 #settingsCategories314{display:none}
+#deltaSettings.settings-detail-open314 #settingsDetail314{display:block;animation:delta-detail-in314 .18s ease-out}
+@keyframes delta-detail-in314{from{transform:translateX(16px);opacity:.6}to{transform:translateX(0);opacity:1}}
+#desktopMoreMenu314{display:none}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){
+ body.authorized #profile.delta-sheet.settings-open>#deltaSettings{max-width:1120px}
+ #deltaSettings #settingsLayout314{display:grid;grid-template-columns:minmax(150px,30%) minmax(0,1fr);gap:24px;align-items:start}
+ #deltaSettings #settingsCategories314,#deltaSettings.settings-detail-open314 #settingsCategories314{display:block;padding-right:16px;border-right:1px solid var(--border);min-height:330px}
+ #deltaSettings #settingsDetail314,#deltaSettings.settings-detail-open314 #settingsDetail314{display:block;animation:none}
+ #deltaSettings #settingsDetailBack314{display:none!important}
+ #deltaSettings #settingsCategories314 .settings-chevron314{display:none}
+ body.authorized #profile.delta-sheet #deltaSheetHandle.delta-back-icon{width:100%!important;height:40px;margin-bottom:12px!important;padding:0!important}
+ body.authorized:has(#profile.delta-sheet.settings-open) #nav .nav-button[data-page=profile]{background:transparent!important}
+ body.authorized #desktopMoreMenu314:not([hidden]){display:grid;position:fixed;z-index:1100;width:200px;max-width:calc(100vw - 16px);padding:6px;gap:4px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003;box-sizing:border-box}
+ #desktopMoreMenu314 button{min-height:46px;width:100%;margin:0;padding:11px 12px;text-align:left;background:transparent!important;border:0;color:var(--text)!important;border-radius:8px;font-size:15px;font-weight:600}
+ #desktopMoreMenu314 button:hover,#desktopMoreMenu314 button:focus-visible{background:var(--card)!important}
+ #desktopMoreMenu314 button:last-child{color:var(--f-text)!important}
+}
+@media(min-width:500px) and (max-width:720px) and (hover:hover) and (pointer:fine){
+ #deltaSettings #settingsLayout314{grid-template-columns:minmax(115px,38%) minmax(0,1fr);gap:12px}
+ #deltaSettings #settingsCategories314{padding-right:8px}
+ #deltaSettings .settings-header314 h1{font-size:19px}
+ #deltaSettings .settings-category314{font-size:13px;padding:8px}
+}
+#recordSubpage .record-tabs394 button{min-width:0;min-height:44px;border-radius:10px}
+#recordSubpage .record-tabs394 button[aria-pressed=true],#deltaAppearance button[aria-pressed=true]{background:#1678e8!important;background-color:#1678e8!important;border-color:#1678e8!important;color:#fff!important;font-weight:700}
+#recordSubpage .record-tabs394 button[aria-pressed=false]{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+.archive-filters314{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.archive-filters314 select{flex:1 1 110px;min-width:0;width:auto;margin:0}
+.archive-filters314 select[hidden]{display:none!important}
+.archive-chart314{border:1px solid var(--border);border-radius:14px;padding:14px 12px;background:var(--surface);margin-top:12px}
+.archive-chart-summary314{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.archive-chart-summary314>div{display:grid;align-content:start;gap:5px;padding:8px;background:var(--card);border-radius:8px;min-width:0}
+.archive-chart-summary314 small{font-size:11px;color:var(--secondary);line-height:1.3;overflow-wrap:anywhere}
+.archive-chart-summary314 strong{font-variant-numeric:tabular-nums;font-size:clamp(13px,3.6vw,21px);line-height:1.3;color:var(--blue-text);white-space:nowrap}
+.archive-period314{font-size:12px;color:var(--secondary);margin:12px 0 2px}
+#recordSubpage .archive-chart-svg314{width:100%;max-height:370px;display:block;overflow:visible}
+.archive-chart-axes314 text{font-size:9px;fill:var(--secondary);font-variant-numeric:tabular-nums}
+.archive-grid314{stroke:var(--border);stroke-width:1}
+.archive-plot314{stroke:#1678e8;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.archive-point314{fill:#1678e8;stroke:var(--surface);stroke-width:1.2;cursor:pointer}
+.archive-point314[aria-pressed=true],.archive-point314:focus{stroke:var(--text);stroke-width:1.6;outline:none}
+.archive-point-control314{display:grid;gap:8px;margin-top:8px}
+.archive-point-control314 select{margin:0}
+.archive-point-detail314{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px;background:var(--card);border-radius:8px;font-size:12px;color:var(--secondary)}
+.archive-point-detail314 strong{font-size:17px;color:var(--blue-text)}
+.archive-chart314 h3{font-size:15px;margin:18px 0 8px}
+.archive-history314{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.archive-history314 th,.archive-history314 td{padding:9px 3px;border-bottom:1px solid var(--border)}
+.archive-history314 th{font-size:11px;color:var(--secondary);font-weight:600}
+.archive-history314 th:first-child,.archive-history314 td:first-child{text-align:left}
+@media(max-width:375px){.archive-chart314{padding:10px 8px}.archive-chart-summary314>div{padding:6px 4px}.archive-chart-summary314 strong{font-size:12px}.archive-history314{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#deltaSettings.settings-detail-open314 #settingsDetail314{animation:none}}
+/* 하위 화면에서는 해당 화면의 공통 뒤로가기 버튼만 표시한다. */
+#profile:is(.record-subpage,.settings-open) #deltaSheetHandle{display:none!important}
+
+/* More 메뉴가 열렸을 때 확장 폭과 버튼 상태를 유지 */
+@media(min-width:500px) and (hover:hover) and (pointer:fine){
+ body.authorized>nav.desktop-more-pinned{width:242px!important;box-shadow:8px 0 24px #0002!important}
+ body.authorized>nav.desktop-more-pinned #nav .desktop-label{display:block!important;opacity:1!important;visibility:visible!important}
+ body.authorized>nav.desktop-more-pinned #desktopSettings396{background:var(--card)!important;color:var(--text)!important}
+}
+/* 화면 설정의 선택 버튼을 기존 화면 모드와 동일한 형태로 표시 */
+#deltaSettings #weightDefault[hidden]{display:none!important}
+#deltaSettings #weightDefaultChoices317{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#deltaSettings #weightDefaultChoices317 button{width:100%;min-width:0;min-height:44px;padding:10px 4px;margin:0;background:var(--control)!important;color:var(--text)!important;border:1px solid transparent;border-radius:10px;font-size:14px;white-space:normal}
+#deltaSettings #weightDefaultChoices317 button[aria-pressed=true]{background:#1678e8!important;border-color:#1678e8!important;color:#fff!important;font-weight:700}
+#deltaSettings #weightDefaultChoices317 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#deltaSettings #weightDefaultTitle{font-size:20px;font-weight:700;margin:0 0 12px}
+#deltaSettings #settingsPanelAppearance .card h2{font-size:20px;font-weight:700;margin:0 0 12px}
+.settings-switch-row317{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+#deltaSettings .settings-switch-row317 h2{margin:0}
+#deltaSettings #settingsStaySwitch317{appearance:none;-webkit-appearance:none;display:inline-block;position:relative;flex:none;width:46px;height:28px;min-height:0;padding:0;margin:0;border:1px solid var(--border);border-radius:20px;background:var(--control);cursor:pointer}
+#deltaSettings #settingsStaySwitch317:checked{background:var(--accent);border-color:var(--accent)}
+#deltaSettings #settingsStaySwitch317:before{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 1px 3px #0004;transition:transform .15s ease}
+#deltaSettings #settingsStaySwitch317:checked:before{transform:translateX(18px)}
+#deltaSettings #settingsStaySwitch317:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#deltaSettings #settingsSessionHint314{color:var(--secondary);font-size:13px}
+#deltaSettings #settingsSessionStatus317:empty,#deltaSettings #settingsPasswordStatus314:empty{display:none}
+#deltaSettings #settingsSessionStatus317{color:var(--f-text);font-size:13px}
+#deltaSettings #settingsDeleteButton317:disabled{opacity:.55;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){#deltaSettings #settingsStaySwitch317:before{transition:none}}
+
+/* 데이터 보관함은 설정과 동일한 목록 / 세부 화면 구조를 사용한다. */
+#recordSubpage .archive-header317{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 16px}
+#recordSubpage .archive-header317 h1{margin:0;font-size:23px;line-height:1.25}
+#recordSubpage .archive-layout317{min-width:0}
+#archiveNav317,#archiveBody317{min-width:0}
+#archiveNav317[hidden],#archiveBody317[hidden]{display:none!important}
+#archiveNav317{display:grid;gap:6px;align-content:start}
+#recordSubpage .archive-list-button317{display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:11px 13px;margin:0;text-align:left;border:1px solid transparent;border-radius:10px;color:var(--text)!important;background:transparent!important;font-size:15px;font-weight:600;white-space:normal}
+#recordSubpage .archive-list-button317:hover{background:var(--card)!important}
+#recordSubpage .archive-list-button317[aria-pressed=true]{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+#recordSubpage .archive-list-button317:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.archive-chevron317{font-size:22px;font-weight:400;line-height:1;color:var(--secondary)}
+#recordSubpage .archive-group317{display:grid;gap:6px;margin:0 0 12px}
+#recordSubpage .archive-group317 h2{font-size:13px;font-weight:600;color:var(--secondary);margin:4px 0 1px 13px}
+#recordSubpage .archive-detail-title317{font-size:22px;line-height:1.25;margin:4px 0 16px}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){
+ body.authorized #profile.delta-sheet.record-subpage>#recordSubpage.archive-mode317{max-width:1120px}
+ #recordSubpage.archive-mode317 .archive-layout317{display:grid;grid-template-columns:minmax(150px,30%) minmax(0,1fr);gap:24px;align-items:start}
+ #recordSubpage.archive-mode317 #archiveNav317{padding-right:16px;border-right:1px solid var(--border);min-height:330px}
+ #recordSubpage.archive-mode317 .archive-list-button317{justify-content:flex-start;padding-left:13px}
+}
+@media(min-width:500px) and (max-width:720px) and (hover:hover) and (pointer:fine){
+ #recordSubpage.archive-mode317 .archive-layout317{grid-template-columns:minmax(115px,38%) minmax(0,1fr);gap:12px}
+ #recordSubpage.archive-mode317 #archiveNav317{padding-right:8px}
+ #recordSubpage .archive-header317 h1,#recordSubpage .archive-detail-title317{font-size:19px}
+}

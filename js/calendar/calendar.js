@@ -3,14 +3,9 @@
    25. Calendar
 ======================================== */
 // 캘린더 월 이동
-function changeMonth(n) {
-    currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + n, 1);
-    renderCalendar();
-}
-function selectDate(d) {
-    selectedDate = d;
-    renderCalendar();
-}
+// 기존 화살표와 통계 화살표가 같은 선택 날짜 및 기간을 이동한다.
+function changeMonth(n){setCalendarAnchor(calendarShift(selectedDate,calendarPeriod,n));}
+function selectDate(d){setCalendarAnchor(d);}
 function addSelectedDate() {
     if (editingId && !confirm('Discard current edits?'))
         return;
@@ -18,21 +13,51 @@ function addSelectedDate() {
     syncSleep(true);
     openPage('entryPage');
 }
-function goToday(){selectedDate=today();currentMonth=new Date();renderCalendar();}
+function goToday(){setCalendarAnchor(today());}
 
 // 캘린더 날짜별 기록 표시
 function renderCalendar() {
- let y=currentMonth.getFullYear(),m=currentMonth.getMonth();
- $('monthTitle').textContent=new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
- let h=[...'SMTWTFS'].map(d=>`<div class="weekday">${d}</div>`).join('')+'<div></div>'.repeat(new Date(y,m,1).getDay());
- for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
- let d=dateString(new Date(y,m,i)),r=sleepRecords[d],v='';
- if(calendarMode==='training') v=[...new Set(workouts.filter(w=>w.date===d&&!w.meetId).map(w=>w.category))].map(c=>`<span class="dot" style="background:${colors[c]||'#aaa'}"></span>`).join('');
- else if(r) v=sleepBadge(r,calendarMode);
- if(calendarMode==='training'){const events=(profile.speedMeets||[]).filter(e=>e.participated!==false&&e.start<=d&&d<=e.end);v=events.map(e=>'<span class="calendar-comp-name">'+esc(e.shortName||e.name||'Comp')+'</span>'+(d===e.end&&e.rank?'<span class="calendar-comp-rank">#'+esc(String(e.rank))+(e.participants?'/'+esc(String(e.participants)):'')+'</span>':'')).join('')+v;}
- h+=`<button class="day ${d===today()?'today':''} ${d===selectedDate?'selected':''}" onclick="selectDate('${d}')">${i}<br><small>${v}</small></button>`;
+ const anchor=calendarDate(selectedDate),y=anchor.getFullYear(),m=anchor.getMonth(),range=calendarBounds();
+ // 기존에 별도 변경된 currentMonth 역시 선택 날짜에 일치시킨다.
+ currentMonth=new Date(y,m,1,12);
+ const ko=document.documentElement.lang==='ko',grid=$('calendarGrid');
+ grid.dataset.period=calendarPeriod;
+ $('monthTitle').textContent=calendarPeriod==='month'?anchor.toLocaleDateString(ko?'ko-KR':'en-US',{month:'long',year:'numeric'}):calendarRangeLabel();
+ const events=(profile.speedMeets||[]).filter(e=>e.participated!==false);
+ const byDate=new Map();for(const w of workouts){if(w.meetId)continue;if(!byDate.has(w.date))byDate.set(w.date,new Set());byDate.get(w.date).add(w.category);}
+ const weekdays=ko?['월','화','수','목','금','토','일']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const marks=d=>{
+  if(calendarMode!=='training')return sleepRecords[d]?sleepBadge(sleepRecords[d],calendarMode):'';
+  const competitions=events.filter(e=>e.start<=d&&d<=e.end);
+  return competitions.map(e=>'<span class="calendar-comp-name">'+esc(e.shortName||e.name||'Comp')+'</span>'+(d===e.end&&e.rank?'<span class="calendar-comp-rank">#'+esc(String(e.rank))+(e.participants?'/'+esc(String(e.participants)):'')+'</span>':'')).join('')+
+  [...(byDate.get(d)||[])].map(c=>'<span class="dot" style="background:'+(colors[c]||'#aaa')+'"></span>').join('');
+ };
+ const individual=(date,label)=>`<button type="button" class="day ${date===today()?'today ':''}${date===selectedDate?'selected':''}" aria-label="${date}" onclick="selectDate('${date}')"><span class="calendar-day-number">${esc(String(label))}</span><small>${marks(date)}</small></button>`;
+ const monthDays=month=>new Date(y,month+1,0).getDate();
+ const weekHeader=()=>weekdays.map(d=>'<div class="weekday">'+d+'</div>').join('');
+ let h='';
+ if(calendarPeriod==='year'){
+  // 12개 월의 실제 날짜를 축소 표시하고, 월을 누르면 월간으로 진입한다.
+  for(let month=0;month<12;month++){
+   const first=new Date(y,month,1,12),date=dateString(first),title=first.toLocaleDateString(ko?'ko-KR':'en-US',{month:'short'});
+   h+=`<button type="button" class="calendar-mini-month${month===m?' current':''}" aria-label="${esc(first.toLocaleDateString(ko?'ko-KR':'en-US',{year:'numeric',month:'long'}))}" onclick="setCalendarAnchor('${date}','month')"><strong>${esc(title)}</strong><span class="calendar-mini-grid">`+weekdays.map(d=>'<span class="mini-weekday">'+esc(ko?d:d[0])+'</span>').join('')+'<span></span>'.repeat((first.getDay()+6)%7);
+   for(let i=1;i<=monthDays(month);i++){const d=dateString(new Date(y,month,i,12)),has=calendarMode==='training'?byDate.has(d)||events.some(e=>e.start<=d&&d<=e.end):!!(calendarMode==='score'?sleepRecords[d]?.score!=null:sleepRecords[d]?.minutes!=null);
+    h+='<span class="mini-day'+(has?' has-record':'')+(d===today()?' today':'')+(d===selectedDate?' selected':'')+'">'+i+'</span>';}
+   h+='</span></button>';
+  }
+ }else if(calendarPeriod==='day'){
+  h=individual(selectedDate,anchor.toLocaleDateString(ko?'ko-KR':'en-US',{weekday:'long',day:'numeric',month:'short'}));
+ }else if(calendarPeriod==='week'){
+  h=weekHeader();for(let i=0;i<7;i++){const d=calendarShift(range.start,'day',i);h+=individual(d,calendarDate(d).getDate());}
+ }else{
+  h=weekHeader()+'<div></div>'.repeat((new Date(y,m,1).getDay()+6)%7);
+  for(let i=1;i<=monthDays(m);i++)h+=individual(dateString(new Date(y,m,i,12)),i);
  }
- $('calendarGrid').innerHTML=h; $('sleepLegend').innerHTML=calendarMode==='training'?'':(calendarMode==='score'?['90–100','80–89','70–79','0–69']:['8h or more','7–<8h','6–<7h','<6h']).map((t,i)=>`<span class="sleep-tone tone-${i}">${t}</span>`).join(''); $('selectedDateTitle').textContent=selectedDate;
+ grid.innerHTML=h;
+ $('sleepLegend').innerHTML=calendarPeriod==='year'?(ko?(calendarMode==='training'?'● 기록이 있는 날짜':'● 수면 기록이 있는 날짜'):(calendarMode==='training'?'● Days with records':'● Days with sleep records')):calendarMode==='training'?'':(calendarMode==='score'?['90–100','80–89','70–79','0–69']:['8h or more','7–<8h','6–<7h','<6h']).map((t,i)=>'<span class="sleep-tone tone-'+i+'">'+t+'</span>').join('');
+ $('selectedDateTitle').textContent=selectedDate;
+ refreshHomeCalendarChrome();
+ window.deltaRenderHomePeriod?.();
  const el=$('dailyWorkouts'),r=sleepRecords[selectedDate],list=workouts.filter(w=>w.date===selectedDate);
  el.innerHTML=`<p>Sleep score: ${r?sleepBadge(r,'score'):'--'} · Sleep duration: ${r?sleepBadge(r,'sleep'):'--'}</p>`;
  if(calendarMode!=='training')return;
