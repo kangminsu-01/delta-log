@@ -3,8 +3,15 @@ let workouts = load('trainingWorkouts', []), profile = load('trainingProfile', {
 function normalizeCategory(w){return {...w,category:({'\uC2A4\uD53C\uB4DC':'Speed','\uC6E8\uC774\uD2B8':'Weights','\uD2B8\uB799':'Running','\uB2EC\uB9AC\uAE30':'Running','\uBCFC\uB354\uB9C1':'Bouldering','\uAE30\uD0C0':'Other'}[w.category]||w.category)};}
 if (!Array.isArray(workouts)) workouts=[]; else workouts=workouts.map(normalizeCategory);
 
+// 종합 RPE만 정리하고 웨이트 메인 세트의 RPE는 보존한다.
+function cleanAggregateRpe(w){
+    const next={...w};
+    if(!(next.category==='Weights' && next.weightRole==='main')) delete next.rpe;
+    return next;
+}
 // 훈련 기록 저장
 function persist(next) {
+    next=next.map(cleanAggregateRpe);
     try {
         accountStore.setItem('trainingWorkouts', JSON.stringify(next));
         // 신규 또는 수정된 웨이트 기록의 최고 중량을 1RM에 반영

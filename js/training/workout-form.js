@@ -117,7 +117,7 @@ $('workoutForm').onsubmit = e => {
         if(code==='FS'&&$('speedType').value!=='full')return alert(dlText('FS는 풀루트에서만 선택할 수 있습니다.','FS is available only for full-route attempts.'));
         if((!f&&time!==null&&(!Number.isFinite(time)||time<=0))||(rt!==null&&(!Number.isFinite(rt)||rt<0||(!f&&time!==null&&rt>=time))))return alert('Check additional attempt times.');
         if(get('status').value==='recorded'&&!row.failureErrors.length)return alert('Add an error or select Not analyzed.');
-        extra.push({...w,id:newWeightId(),attemptCode:code||(time===null?'N':null),time:f?0:time,reaction:rt,netTime:!f&&time!==null&&rt!==null?Number((time-rt).toFixed(3)):null,failed:f,failurePosition:f?row.failureErrors.map(e=>e.hold).join(', '):'',errors:validErrors(row.failureErrors),errorStatus:get('status').value,rpe:0,memo:get('memo').value});
+        extra.push({...w,id:newWeightId(),attemptCode:code||(time===null?'N':null),time:f?0:time,reaction:rt,netTime:!f&&time!==null&&rt!==null?Number((time-rt).toFixed(3)):null,failed:f,failurePosition:f?(row.failureErrors.map(e=>e.hold).join(', ')||get('location').value.trim()):'',errors:validErrors(row.failureErrors),errorStatus:get('status').value,rpe:0,memo:get('memo').value});
       }
       batch=[w,...extra];
       if(isFull(w)&&!window.race44.assign(batch))return;

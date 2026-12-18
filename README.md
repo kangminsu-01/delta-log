@@ -1,6 +1,8 @@
 # DELTA LOG
 
-운영 환경 v3.11.34 · PROD v3.11.0 기반
+운영 환경 v3.12.4 · v3.12.4 PREVIEW 기반
+
+**운영 배포용 전체 ZIP. 로그인 필수.**
 
 기존 운영 Supabase, 이메일 인증, 브라우저 저장 키 및 PWA 설정 유지.
 DEV 관리자 별칭과 개발 배지는 제외.
@@ -18,7 +20,7 @@ DEV 관리자 별칭과 개발 배지는 제외.
 새 서비스 워커는 앱 셸 준비 후 대기하며 사용자 승인 또는 기존 클라이언트 종료 후 활성화된다. 실제 Safari 및 운영 서버 검증은 배포 후 필요하다.
 
 ## v3.11.6
-Preview.command opens port 8765, bypasses login locally, and disables Supabase client and sync. Separate local test data. Production authentication unchanged.
+운영판은 로컬 로그인 우회 없이 Supabase 인증 및 동기화를 사용한다.
 
 ## v3.11.8
 대회 입력 및 일정 수정: 독립 페이지, 뒤로가기, 저장 후 홈 복귀. 기존 Preview 유지.
@@ -79,7 +81,7 @@ Preview.command opens port 8765, bypasses login locally, and disables Supabase c
 ## v3.11.26 PROD
 - 운영 버전 표기 및 캐시 갱신. 전체 배포 파일 포함. Preview.command 제외, 로그인 필수.
 
-## v3.11.34 PROD
-- 사용자 확인을 마친 3.11.34 미리보기 기반. 로그인 우회 비활성화, 운영 동기화 및 PWA 활성화.
-- 임시저장 복원 함수 접근 오류 수정 및 검색 기록 표시 개선 포함.
-- 운영 DB 스키마 변경 없음.
+## v3.12.4
+- 스피드 순서를 기존 카드에서 그립을 길게 눌러 변경. 부분훈련은 세트 단위만 이동하며 REP 순서는 유지.
+- 플라이오메트릭 세트 번호를 날짜·세션·종목마다 SET 1부터 표시.
+- 종합 RPE 정리 및 나머지 화면/인증 로직 유지.

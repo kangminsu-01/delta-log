@@ -149,9 +149,8 @@ function renderStatistics() {
     $('bestWeight').textContent = chosen.length ? Math.max(...chosen.map(w => w.weight)) + ' kg' : '--';
     draw('strengthChart', group(chosen, w => w.weight, 'max'), '#64a8ff', 1);
     const volume = weightVolume, rpe = data.filter(w => Number.isFinite(w.rpe) && w.rpe > 0);
-    $('otherCharts').innerHTML = chartCard('volumeChart', 'Weight training volume', weights.reduce((s, w) => s + volume(w), 0).toLocaleString() + ' kg', 'Weight × Reps × Sets · EA ×2') + chartCard('rpeChart', 'Average RPE', fmt(avg(rpe.map(w => w.rpe)), 1)) + chartCard('frequencyChart', 'Training frequency');
+    $('otherCharts').innerHTML = chartCard('volumeChart', 'Weight training volume', weights.reduce((s, w) => s + volume(w), 0).toLocaleString() + ' kg', 'Weight × Reps × Sets · EA ×2') + chartCard('frequencyChart', 'Training frequency');
     draw('volumeChart', group(weights, volume), '#bf8cff', 0);
-    draw('rpeChart', group(rpe, w => w.rpe, 'avg'), '#ff6961', 1);
     draw('frequencyChart', group(data, () => 1), '#a2f4d2', 0);
     $('categoryStats').innerHTML = categories.filter(c=>!$('summarySport').value||c===$('summarySport').value).map(c => {
         let k = data.filter(w => w.category === c).length;

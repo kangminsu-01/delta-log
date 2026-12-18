@@ -12,3 +12,10 @@
 .comp-opponents{margin:8px 0}.comp-opponents .row{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 [data-theme=dark] #compIndependentForm .speed-code-buttons button:not(.active){color:#F5F5F7!important;-webkit-text-fill-color:#F5F5F7!important}
 @media(min-width:501px){.dl-action-bar{bottom:0}}
+
+/* 스피드 인라인 순서 변경(웨이트 그립 공통 스타일 사용) */
+.speed-input-head{display:flex;align-items:center;gap:8px}
+.speed-input-head:has(.attempt-number[hidden]){display:none}
+.speed-input-head .attempt-number{flex:1}
+.speed-inline-grip[hidden]{display:none!important}
+.speed-inline-grip{user-select:none;-webkit-user-select:none;flex-shrink:0}

@@ -9,7 +9,7 @@ function speedBlocks(list){
     for(const w of [...list].reverse().sort((a,b)=>order.get(String(a.id))-order.get(String(b.id)))){
         const key=isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'speed:'+typeOf(w)+':'+subOf(w);
         const last=blocks.at(-1);
-        if(last?.key===key)last.rows.push(w);
+        if(last?.key===key&&(last.rows[0].speedBlockId||'')===(w.speedBlockId||''))last.rows.push(w);
         else blocks.push({key,rows:[w]});
     }
     return blocks;
@@ -39,13 +39,21 @@ persist=function(next){
     const anchor=byId.get(continuedSpeedId)|| (editingPartSet?byId.get(String(editingId)):null);
     const block=continuedSpeedId&&anchor?continuationBlock(anchor):null;
     const anchorOrder=block?Math.max(...block.rows.map(w=>order.get(String(w.id)))):order.get(String(anchor?.id));
+    const nextRank=anchor?Math.min(...sessionSpeed(anchor).map(w=>order.get(String(w.id))).filter(n=>n>anchorOrder)):Infinity;
+    const gap=Number.isFinite(nextRank)?Math.min(1,nextRank-anchorOrder):1;
+    let inserted=0;
     return persistSpeedOrder(next.map(w=>{
         if(w.category!=='Speed')return w;
         const old=byId.get(String(w.id));
         const sameBlock=anchor&&(isFull(w)&&isFull(anchor)&&fullKey(w)===fullKey(anchor)||isPartRecord(w)&&isPartRecord(anchor)&&partTrainingKey(w)===partTrainingKey(anchor));
-        const sameSession=old?.category==='Speed'&&old.date===w.date&&old.sessionNumber===w.sessionNumber;
-        const sequence=(sameSession?order.get(String(w.id)):null)??(sameBlock?anchorOrder:null)??++last;
-        return {...w,speedSummaryOrder:sequence};
+        const sameSession=old?.category==='Speed'&&old.date===w.date&&String(old.sessionNumber||'1')===String(w.sessionNumber||'1');
+        const sequence=(sameSession?order.get(String(w.id)):null)??(sameBlock&&Number.isFinite(anchorOrder)?anchorOrder+gap*(++inserted)/(next.length+1):null)??++last;
+        // 순서를 변경한 블록은 이후 수정 및 이어서 추가할 때도 같은 블록에 유지한다.
+        const tail=!old&&!anchor?continuationBlock(w):null;
+        const tailRow=tail?.rows[0];
+        const matchesTail=tailRow&&!w.meetId&&!tailRow.meetId&&(isFull(w)&&isFull(tailRow)&&fullKey(w)===fullKey(tailRow)||isPartRecord(w)&&isPartRecord(tailRow)&&partTrainingKey(w)===partTrainingKey(tailRow));
+        const blockId=w.meetId?undefined:(sameSession?old.speedBlockId:null)||(sameBlock?anchor.speedBlockId:null)||(matchesTail?tailRow.speedBlockId:null);
+        return {...w,speedSummaryOrder:sequence,...(blockId?{speedBlockId:blockId}:{})};
     }));
 };
 function continuePart(id){const w=workouts.find(x=>String(x.id)===String(id));if(!w)return;openPage('entryPage');resetForm(w.date,'Speed','partial',w.speedSub||w.exercise,String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;$('sessionPeriod').value=w.sessionPeriod||'Morning';const sub=$('partFields').querySelector('[data-k=sub]');if(sub){const v=w.speedSub||w.exercise;if(![...sub.options].some(o=>o.value===v))sub.add(new Option(v,v));sub.value=v;}continuedSpeedId=String(w.id);updatePartLabels();}

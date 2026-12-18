@@ -97,8 +97,6 @@ function renderRecentActivity(rows,group){
         count=title==='RUNNING'?Number((meters/1000).toFixed(2))+' km':meters+' m';
         notes.push(rows.length+' RUNS');
     }
-    const rpes=rows.map(w=>Number(w.rpe)).filter(n=>n>=1&&n<=10);
-    if(rpes.length)notes.push('RPE '+Number((rpes.reduce((a,b)=>a+b,0)/rpes.length).toFixed(2)));
     const card=document.createElement('details');
     card.className='fitness-card';
     const head=document.createElement('summary');

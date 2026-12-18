@@ -35,7 +35,7 @@ function refreshFullLabels(){if($('category').value!=='Speed'||$('speedType').va
 window.deltaRefreshFullLabels=refreshFullLabels;
 const reset52=resetForm;resetForm=function(...a){continuedSpeedId=null;reset52(...a);updatePartLabels();refreshFullLabels();};const edit52=editWorkout;editWorkout=function(...a){edit52(...a);refreshFullLabels();};const renumber52=renumberSpeedAttempts;renumberSpeedAttempts=function(){renumber52();refreshFullLabels();};$('workoutForm').addEventListener('change',refreshFullLabels);$('exercise').addEventListener('input',refreshFullLabels);
 // 검색 및 최근 훈련에서도 같은 풀루트 기록을 한 카드로 묶는다. 개별 수정·삭제는 유지한다.
-const render52=renderWorkouts;renderWorkouts=function(list,el){if(!list.some(isFull)){render52(list,el);return;}el.replaceChildren();const groups=new Map();for(const w of sorted(list)){const k=isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'id:'+w.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(w);}for(const rows of groups.values()){const w=rows[0],body=document.createElement('div');if(el.id==='searchResults'||el.dataset.searchChild==='1')body.dataset.searchChild='1';if(!isFull(w)){el.append(body);render52(rows,body);continue;}const d=document.createElement('details');d.className='full-training-group';d.open=el.closest('#dayOverview')!==null||bulkMode;const h=document.createElement('summary');h.textContent=w.exercise+' · '+rows.length+' ATTEMPTS';d.append(h,body);el.append(d);const ordered=[...rows].sort((a,b)=>fullNumber(a)-fullNumber(b));for(const x of ordered){const item=document.createElement('details');item.className='compact-set';const label=document.createElement('summary');const result=x.failed?'F':['FS','N','S'].includes(x.attemptCode)?x.attemptCode:excludedTime(x)?'NULL':x.time==null?'N':fmt(x.time);label.innerHTML='<span class="compact-label">ATTEMPT '+fullNumber(x)+historicalBadge(x)+'</span><span class="compact-result result-'+(['F','FS'].includes(result)?'f':result==='S'?'s':'n')+'">'+esc(result)+'</span>';const row=document.createElement('div');row.dataset.searchChild=body.dataset.searchChild||'';if(window.race44){
+const render52=renderWorkouts;renderWorkouts=function(list,el){if(!list.some(isFull)){render52(list,el);return;}el.replaceChildren();const groups=new Map();for(const w of sorted(list)){const k=isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'id:'+w.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(w);}for(const rows of groups.values()){const w=rows[0],body=document.createElement('div');if(el.id==='searchResults'||el.dataset.searchChild==='1')body.dataset.searchChild='1';if(!isFull(w)){el.append(body);render52(rows,body);continue;}const d=document.createElement('details');d.className='full-training-group';d.open=el.closest('#dayOverview')!==null||bulkMode;const h=document.createElement('summary');h.textContent=w.exercise+' · '+rows.length+' ATTEMPTS';d.append(h,body);el.append(d);const ordered=[...rows].sort((a,b)=>fullNumber(a)-fullNumber(b));for(const x of ordered){const item=document.createElement('details');item.className='compact-set';item.dataset.speedRow=String(x.id);const label=document.createElement('summary');const result=x.failed?'F':['FS','N','S'].includes(x.attemptCode)?x.attemptCode:excludedTime(x)?'NULL':x.time==null?'N':fmt(x.time);label.innerHTML='<span class="compact-label">ATTEMPT '+fullNumber(x)+historicalBadge(x)+'</span><span class="compact-result result-'+(['F','FS'].includes(result)?'f':result==='S'?'s':'n')+'">'+esc(result)+'</span>';const row=document.createElement('div');row.dataset.searchChild=body.dataset.searchChild||'';if(window.race44){
  const info=document.createElement('span');
  info.className='attempt-info';
  if(x.time>0&&x.time<6&&x.reaction!=null)label.querySelector('.compact-result').textContent=result+'('+Math.round(x.reaction*100)+')';
@@ -45,6 +45,7 @@ const render52=renderWorkouts;renderWorkouts=function(list,el){if(!list.some(isF
 item.append(label,row);body.append(item);render52([x],row);}const b=document.createElement('button');b.type='button';b.className='speed-add-button';b.textContent='＋ Add attempt';b.onclick=()=>continueFull(w);d.append(b);if(el.closest('#dayOverview')||el.dataset.speedBlock==='1'){el.append(body,b);d.remove();}}};
 // 홈과 날짜 상세가 동일한 번호, 제목, 세트 표시를 사용한다.
 renderSpeedSummary=function(list,el,opened=new Set(),prefix=''){
+    const rendered=[];
     for(const [i,{rows,key}] of speedBlocks(list).entries()){
         const w=rows[0], d=document.createElement('details'), head=document.createElement('summary');
         const body=document.createElement('div');
@@ -64,8 +65,10 @@ renderSpeedSummary=function(list,el,opened=new Set(),prefix=''){
         if(w.meetId&&window.race44)head.querySelector('strong').textContent=race44.findMeet(w.meetId)?.name||label;
         d.append(head,body);el.append(d);
         renderWorkouts(rows,body);
+        rendered.push({rows,card:d,head,body});
         if(el.classList.contains('recent-session'))window.addRecentDelete(body,rows);
     }
+    window.deltaSpeedInline?.attachSaved(rendered);
 };
 const calendar52=renderCalendar;
 const dayOpenStates=new Map();
