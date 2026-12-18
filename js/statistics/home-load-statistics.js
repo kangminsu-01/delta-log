@@ -11,6 +11,12 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.11.34',['임시저장 복원 함수 접근 오류 수정'],['Fix draft restore function scope']],
+ ['3.11.33-preview',['검색 날짜 및 부분훈련 구간 표시, 동기화 중 입력 보호'],['Search dates and segments; protect active entry during sync']],
+ ['3.11.32-preview',['임시저장 데이터 구조 개편 및 수정 상태 분리'],['Structured draft data and isolated editing state']],
+ ['3.11.31-preview',['임시저장 복원 보호 및 세트별 RPE 선택 버튼'],['Draft restore safeguards and set RPE buttons']],
+ ['3.11.29-preview',['메인 웨이트 세트별 입력 및 임시저장 개선'],['Main weight set entry and draft changes']],
+ ['3.11.26',['운영 배포 파일 및 버전 표기 정정'],['Production package and version consistency fix']],
  ['3.11.25',['대회 검색 카드 디자인 정리 및 본섭 인증 적용'],['Competition cards and production authentication']],
  ['3.11.24',['대회 검색 화면의 중복 미참가 대회 추가 버튼 제거'],['Removed redundant add button from competition search']],
  ['3.11.23',['달력 추가 버튼 위치 및 문구 통일'],['Aligned calendar add buttons and labels']],
@@ -87,9 +93,9 @@ const releaseNotes=[
  ['1.37.0',['기간별 훈련 통계','엑셀레이트 및 웨이트 스피드','중량별 통계','업데이트 내역 및 안내'],['Period-based training statistics','Accelerate and weighted speed','Load statistics','Changelog and update notice']]
 ];
 const card=document.createElement('div');card.className='card';card.id='deltaChangelog';card.innerHTML='<details><summary></summary><div class="release-notes"></div></details>';$('profile').append(card);
-const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V3.11.25</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
-function renderReleaseNotes(){const ko=document.documentElement.lang==='ko';const notes=releaseNotes.map(([v,k,e])=>'<details class=release-version><summary>V'+v+'</summary><ul>'+ (ko?k:e).map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('');card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V3.11.25';card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>2026.12.13 이전 / Before rebrand · 상세 이력 미확인 / Unverified history</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · 상세 이력 미확인 / Unverified history</p></details>';/* 공지는 최신 버전만, 설정의 히스토리는 전체 유지 */const [currentVersion,currentKo,currentEn]=releaseNotes[0];dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
+const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V3.11.34</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
+function renderReleaseNotes(){const ko=document.documentElement.lang==='ko';const notes=releaseNotes.map(([v,k,e])=>'<details class=release-version><summary>V'+v+'</summary><ul>'+ (ko?k:e).map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('');card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V3.11.26';card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>2026.12.13 이전 / Before rebrand · 상세 이력 미확인 / Unverified history</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · 상세 이력 미확인 / Unverified history</p></details>';/* 공지는 최신 버전만, 설정의 히스토리는 전체 유지 */const [currentVersion,currentKo,currentEn]=releaseNotes[0];dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
 renderReleaseNotes();new MutationObserver(renderReleaseNotes).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-dialog.querySelector('button').onclick=()=>{deltaProdLocal.setItem('deltaSeenVersion','3.11.25');dialog.close();};try{if(deltaProdLocal.getItem('deltaSeenVersion')!=='3.11.25')dialog.showModal();}catch(e){}
+dialog.querySelector('button').onclick=()=>{deltaProdLocal.setItem('deltaSeenVersion','3.11.34');dialog.close();};try{if(deltaProdLocal.getItem('deltaSeenVersion')!=='3.11.34')dialog.showModal();}catch(e){}
 sync();homeStats();loadStats();
 })();

@@ -10,7 +10,8 @@ let signup=false, timer, channel, epoch=0, recovery=false;
 const message=t=>$('authMessage').textContent=t, status=t=>{$('cloudStatus').textContent=t;$('resolveConflict').hidden=!conflict;$('cloudStatus').style.color=t==='Synced'?'#9ee4bd':'#e9c68a';};
 // 동기화용 데이터 스냅샷
 function snapshot(){return {workouts:load('trainingWorkouts',[]),profile:load('trainingProfile',{}),sleepRecords:load('athlogSleep',{})};}
-function refreshData(){workouts=load('trainingWorkouts',[]).map(normalizeCategory);profile=load('trainingProfile',{});sleepRecords=load('athlogSleep',{});resetForm();loadProfile();renderAll();refreshRename();}
+function refreshData(){workouts=load('trainingWorkouts',[]).map(normalizeCategory);profile=load('trainingProfile',{});sleepRecords=load('athlogSleep',{});// 동기화가 작성 중인 입력 폼을 초기화하지 않도록 보호한다.
+if(!$('entryPage').classList.contains('active'))resetForm();loadProfile();renderAll();refreshRename();}
 // 서버 데이터 로컬 적용
 function applyRemote(row){applying=true;try{const d=row?.data||{};for(const [k,v] of Object.entries({trainingWorkouts:d.workouts||[],trainingProfile:d.profile||{},athlogSleep:d.sleepRecords||{}}))accountStore.setItem(k,JSON.stringify(v));stamp=row?.updated_at||null;deltaProdLocal.setItem(scoped('stamp'),JSON.stringify(stamp));dirty=false;deltaProdLocal.removeItem(scoped('dirty'));refreshData();}finally{applying=false;}}
 // 동기화 예약 및 실행

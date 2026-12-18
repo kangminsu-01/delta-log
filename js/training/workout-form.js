@@ -72,7 +72,7 @@ function resetForm(date = today(), category = 'Speed', type = 'full', sub = '', 
     syncSleep();
     window.race44?.loadAttempt(null);
 }
-$('cancelButton').onclick = () => resetForm();
+$('cancelButton').onclick = () => {const origin=entryOrigin;entryOrigin=null;if(origin){selectedDate=origin.selectedDate;currentMonth=origin.currentMonth;openPage(origin.id);requestAnimationFrame(()=>window.scrollTo(0,origin.y));}else openPage('home');resetForm();};
 // 훈련 저장 이벤트: 입력 검증 및 기록 생성
 $('workoutForm').onsubmit = e => {
     e.preventDefault();
@@ -124,7 +124,7 @@ $('workoutForm').onsubmit = e => {
       if(typeOf(w)==='full'){const old=workouts.find(x=>String(x.id)===String(editingId));const offset=Math.max(0,...fullMembers(w).map(fullNumber));const same=old&&fullKey(old)===fullKey(w);batch.forEach((x,i)=>x.fullAttempt=i===0&&same?fullNumber(old):offset+i+(same?0:1));}
     }
     if(category==='Weights'){
-      const rows=[{weight,reps,sets,weightEA:$('weightEA').checked,repsEA:$('repsEA').checked,maxPercent:readRest($('maxPercent')),restSeconds:readRest($('restSeconds'))},...Array.from($('extraWeightRows').children).map(readWeightRow)];
+      const rows=[{weight,reps,sets,weightEA:$('weightEA').checked,repsEA:$('repsEA').checked,maxPercent:readRest($('maxPercent')),restSeconds:readRest($('restSeconds')),...($('weightRole').value==='main'?{rpe:num('mainSetRpe')}: {})},...Array.from($('extraWeightRows').children).map(readWeightRow)];
       const paired=!$('supersetFields').hidden;
       const partner=$('supersetExercise').value.trim().replace(/\s+/g,' ').toUpperCase();
       const partners=Array.from($('supersetRows').children).map((el,i)=>({...readWeightRow(el),sets:rows[i].sets,restSeconds:rows[i].restSeconds}));
@@ -164,7 +164,7 @@ function editWorkout(id) {
     editingId = id;
     clearWeightRows(); speedQueue=[]; renderSpeedQueue(); $('restSeconds').value=w.restSeconds??'';$('maxPercent').value=w.maxPercent??'';
     setEA($('weight').closest('.row'),w);    $('sessionNumber').value = w.sessionNumber || '1'; $('sessionPeriod').value = w.sessionPeriod || 'Morning';
-    $('weightRole').value=['main','accessory'].includes(w.weightRole)?w.weightRole:'';
+    $('weightRole').value=['main','accessory'].includes(w.weightRole)?w.weightRole:'';$('mainSetRpe').value=w.rpe??'';
     for (const k of [
         'date', 'category', 'exercise', 'memo'
     ])
@@ -177,8 +177,8 @@ function editWorkout(id) {
     $('speedType').value = typeOf(w);
     if(w.category==='Speed')$('time').value=w.failed?'F':(['FS','N','S'].includes(w.attemptCode)?w.attemptCode:(w.time||'N'));
     $('failurePosition').value = w.failurePosition || '';
-    $('formTitle').textContent = 'Edit workout';
-    $('saveButton').textContent = 'Save changes';
+    $('formTitle').textContent = dlText('훈련 수정','Edit workout');
+    $('saveButton').textContent = dlText('변경 사항 저장','Save changes');
     $('cancelButton').hidden = false;
     updateFields();
     updateSpeedSub(subOf(w));

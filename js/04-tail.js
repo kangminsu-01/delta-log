@@ -5,10 +5,27 @@
 function renderSearch() {
     const q = $('searchInput').value.toLowerCase(), c = $('searchCategory').value, o = $('searchOutcome').value;
     const a = workouts.filter(w => (!c || w.category === c) && (!o || (w.category === 'Speed' && (o === 'FS' ? w.attemptCode==='FS' : o === 'F' ? w.failed === true : !w.failed&&w.attemptCode!=='FS'))) && [
-        w.exercise, w.category, w.date, w.memo, w.failurePosition, w.failed ? 'F' : (w.attemptCode||''), w.speedType, w.speedSub
+        w.exercise, w.category, w.date, w.memo, w.failurePosition, w.failed ? 'F' : (w.attemptCode||''), w.speedType, w.speedSub, w.partStart, w.partEnd, [w.partStart,w.partEnd].filter(Boolean).join('-')
     ].join(' ').toLowerCase().includes(q));
     $('searchCount').textContent = `Search results: ${a.length}`;
-    renderWorkouts(a, $('searchResults'));
+    // 검색 결과는 날짜·세션·스피드 구간을 카드 외부에 명시한다.
+    const box=$('searchResults');box.replaceChildren();
+    const groups=new Map();
+    for(const w of sorted(a)){
+        const type=w.category==='Speed'?typeOf(w):'';
+        const segment=type==='partial'?([w.partStart,w.partEnd].filter(Boolean).length===2?[w.partStart,w.partEnd].join('–'):(w.speedSub||w.exercise||'')):'';
+        const k=JSON.stringify([w.date,w.sessionNumber||'1',w.sessionPeriod||'',w.category,type,segment]);
+        if(!groups.has(k))groups.set(k,[]);groups.get(k).push(w);
+    }
+    for(const [k,rows] of groups){
+        const [date,session,period,category,type,segment]=JSON.parse(k);
+        const section=document.createElement('section');section.className='search-training-group';
+        const title=document.createElement('h3');title.textContent=date+' · '+dlText('세션 ','Session ')+session;section.append(title);
+        if(category==='Speed'){
+            const label=document.createElement('p');label.textContent=(type==='partial'?dlText('부분훈련','PART'):type==='full'?dlText('풀루트','FULL ROUTE'):dlText('템포','TEMPO'))+(segment?' · '+segment:'');section.append(label);
+        }
+        const body=document.createElement('div');body.dataset.searchChild='1';section.append(body);box.append(section);renderWorkouts(rows,body);
+    }
 }
 $('searchInput').oninput = renderSearch;
 $('searchCategory').onchange = renderSearch;

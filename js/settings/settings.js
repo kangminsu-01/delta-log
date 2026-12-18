@@ -40,13 +40,13 @@ function offer(manual=false){if(!availableVersion||!registration?.waiting||apply
 function watch(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')setTimeout(()=>offer(),0);});}
 async function check(manual=false){if(deltaPreview)return;if(checking)return;if(!navigator.onLine){if(manual)alert(updateText('인터넷 연결이 필요합니다.','Internet connection required.'));return;}checking=true;try{
  const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('version');const info=await r.json();if(info.environment!=='PROD')throw Error('environment');
- availableVersion=info.version==='3.11.25'?'':info.version;
+ availableVersion=info.version==='3.11.34'?'':info.version;
  if(!availableVersion){if(manual)alert(updateText('현재 최신 버전입니다.','Current version.'));return;}
  if(registration){await registration.update();watch(registration.installing);}
  if(!offer(manual)&&manual){if(!safeToReload())alert(updateText('훈련 작성 및 동기화를 완료한 후 업데이트하세요.','Finish editing and syncing before updating.'));else if(!registration?.waiting)alert(updateText('업데이트 다운로드 중입니다. 완료되면 안내합니다.','Downloading update. You will be notified when ready.'));}
  }catch(e){if(manual)alert(updateText('업데이트 확인 실패','Update check failed'));}finally{checking=false;}}
 $('deltaCheckUpdate').onclick=()=>check(true);
-if('serviceWorker' in navigator&&location.protocol==='https:'){
+if(!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='DELTA_PROD_READY'){ready=!!e.data.ready;refresh();}});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{navigator.serviceWorker.controller?.postMessage({type:'DELTA_PROD_PREPARE'});if(applyingUpdate&&safeToReload())location.reload();});
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{registration=r;r.addEventListener('updatefound',()=>watch(r.installing));watch(r.installing);check();return navigator.serviceWorker.ready;}).then(r=>r.active?.postMessage({type:'DELTA_PROD_PREPARE'})).catch(console.error);

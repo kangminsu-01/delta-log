@@ -3,9 +3,14 @@
 var renderSpeedSummary;
 // V35.4: 홈 캘린더에서 날짜별 요약으로 이동한다. 별도 하단 탭은 만들지 않는다.
 (function(){
-const dailyCard=$('dailyWorkouts').closest('.card');const dayPage=document.createElement('section');dayPage.id='dayOverview';dayPage.className='page';$('home').after(dayPage);dayPage.append(dailyCard);const heading=document.createElement('div');heading.className='day-heading';const back=document.createElement('button');back.type='button';back.className='secondary-button';back.textContent='‹';back.setAttribute('aria-label','Back');heading.append(back,$('selectedDateTitle'));dailyCard.prepend(heading);let homeY=0;
+const dailyCard=$('dailyWorkouts').closest('.card');const dayPage=document.createElement('section');dayPage.id='dayOverview';dayPage.className='page';dayPage.className='card';dailyCard.before(dayPage);dayPage.append(dailyCard);$('dlMonthly').before(dayPage);const heading=document.createElement('div');heading.className='day-heading';const back=document.createElement('button');back.type='button';back.className='secondary-button';back.textContent='‹';back.setAttribute('aria-label','Back');heading.append(back,$('selectedDateTitle'));dailyCard.prepend(heading);let homeY=0;
 // 날짜 상세에서 달력으로 돌아가지 않고 하루씩 이동 (월·연도 경계 포함)
-function goDay(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;const [y,m,d]=value.split('-').map(Number);const next=new Date(y,m-1,d,12);if(dateString(next)!==value)return;selectedDate=value;currentMonth=new Date(y,m-1,1);renderCalendar();window.scrollTo(0,0);}
+function goDay(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;const [y,m,d]=value.split('-').map(Number);const next=new Date(y,m-1,d,12);if(dateString(next)!==value)return;// 날짜 이동 시 페이지 전환 없이 달력과 일별 영역만 갱신한다.
+const top=heading.getBoundingClientRect().top;const yBefore=window.scrollY;
+selectedDate=value;currentMonth=new Date(y,m-1,1);renderCalendar();
+// 월 경계에서 달력 높이가 달라져도 날짜 이동 버튼의 위치를 유지한다.
+if(top>=0&&top<window.innerHeight)window.scrollBy(0,heading.getBoundingClientRect().top-top);
+else if(window.scrollY!==yBefore)window.scrollTo(0,yBefore);}
 function moveDay(offset){const [y,m,d]=selectedDate.split('-').map(Number);goDay(dateString(new Date(y,m-1,d+offset,12)));}
 // 중앙 날짜를 누르면 날짜 선택창을 열고 선택한 날짜로 바로 이동한다.
 const dateTitle=$('selectedDateTitle');dateTitle.setAttribute('role','button');dateTitle.tabIndex=0;dateTitle.style.cursor='pointer';
@@ -16,10 +21,18 @@ dateTitle.addEventListener('click',openDayPicker);dateTitle.addEventListener('ke
 let swipeStart=null;dayPage.style.touchAction='pan-y pinch-zoom';dayPage.addEventListener('touchstart',e=>{swipeStart=null;if(e.touches.length!==1||e.target.closest('button,input,select,textarea,a,[role=button]'))return;const t=e.touches[0];swipeStart={x:t.clientX,y:t.clientY,id:t.identifier};},{passive:true});dayPage.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});dayPage.addEventListener('touchend',e=>{const start=swipeStart;swipeStart=null;if(!start||e.touches.length)return;const t=[...e.changedTouches].find(t=>t.identifier===start.id);if(!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.7)moveDay(dx<0?1:-1);},{passive:true});
 const nextDay=document.createElement('button');nextDay.type='button';nextDay.className='secondary-button';nextDay.textContent='›';heading.append(nextDay);back.onclick=()=>moveDay(-1);nextDay.onclick=()=>moveDay(1);
 function dayNavLabels(){const ko=document.documentElement.lang==='ko';back.setAttribute('aria-label',ko?'전날':'Previous day');nextDay.setAttribute('aria-label',ko?'다음날':'Next day');back.title=back.getAttribute('aria-label');nextDay.title=nextDay.getAttribute('aria-label');}dayNavLabels();new MutationObserver(dayNavLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-const originalSelect=selectDate;selectDate=function(d){homeY=window.scrollY;selectedDate=d;openPage('dayOverview');};
+const originalSelect=selectDate;selectDate=function(d){goDay(d);};
+// 입력 중 또는 다른 페이지에서는 날짜 단축키를 사용하지 않는다.
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||document.querySelector('dialog[open]')||!$('home').classList.contains('active')||!dayPage.getClientRects().length||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveDay(e.key==='ArrowLeft'?-1:1);}
+ else if(e.key.toLowerCase()==='t'){e.preventDefault();goDay(today());}
+});
 // 풀루트 시도 추가 및 기존 번호 이어가기
 function continueFull(w){openPage('entryPage');resetForm(w.date,'Speed','full',w.speedSub||'',String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;continuedSpeedId=String(w.id);window.race44.loadAttempt(w);refreshFullLabels();}
 function refreshFullLabels(){if($('category').value!=='Speed'||$('speedType').value!=='full')return;const w={meetId:$('meetChoice').value,speedLoadMode:loadMode(),date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value,speedSub:$('speedSub').value,exercise:$('exercise').value};const old=workouts.find(x=>String(x.id)===String(editingId));const start=old?fullNumber(old):Math.max(0,...fullMembers(w).map(fullNumber))+1;$('firstAttemptNumber').textContent='ATTEMPT '+start;$('mainTimeLabel').textContent=start+' · Time (s)';[...$('queuedSpeed').children].forEach((r,i)=>{const n=old?Math.max(0,...fullMembers(w).map(fullNumber))+i+1:start+i+1;r.querySelector('.attempt-number').textContent='ATTEMPT '+n;r.querySelector('.attempt-time-label').textContent=n+' · Time (s)';});}
+// 임시저장 복원에서 사용하는 풀루트 번호 갱신 인터페이스
+window.deltaRefreshFullLabels=refreshFullLabels;
 const reset52=resetForm;resetForm=function(...a){continuedSpeedId=null;reset52(...a);updatePartLabels();refreshFullLabels();};const edit52=editWorkout;editWorkout=function(...a){edit52(...a);refreshFullLabels();};const renumber52=renumberSpeedAttempts;renumberSpeedAttempts=function(){renumber52();refreshFullLabels();};$('workoutForm').addEventListener('change',refreshFullLabels);$('exercise').addEventListener('input',refreshFullLabels);
 // 검색 및 최근 훈련에서도 같은 풀루트 기록을 한 카드로 묶는다. 개별 수정·삭제는 유지한다.
 const render52=renderWorkouts;renderWorkouts=function(list,el){if(!list.some(isFull)){render52(list,el);return;}el.replaceChildren();const groups=new Map();for(const w of sorted(list)){const k=isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'id:'+w.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(w);}for(const rows of groups.values()){const w=rows[0],body=document.createElement('div');if(el.id==='searchResults'||el.dataset.searchChild==='1')body.dataset.searchChild='1';if(!isFull(w)){el.append(body);render52(rows,body);continue;}const d=document.createElement('details');d.className='full-training-group';d.open=el.closest('#dayOverview')!==null||bulkMode;const h=document.createElement('summary');h.textContent=w.exercise+' · '+rows.length+' ATTEMPTS';d.append(h,body);el.append(d);const ordered=[...rows].sort((a,b)=>fullNumber(a)-fullNumber(b));for(const x of ordered){const item=document.createElement('details');item.className='compact-set';const label=document.createElement('summary');const result=x.failed?'F':['FS','N','S'].includes(x.attemptCode)?x.attemptCode:excludedTime(x)?'NULL':x.time==null?'N':fmt(x.time);label.innerHTML='<span class="compact-label">ATTEMPT '+fullNumber(x)+historicalBadge(x)+'</span><span class="compact-result result-'+(['F','FS'].includes(result)?'f':result==='S'?'s':'n')+'">'+esc(result)+'</span>';const row=document.createElement('div');row.dataset.searchChild=body.dataset.searchChild||'';if(window.race44){
@@ -55,14 +68,18 @@ renderSpeedSummary=function(list,el,opened=new Set(),prefix=''){
     }
 };
 const calendar52=renderCalendar;
+const dayOpenStates=new Map();
 renderCalendar=function(){
     const el=$('dailyWorkouts');
-    const opened=new Set([...el.querySelectorAll('details[data-day-key][open]')].map(d=>d.dataset.dayKey));
+    const firstVisit=el.dataset.selected!==selectedDate;
+    // 날짜별 펼침 상태를 기억한다. 처음 방문한 날짜는 기존처럼 펼친다.
+    if(el.dataset.selected)dayOpenStates.set(el.dataset.selected,[...el.querySelectorAll('details')].map(d=>d.open));
+    el.dataset.selected=selectedDate;const opened=new Set([...el.querySelectorAll('details[data-day-key][open]')].map(d=>d.dataset.dayKey));
     calendar52();
     window.race44?.calendar();
     if(typeof monthSummary==='function')monthSummary();
     const rows=workouts.filter(w=>w.date===selectedDate), r=sleepRecords[selectedDate];
-    el.innerHTML='<div class="metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Training types',new Set(rows.map(w=>w.category)).size)+'</div>';
+    el.innerHTML='<div class="metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Weight',r?.weight!=null?esc(String(r.weight))+' kg':'--')+'</div>';
     for(const session of ['1','2','3','unassigned']){
         const items=rows.filter(w=>String(w.sessionNumber||'unassigned')===session);
         if(!items.length)continue;
@@ -76,13 +93,15 @@ renderCalendar=function(){
             const d=document.createElement('details'), head=document.createElement('summary'), body=document.createElement('div');
             d.className='fitness-card';
             d.dataset.dayKey=selectedDate+'|'+session+'|'+category;
-            d.open=opened.has(d.dataset.dayKey);
+            d.open=firstVisit||opened.has(d.dataset.dayKey);
             head.innerHTML='<span class="fitness-icon">'+fitnessIcon(category)+'</span><span class="recent-info"><strong>'+esc(category)+'</strong><span class="recent-meta">'+(category==='Weights'?weightTotals(group):group.length+' records')+'</span></span>';
             d.append(head,body);el.append(d);
             if(category!=='Weights'){renderWorkouts(group,body);continue;}
             renderWeightSummary(group,body);
         }
     }
+    if(firstVisit)el.querySelectorAll('details.fitness-card').forEach(d=>d.open=true);
+    const saved=dayOpenStates.get(selectedDate);if(saved)el.querySelectorAll('details').forEach((d,i)=>{if(i<saved.length)d.open=saved[i];});
     if(!rows.length)el.insertAdjacentHTML('beforeend','<p>No workouts recorded.</p>');
 };
 renderAll();

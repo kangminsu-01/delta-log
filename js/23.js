@@ -109,7 +109,7 @@ const raceLog=(()=>{
  function rate(w,editing=false){
    const value=measured(w,basis());
    if(!(value>0))return '—';
-   const best=bestAt(kind(w),w.date);
+   const candidates=['training','official'].map(k=>bestAt(k,w.date)).filter(v=>v>0);const best=candidates.length?Math.min(...candidates):null;
    if(!best)return editing?'—':'100.0%';
    return (100*best/value).toFixed(1)+'%';
  }
@@ -201,7 +201,7 @@ const raceLog=(()=>{
  };
  $('meetCancel').onclick=()=>$('meetDialog').close();
  $('meetDialog').addEventListener('close',syncForm);
- $('meetNew').onclick=$('raceNew').onclick=()=>editMeet();
+ $('meetHome').style.display='none';$('meetNew').onclick=$('raceNew').onclick=()=>editMeet();
  $('meetYear').onchange=$('meetFilter').onchange=stats;
  function calendar(){
    const list=meets().filter(m=>m.end>=today()).sort((a,b)=>a.start.localeCompare(b.start));

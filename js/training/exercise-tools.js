@@ -96,7 +96,7 @@ function addExerciseCard(saved){
     card.querySelector('button').onclick=()=>{card.remove();numberCards();};
     function addRow(data){
         const row=makeWeightRow();
-        if(data)row.querySelectorAll('input').forEach((input,i)=>{
+        if(data)row.querySelectorAll('input,select,textarea').forEach((input,i)=>{
             if(input.type==='checkbox')input.checked=!!data[i]?.c;
             else input.value=data[i]?.v??'';
         });
