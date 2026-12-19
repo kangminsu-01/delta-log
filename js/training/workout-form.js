@@ -107,6 +107,7 @@ $('workoutForm').onsubmit = e => {
         ].includes(category) && !failed ? time : 0, reaction: category === 'Speed' ? reaction : null, netTime: category === 'Speed' && !failed && time !== null && reaction !== null ? Number((time - reaction).toFixed(3)) : null, rpe: rpe ?? null, memo: $('memo').value
     };
     if(category==='Speed'&&loadMode()&&(!$('fullLoadKg').value||Number($('fullLoadKg').value)<0))return alert('Enter load (kg).');
+    if(category==='Speed'&&editingId){const prior=workouts.find(x=>String(x.id)===String(editingId));if(prior?.speedSupersetId){for(const k of ['speedSupersetId','speedSupersetRound','speedSupersetOrder','speedBlockId'])w[k]=prior[k];}}
     let batch=[w];
     if(category==='Speed') {
       const extra=[];

@@ -1,0 +1,24 @@
+/* 검색 화면에서만 체크박스와 접힌 그룹 카드의 공통 규칙을 적용한다. */
+#searchResults .search-training-group{margin:0 0 18px}
+#searchResults .search-session-title{font-size:15px;margin:12px 0 8px;line-height:1.4}
+#searchResults .search-card-summary{display:flex!important;align-items:center!important;gap:8px!important;min-width:0;white-space:normal}
+#searchResults .search-card-label{font-weight:600;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#searchResults .search-card-meta{flex:0 0 auto;font-size:12px;font-variant-numeric:tabular-nums;text-align:right;color:var(--secondary);white-space:normal}
+#searchResults .search-weight-set .search-card-label{flex:0 0 auto}
+#searchResults .search-card-body{min-width:0;padding-top:4px}
+#searchResults .search-record-check{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:var(--accent,#1678e8);flex:0 0 22px!important;display:inline-block!important;vertical-align:middle!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;padding:0!important;margin:0 2px 0 0!important;cursor:pointer}
+#searchResults .search-record-check:focus-visible{outline:2px solid var(--accent,#1678e8);outline-offset:3px}
+#searchResults summary.search-selectable-summary{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;cursor:pointer}
+#searchResults .search-weight-set summary.search-selectable-summary{flex-wrap:nowrap!important}
+#searchResults .search-weight-set .search-card-meta{margin-left:auto;min-width:0;overflow-wrap:anywhere}
+#searchResults .search-weight-group,#searchResults .search-speed-part,#searchResults .search-speed-other{margin:8px 0}
+#searchResults .search-speed-label{color:var(--secondary);font-size:12px;margin:5px 0 8px}
+#searchResults .part-result-grid .search-record-check{margin-bottom:5px!important}
+#searchResults .search-weight-set .workout{margin:0}
+#searchResults .search-weight-super>.search-card-body>.weight-summary{margin:6px 0}
+@media(max-width:420px){
+ #searchResults .search-card-meta{font-size:12px}
+ #searchResults .search-selectable-summary .compact-label{min-width:0;font-size:12px}
+ #searchResults .search-weight-set .search-card-label{font-size:12px}
+ #searchResults .search-selectable-summary .attempt-info{flex:1 1 100%;padding-left:32px}
+}

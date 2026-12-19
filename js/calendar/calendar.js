@@ -10,7 +10,7 @@ function addSelectedDate() {
     if (editingId && !confirm('Discard current edits?'))
         return;
     resetForm(selectedDate);
-    syncSleep(true);
+    syncSleep();
     openPage('entryPage');
 }
 function goToday(){setCalendarAnchor(today());}

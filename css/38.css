@@ -30,7 +30,7 @@ body .weight-set-row>summary{display:flex!important;align-items:center!important
 #meetCountdown{color:var(--blue-text)}
 #speedPB .meet-line input[type=date]{flex:1.6}
 
-#workoutForm.full44 #speedTypeFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#workoutForm.full44 #speedTypeFields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 #workoutForm.full44 #speedTypeFields label{margin:0;min-width:0}
 #workoutForm.full44 #speedTypeFields select{padding:8px;font-size:15px;min-width:0}
 #workoutForm.full44 #fullLoadLabel{grid-column:1/-1;grid-row:2}

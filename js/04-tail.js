@@ -9,7 +9,7 @@ function renderSearch() {
     ].join(' ').toLowerCase().includes(q));
     $('searchCount').textContent = `Search results: ${a.length}`;
     // 검색 결과는 날짜·세션·스피드 구간을 카드 외부에 명시한다.
-    const box=$('searchResults');box.replaceChildren();
+    const box=$('searchResults');if(window.deltaSearchTraining)return window.deltaSearchTraining.render(a,box);box.replaceChildren();
     const groups=new Map();
     for(const w of sorted(a)){
         const type=w.category==='Speed'?typeOf(w):'';

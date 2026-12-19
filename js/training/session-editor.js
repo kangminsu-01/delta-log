@@ -17,7 +17,7 @@
   const next={...original};
   const has=k=>Object.prototype.hasOwnProperty.call(edits,k);
   const setNum=(k,options)=>{if(has(k))next[k]=parseNum(edits[k],options);};
-  for(const k of ['memo','location'])if(has(k))next[k]=k==='location'?edits[k].trim():edits[k];
+  for(const k of ['memo','location'])if(has(k))next[k]=k==='location'?(globalThis.deltaCanonicalLocation?.(edits[k])??edits[k].trim()):edits[k];
   if(has('exercise')){
    const name=edits.exercise.trim().replace(/\s+/g,' ').toUpperCase();if(!name)throw Error(t('운동명을 입력해 주세요.','Enter an exercise name.'));next.exercise=name;
   }
@@ -71,7 +71,7 @@
   if(opts.checkbox)input.checked=!!record[key];else input.value=opts.value??record[key]??'';
   if(opts.readonly)input.readOnly=true;
   if(key==='location')input.setAttribute('list','locationOptions');
-  l.append(input);box.append(l);
+  l.append(input);box.append(l);if(key==='location')installExerciseSuggestions(input,'location');
   if(!opts.readonly)views.set(key,{input,initial:opts.checkbox?input.checked:input.value,read:()=>opts.checkbox?input.checked:input.value});
   return input;
  }
@@ -98,6 +98,7 @@
    const time=n('time','총기록 (초)','Total time (s)',{value:record.time>0?record.time:'',min:0.001});
    const reaction=n('reactionMs','반응시간 (ms)','Reaction (ms)',{value:record.reaction==null?'':Number((record.reaction*1000).toFixed(3))});
    const show=()=>{time.disabled=reaction.disabled=code.value!=='time';};code.onchange=show;show();
+   if(record.speedSupersetId)full.append(el('p',t('슈퍼세트','Superset')+' · SET '+record.speedSupersetRound+' · '+String.fromCharCode(64+record.speedSupersetOrder),'session-meta316'));
    if(record.errors?.length||record.failurePosition)full.append(el('p',t('기존 오류분석 유지','Existing error analysis retained'),'session-meta316'));
   }else if(record.category==='Weights'){
    n('weight','중량 (kg)','Weight (kg)');n('reps','반복','Reps',{integer:true,min:1});if(record.weightRole!=='main'||Number(record.sets)>1)n('sets','세트','Sets',{integer:true,min:1});

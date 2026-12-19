@@ -93,12 +93,12 @@ comp.onclick=()=>{if(!$('date').reportValidity())return;for(const id of ['dailyW
 // 날짜와 관계없이 공통 입력 화면에서 기록 유형을 직접 선택한다.
 function common(date=today()){
  if(editingId&&!confirm(t('현재 수정을 취소할까요?','Discard current edits?')))return;
- resetForm(date);syncSleep(true);openPage('entryPage');
+ resetForm(date);syncSleep();openPage('entryPage');
 }
 const navEntry=document.querySelector('.nav-button[data-page="entryPage"]');
 navEntry.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();common();},true);
 let choosingDate=false;
 $('date').addEventListener('change',()=>{choosingDate=!$('sleepGate').hidden;},true);
-$('date').addEventListener('change',()=>{if(!editingId&&choosingDate)syncSleep(true);});
+$('date').addEventListener('change',()=>{if(!editingId&&choosingDate)syncSleep();});
 function labels(){comp.textContent=t('대회 입력','Enter competition');const w=$('addWorkoutDate'),b=$('addCompetitionDate');if(w)w.textContent=t('+ 훈련 추가','+ Add Workout');if(b)b.textContent=t('+ 대회 추가','+ Add Competition');}labels();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

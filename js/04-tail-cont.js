@@ -10,10 +10,10 @@ let sleepRecords=load('athlogSleep',{}),calendarMode='training';
 function countDays(c){return new Set(workouts.filter(w=>w.category===c).map(w=>w.date)).size;}
 function sleepBadge(r,mode){const score=mode==='score',v=score?r.score:r.minutes;const limits=score?[90,80,70]:[480,420,360];if(v==null)return '--';const i=v>=limits[0]?0:v>=limits[1]?1:v>=limits[2]?2:3;return `<span class="sleep-tone tone-${i}">${score?esc(r.score)+' pts':sleepText(r)}</span>`;}
 function sleepText(r){return `${Math.floor(r.minutes/60)}h ${r.minutes%60}m`;}
-function syncSleep(force=false){const r=sleepRecords[$('date').value];$('sleepScore').value=r?.score??'';$('sleepHours').value=r?.minutes!=null?Math.floor(r.minutes/60):'';$('sleepMinutes').value=r?.minutes!=null?r.minutes%60:'';if($('dailyWeight'))$('dailyWeight').value=r?.weight??'';const hasSleepEntry=r&&('score' in r||'minutes' in r);const locked=force||(!hasSleepEntry&&!editingId);$('sleepGate').hidden=!locked;$('sessionFields').hidden=locked;$('sleepEdit').hidden=locked;}
+function syncSleep(force=false,allowBlank=false){const r=sleepRecords[$('date').value];$('sleepScore').value=r?.score??'';$('sleepHours').value=r?.minutes!=null?Math.floor(r.minutes/60):'';$('sleepMinutes').value=r?.minutes!=null?r.minutes%60:'';if($('dailyWeight'))$('dailyWeight').value=r?.weight??'';const hasSleepEntry=r&&[r.weight,r.score,r.minutes].some(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v)));const locked=force||(!hasSleepEntry&&!editingId&&!allowBlank);$('sleepGate').hidden=!locked;$('sessionFields').hidden=locked;$('sleepEdit').hidden=locked;}
 $('date').addEventListener('change',()=>syncSleep());
 $('sleepEdit').onclick=()=>syncSleep(true);
-$('sleepContinue').onclick=()=>{const d=$('date').value,score=num('sleepScore'),h=num('sleepHours'),m=num('sleepMinutes');if(num('dailyWeight')!==null&&num('dailyWeight')<=0)return alert('Check body weight');if(!d||![score,h,m].every(v=>v===null||Number.isInteger(v))||score<0||score>100||h<0||m<0||m>59||h*60+m>1440)return alert('Enter a valid sleep score and duration.');const next={...sleepRecords,[d]:{...sleepRecords[d],score,weight:num('dailyWeight'),minutes:h===null&&m===null?null:(h??0)*60+(m??0)}};try{accountStore.setItem('athlogSleep',JSON.stringify(next));}catch{return alert('Unable to save sleep record.');}sleepRecords=next;syncSleep();renderCalendar();window.deltaProfileRefresh?.();};
+$('sleepContinue').onclick=()=>{const d=$('date').value,score=num('sleepScore'),h=num('sleepHours'),m=num('sleepMinutes');if(num('dailyWeight')!==null&&num('dailyWeight')<=0)return alert('Check body weight');if(!d||![score,h,m].every(v=>v===null||Number.isInteger(v))||score<0||score>100||h<0||m<0||m>59||h*60+m>1440)return alert('Enter a valid sleep score and duration.');const next={...sleepRecords,[d]:{...sleepRecords[d],score,weight:num('dailyWeight'),minutes:h===null&&m===null?null:(h??0)*60+(m??0)}};try{accountStore.setItem('athlogSleep',JSON.stringify(next));}catch{return alert('Unable to save sleep record.');}sleepRecords=next;syncSleep(false,true);renderCalendar();window.deltaProfileRefresh?.();};
 $('calendarModes').onclick=e=>{if(!e.target.dataset.mode)return;calendarMode=e.target.dataset.mode;for(const b of $('calendarModes').children)b.classList.toggle('active',b===e.target);renderCalendar();};
 
 // 웨이트 세트 식별자 및 입력값 처리
@@ -64,18 +64,18 @@ renderAll();
 // 운동 이름 자동완성
 function installExerciseSuggestions(id, partner=false){
  const input=typeof id==='string'?$(id):id, box=document.createElement('div');
- box.className='exercise-suggestions'; box.hidden=true; input.after(box);
+ box.className='exercise-suggestions'; box.hidden=true; input.after(box);const location=partner==='location';if(location){input.removeAttribute('list');input.dataset.locationSuggest='1';input.setAttribute('autocapitalize','none');}
  input.setAttribute('autocomplete','off'); input.setAttribute('aria-autocomplete','list');
  let matches=[], active=-1;
- function close(){box.hidden=true;active=-1;}
+ function close(){box.hidden=true;active=-1;input.setAttribute('aria-expanded','false');}
  function choose(name){input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close();}
- function paint(){box.replaceChildren();matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.className=i===active?'suggest-active':'';b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>choose(name);box.append(b);});box.hidden=!matches.length;}
- function refresh(){const q=input.value.trim().replace(/\s+/g,' ').toUpperCase();active=-1;if(!q){close();return;}const category=partner?'Weights':$('category').value;matches=[...new Set(workouts.filter(w=>w.category===category).map(w=>String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase()))].filter(n=>n.startsWith(q)&&n!==q).sort().slice(0,8);paint();}
+ function paint(){box.replaceChildren();matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.className=i===active?'suggest-active':'';b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>choose(name);box.append(b);});box.hidden=!matches.length;input.setAttribute('aria-expanded',String(!!matches.length));}
+ function refresh(){const q=input.value.trim().replace(/\s+/g,' ').toUpperCase();active=-1;if(!q){close();return;}if(location){const unique=new Map();for(const w of [...workouts].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))){const name=String(w.location||'').trim().replace(/\s+/g,' '),key=name.toUpperCase();if(name&&!unique.has(key))unique.set(key,name);}matches=[...unique].filter(([k])=>k.includes(q)&&k!==q).map(([,n])=>n).slice(0,8);paint();return;}const category=partner?'Weights':$('category').value;matches=[...new Set(workouts.filter(w=>w.category===category).map(w=>String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase()))].filter(n=>n.startsWith(q)&&n!==q).sort().slice(0,8);paint();}
  input.addEventListener('input',refresh);input.addEventListener('focus',refresh);input.addEventListener('blur',()=>setTimeout(close,150));
  input.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=(active+(e.key==='ArrowDown'?1:active<0?0:-1)+matches.length)%matches.length;paint();}else if(e.key==='Enter'&&active>=0){e.preventDefault();choose(matches[active]);}else if(e.key==='Escape'){close();}});
  if(typeof id!=='string')return; $('category').addEventListener('change',close);$('workoutForm').addEventListener('reset',close);
 }
-installExerciseSuggestions('exercise');installExerciseSuggestions('supersetExercise',true);
+installExerciseSuggestions('exercise');installExerciseSuggestions('supersetExercise',true);installExerciseSuggestions('trainingLocation','location');
 
 
 function refreshRename(){const el=$('renameExercise'),old=el.value;el.replaceChildren(new Option('Select an exercise',''));const keys=[...new Set(workouts.filter(w=>w.category!=='Speed').map(w=>JSON.stringify([w.category,w.exercise])))].sort();for(const k of keys){const [c,n]=JSON.parse(k);el.add(new Option(c+' · '+n,k));}if(keys.includes(old))el.value=old;}
