@@ -4,7 +4,11 @@
 const form=$('workoutForm'), t=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const toggle=document.createElement('button');toggle.type='button';toggle.id='speedSupersetToggle';toggle.className='secondary-button speed-add-button';
 const panel=document.createElement('section');panel.id='speedSupersetPanel';panel.hidden=true;panel.setAttribute('translate','no');
-$('speedTypeFields').before(toggle,panel);
+$('speedTypeFields').before(panel);
+const extra= document.createElement('div');extra.id='speedExtraExercises';extra.setAttribute('translate','no');
+const actions=document.createElement('div');actions.id='speedExerciseActions';actions.setAttribute('translate','no');
+const addExercise=document.createElement('button');addExercise.type='button';addExercise.id='addNextSpeed';addExercise.className='secondary-button delta-add';actions.append(addExercise,toggle);
+const anchor=form.querySelector('.dl-action-bar')||$('speedTypeFields');anchor.before(extra,actions);
 let enabled=false, resetInProgress=false, previousNoValidate=form.noValidate;
 const groupId=()=>newWeightId(), letter=i=>String.fromCharCode(65+i);
 const blankAttempt=()=>({time:'',reaction:'',memo:'',status:'unknown',errors:[]});
@@ -29,7 +33,7 @@ function setEnabled(value){
  toggle.textContent=enabled?t('슈퍼세트 취소','Cancel superset'):t('+ 슈퍼세트 추가','+ Add superset');
  toggle.setAttribute('aria-pressed',String(enabled));refreshToggle();
 }
-function refreshToggle(){toggle.hidden=$('category').value!=='Speed'||!!editingId||!!$('meetChoice')?.value; if(enabled&&toggle.hidden&&!resetInProgress){setEnabled(false);panel.replaceChildren();}}
+function refreshToggle(){const hide=$('category').value!=='Speed'||!!editingId||!!$('meetChoice')?.value;toggle.hidden=hide;actions.hidden=hide;extra.hidden=hide;addExercise.textContent=t('+ 운동 추가','+ Add exercise');if(enabled&&hide&&!resetInProgress){setEnabled(false);panel.replaceChildren();}}
 function data(){if(!enabled)return null;
  const configs=[...panel.querySelectorAll('.ss-config')].map(c=>Object.fromEntries([...c.querySelectorAll('[data-ss-field]')].map(e=>[e.dataset.ssField,e.value])));
  const rounds=[...panel.querySelectorAll('.ss-round')].map(r=>[...r.querySelectorAll('.ss-member')].map(m=>({
@@ -43,10 +47,10 @@ function normalize(d){
  return d;
 }
 function rerender(fn){const d=data();fn(d);render(d);}
-function attemptCard(parent,c,a,ri,ci,ai,count){
+function attemptCard(parent,c,a,ri,ci,ai,count,mutate=rerender){
  const row=element('div','ss-attempt');parent.append(row);
  const top=element('div','ss-head');top.append(element('strong','', (c.type==='partial'?'REP ':'ATTEMPT ')+(ai+1)));
- if(count>1)top.append(button(t('삭제','Remove'),()=>rerender(d=>d.rounds[ri][ci].attempts.splice(ai,1)),'secondary-button ss-remove'));row.append(top);
+ if(count>1)top.append(button(t('삭제','Remove'),()=>mutate(d=>d.rounds[ri][ci].attempts.splice(ai,1)),'secondary-button ss-remove'));row.append(top);
  const timing=element('div','ss-timing');
  if(c.type==='partial'){timing.innerHTML='<div class="row"><label>'+t('시간 (초)','Time (s)')+'<input data-field="time" type="text" inputmode="decimal" placeholder="F / N / S"></label></div>';}
  else timing.innerHTML=fullAttemptTimingMarkup();
@@ -100,23 +104,23 @@ function render(d){
    const c=d.configs[ci],member=element('div','ss-member');member.dataset.col=ci;member.append(element('h4','ss-member-label',letter(ci)+'. '+name(c)));card.append(member);
    const attempts=element('div','ss-attempts');member.append(attempts);m.attempts.forEach((a,ai)=>attemptCard(attempts,c,a,ri,ci,ai,m.attempts.length));
    member.append(button(c.type==='partial'?t('+ REP 추가','+ Add REP'):t('+ 시도 추가','+ Add attempt'),()=>rerender(next=>next.rounds[ri][ci].attempts.push(blankAttempt())),'speed-add-button'));
-   member.append(field(t('휴식 (초)','Rest (s)'),'rest',null,m.rest,{type:'number',min:'0',step:'1',inputmode:'numeric'}));
+   const rest=element('input');rest.type='hidden';rest.dataset.ssField='rest';rest.value=m.rest||'';member.append(rest);
   });
  });
  panel.append(button(t('+ 세트 추가','+ Add SET'),()=>rerender(next=>{const prev=next.rounds.at(-1);next.rounds.push(prev.map(m=>({rest:m.rest,attempts:m.attempts.map(()=>blankAttempt())})));}),'speed-add-button'));
 }
-function start(){if(enabled){if(!confirm(t('입력한 슈퍼세트 내용을 취소할까요?','Discard the current superset?')))return;setEnabled(false);panel.replaceChildren();return;}const d=defaultState();setEnabled(true);render(d);}
+function start(){if(enabled){if(!confirm(t('입력한 슈퍼세트 내용을 취소할까요?','Discard the current superset?')))return;setEnabled(false);panel.replaceChildren();return;}const populated=$('time')?.value||$('memo')?.value||$('queuedSpeed')?.children.length||[...($('partRows')?.querySelectorAll('[data-k=time]')||[])].some(x=>x.value);if(populated&&!confirm(t('첫 운동을 슈퍼세트로 전환할까요? 기존 일반 입력은 저장 대상에서 제외됩니다.','Switch the first exercise to a superset? Existing regular inputs will not be saved.')))return;const d=defaultState();setEnabled(true);render(d);panel.scrollIntoView?.({block:'start',behavior:'smooth'});}
 toggle.onclick=start;
 $('category').addEventListener('change',refreshToggle);$('workoutForm').addEventListener('change',refreshToggle);
-const oldReset=resetForm;resetForm=function(...a){resetInProgress=true;try{setEnabled(false);panel.replaceChildren();return oldReset(...a);}finally{resetInProgress=false;refreshToggle();}};
-const oldEdit=editWorkout;editWorkout=function(...a){setEnabled(false);panel.replaceChildren();const out=oldEdit(...a);refreshToggle();return out;};
+const oldReset=resetForm;resetForm=function(...a){resetInProgress=true;try{setEnabled(false);panel.replaceChildren();extra.replaceChildren();return oldReset(...a);}finally{resetInProgress=false;refreshToggle();}};
+const oldEdit=editWorkout;editWorkout=function(...a){setEnabled(false);panel.replaceChildren();extra.replaceChildren();const out=oldEdit(...a);refreshToggle();return out;};
 const oldUpdateFields=updateFields;updateFields=function(...a){const out=oldUpdateFields(...a);refreshToggle();return out;};
 // 직접 저장 시에도 장소 대소문자/공백 중복 방지. 원래 한글 표기는 그대로 보존.
 window.deltaCanonicalLocation=function(value){const v=String(value||'').trim().replace(/\s+/g,' ');return workouts.find(w=>String(w.location||'').trim().replace(/\s+/g,' ').toUpperCase()===v.toUpperCase())?.location?.trim().replace(/\s+/g,' ')||v;};
 // DOM과 별개로 그룹 레코드를 생성한다. 2~5개, 모든 세트·시도 검증 후에만 원자적으로 저장.
-function records(d,base,makeId=groupId,existing=workouts){
- normalize(d);const group=makeId(),out=[];const numeric=(v)=>v===''||v==null?null:Number(v);
- const fail=()=>{throw Error(t('슈퍼세트의 기록, 중량 또는 휴식 시간을 확인해 줘.','Check the superset times, loads and rest periods.'));};
+function records(d,base,makeId=groupId,existing=workouts,independent=false){
+ if(independent){if(!d||d.configs?.length!==1||!d.rounds?.length)throw Error(t('운동 구성을 확인해 줘.','Check exercise configuration.'));}else normalize(d);const group=makeId(),out=[];const numeric=(v)=>v===''||v==null?null:Number(v);
+ const fail=()=>{throw Error(t('슈퍼세트의 기록, 중량 또는 휴식 시간을 확인해 줘.','Check the exercise times and loads.'));};
  for(const c of d.configs){if(!['full','partial','tempo'].includes(c.type)||!['','accelerate','weighted'].includes(c.mode)||c.type!=='full'&&!c.sub||c.mode&&(numeric(c.kg)===null||!Number.isFinite(numeric(c.kg))||numeric(c.kg)<0))fail();}
  const fullCounts=new Map();
  for(const [ri,round] of d.rounds.entries()){
@@ -130,6 +134,7 @@ function records(d,base,makeId=groupId,existing=workouts){
     const errors=c.type==='partial'?[]:validErrors(a.errors||[]),status=c.type==='partial'?'unknown':a.status||'unknown';
     if(code==='FS'&&c.type!=='full'||!code&&(!Number.isFinite(seconds)||seconds<=0)||reaction!==null&&(!Number.isFinite(reaction)||reaction<0||reaction>=seconds)||status==='recorded'&&!errors.length)fail();
     const w={...base,id:makeId(),category:'Speed',exercise,speedType:c.type,speedSub:sub,speedLoadMode:c.mode||null,speedLoadKg:c.mode?numeric(c.kg):null,time:code==='F'?0:seconds,reaction,netTime:seconds!==null&&reaction!==null?Number((seconds-reaction).toFixed(3)):null,attemptCode:code,failed:code==='F',failurePosition:code==='F'?errors.map(e=>e.hold).join(', '):'',errors,errorStatus:status,memo:a.memo||'',restSeconds:rest,weight:0,reps:0,sets:0,speedSupersetId:group,speedSupersetRound:ri+1,speedSupersetOrder:ci+1,speedBlockId:memberId};
+    if(independent){delete w.speedSupersetId;delete w.speedSupersetRound;delete w.speedSupersetOrder;w.speedBlockId=group;}
     if(c.type==='partial')Object.assign(w,{partGroup:memberId,partSet:ri+1,partRep:ai+1,partStart,partEnd});
     if(c.type==='full'){const n=(fullCounts.get(ci)||0)+1;fullCounts.set(ci,n);w.fullAttempt=n;}
     out.push(w);
@@ -147,6 +152,80 @@ function save(e){e.preventDefault();if(!enabled||editingId||$('category').value!
  selectedDate=base.date;currentMonth=new Date(base.date+'T12:00:00');
  resetForm(base.date,'Speed','full','',base.sessionNumber,base.sessionPeriod);renderAll();
 }
+// 일반 추가 운동: 첫 입력을 그대로 두고 독립 블록을 아래에 붙인다.
+// 기존 슈퍼세트와 달리 각 종목의 세트·시도 수는 독립적이다.
+function extraData(){
+ return [...extra.children].map(card=>{
+  const c=Object.fromEntries([...card.querySelectorAll('.ss-config [data-ss-field]')].map(x=>[x.dataset.ssField,x.value]));
+  const rounds=[...card.querySelectorAll('.ss-round')].map(r=>[{rest:'',attempts:[...r.querySelectorAll('.ss-attempt')].map(a=>{
+   const get=k=>a.querySelector('[data-field='+k+']')?.value||'';
+   return {time:get('time'),reaction:get('reaction'),memo:get('memo'),status:get('status')||'unknown',errors:[...(a.failureErrors||[])].map(x=>({...x}))};
+  })}]);
+  return {schema:1,configs:[c],rounds};
+ });
+}
+function renderExtra(list){
+ extra.replaceChildren();
+ list.forEach((d,i)=>{
+  const c=d.configs[0],card=element('section','weight-extra speed-extra-card'),head=element('div','ss-head');
+  const mutate=fn=>{const all=extraData();fn(all[i]);renderExtra(all);};
+  head.append(element('strong','',t('운동 ','Exercise ')+(i+2)),button('×',()=>{const all=extraData();all.splice(i,1);renderExtra(all);},'secondary-button weight-set-remove'));
+  card.append(head);extra.append(card);
+  const config=element('div','ss-config');
+  const mode=field(t('스피드 유형','Speed mode'),'mode',[['',t('일반','Normal')],['accelerate',t('엑셀','Accelerate')],['weighted',t('중량','Weighted')]],c.mode);
+  const type=field(t('훈련 구간','Training section'),'type',[['full',t('풀루트','Full Route')],['partial',t('파트','Part')],['tempo',t('템포','Tempo')]],c.type);
+  config.append(mode,type);
+  const subOptions=[...new Set([...(speedGroups[c.type]||[]),c.sub].filter(Boolean))];
+  if(c.type!=='full')config.append(field(t('세부 구간','Subtype'),'sub',subOptions.map(x=>[x,x]),c.sub||subOptions[0]));
+  else{const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value='';config.append(sub);}
+  if(c.mode)config.append(field(t('중량 (kg)','Load (kg)'),'kg',null,c.kg,{type:'number',min:'0',step:'any',inputmode:'decimal'}));
+  else{const kg=element('input');kg.type='hidden';kg.dataset.ssField='kg';kg.value='';config.append(kg);}
+  mode.querySelector('select').onchange=()=>mutate(x=>{if(!x.configs[0].mode)x.configs[0].kg='';});
+  type.querySelector('select').onchange=()=>mutate(x=>{const cfg=x.configs[0];cfg.sub=speedGroups[cfg.type]?.[0]||'';if(cfg.type!=='partial'&&x.rounds.length>1)x.rounds=[[{rest:'',attempts:x.rounds.flatMap(r=>r[0].attempts)}]];for(const r of x.rounds)for(const a of r[0].attempts){if(cfg.type!=='full'&&a.time==='FS')a.time='';if(cfg.type==='partial'){a.reaction='';a.errors=[];a.status='unknown';}}});
+  card.append(config);
+  d.rounds.forEach((r,ri)=>{
+   const set=element('section','ss-round'),heading=element('div','ss-head');
+   if(c.type==='partial'){heading.append(element('strong','','SET '+(ri+1)));if(d.rounds.length>1)heading.append(button('×',()=>mutate(x=>x.rounds.splice(ri,1)),'secondary-button weight-set-remove'));set.append(heading);}
+   const m=r[0];m.attempts.forEach((a,ai)=>attemptCard(set,c,a,ri,0,ai,m.attempts.length,mutate));
+   set.append(button(c.type==='partial'?t('+ REP 추가','+ Add REP'):t('+ 시도 추가','+ Add attempt'),()=>mutate(x=>x.rounds[ri][0].attempts.push(blankAttempt())),'speed-add-button'));
+   card.append(set);
+  });
+  if(c.type==='partial')card.append(button(t('+ 세트 추가','+ Add SET'),()=>mutate(x=>x.rounds.push([{rest:'',attempts:[blankAttempt()]}])),'speed-add-button'));
+ });
+}
+addExercise.onclick=()=>{const list=extraData(),cfg=blankConfig($('speedType').value==='partial'?'full':'partial');list.push({schema:1,configs:[cfg],rounds:[blankRound([cfg])]});renderExtra(list);extra.lastElementChild?.scrollIntoView?.({block:'start',behavior:'smooth'});};
+$('category').addEventListener('change',e=>{if(extra.children.length&&$('category').value!=='Speed'){if(!confirm(t('추가한 스피드 운동을 취소할까요?','Discard added speed exercises?'))){$('category').value='Speed';e.stopImmediatePropagation();}else extra.replaceChildren();}},true);
+// 전체 폼의 검증과 저장 경로를 재사용한다. 추가 블록이 유효하지 않으면 첫 종목도 저장하지 않는다.
+function extraRecords(list,base,primary,existing,makeId=groupId){
+ const added=[],prior=[...existing,...primary];
+ for(const d of list){
+  const rows=records(d,base,makeId,prior,true),w=rows[0];
+  if(w.speedType==='full'){
+   const offset=Math.max(0,...prior.filter(x=>isFull(x)&&fullKey(x)===fullKey(w)).map(x=>Number(x.fullAttempt)||(typeof fullNumber==='function'?fullNumber(x):0)));
+   rows.forEach((x,j)=>x.fullAttempt=offset+j+1);
+  }else if(w.speedType==='partial'){
+   const offset=Math.max(0,...prior.filter(x=>isPartRecord(x)&&partTrainingKey(x)===partTrainingKey(w)).map(x=>Number(x.partSet)||0));
+   rows.forEach(x=>x.partSet+=offset);
+  }
+  added.push(...rows);prior.push(...rows);
+ }
+ return added;
+}
+const originalExtraPersist=persist;
+persist=function(next){
+ if(typeof submitActive!=='undefined'&&submitActive&&extra.children.length&&$('category').value==='Speed'&&!editingId){
+  const existingIds=new Set(workouts.map(w=>String(w.id))),primary=next.filter(w=>!existingIds.has(String(w.id)));
+  if(primary.length){
+   const base={date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value,location:window.deltaCanonicalLocation($('trainingLocation').value)};
+   let added;try{added=extraRecords(extraData(),base,primary,workouts);}catch(err){alert(err.message);return false;}
+   // 신규 블록은 첫 운동 바로 뒤에 기록한다. 기존 데이터 순서는 유지한다.
+   const idx=next.reduce((n,w,i)=>!existingIds.has(String(w.id))?i+1:n,0);
+   next=[...next.slice(0,idx),...added,...next.slice(idx)];
+  }
+ }
+ return originalExtraPersist(next);
+};
+window.deltaSpeedExtra={snapshot:extraData,restore(d){renderExtra(Array.isArray(d)?d:[]);},records:extraRecords};
 window.deltaSpeedSuperset={active:()=>enabled,snapshot:data,restore(d){if(!d){setEnabled(false);panel.replaceChildren();return;}setEnabled(true);render(normalize(d));},save,records};
 setEnabled(false);
 // 최근 훈련 및 검색에 하나의 접을 수 있는 그룹으로 표시한다. 기존 상세 편집/삭제 버튼은 재사용.
@@ -166,5 +245,5 @@ function displayGroup(chunk,el,opened,prefix,summaryMode){
 renderSpeedSummary=function(list,el,opened=new Set(),prefix=''){if(!list.some(groupKey))return priorSummary(list,el,opened,prefix);for(const c of chunks(list)){if(c.key)displayGroup(c,el,opened,prefix,true);else priorSummary(c.rows,el,opened,prefix);}};
 renderWorkouts=function(list,el){if(!list.some(groupKey))return priorRender(list,el);el.replaceChildren();for(const c of chunks(list)){if(c.key)displayGroup(c,el,new Set(),'',false);else {const child=element('div');if(el.id==='searchResults'||el.dataset.searchChild==='1')child.dataset.searchChild='1';el.append(child);priorRender(c.rows,child);}}};
 if(approved)renderAll();
-new MutationObserver(()=>{if(enabled){const d=data();if(d)render(d);}refreshToggle();toggle.textContent=enabled?t('슈퍼세트 취소','Cancel superset'):t('+ 슈퍼세트 추가','+ Add superset');}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+new MutationObserver(()=>{if(enabled){const d=data();if(d)render(d);}const list=extraData();if(list.length)renderExtra(list);refreshToggle();toggle.textContent=enabled?t('슈퍼세트 취소','Cancel superset'):t('+ 슈퍼세트 추가','+ Add superset');}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();

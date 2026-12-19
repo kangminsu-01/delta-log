@@ -4,9 +4,14 @@
 // 검색 결과 필터링
 function renderSearch() {
     const q = $('searchInput').value.toLowerCase(), c = $('searchCategory').value, o = $('searchOutcome').value;
-    const a = workouts.filter(w => (!c || w.category === c) && (!o || (w.category === 'Speed' && (o === 'FS' ? w.attemptCode==='FS' : o === 'F' ? w.failed === true : !w.failed&&w.attemptCode!=='FS'))) && [
-        w.exercise, w.category, w.date, w.memo, w.failurePosition, w.failed ? 'F' : (w.attemptCode||''), w.speedType, w.speedSub, w.partStart, w.partEnd, [w.partStart,w.partEnd].filter(Boolean).join('-')
-    ].join(' ').toLowerCase().includes(q));
+    // + 연산자는 모든 검색어를 포함하는 결과만 반환한다. 숫자는 날짜·중량·기록 등에서도 검색한다.
+    const tokens=q.split('+').map(x=>x.trim()).filter(Boolean);
+    const a = workouts.filter(w => {
+        if(c&&w.category!==c)return false;
+        if(o&&!(w.category==='Speed'&&(o==='FS'?w.attemptCode==='FS':o==='F'?w.failed===true:!w.failed&&w.attemptCode!=='FS')))return false;
+        const parts=[w.exercise,w.category,w.date,w.memo,w.location,w.failurePosition,w.failed?'F':w.attemptCode,w.speedType,w.speedSub,w.partStart,w.partEnd,[w.partStart,w.partEnd].filter(Boolean).join('-'),w.weight,w.reps,w.sets,w.time,w.reaction,w.netTime,w.speedLoadKg,w.distance,w.height,w.plyoWeight,w.sessionNumber,w.sessionPeriod,w.weightRole,isHistorical(w)?'HIS HISTORICAL 과거기록':''].filter(v=>v!=null).join(' ').toLowerCase();
+        return tokens.every(token=>parts.includes(token));
+    });
     $('searchCount').textContent = `Search results: ${a.length}`;
     // 검색 결과는 날짜·세션·스피드 구간을 카드 외부에 명시한다.
     const box=$('searchResults');if(window.deltaSearchTraining)return window.deltaSearchTraining.render(a,box);box.replaceChildren();

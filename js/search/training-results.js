@@ -116,7 +116,7 @@
   if(!rows.length){box.append(element('p','',t('검색 결과가 없습니다.','No workouts found.')));decorate(box,[]);return;}
   for(const [k,rs] of sessions(rows)){
    const w=rs[0],sec=element('section','search-training-group'),title=element('h3','search-session-title',w.date+' · '+t('세션 ','Session ')+(w.sessionNumber||'1'));
-   sec.dataset.searchSession=k;sec.append(title);box.append(sec);
+   sec.dataset.searchSession=k;sec.append(title);if(!bulkMode&&window.deltaOpenSessionEditor&&rs.some(x=>!x.meetId)){const b=element("button","secondary-button session-edit-button316 search-edit-session",t("세션 수정","Edit session"));b.type="button";b.onclick=()=>window.deltaOpenSessionEditor(w.date,String(w.sessionNumber||"unassigned"));title.append(b);}box.append(sec);
    if(w.category==='Weights')drawWeights(rs,sec);
    else if(w.category==='Speed')drawSpeed(rs,sec);
    else {const b=element('div');b.dataset.searchChild='1';sec.append(b);renderWorkouts(rs,b);}

@@ -1,0 +1,32 @@
+/* 3.13.6: 기존 버튼, 카드, 색상과 동일한 입력 컨트롤 */
+#workoutForm .weight-role-native{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;pointer-events:none!important}
+#workoutForm .weight-role-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+#workoutForm .weight-role-choice button{width:100%;min-width:0;min-height:44px;margin:0;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:600}
+#workoutForm .weight-role-choice button.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
+#workoutForm .weight-set-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+#workoutForm .weight-set-head[hidden],#speedExerciseActions[hidden],#speedExtraExercises[hidden],#sessionEditor316 [hidden]{display:none!important}
+#workoutForm .weight-set-remove,#sessionEditor316 .weight-set-remove{width:auto!important;min-width:32px;min-height:32px;padding:4px 10px!important;margin:0!important;line-height:1.2;border-radius:8px;font-size:17px}
+#speedExerciseActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 16px}
+#speedExerciseActions button{width:100%;min-width:0;min-height:44px;margin:0!important;padding:8px 6px;font-size:13px;border-radius:10px}
+#speedExtraExercises{display:grid;gap:12px}
+#speedExtraExercises .speed-extra-card{display:grid;gap:12px;padding:14px;border:1px solid var(--border);border-radius:14px;margin:6px 0}
+#speedExtraExercises .ss-config{display:grid;gap:8px}
+#speedExtraExercises .ss-round{display:grid;gap:10px}
+#speedExtraExercises .ss-round+.ss-round{border-top:1px solid var(--border);padding-top:12px}
+#sessionEditor316 .session-common316{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+#sessionEditor316 .session-common316 label:last-child{grid-column:1/-1}
+#sessionEditor316 .session-record-removed{opacity:.7;border-color:var(--danger,#d33)}
+#sessionEditor316 .session-record-removed .weight-set-remove{font-size:12px}
+.search-selection-bar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:10px 0}
+.search-selection-bar #bulkToggle{width:auto;min-height:40px;padding:8px 16px;margin:0;border-radius:10px}
+.search-selection-bar #bulkToggle[aria-pressed=true]{width:auto;background:var(--surface);color:var(--text)}
+.search-selection-bar #bulkTools{width:100%}
+.search-selection-bar #bulkTools[hidden]{display:none!important}
+.search-selection-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.search-selection-actions button{width:100%!important;min-width:0;min-height:42px;padding:8px 4px!important;margin:0!important;border-radius:10px;font-size:13px}
+.search-selection-actions #bulkDelete{color:var(--danger,#d33);background:var(--surface);border:1px solid var(--danger,#d33)}
+.search-selection-actions button:disabled{opacity:.45}
+#searchResults .search-session-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#searchResults .search-edit-session{width:auto;flex:none;min-height:32px;margin:0;padding:6px 8px;font-size:12px}
+
+#workoutForm .row:has(> #restSeconds),#workoutForm .row:has(> input[data-field=rest]){grid-template-columns:minmax(0,1fr)!important}

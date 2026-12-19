@@ -103,8 +103,8 @@ function addExerciseCard(saved){
         else if(rows.lastElementChild)copyWeightRow(row,rows.lastElementChild);
         rows.append(row);
         const remove=row.querySelector('button');
-        remove.hidden=rows.children.length===1;
-        remove.onclick=()=>row.remove();
+        remove.hidden=false;
+        remove.onclick=()=>{if(rows.children.length===1){card.remove();numberCards();}else row.remove();};
     }
     for(const data of saved?.rows||[null])addRow(data);
     card.lastElementChild.onclick=()=>addRow();

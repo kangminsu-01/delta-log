@@ -17,6 +17,15 @@ function persist(next) {
         // 신규 또는 수정된 웨이트 기록의 최고 중량을 1RM에 반영
         const previous = new Map(workouts.map(w=>[String(w.id),w]));
         const history=rmHistory(); let changed=false;
+        // 날짜 정정 시 이전 날짜에 자동 생성된 1RM이 남지 않도록 원본과 정확하게 일치하는 항목만 정리한다.
+        // 수동/기존값 및 같은 날짜에 남아 있는 동일 1RM은 보존한다.
+        for(const w of next){const old=previous.get(String(w.id));if(!old||old.category!=='Weights'||old.date===w.date||Number(old.reps)!==1)continue;
+            const k=rmKey(old.exercise),value=Number(old.weight),entry=(history[k]||[]).find(x=>x.source==='auto'&&x.date===old.date&&Number(x.value)===value);
+            if(!entry||next.some(x=>x.category==='Weights'&&rmKey(x.exercise)===k&&x.date===old.date&&Number(x.reps)===1&&Number(x.weight)===value))continue;
+            history[k]=history[k].filter(x=>x!==entry);changed=true;
+            const remaining=next.filter(x=>x.category==='Weights'&&rmKey(x.exercise)===k&&x.date===old.date&&Number(x.reps)===1).map(x=>Number(x.weight)).filter(Number.isFinite);
+            const best=Math.max(0,...remaining);if(best>(rmAt(k,old.date,history)||0))rmPut(history,k,old.date,best,'auto');
+        }
         // 훈련 날짜 기준으로 최고 중량 갱신 (과거 기록은 미래 기준에 영향 없음)
         for(const w of [...next].sort((a,b)=>String(a.date).localeCompare(String(b.date)))){const old=previous.get(String(w.id)),k=rmKey(w.exercise),v=Number(w.weight);if(w.category!=='Weights'||Number(w.reps)!==1||!k||!w.date||!Number.isFinite(v)||v<=0||(old&&old.weight===w.weight&&old.exercise===w.exercise&&old.date===w.date&&old.category===w.category))continue;const base=rmAt(k,w.date,history);if(v>(base||0)){rmPut(history,k,w.date,v,'auto');changed=true;}}
         workouts = next;
