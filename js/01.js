@@ -1,5 +1,5 @@
 /* 운영 환경: 기존 v3.9.9 브라우저 저장 키를 그대로 사용한다. */
 const deltaProdLocal=window.localStorage,deltaProdSession=window.sessionStorage;
 
-// 로컬 전용 미리보기: 운영 주소에서는 활성화되지 않는다.
-const deltaPreview = false; // PROD: 모든 접속에서 계정 인증 필요
+// 운영 환경: 로컬 주소에서도 로그인 우회를 허용하지 않는다.
+const deltaPreview = false; // PROD: 실제 계정 인증 및 동기화 사용
