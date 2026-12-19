@@ -66,3 +66,25 @@
 #home .home-nav-arrow317 svg{display:block;flex:none;width:24px;height:24px}
 #home .home-nav-arrow317:hover{background:var(--control)!important}
 #home .home-nav-arrow317:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 일간·주간·월간: 날짜를 우측 상단, 운동 아이콘은 세션 순서대로 아래 배치 */
+#calendarGrid[data-mode=training][data-period=month] .day,#calendarGrid[data-mode=training][data-period=week] .day{display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:64px;padding:5px 3px;min-width:0}
+#calendarGrid[data-mode=training]:is([data-period=month],[data-period=week]) .calendar-day-number{align-self:flex-end;text-align:right;font-size:12px;margin-right:2px}
+#calendarGrid[data-mode=training] .day small{gap:3px;justify-content:flex-start;align-content:flex-start;flex-wrap:wrap;min-width:0}
+/* 하단 색상 띠와 배경 없이 원본 운동 아이콘만 표시. 한 셀에 넘치면 다음 줄로. */
+.calendar-training-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;border:0;background:transparent;color:var(--secondary);box-sizing:border-box}
+.calendar-training-icon img{display:block;width:100%;height:100%;object-fit:contain}
+#calendarGrid[data-mode=training] .day small{gap:2px;justify-content:center}
+#calendarGrid[data-mode=training]:is([data-period=month],[data-period=week]) .day{min-height:76px;padding:5px 2px}
+@media(min-width:700px){.calendar-training-icon{width:24px;height:24px}}
+@media(max-width:390px){.calendar-training-icon{width:19px;height:19px}}
+#calendarGrid[data-mode=training][data-period=day] .calendar-training-icon{width:26px;height:26px}
+
+/* 일간은 선택 가능한 날짜가 하나뿐이므로 파란색 선택 배경을 쓰지 않는다. */
+html body #calendarGrid[data-period="day"] .day.selected{background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important}
+.calendar-icon-grid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0}
+.calendar-icon-overflow{font-size:10px;line-height:14px;font-weight:700;color:inherit}
+@media(max-width:699px){
+ #calendarGrid:is([data-period=month],[data-period=week]) .calendar-icon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;justify-items:center}
+ #calendarGrid:is([data-period=month],[data-period=week]) .calendar-training-icon{width:min(20px,100%);height:auto;aspect-ratio:1}
+}

@@ -66,8 +66,7 @@ function resetForm(date = today(), category = 'Speed', type = 'full', sub = '', 
     updateFields();
     updateSpeedSub(sub);
     draftErrors=[];
-    $('errorStatus').value='unknown';
-    $('errorExpand').open=false;
+    $('errorStatus').value='clean';
     renderDraftErrors();
     syncSleep();
     window.race44?.loadAttempt(null);
@@ -95,19 +94,18 @@ $('workoutForm').onsubmit = e => {
         return alert('Enter a valid positive time (optional for Speed).');
     if (category === 'Speed' && reaction !== null && (!Number.isFinite(reaction) || reaction < 0 || (!failed && time !== null && reaction >= time)))
         return alert('Check the reaction time.');
-    if(category==='Speed' && $('errorStatus').value==='recorded' && !draftErrors.length) return alert('Add an error or select Not analyzed.');
     const w = {
         speedLoadMode: category==='Speed'?loadMode():null, speedLoadKg: category==='Speed'&&loadMode()?Number($('fullLoadKg').value):null,
         sessionNumber: $('sessionNumber').value, sessionPeriod: $('sessionPeriod').value,
         weightRole: category==='Weights' ? $('weightRole').value : null,
         errors: category==='Speed' ? validErrors(draftErrors) : [],
-        errorStatus: category==='Speed' ? $('errorStatus').value : 'unknown',
-        id: editingId || globalThis.crypto?.randomUUID?.() || Date.now() + Math.random().toString(36), date: $('date').value, category, exercise, speedType: category === 'Speed' ? $('speedType').value : null, speedSub: category === 'Speed' ? $('speedSub').value : '', attemptCode: category==='Speed'?(code||(time===null?'N':null)):null, failed, failurePosition: failed ? (draftErrors.map(e=>e.hold).join(', ') || $('failurePosition').value.trim()) : '', weight: category === 'Weights' ? weight : 0, reps: category === 'Weights' ? reps : 0, sets: category === 'Weights' ? sets : 0, time: [
+        errorStatus: category==='Speed' ? (validErrors(draftErrors).length?'recorded':'clean') : 'unknown',
+        id: editingId || globalThis.crypto?.randomUUID?.() || Date.now() + Math.random().toString(36), date: $('date').value, category, exercise, speedType: category === 'Speed' ? $('speedType').value : null, speedSub: category === 'Speed' ? $('speedSub').value : '', attemptCode: category==='Speed'?(code||(time===null?'N':null)):null, failed, failurePosition: failed ? (errorRegionText(draftErrors) || ($('failurePosition').value.trim())) : '', weight: category === 'Weights' ? weight : 0, reps: category === 'Weights' ? reps : 0, sets: category === 'Weights' ? sets : 0, time: [
             'Speed', 'Running'
         ].includes(category) && !failed ? time : 0, reaction: category === 'Speed' ? reaction : null, netTime: category === 'Speed' && !failed && time !== null && reaction !== null ? Number((time - reaction).toFixed(3)) : null, rpe: rpe ?? null, memo: $('memo').value
     };
     if(category==='Speed'&&loadMode()&&(!$('fullLoadKg').value||Number($('fullLoadKg').value)<0))return alert('Enter load (kg).');
-    if(category==='Speed'&&editingId){const prior=workouts.find(x=>String(x.id)===String(editingId));if(prior?.speedSupersetId){for(const k of ['speedSupersetId','speedSupersetRound','speedSupersetOrder','speedBlockId'])w[k]=prior[k];}}
+    if(category==='Speed'&&editingId){const prior=workouts.find(x=>String(x.id)===String(editingId));if(Array.isArray(prior?.heatReached))w.heatReached=[...prior.heatReached];if(prior?.speedSupersetId){for(const k of ['speedSupersetId','speedSupersetRound','speedSupersetOrder','speedBlockId'])w[k]=prior[k];}}
     let batch=[w];
     if(category==='Speed') {
       const extra=[];
@@ -117,11 +115,11 @@ $('workoutForm').onsubmit = e => {
         const time=speedValue(t), rt=code||r===''?null:rtSeconds(Number(r));
         if(code==='FS'&&$('speedType').value!=='full')return alert(dlText('FS는 풀루트에서만 선택할 수 있습니다.','FS is available only for full-route attempts.'));
         if((!f&&time!==null&&(!Number.isFinite(time)||time<=0))||(rt!==null&&(!Number.isFinite(rt)||rt<0||(!f&&time!==null&&rt>=time))))return alert('Check additional attempt times.');
-        if(get('status').value==='recorded'&&!row.failureErrors.length)return alert('Add an error or select Not analyzed.');
-        extra.push({...w,id:newWeightId(),attemptCode:code||(time===null?'N':null),time:f?0:time,reaction:rt,netTime:!f&&time!==null&&rt!==null?Number((time-rt).toFixed(3)):null,failed:f,failurePosition:f?(row.failureErrors.map(e=>e.hold).join(', ')||get('location').value.trim()):'',errors:validErrors(row.failureErrors),errorStatus:get('status').value,rpe:0,memo:get('memo').value});
+        extra.push({...w,id:newWeightId(),attemptCode:code||(time===null?'N':null),time:f?0:time,reaction:rt,netTime:!f&&time!==null&&rt!==null?Number((time-rt).toFixed(3)):null,failed:f,failurePosition:f?(errorRegionText(row.failureErrors)||(get('location').value.trim())):'',errors:validErrors(row.failureErrors),errorStatus:validErrors(row.failureErrors).length?'recorded':'clean',rpe:0,memo:get('memo').value});
       }
       batch=[w,...extra];
       if(isFull(w)&&!window.race44.assign(batch))return;
+      for(const x of extra)delete x.heatReached;
       if(typeOf(w)==='full'){const old=workouts.find(x=>String(x.id)===String(editingId));const offset=Math.max(0,...fullMembers(w).map(fullNumber));const same=old&&fullKey(old)===fullKey(w);batch.forEach((x,i)=>x.fullAttempt=i===0&&same?fullNumber(old):offset+i+(same?0:1));}
     }
     if(category==='Weights'){
@@ -184,8 +182,7 @@ function editWorkout(id) {
     updateFields();
     updateSpeedSub(subOf(w));
     draftErrors=validErrors(w.errors);
-    $('errorStatus').value=draftErrors.length?'recorded':w.errorStatus==='clean'?'clean':'unknown';
-    $('errorExpand').open=!!draftErrors.length;
+    $('errorStatus').value=draftErrors.length?'recorded':'clean';
     renderDraftErrors();
     syncSleep();
     window.race44?.loadAttempt(w);

@@ -105,7 +105,7 @@
  function read(r){return {values:Object.fromEntries(fields.map(k=>[k,get(r,k)?.value||''])),errors:(r===main?draftErrors:r.failureErrors||[]).map(e=>({...e})),open:get(r,'errorDetails')?.open};}
  function put(r,data){for(const k of fields){const el=get(r,k);if(el)el.value=data.values[k];}
    if(r===main){draftErrors=data.errors;renderDraftErrors();}else{r.failureErrors=data.errors;r.renderFailure?.();}
-   if(get(r,'errorDetails'))get(r,'errorDetails').open=!!data.open;
+   
    get(r,'time').dispatchEvent(new Event('input',{bubbles:true}));
  }
  function fullPeers(){return [...(!editingId?[main]:[]),...queue.children];}

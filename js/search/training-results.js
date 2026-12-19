@@ -69,12 +69,16 @@
   }
  }
  // 개별 체크박스 및 상위 체크박스의 전체/부분 선택 상태를 동기화.
- let controls=[];
+ let controls=[],matchingIds=[],limit=20,lastCriteria=null,lastMatches=null;
+ const actualSession=w=>JSON.stringify([w.date,String(w.sessionNumber||'unassigned')]);
+ // 카테고리별 카드는 유지하되 페이지 계산은 실제 날짜+세션 단위로 한다.
+ function pageSessions(rows,max){const result=[],keys=new Set();for(const [k,rs] of sessions(rows)){const key=actualSession(rs[0]);if(!keys.has(key)&&keys.size>=max)continue;keys.add(key);result.push([k,rs]);}return result;}
+
  const sync=()=>{const box=$('searchResults');for(const b of box.querySelectorAll('[data-pick]'))b.checked=selectedRecords.has(b.dataset.pick);
   for(const {input,ids} of controls){const n=ids.filter(x=>selectedRecords.has(x)).length;input.checked=n===ids.length&&ids.length>0;input.indeterminate=n>0&&n<ids.length;input.setAttribute('aria-checked',input.indeterminate?'mixed':String(input.checked));}
   updateBulkCount();
  };
- function select(ids,on){for(const k of ids){if(on)selectedRecords.add(k);else selectedRecords.delete(k);}sync();}
+ function select(ids,on){if(typeof searchComposing!=='undefined'&&(searchComposing||searchTimer!==null))return;for(const k of ids){if(on)selectedRecords.add(k);else selectedRecords.delete(k);}sync();}
  function check(input,label){
   input.type='checkbox';input.classList.add('search-record-check');input.setAttribute('aria-label',label);input.title=label;
   input.addEventListener('click',e=>e.stopPropagation());
@@ -109,12 +113,15 @@
   }
   sync();
  }
- function render(rows,box){
+ function render(rows,box,criteria=''){
+  if(criteria!==lastCriteria){limit=20;lastCriteria=criteria;}
+  lastMatches=rows;matchingIds=[...new Set(rows.map(id))];
+  const count=new Set(rows.map(actualSession)).size;
   // 검색에서 펼친 카드 상태를 잃지 않도록 이전 그룹의 표시 순서/키를 저장한다.
   const before=new Map([...box.querySelectorAll('details[data-search-key]')].map(d=>[d.dataset.searchKey,d.open]));
   box.replaceChildren();
   if(!rows.length){box.append(element('p','',t('검색 결과가 없습니다.','No workouts found.')));decorate(box,[]);return;}
-  for(const [k,rs] of sessions(rows)){
+  for(const [k,rs] of pageSessions(rows,limit)){
    const w=rs[0],sec=element('section','search-training-group'),title=element('h3','search-session-title',w.date+' · '+t('세션 ','Session ')+(w.sessionNumber||'1'));
    sec.dataset.searchSession=k;sec.append(title);if(!bulkMode&&window.deltaOpenSessionEditor&&rs.some(x=>!x.meetId)){const b=element("button","secondary-button session-edit-button316 search-edit-session",t("세션 수정","Edit session"));b.type="button";b.onclick=()=>window.deltaOpenSessionEditor(w.date,String(w.sessionNumber||"unassigned"));title.append(b);}box.append(sec);
    if(w.category==='Weights')drawWeights(rs,sec);
@@ -123,9 +130,10 @@
    // 세부 필터나 재렌더링 후 동일한 카드의 펼침 상태 유지. 새 선택 모드 진입 시 묶음은 기본적으로 열린다.
    for(const [i,d] of [...sec.querySelectorAll('details')].entries()){const text=d.querySelector('summary')?.textContent||'';d.dataset.searchKey=JSON.stringify([k,i,text]);if(before.has(d.dataset.searchKey)&&!bulkMode)d.open=before.get(d.dataset.searchKey);}
   }
-  decorate(box,rows.map(id));
+  if(count>limit){const more=element('button','secondary-button search-more',t('더 보기','Load more')+' ('+Math.min(limit,count)+' / '+count+t(' 세션',' sessions')+')');more.type='button';more.onclick=()=>{if(typeof flushTrainingSearch==='function'&&!flushTrainingSearch())return;if(criteria!==lastCriteria||rows!==lastMatches)return;limit+=20;render(rows,box,criteria);};box.append(more);}
+  decorate(box,matchingIds);
  }
- const originalVisible=selectVisible;selectVisible=function(on){originalVisible(on);sync();};
- window.deltaSearchTraining={render,weightGroups,speedGroups,sessions,sync,select,decorate};
+ selectVisible=function(on){if(typeof flushTrainingSearch==='function'&&!flushTrainingSearch())return;select(matchingIds,on);};
+ window.deltaSearchTraining={render,weightGroups,speedGroups,sessions,pageSessions,sync,select,decorate};
  if($('searchResults'))renderSearch();
 })();

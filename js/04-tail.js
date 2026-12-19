@@ -1,40 +1,43 @@
 /* ========================================
    29. Search
 ======================================== */
-// 검색 결과 필터링
-function renderSearch() {
-    const q = $('searchInput').value.toLowerCase(), c = $('searchCategory').value, o = $('searchOutcome').value;
-    // + 연산자는 모든 검색어를 포함하는 결과만 반환한다. 숫자는 날짜·중량·기록 등에서도 검색한다.
-    const tokens=q.split('+').map(x=>x.trim()).filter(Boolean);
-    const a = workouts.filter(w => {
-        if(c&&w.category!==c)return false;
-        if(o&&!(w.category==='Speed'&&(o==='FS'?w.attemptCode==='FS':o==='F'?w.failed===true:!w.failed&&w.attemptCode!=='FS')))return false;
-        const parts=[w.exercise,w.category,w.date,w.memo,w.location,w.failurePosition,w.failed?'F':w.attemptCode,w.speedType,w.speedSub,w.partStart,w.partEnd,[w.partStart,w.partEnd].filter(Boolean).join('-'),w.weight,w.reps,w.sets,w.time,w.reaction,w.netTime,w.speedLoadKg,w.distance,w.height,w.plyoWeight,w.sessionNumber,w.sessionPeriod,w.weightRole,isHistorical(w)?'HIS HISTORICAL 과거기록':''].filter(v=>v!=null).join(' ').toLowerCase();
-        return tokens.every(token=>parts.includes(token));
-    });
-    $('searchCount').textContent = `Search results: ${a.length}`;
-    // 검색 결과는 날짜·세션·스피드 구간을 카드 외부에 명시한다.
-    const box=$('searchResults');if(window.deltaSearchTraining)return window.deltaSearchTraining.render(a,box);box.replaceChildren();
-    const groups=new Map();
-    for(const w of sorted(a)){
-        const type=w.category==='Speed'?typeOf(w):'';
-        const segment=type==='partial'?([w.partStart,w.partEnd].filter(Boolean).length===2?[w.partStart,w.partEnd].join('–'):(w.speedSub||w.exercise||'')):'';
-        const k=JSON.stringify([w.date,w.sessionNumber||'1',w.sessionPeriod||'',w.category,type,segment]);
-        if(!groups.has(k))groups.set(k,[]);groups.get(k).push(w);
-    }
-    for(const [k,rows] of groups){
-        const [date,session,period,category,type,segment]=JSON.parse(k);
-        const section=document.createElement('section');section.className='search-training-group';
-        const title=document.createElement('h3');title.textContent=date+' · '+dlText('세션 ','Session ')+session;section.append(title);
-        if(category==='Speed'){
-            const label=document.createElement('p');label.textContent=(type==='partial'?dlText('부분훈련','PART'):type==='full'?dlText('풀루트','FULL ROUTE'):dlText('템포','TEMPO'))+(segment?' · '+segment:'');section.append(label);
-        }
-        const body=document.createElement('div');body.dataset.searchChild='1';section.append(body);box.append(section);renderWorkouts(rows,body);
-    }
+// 입력 중에는 전체 DOM을 다시 만들지 않고, 한글 조합이 끝난 후 검색한다.
+let searchTimer=null, searchComposing=false, searchIndexRows=null, searchIndexProfile=null, searchIndex=[];
+function buildTrainingSearchIndex(rows,p){
+ const notes=p?.trainingNotes||{},firstSession=new Map();
+ for(const w of rows){if(w.meetId)continue;const sn=String(w.sessionNumber||'unassigned'),old=firstSession.get(w.date);if(!old||sn.localeCompare(old,undefined,{numeric:true})<0)firstSession.set(w.date,sn);}
+ return rows.map(w=>{
+  const sn=String(w.sessionNumber||'unassigned'),note=notes.sessions?.[JSON.stringify([String(w.date),sn])],legacy=firstSession.get(w.date)===sn?notes.days?.[w.date]:'';
+  const code=String(w.attemptCode||'').toUpperCase()|| (w.failed?'F':w.category==='Speed'&&w.time==null?'N':'');
+  const parts=[w.exercise,w.category,w.date,w.memo,note,legacy,w.location,w.failurePosition,code,w.speedType,w.speedSub,w.partStart,w.partEnd,[w.partStart,w.partEnd].filter(Boolean).join('-'),w.weight,w.reps,w.sets,w.time,w.reaction,w.netTime,w.speedLoadKg,w.distance,w.height,w.plyoWeight,w.sessionNumber,w.sessionPeriod,w.weightRole,isHistorical(w)?'HIS HISTORICAL 과거기록':''].filter(v=>v!=null).join(' ').toLowerCase();
+  return {w,parts,code:code.toLowerCase()};
+ });
 }
-$('searchInput').oninput = renderSearch;
-$('searchCategory').onchange = renderSearch;
-$('searchOutcome').onchange = renderSearch;
+function filterTrainingSearch(index,q,c){
+ const tokens=q.toLowerCase().split('+').map(x=>x.trim()).filter(Boolean);
+ return index.filter(({w,parts,code})=>(!c||w.category===c)&&tokens.every(token=>['f','fs','n','s'].includes(token)?code===token:parts.includes(token))).map(x=>x.w);
+}
+function renderSearch(){
+ if(searchComposing)return;
+ clearTimeout(searchTimer);searchTimer=null;
+ if(searchIndexRows!==workouts||searchIndexProfile!==profile){searchIndex=buildTrainingSearchIndex(workouts,profile);searchIndexRows=workouts;searchIndexProfile=profile;}
+ const q=$('searchInput').value,c=$('searchCategory').value,a=filterTrainingSearch(searchIndex,q,c);
+ $('searchCount').textContent=dlText('검색 결과: ','Search results: ')+a.length;
+ // 검색 모듈이 초기화된 이후에만 카드 렌더링 (초기화 시 모듈에서 다시 호출).
+ if(window.deltaSearchTraining)window.deltaSearchTraining.render(a,$('searchResults'),JSON.stringify([q.trim().toLowerCase(),c]));
+}
+function queueTrainingSearch(){
+ clearTimeout(searchTimer);
+ // 이전 검색의 선택이 새 검색에 남아 삭제되는 것을 방지한다.
+ selectedRecords.clear();updateBulkCount();
+ $('bulkSelectAll').disabled=true;$('bulkClear').disabled=true;$('bulkDelete').disabled=true;
+ if(!searchComposing)searchTimer=setTimeout(renderSearch,250);
+}
+function flushTrainingSearch(){if(searchComposing)return false;if(searchTimer!==null)renderSearch();return true;}
+$('searchInput').oninput=queueTrainingSearch;
+$('searchInput').addEventListener('compositionstart',()=>{searchComposing=true;queueTrainingSearch();});
+$('searchInput').addEventListener('compositionend',()=>{searchComposing=false;queueTrainingSearch();});
+$('searchCategory').onchange=()=>{selectedRecords.clear();renderSearch();};
 /* ========================================
    30. Profile
 ======================================== */
@@ -155,6 +158,8 @@ $('importFile').onchange = async (e) => {
         sleepRecords = d.sleepRecords && typeof d.sleepRecords === 'object' && !Array.isArray(d.sleepRecords) ? d.sleepRecords : {}; accountStore.setItem('athlogSleep', JSON.stringify(sleepRecords));
         profile = d.profile && typeof d.profile === 'object' ? d.profile : {};
         accountStore.setItem('trainingProfile', JSON.stringify(profile));
+        // 로컬 미리보기에서 이전 버전 전체 백업을 복원할 때도 최초 이전을 실행한다.
+        if(deltaPreview)runPartialMemoMigration31310();
         resetForm();
         loadProfile();
         renderAll();
@@ -354,116 +359,105 @@ const errorPoints = [
     "y": 266
   }
 ];
-let draftErrors = [], heatRecords = [], errorSelected = null, heatSelected = null;
-let errorLimb = '', errorType = '';
-// 실수 기록 유효성 확인
-function validErrors(a) {
-    return Array.isArray(a) ? a.filter(e => e && errorPoints.some(p => p.id === e.hold) && ['H','F'].includes(e.limb) && (e.hold !== 'TOP' || e.limb === 'H') && ['MISS','SLIP'].includes(e.type) && (!e.hold.startsWith('W') || (e.limb === 'F' && e.type === 'SLIP'))).map(e => ({hold:e.hold,limb:e.limb,type:e.type})) : [];
+let draftErrors = [], heatRecords = [], heatSelected = null;
+// 사용자별 실수 구간. 프로필에만 저장하며 기존 홀드 기록과 ID를 유지한다.
+const defaultErrorRegions=()=>[
+ ['start','스타트','Start'],['ladder','사다리','Ladder'],['dyno','다이노','Dyno'],
+ ['11','11','11'],['16','16','16'],['18','18','18'],['pinch','핀치','Pinch'],['pad','패드','Pad']
+].map(([id,ko,en])=>({id:'region:'+id,ko,en}));
+const isErrorRegion=id=>typeof id==='string'&&/^region:[a-z0-9-]{1,80}$/i.test(id);
+const errorKo=()=>document.documentElement.lang==='ko';
+const errorT=(ko,en)=>errorKo()?ko:en;
+function errorRegions(){
+ const raw=profile?.errorRegions;
+ if(!Array.isArray(raw))return defaultErrorRegions();
+ const used=new Set();
+ return raw.filter(r=>r&&isErrorRegion(r.id)&&typeof r.ko==='string'&&typeof r.en==='string'&&(r.ko.trim()||r.en.trim())&&!used.has(r.id)&&(used.add(r.id),true)).slice(0,10);
 }
-// 루트 SVG 초기화
-function initErrorWall(id) {
-    const root = $('errorWallTemplate').content.cloneNode(true);
-    // Expand image references to avoid browser-specific SVG use rendering.
-    const svg = root.querySelector('svg');
-    for (const use of svg.querySelectorAll('use')) {
-        const asset = svg.querySelector(use.getAttribute('href'));
-        if (!asset) continue;
-        const img = asset.cloneNode(true);
-        img.removeAttribute('id');
-        img.setAttribute('transform', use.getAttribute('transform'));
-        img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', asset.getAttribute('href'));
-        use.replaceWith(img);
-    }
-    // Two columns: lower route on left, upper route on right.
-    const ns = 'http://www.w3.org/2000/svg';
-    const make = (tag, attrs) => {
-        const el = document.createElementNS(ns, tag);
-        for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
-        return el;
-    };
-    svg.setAttribute('viewBox', '0 0 844 1037');
-    const left = make('g', {transform:'translate(-130 -755)'});
-    const right = make('g', {transform:'translate(304 85)'});
-    const children = [...svg.children];
-    for (const el of children) {
-        if (el.localName === 'defs' || el.id === 'targets') continue;
-        if (el.localName === 'path' || (el.localName === 'rect' && el.getAttribute('height') === '1792')) {
-            el.remove(); continue;
-        }
-        const t = el.getAttribute('transform') || '';
-        const match = t.match(/translate\(\s*[-.\d]+[ ,]+([-.\d]+)/);
-        const y = match ? Number(match[1]) : Number(el.getAttribute('y'));
-        (y >= 755 ? left : right).append(el);
-    }
-    const bg = (x,h) => make('rect',{x,y:0,width:410,height:h,rx:8,fill:id==='errorHeatWall'?'var(--heat-wall)':'var(--card)'});
-    const targets = svg.querySelector('#targets');
-    svg.insertBefore(bg(0,1037),targets);
-    svg.insertBefore(bg(434,840),targets);
-    svg.insertBefore(left,targets);
-    svg.insertBefore(right,targets);
-    right.prepend(make('rect',{x:285,y:-72,width:100,height:60,rx:5,fill:'#00a6ed'}));
-    const topLabel = make('text',{x:335,y:-32,'text-anchor':'middle','font-size':28,'font-weight':700,fill:'white'});
-    topLabel.textContent = 'TOP';
-    right.append(topLabel);
-    const map = new Map();
-    root.querySelectorAll('[id]').forEach(e => {
-        map.set(e.id, id + '-' + e.id);
-        e.id = id + '-' + e.id;
-    });
-    root.querySelectorAll('*').forEach(e => {
-        for (const a of [...e.attributes]) {
-            let v = a.value;
-            for (const [old, next] of map) {
-                if (v === '#' + old) v = '#' + next;
-                v = v.replaceAll('url(#' + old + ')', 'url(#' + next + ')');
-            }
-            if (v !== a.value) e.setAttribute(a.name, v);
-        }
-    });
-    $(id).append(root);
+function errorRegionLabel(id,event){
+ const r=errorRegions().find(r=>r.id===id);
+ const v=errorKo()?(r?.ko||r?.en||event?.regionKo||event?.regionEn):(r?.en||r?.ko||event?.regionEn||event?.regionKo);
+ return v|| (isErrorRegion(id)?id.slice(7):id);
 }
-// 홀드 색상 및 클릭 처리
-function paintErrorWall(id, source, click) {
-    const target = $(id+'-targets');
-    target.innerHTML = errorPoints.map(p => {
-        const n = source.filter(e => e.hold===p.id).length;
-        const custom=id==='errorHeatWall'&&source.heatMetrics?.[p.id];
-        const c = custom ? custom.color : ['transparent','#ffd60a','#ff9500','#ff453a'][Math.min(3,n)];
-        const label=custom?custom.label:n;
-        const transform = p.y >= 755 ? 'translate(-130 -755)' : 'translate(304 85)';
-        if (p.id === 'TOP') return `<g data-id="TOP" role="button" tabindex="0" aria-label="TOP" transform="${transform}"><rect x="285" y="-72" width="100" height="60" rx="5" fill="${c}" fill-opacity=".65"/>${label?`<text x="390" y="-42" fill="white" font-size="24">${label}</text>`:''}</g>`;
-        return `<g transform="${transform}" data-id="${p.id}" role="button" tabindex="0" aria-label="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${p.id[0]==='F'?15:25}" fill="${c}" fill-opacity=".65"/><circle cx="${p.x}" cy="${p.y}" r="${p.id[0]==='F'?19:27}" fill="transparent"/>${label?`<text pointer-events="none" x="${p.x}" y="${p.y-24}" fill="white" stroke="black" stroke-width=".7" font-size="18" text-anchor="middle">${label}</text>`:''}</g>`;
-    }).join('');
-    target.querySelectorAll('g').forEach(g=>{g.onclick=()=>click(g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click(g.dataset.id);}}});
+function errorEntry(id){
+ const r=errorRegions().find(r=>r.id===id);
+ return {hold:id,...(r?{regionKo:r.ko,regionEn:r.en}:{})};
+}
+// 기존 손/발·MISS/SLIP 기록을 그대로 읽고, 새 기록은 구간 ID만 저장한다.
+function validErrors(a){
+ if(!Array.isArray(a))return [];
+ return a.filter(e=>{
+  if(!e||typeof e.hold!=='string'||!(isErrorRegion(e.hold)||errorPoints.some(p=>p.id===e.hold)))return false;
+  if(e.limb==null&&e.type==null)return true;
+  return ['H','F'].includes(e.limb)&&['MISS','SLIP'].includes(e.type)&&(e.hold!=='TOP'||e.limb==='H')&&(!e.hold.startsWith('W')||(e.limb==='F'&&e.type==='SLIP'));
+ }).map(e=>({...e}));
+}
+function uniqueRegionErrors(a){const seen=new Set();return validErrors(a).filter(e=>!seen.has(e.hold)&&(seen.add(e.hold),true));}
+function errorRegionText(a){return uniqueRegionErrors(a).map(e=>errorRegionLabel(e.hold,e)).join(', ');}
+function toggleErrorRegion(errors,id){
+ const source=validErrors(errors);
+ return source.some(e=>e.hold===id)?source.filter(e=>e.hold!==id):[...source,errorEntry(id)];
+}
+// 카드가 아직 DOM에 붙지 않았어도 직접 요소를 받아 초기화한다.
+function initErrorWall(target){const el=typeof target==='string'?$(target):target;if(!el)return;el.replaceChildren();el.classList.add('error-region-wall');}
+// RPE처럼 가로 한 줄. 작은 화면에서는 좌우 스크롤을 사용한다.
+function makeErrorRegionRow(ids, selected, onClick, metrics={}, source=[]){
+ const row=document.createElement('div');row.className='error-region-row';row.setAttribute('translate','no');row.setAttribute('role','group');row.setAttribute('aria-label',errorT('실수 구간','Error regions'));
+ for(const id of ids){
+  const b=document.createElement('button');b.type='button';b.className='error-region-button';b.dataset.region=id;
+  const label=errorRegionLabel(id,source.find(e=>e.hold===id));const active=selected.has(id);b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+  const name=document.createElement('span');name.textContent=label;b.append(name);b.title=label;
+  const m=metrics[id];if(m){const n=document.createElement('small');n.textContent=m.label===''?'—':String(m.label);b.append(n);if(m.color&&m.color!=='transparent')b.style.setProperty('--region-heat',m.color);}
+  b.onclick=()=>onClick(id);row.append(b);
+ }
+ return row;
+}
+function paintErrorWall(target,source,click){
+ const el=typeof target==='string'?$(target):target;if(!el)return;
+ const isHeat=el.id==='errorHeatWall',ids=errorRegions().map(r=>r.id),selected=new Set(isHeat?[heatSelected]:source.map(e=>e.hold)),oldScroll=el.querySelector('.error-region-row')?.scrollLeft||0;
+ const metrics=isHeat?source.heatMetrics||{}:{};
+ const row=makeErrorRegionRow(ids,selected,id=>{if(isHeat){for(const b of $('errorLegacyBody').querySelectorAll('button')){b.classList.remove('active');b.setAttribute('aria-pressed','false');}for(const b of row.children){b.classList.toggle('active',b.dataset.region===id);b.setAttribute('aria-pressed',String(b.dataset.region===id));}}click(id);},metrics,source);
+ el.replaceChildren(row);row.scrollLeft=oldScroll;
+ if(!ids.length){const msg=document.createElement('p');msg.textContent=errorT('구간 설정에서 구간을 추가해 줘.','Add regions in Region settings.');el.append(msg);}
 }
 // 초기화 이전에 공통 실패 정보 함수를 전역 스크립트에 선언한다.
 // V34.2 실패 정보 버튼: 저장용 select 값과 선택 색상을 동기화한다.
-function syncFailureButtons(select, box){if(!box || !box.classList.contains('failure-status-buttons'))return;box.querySelectorAll('button').forEach(b=>{const active=b.dataset.status===select.value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
-function makeFailureButtons(select, change){const box=document.createElement('div');box.className='error-controls failure-status-buttons';for(const [v,l] of [['unknown','NOT ANALYZED'],['clean','CLEAN'],['recorded','FAILURE LOCATION']]){const b=document.createElement('button');b.type='button';b.dataset.status=v;b.textContent=l;b.onclick=()=>{select.value=v;change();syncFailureButtons(select,box);};box.append(b);}select.after(box);select.hidden=true;syncFailureButtons(select,box);return box;}
+function syncFailureButtons(select, box){if(box?.classList.contains('failure-status-buttons'))box.remove();select.hidden=true;}
+function makeFailureButtons(select, change){syncFailureButtons(select,select.nextElementSibling);}
 // 추가 시도마다 독립적인 실패 정보와 홀드 기록을 유지한다.
 function setupQueuedFailure(row){
- const get=k=>row.querySelector('[data-field='+k+']'), select=get('status'), details=get('errorDetails');
- row.failureErrors=[];const wall=get('wall');wall.id='queued-error-'+newWeightId();initErrorWall(wall.id);
- row.renderFailure=()=>{syncFailureButtons(select,select.nextElementSibling);get('errorCount').textContent=row.failureErrors.length;get('errors').replaceChildren();row.failureErrors.forEach((e,i)=>{const li=document.createElement('li');li.textContent=e.hold+' · '+e.limb+' · '+e.type+' ';const b=document.createElement('button');b.type='button';b.className='delete';b.textContent='Delete';b.onclick=()=>{row.failureErrors.splice(i,1);row.renderFailure();};li.append(b);get('errors').append(li);});paintErrorWall(wall.id,row.failureErrors,id=>openErrorDialog(id,row));};
- makeFailureButtons(select,()=>{if(select.value!=='recorded'&&row.failureErrors.length){if(!confirm('Clear recorded errors?'))select.value='recorded';else row.failureErrors=[];}details.open=select.value==='recorded';row.renderFailure();});row.renderFailure();
+ const get=k=>row.querySelector('[data-field='+k+']'), select=get('status');
+ row.failureErrors=[];const wall=get('wall');wall.id='queued-error-'+newWeightId();initErrorWall(wall);
+ row.renderFailure=()=>{
+  syncFailureButtons(select,select.nextElementSibling);select.value=validErrors(row.failureErrors).length?'recorded':'clean';get('errorCount').textContent=uniqueRegionErrors(row.failureErrors).length;
+  get('errors').replaceChildren();renderLegacyErrorRemovals(get('errors'),row.failureErrors,id=>{row.failureErrors=toggleErrorRegion(row.failureErrors,id);if(!row.failureErrors.length)select.value='clean';row.renderFailure();});
+  paintErrorWall(wall,row.failureErrors,id=>{row.failureErrors=toggleErrorRegion(row.failureErrors,id);select.value=row.failureErrors.length?'recorded':'clean';row.renderFailure();});
+ };
+ makeFailureButtons(select);row.renderFailure();
+}
+// 설정에서 제거된 구간 / 기존 홀드만 별도로 표시. 현재 구간은 바로 토글.
+function renderLegacyErrorRemovals(list,errors,remove){
+ const active=new Set(errorRegions().map(r=>r.id));
+ for(const e of uniqueRegionErrors(errors).filter(e=>!active.has(e.hold))){
+  const li=document.createElement('li');li.textContent=errorRegionLabel(e.hold,e)+' ';
+  const b=document.createElement('button');b.type='button';b.className='delete';b.textContent=errorT('삭제','Delete');b.onclick=()=>remove(e.hold);li.append(b);list.append(li);
+ }
 }
 // 입력 중인 실수 목록 표시
-function renderDraftErrors() {
-    $('errorSection').hidden = $('category').value !== 'Speed' || $('speedType').value === 'partial';
-    syncFailureButtons($('errorStatus'), $('errorStatus').nextElementSibling);
-    $('errorCount').textContent=draftErrors.length;
-    $('errorEntries').innerHTML=draftErrors.map((e,i)=>`<li>${e.hold} · ${e.limb==='H'?'Hand':'Foot'} · ${e.type} <button type="button" class="delete" data-index="${i}">Delete</button></li>`).join('');
-    $('errorEntries').querySelectorAll('button').forEach(b=>b.onclick=()=>{draftErrors.splice(Number(b.dataset.index),1);renderDraftErrors();});
-    paintErrorWall('errorInputWall',draftErrors,openErrorDialog);
+function renderDraftErrors(){
+ $('errorSection').hidden=$('category').value!=='Speed'||$('speedType').value==='partial';
+ syncFailureButtons($('errorStatus'),$('errorStatus').nextElementSibling);$('errorStatus').value=validErrors(draftErrors).length?'recorded':'clean';
+ $('errorCount').textContent=uniqueRegionErrors(draftErrors).length;
+ const list=$('errorEntries');list.replaceChildren();
+ renderLegacyErrorRemovals(list,draftErrors,id=>{draftErrors=toggleErrorRegion(draftErrors,id);if(!draftErrors.length)$('errorStatus').value='clean';renderDraftErrors();});
+ paintErrorWall('errorInputWall',draftErrors,id=>{draftErrors=toggleErrorRegion(draftErrors,id);$('errorStatus').value=draftErrors.length?'recorded':'clean';renderDraftErrors();});
 }
-// 실수 유형 및 사용 부위 선택
-function errorChoices(id, values, current, set) {
-    $(id).replaceChildren();
-    for(const v of values){const b=document.createElement('button');b.type='button';b.textContent=({H:'Hand',F:'Foot'}[v]||v);b.classList.toggle('active',v===current);b.onclick=()=>{set(v);refreshErrorChoices();};$(id).append(b);}
+$('errorStatus').onchange=renderDraftErrors;
+
+// 부분 훈련 등 개별 시도에 동일한 실수 선택 UI를 추가한다.
+function attachAttemptErrorPicker(row,initial=[]){
+ const box=document.createElement('div');box.className='attempt-error-picker';
+ box.innerHTML='<select hidden data-field="status"><option value="unknown">Unknown</option><option value="clean">Clean</option><option value="recorded">Recorded</option></select><div class="error-log-expanded"><div class="error-log-heading" translate="no">'+errorT('실수 구간','Error regions')+' (<span data-field="errorCount">0</span>)</div><div class="error-wall" data-field="wall"></div><ul data-field="errors"></ul></div>';
+ row.append(box);setupQueuedFailure(row);row.failureErrors=validErrors(initial);row.renderFailure();
+ return box;
 }
-function refreshErrorChoices(){const wall=errorSelected.startsWith('W');errorChoices('errorLimbs',wall?['F']:errorSelected==='TOP'?['H']:['H','F'],errorLimb,v=>errorLimb=v);errorChoices('errorTypes',wall?['SLIP']:['MISS','SLIP'],errorType,v=>errorType=v);}
-let queuedErrorTarget=null;
-function openErrorDialog(id, target=null){queuedErrorTarget=target;errorSelected=id;errorLimb=id.startsWith('W')?'F':id==='TOP'?'H':'';errorType=id.startsWith('W')?'SLIP':'';$('errorTitle').textContent=id;refreshErrorChoices();$('errorDialog').showModal();}
-$('errorAdd').onclick=()=>{if(!errorLimb||!errorType)return alert('Select a body part and error type.');if(queuedErrorTarget){queuedErrorTarget.failureErrors.push({hold:errorSelected,limb:errorLimb,type:errorType});queuedErrorTarget.querySelector('[data-field=status]').value='recorded';queuedErrorTarget.renderFailure();queuedErrorTarget=null;$('errorDialog').close();return;}draftErrors.push({hold:errorSelected,limb:errorLimb,type:errorType});$('errorStatus').value='recorded';$('errorDialog').close();renderDraftErrors();};
-$('errorCancel').onclick=()=>{queuedErrorTarget=null;$('errorDialog').close();};
-$('errorStatus').onchange=()=>{if($('errorStatus').value!=='recorded'&&draftErrors.length){if(!confirm('Clear recorded errors?')){$('errorStatus').value='recorded';renderDraftErrors();return;}draftErrors=[];}$('errorExpand').open=$('errorStatus').value==='recorded';renderDraftErrors();};

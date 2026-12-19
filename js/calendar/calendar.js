@@ -21,16 +21,23 @@ function renderCalendar() {
  // 기존에 별도 변경된 currentMonth 역시 선택 날짜에 일치시킨다.
  currentMonth=new Date(y,m,1,12);
  const ko=document.documentElement.lang==='ko',grid=$('calendarGrid');
- grid.dataset.period=calendarPeriod;
+ grid.dataset.period=calendarPeriod;grid.dataset.mode=calendarMode;
  $('monthTitle').textContent=calendarPeriod==='month'?anchor.toLocaleDateString(ko?'ko-KR':'en-US',{month:'long',year:'numeric'}):calendarRangeLabel();
  const events=(profile.speedMeets||[]).filter(e=>e.participated!==false);
- const byDate=new Map();for(const w of workouts){if(w.meetId)continue;if(!byDate.has(w.date))byDate.set(w.date,new Set());byDate.get(w.date).add(w.category);}
+ const byDate=new Map();
+ // 동일 세션과 종목의 시도는 한 아이콘, 다른 세션은 같은 종목도 따로 표시한다.
+ for(const w of [...workouts].reverse()){if(w.meetId)continue;if(!byDate.has(w.date))byDate.set(w.date,new Map());const session=String(w.sessionNumber||'unassigned'),sessions=byDate.get(w.date);if(!sessions.has(session))sessions.set(session,new Set());sessions.get(session).add(w.category);}
+ const iconPaths={Speed:'speed',Weights:'weights',Running:'running',Plyometrics:'plyometrics',Bouldering:'bouldering'};
+ const categoryMarks=d=>{const icons=[...(byDate.get(d)||[])].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([session,categories])=>[...categories].map(c=>'<span class="calendar-training-icon" data-session="'+esc(session)+'" title="'+esc((ko?'세션 ':'Session ')+session+' · '+c)+'">'+(iconPaths[c]?'<img src="./assets/category-'+iconPaths[c]+'.png" alt="">':'…')+'</span>'));
+  const compact=calendarPeriod==='month'||calendarPeriod==='week';
+  return '<span class="calendar-icon-grid">'+(compact?icons.slice(0,4):icons).join('')+(compact&&icons.length>4?'<span class="calendar-icon-overflow">+'+(icons.length-4)+'</span>':'')+'</span>';};
+
  const weekdays=ko?['월','화','수','목','금','토','일']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  const marks=d=>{
   if(calendarMode!=='training')return sleepRecords[d]?sleepBadge(sleepRecords[d],calendarMode):'';
   const competitions=events.filter(e=>e.start<=d&&d<=e.end);
   return competitions.map(e=>'<span class="calendar-comp-name">'+esc(e.shortName||e.name||'Comp')+'</span>'+(d===e.end&&e.rank?'<span class="calendar-comp-rank">#'+esc(String(e.rank))+(e.participants?'/'+esc(String(e.participants)):'')+'</span>':'')).join('')+
-  [...(byDate.get(d)||[])].map(c=>'<span class="dot" style="background:'+(colors[c]||'#aaa')+'"></span>').join('');
+  categoryMarks(d);
  };
  const individual=(date,label)=>`<button type="button" class="day ${date===today()?'today ':''}${date===selectedDate?'selected':''}" aria-label="${date}" onclick="selectDate('${date}')"><span class="calendar-day-number">${esc(String(label))}</span><small>${marks(date)}</small></button>`;
  const monthDays=month=>new Date(y,month+1,0).getDate();
@@ -61,7 +68,7 @@ function renderCalendar() {
  const el=$('dailyWorkouts'),r=sleepRecords[selectedDate],list=workouts.filter(w=>w.date===selectedDate);
  el.innerHTML=`<p>Sleep score: ${r?sleepBadge(r,'score'):'--'} · Sleep duration: ${r?sleepBadge(r,'sleep'):'--'}</p>`;
  if(calendarMode!=='training')return;
- for(const session of ['1','2','3','unassigned']){
+ for(const session of ['1','2','3','4','unassigned']){
  const sessionItems=list.filter(w=>String(w.sessionNumber||'unassigned')===session); if(!sessionItems.length)continue;
  const section=document.createElement('details'), title=document.createElement('summary'), sessionBody=document.createElement('div'); section.open=true; title.textContent=session==='unassigned'?'Unassigned session':`Session ${session} · ${[...new Set(sessionItems.map(w=>w.sessionPeriod).filter(Boolean))].join(' / ')}`; section.append(title,sessionBody);el.append(section);
  const listForSession=sessionItems;

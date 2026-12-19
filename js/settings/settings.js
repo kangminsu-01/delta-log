@@ -43,6 +43,15 @@ for(const [key] of groups){
  const b=document.createElement('button');b.type='button';b.className='settings-category314';b.setAttribute('aria-controls',section.id);b.onclick=()=>choose(key);$('settingsCategoryList314').append(b);categoryButtons[key]=b;
 }
 panels.data.append(syncCard,$('renameExercise').closest('.card'),$('importFile').closest('.card'));
+// 사용자별 스피드 구간 설정은 데이터 관리에서 접근한다.
+const segmentSettings=document.createElement('div');segmentSettings.className='card';segmentSettings.setAttribute('translate','no');
+const segmentTitle=document.createElement('h2'),partConfig=document.createElement('button'),errorConfig=document.createElement('button');
+for(const b of [partConfig,errorConfig]){b.type='button';b.className='secondary-button';}
+partConfig.onclick=openPartSegmentSettings;errorConfig.onclick=openErrorRegionSettings;
+function segmentSettingsLabels(){segmentTitle.textContent=local('스피드 구간 설정','Speed segment settings');partConfig.textContent=local('파트 구간 설정','Part segment settings');errorConfig.textContent=local('실수 구간 설정','Error region settings');}
+const segmentButtons=document.createElement('div');segmentButtons.className='session-note-entry';segmentButtons.append(partConfig,errorConfig);segmentSettings.append(segmentTitle,segmentButtons);panels.data.append(segmentSettings);segmentSettingsLabels();
+new MutationObserver(segmentSettingsLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
 panels.appearance.append($('deltaAppearance').closest('.card'),viewCard);
 panels.language.append($('displayLanguage').closest('.card'));
 const updateCard=document.createElement('div');updateCard.className='card';updateCard.append($('deltaCheckUpdate'));panels.about.append(updateCard,$('deltaChangelog'));
@@ -153,7 +162,7 @@ function offer(manual=false){if(!availableVersion||!registration?.waiting||apply
 function watch(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')setTimeout(()=>offer(),0);});}
 async function check(manual=false){if(deltaPreview)return;if(checking)return;if(!navigator.onLine){if(manual)alert(updateText('인터넷 연결이 필요합니다.','Internet connection required.'));return;}checking=true;try{
  const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('version');const info=await r.json();if(info.environment!=='PROD')throw Error('environment');
- availableVersion=info.version==='3.13.6'?'':info.version;
+ availableVersion=info.version==='3.13.11'?'':info.version;
  if(!availableVersion){if(manual)alert(updateText('현재 최신 버전입니다.','Current version.'));return;}
  if(registration){await registration.update();watch(registration.installing);}
  if(!offer(manual)&&manual){if(!safeToReload())alert(updateText('훈련 작성 및 동기화를 완료한 후 업데이트하세요.','Finish editing and syncing before updating.'));else if(!registration?.waiting)alert(updateText('업데이트 다운로드 중입니다. 완료되면 안내합니다.','Downloading update. You will be notified when ready.'));}

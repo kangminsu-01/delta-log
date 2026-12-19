@@ -3,10 +3,16 @@ const typeOf = w => [
 ].includes(w.speedType) ? w.speedType : /^FULL[ -]?RUN$/i.test(w.exercise.trim()) ? 'full' : 'unknown';
 
 // 파트 및 템포 세부 유형 목록: 항목 변경은 여기서
-const speedGroups = {
-    partial: [
+const defaultPartSegments=()=>[
         'START-5,6', 'START-DYNO', '5,6-DYNO', '5,6-16', '5,6-TOP', '6,7-TOP', '7,8-TOP', '10-13', '10-16', '10-TOP', '11-16', '11-TOP', '16-TOP'
-    ],
+    ];
+// 저장된 설정은 계정의 profile에서 읽으므로 로그인 전환과 동기화에도 적용된다.
+function normalizePartSegments(values){
+ return Array.isArray(values)?[...new Set(values.filter(v=>typeof v==='string').map(v=>v.trim().replace(/\s*[-–—]\s*/g,'-').replace(/\s+/g,' ').toUpperCase()).filter(v=>/^[^-]{1,40}-[^-]{1,40}$/.test(v)&&v.split('-')[0]!==v.split('-')[1]))]:[];
+}
+function partSegments(){let raw;try{raw=profile?.partSegments;}catch{}const list=normalizePartSegments(raw);return list.length?list:defaultPartSegments();}
+const speedGroups = {
+    get partial(){return partSegments();},
     tempo: [
         '60%', '65%', '70%', '75%', '80%'
     ]

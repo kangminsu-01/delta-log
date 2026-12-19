@@ -22,3 +22,5 @@
  #searchResults .search-weight-set .search-card-label{font-size:12px}
  #searchResults .search-selectable-summary .attempt-info{flex:1 1 100%;padding-left:32px}
 }
+
+#searchResults .search-more{width:100%;min-height:44px;margin-top:12px}

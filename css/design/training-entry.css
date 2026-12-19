@@ -43,3 +43,15 @@
  #deltaSettings #settingsCategoryList314{gap:10px}
  #deltaSettings .settings-panel314 .card{margin-bottom:16px}
 }
+
+/* 스피드 슈퍼세트의 접기 상태는 모바일에서만 적용. 입력 값은 DOM에 유지한다. */
+#speedSupersetPanel .ss-panel-body{display:grid;gap:10px;min-width:0}
+#speedSupersetPanel .ss-mobile-toggle{display:none}
+@media (max-width:499px),(hover:none),(pointer:coarse){
+ #speedSupersetPanel .ss-desktop-title{display:none}
+ #speedSupersetPanel .ss-mobile-toggle{display:flex;align-items:center;justify-content:space-between;min-height:44px;text-align:left;margin:0;flex:1;min-width:0;width:100%;gap:8px}
+ #speedSupersetPanel .ss-mobile-toggle::after{content:"⌄";font-size:17px}
+ #speedSupersetPanel .ss-mobile-toggle[aria-expanded=false]::after{content:"›"}
+ #speedSupersetPanel.ss-panel-collapsed .ss-panel-body,#speedSupersetPanel .ss-round.ss-collapsed>.ss-member{display:none!important}
+ #speedSupersetPanel .ss-round.ss-collapsed>.ss-head{margin-bottom:0;padding-bottom:0;border-bottom:0}
+}

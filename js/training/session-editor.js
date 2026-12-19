@@ -24,6 +24,7 @@
   if(has('sessionPeriod'))next.sessionPeriod=edits.sessionPeriod;
   if(has('date')){if(!validDate(edits.date))throw Error(t('날짜를 확인해 주세요.','Check the date.'));next.date=edits.date;}
   if(has('sessionNumber'))next.sessionNumber=edits.sessionNumber;
+  if(original.category==='Speed'&&has('regionErrors')){next.errors=validErrors(JSON.parse(edits.regionErrors));next.errorStatus=next.errors.length?'recorded':'clean';}
   if(original.category==='Weights'){
    setNum('weight',{min:0});setNum('reps',{min:1,integer:true});setNum('sets',{min:1,integer:true});setNum('restSeconds',{integer:true,optional:true});setNum('maxPercent',{optional:true});
    for(const k of ['weightEA','repsEA'])if(has(k))next[k]=!!edits[k];
@@ -104,7 +105,7 @@
    const reaction=n('reactionMs','반응시간 (ms)','Reaction (ms)',{value:record.reaction==null?'':Number((record.reaction*1000).toFixed(3))});
    const show=()=>{time.disabled=reaction.disabled=code.value!=='time';};code.onchange=show;show();
    if(record.speedSupersetId)full.append(el('p',t('슈퍼세트','Superset')+' · SET '+record.speedSupersetRound+' · '+String.fromCharCode(64+record.speedSupersetOrder),'session-meta316'));
-   if(record.errors?.length||record.failurePosition)full.append(el('p',t('기존 오류분석 유지','Existing error analysis retained'),'session-meta316'));
+   const picker=el('div',null,'session-error-picker');full.append(picker);attachAttemptErrorPicker(picker,record.errors||[]);views.set('regionErrors',{initial:JSON.stringify(validErrors(record.errors)),read:()=>JSON.stringify(validErrors(picker.failureErrors))});
   }else if(record.category==='Weights'){
    n('weight','중량 (kg)','Weight (kg)');n('reps','반복','Reps',{integer:true,min:1});if(record.weightRole!=='main'||Number(record.sets)>1)n('sets','세트','Sets',{integer:true,min:1});
    n('maxPercent','1RM (%)','1RM (%)');
@@ -165,6 +166,10 @@
     if(!persist(next)){active.status.textContent=t('저장하지 못했어요. 다시 시도해 주세요.','Unable to save. Try again.');active.saving=false;return;}
    }
    const moved=active.date&&active.date.value!==active.initialDate?active.date.value:null;
+   const destinationDate=active.date?.value||active.initialDate,destinationSession=active.session?.value||active.initialSession;
+   // 세션 전체 이동에 세션 메모를 동반한다. 도착지 메모가 있다면 합쳐서 보존한다. 일일 메모는 해당 날짜에 남는다.
+   if((destinationDate!==active.initialDate||destinationSession!==active.initialSession)&&!moveSessionNote(active.initialDate,active.initialSession,destinationDate,destinationSession))
+    alert(t('훈련은 수정됐지만 세션 메모는 이전 날짜에 유지됐어요.','Workout updated; session note remains on its original date.'));
    leave();if(moved){selectedDate=moved;currentMonth=new Date(moved+'T12:00:00');}renderAll();
    document.querySelector('.save-toast')?.remove();const toast=el('div',t('세션 수정이 완료되었습니다.','Session updated.'),'save-toast');toast.setAttribute('role','status');document.body.append(toast);setTimeout(()=>toast.remove(),2400);
   }catch(err){if(active){active.saving=false;active.status.textContent=err.message;}}
@@ -186,7 +191,7 @@
   if(initialPeriod&&!options.some(x=>x[0]===initialPeriod))options.push([initialPeriod,initialPeriod]);
   for(const [value,label] of options)period.add(new Option(label,value));period.value=initialPeriod;periodLabel.append(period);
   const dateLabel=el('label',t('훈련 날짜','Workout date')),dateInput=el('input');dateInput.type='date';dateInput.value=date;dateInput.required=true;dateLabel.append(dateInput);
-  const sessionLabelInput=el('label',t('세션','Session')),sessionInput=el('select');for(const value of [...new Set(['1','2','3',session])])sessionInput.add(new Option(value==='unassigned'?t('미지정','Unassigned'):value,value));sessionInput.value=session;sessionLabelInput.append(sessionInput);
+  const sessionLabelInput=el('label',t('세션','Session')),sessionInput=el('select');for(const value of [...new Set(['1','2','3','4',session])])sessionInput.add(new Option(value==='unassigned'?t('미지정','Unassigned'):value,value));sessionInput.value=session;sessionLabelInput.append(sessionInput);
   common.append(dateLabel,sessionLabelInput,periodLabel);form.append(common);
   const group=el('div',null,'session-records316');form.append(group);
   const categoryNames={Speed:t('스피드','Speed'),Weights:t('웨이트','Weights'),Running:t('러닝','Running'),Plyometrics:t('플라이오메트릭','Plyometrics'),Bouldering:t('볼더링','Bouldering'),Other:t('기타','Other')};

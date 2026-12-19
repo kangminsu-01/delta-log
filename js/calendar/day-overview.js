@@ -83,13 +83,14 @@ renderCalendar=function(){
     if(typeof monthSummary==='function')monthSummary();
     const rows=workouts.filter(w=>w.date===selectedDate), r=sleepRecords[selectedDate];
     el.innerHTML='<div class="metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Weight',r?.weight!=null?esc(String(r.weight))+' kg':'--')+'</div>';
-    for(const session of ['1','2','3','unassigned']){
+    for(const session of ['1','2','3','4','unassigned']){
         const items=rows.filter(w=>String(w.sessionNumber||'unassigned')===session);
-        if(!items.length)continue;
+        if(!items.length&&!readTrainingNote('session',selectedDate,session))continue;
         const heading=document.createElement('h3');
         heading.className='day-session';heading.dataset.session=session;
         heading.textContent=session==='unassigned'?'Unassigned session':'Session '+session+' · '+[...new Set(items.map(w=>w.sessionPeriod).filter(Boolean))].join(' / ');
         el.append(heading);
+        appendSessionNotes(el,items,selectedDate,session,true);
         renderSpeedSummary(items.filter(w=>w.category==='Speed'),el,opened,selectedDate+'|'+session);
         for(const category of new Set(items.filter(w=>w.category!=='Speed').map(w=>w.category))){
             const group=items.filter(w=>w.category===category);
