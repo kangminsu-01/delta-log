@@ -157,20 +157,31 @@ function mark(){for(const b of document.querySelectorAll('#workoutForm button'))
 let registration=null, checking=false, applyingUpdate=false, offered='', availableVersion='';
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 function safeToReload(){return !dirty&&!syncBusy&&!conflict&&!$('entryPage').classList.contains('active')&&!$('independentCompetition')?.classList.contains('active')&&!$('profile').classList.contains('record-subpage')&&!document.querySelector('dialog[open]');}
-/* 설치 완료 이후에만 안내한다. 작성 중이면 다음 확인까지 대기한다. */
-function offer(manual=false){if(!availableVersion||!registration?.waiting||applyingUpdate||!safeToReload()||(!manual&&offered===availableVersion))return false;offered=availableVersion;if(!confirm(updateText('새 버전 적용: ','Apply update: ')+availableVersion))return false;if(!safeToReload())return false;applyingUpdate=true;registration.waiting.postMessage({type:'DELTA_PROD_ACTIVATE'});return true;}
+let reloadPending=false, lastInput=0;
+for(const type of ['input','pointerdown','keydown'])document.addEventListener(type,()=>lastInput=Date.now(),true);
+function canApply(){
+ return !document.hidden && safeToReload() && !document.activeElement?.matches('input,textarea,select,[contenteditable=true]') &&
+ !Array.from(document.querySelectorAll('#authGate input')).some(i=>i.value&&i.getClientRects().length) &&
+ Date.now()-lastInput>5000;
+}
+function offer(){
+ if(reloadPending){if(canApply()){reloadPending=false;location.reload();}return true;}
+ if(!registration?.waiting||applyingUpdate||!canApply())return false;
+ applyingUpdate=true;registration.waiting.postMessage({type:'DELTA_PROD_ACTIVATE'});return true;
+}
+setInterval(()=>{if(reloadPending||registration?.waiting)offer();},3000);
 function watch(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')setTimeout(()=>offer(),0);});}
 async function check(manual=false){if(deltaPreview)return;if(checking)return;if(!navigator.onLine){if(manual)alert(updateText('인터넷 연결이 필요합니다.','Internet connection required.'));return;}checking=true;try{
  const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('version');const info=await r.json();if(info.environment!=='PROD')throw Error('environment');
- availableVersion=info.version==='3.13.11'?'':info.version;
- if(!availableVersion){if(manual)alert(updateText('현재 최신 버전입니다.','Current version.'));return;}
+ availableVersion=info.version==='3.13.12'?'':info.version;
+ if(!availableVersion){if(registration&&!registration.waiting&&!registration.installing)await registration.update();if(manual)alert(updateText('현재 최신 버전입니다.','Current version.'));return;}
  if(registration){await registration.update();watch(registration.installing);}
- if(!offer(manual)&&manual){if(!safeToReload())alert(updateText('훈련 작성 및 동기화를 완료한 후 업데이트하세요.','Finish editing and syncing before updating.'));else if(!registration?.waiting)alert(updateText('업데이트 다운로드 중입니다. 완료되면 안내합니다.','Downloading update. You will be notified when ready.'));}
+ if(!offer(manual)&&manual){if(!safeToReload())alert(updateText('훈련 작성 및 동기화를 완료한 후 업데이트하세요.','Finish editing and syncing before updating.'));else if(!registration?.waiting)alert(updateText('업데이트 다운로드 중입니다. 준비되면 자동 적용됩니다.','Downloading update. Updates apply automatically when ready.'));}
  }catch(e){if(manual)alert(updateText('업데이트 확인 실패','Update check failed'));}finally{checking=false;}}
 $('deltaCheckUpdate').onclick=()=>check(true);
 if(!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='DELTA_PROD_READY'){ready=!!e.data.ready;refresh();}});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{navigator.serviceWorker.controller?.postMessage({type:'DELTA_PROD_PREPARE'});if(applyingUpdate&&safeToReload())location.reload();});
+ let controlled=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{navigator.serviceWorker.controller?.postMessage({type:'DELTA_PROD_PREPARE'});reloadPending=controlled||applyingUpdate;controlled=true;offer();});
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{registration=r;r.addEventListener('updatefound',()=>watch(r.installing));watch(r.installing);check();return navigator.serviceWorker.ready;}).then(r=>r.active?.postMessage({type:'DELTA_PROD_PREPARE'})).catch(console.error);
 }
 window.addEventListener('online',()=>{refresh();check();});window.addEventListener('offline',refresh);window.addEventListener('focus',()=>check());document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(!document.hidden)check();},30000);
