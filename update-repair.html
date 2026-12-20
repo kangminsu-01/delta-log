@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>DELTA LOG · 업데이트 복구</title>
+<style>
+:root{color-scheme:light dark;--blue:#1678e8;font-family:-apple-system,BlinkMacSystemFont,"Pretendard",sans-serif}
+body{margin:0;background:#f6f7f9;color:#17191d;line-height:1.6}
+main{max-width:480px;margin:auto;padding:32px 20px}
+.card{border:1px solid #dfe3e9;background:#fff;border-radius:18px;padding:22px}
+h1{font-size:24px;line-height:1.3;margin:5px 0 16px}
+p{margin:10px 0}.brand{font-weight:750;font-size:14px;letter-spacing:.04em}
+button,a.action{box-sizing:border-box;display:block;width:100%;padding:13px 12px;border:0;border-radius:12px;background:var(--blue);color:white;text-align:center;text-decoration:none;font:inherit;font-weight:650;cursor:pointer;margin-top:14px}
+[hidden]{display:none!important}button:disabled{opacity:.45;cursor:not-allowed}#status{white-space:pre-wrap;font-size:14px;color:#515d6d;border-top:1px solid #dfe3e9;margin-top:18px;padding-top:14px}
+label{display:flex;align-items:flex-start;gap:9px;font-size:14px;margin-top:15px}input{margin-top:5px;accent-color:var(--blue)}
+@media(prefers-color-scheme:dark){body{background:#0d0d0f;color:#f4f5f6}.card{background:#191b20;border-color:#383c43}#status{color:#b9c2d0;border-color:#383c43}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">DELTA LOG</div>
+<h1>업데이트 복구</h1>
+<section class="card">
+<p>이 페이지는 현재 브라우저의 DELTA LOG 앱 캐시 연결만 해제합니다. 운동 기록, 임시저장, 프로필, 로그인 정보 및 서버 데이터는 삭제하지 않습니다.</p>
+<p>인터넷에 연결한 상태에서 다른 DELTA LOG 탭과 앱을 닫아 주세요. 저장 중인 운동은 먼저 저장하고 동기화를 확인해 주세요.</p>
+<label><input id="confirmed" type="checkbox">운동 기록을 저장했고 다른 DELTA LOG 창을 닫았습니다.</label>
+<button id="repair" type="button" disabled>캐시 연결 복구</button>
+<p id="status" role="status" aria-live="polite">서버 버전 확인 중…</p>
+<a class="action" id="open" href="./" hidden>최신 DELTA LOG 열기</a>
+</section>
+</main>
+<script>
+/* 복구는 앱의 서비스 워커 등록만 해제한다. Cache Storage, localStorage, IndexedDB, 인증 및 DB는 건드리지 않는다. */
+(function(){
+'use strict';
+const status=document.getElementById('status'), confirmed=document.getElementById('confirmed'), button=document.getElementById('repair'), open=document.getElementById('open');
+const scope=new URL('./',location.href).href, script=new URL('./sw.js',location.href).href;
+let ready=false, busy=false, version='';
+function render(){button.disabled=!ready||!confirmed.checked||busy;}
+function show(message){status.textContent=message;}
+function isApp(reg){return reg.scope===scope&&[reg.active,reg.waiting,reg.installing].some(w=>w&&new URL(w.scriptURL).origin===location.origin&&new URL(w.scriptURL).pathname===new URL(script).pathname);}
+confirmed.addEventListener('change',render);
+async function check(){
+ try{
+  if(!navigator.onLine)throw Error('인터넷에 연결해 주세요.');
+  const r=await fetch(new URL('./version.json?t='+Date.now(),location.href),{cache:'no-store'});
+  if(!r.ok)throw Error('서버 버전 확인 실패 (HTTP '+r.status+')');
+  const data=await r.json();
+  if(data.environment!=='PROD'||!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(data.version))throw Error('올바른 운영 버전 정보를 받지 못했습니다.');
+  version=data.version;
+  if(!('serviceWorker' in navigator))throw Error('이 브라우저에서는 서비스 워커 복구를 지원하지 않습니다.');
+  const regs=await navigator.serviceWorker.getRegistrations();
+  const count=regs.filter(isApp).length;
+  ready=true;show('서버 최신 버전: v'+version+'\n이 브라우저의 DELTA LOG 캐시 연결: '+(count?'있음':'없음'));render();
+ }catch(e){ready=false;show(e.message||String(e));render();}
+}
+button.addEventListener('click',async function(){
+ if(!ready||busy||!confirmed.checked)return;
+ busy=true;render();show('캐시 연결을 확인하는 중…');
+ try{
+  const regs=(await navigator.serviceWorker.getRegistrations()).filter(isApp);
+  let removed=0;
+  for(const reg of regs){if(await reg.unregister())removed++;}
+  const remaining=(await navigator.serviceWorker.getRegistrations()).filter(isApp);
+  if(remaining.length)throw Error('아직 캐시 연결이 남아 있습니다. 다른 DELTA LOG 창을 닫고 다시 시도해 주세요.');
+  show((removed?'기존 캐시 연결 해제 완료.':'해제할 기존 연결이 없습니다.')+'\n저장된 기록 및 로그인 데이터는 변경하지 않았습니다.\n다른 DELTA LOG 창이 모두 닫힌 상태에서 아래 버튼으로 앱을 다시 여세요. v'+version+' 표시를 확인하세요.');
+  open.hidden=false;open.href=new URL('./?recovery='+Date.now(),location.href).href;ready=false;
+ }catch(e){show('복구 실패: '+(e.message||String(e)));}
+ finally{busy=false;render();}
+});
+check();
+})();
+</script>
+</body></html>
