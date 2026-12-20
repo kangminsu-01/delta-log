@@ -205,61 +205,99 @@ let ready=false;function refresh(){refreshSpeedLimit();const ko=document.documen
  $('deltaSyncDetail').textContent=local('오프라인 준비: ','Offline ready: ')+(ready?local('완료','Ready'):local('미확인','Not verified'))+' · '+local('마지막 동기화: ','Last sync: ')+(last?new Date(last).toLocaleString():'—')+' · '+(pending?local('미동기화 변경 있음','Pending changes'):local('대기 변경 없음','No pending changes'));
 }
 function mark(){for(const b of document.querySelectorAll('#workoutForm button'))if(/add (set|rep|attempt|weight)|세트 추가|시도 추가|반복 추가/i.test(b.textContent))b.classList.add('delta-add');}new MutationObserver(mark).observe($('workoutForm'),{childList:true,subtree:true});mark();setInterval(refresh,1500);refresh();
-/* 최신 버전 확인과 파일 설치를 구분한다. 작성 중인 데이터나 인증 저장소는 건드리지 않는다. */
+/* 설치 및 활성화는 서비스 워커, 현재 화면 전환은 앱이 담당한다.
+   버전은 실제 제어 중인 워커의 응답으로 확인하며 작성 중에는 새로고침하지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.13.19', supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
-let registration=null,registering=null,checking=false,applyingUpdate=false,availableVersion='',reloadPending=false,offered='',lastChecked=0,workerFailed=false,lastInstallError='';
+const CURRENT='3.13.20',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+let registration=null,registering=null,checking=false,availableVersion='',controllerVersion='',reloadPending=false,reloading=false,lastChecked=0,lastActivation=0,manualUntil=0,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
-const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
+const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
+const newer=(a,b)=>{if(!validVersion(a)||!validVersion(b))return false;const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
 function safeToReload(){
- return !document.hidden&&!dirty&&!syncBusy&&!conflict&&!$('entryPage').classList.contains('active')&&!$('independentCompetition')?.classList.contains('active')&&!$('profile').classList.contains('record-subpage')&&!$('profile').classList.contains('admin-open')&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]')&&(approved||!($('authEmail')?.value||$('authPassword')?.value));
+ if(document.hidden||!navigator.onLine||dirty||syncBusy||conflict||document.body.classList.contains('auth-checking')||document.querySelector('dialog[open],#entryPage.active,#independentCompetition.active,#profile.record-subpage,#profile.admin-open')||document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]'))return false;
+ if(!approved)return !($('authEmail')?.value||$('authPassword')?.value||$('memberName')?.value||$('memberTeam')?.value);
+ // 자동 적용은 홈, 수동 적용은 사용자가 업데이트 확인을 누른 앱 정보 화면만 허용.
+ return $('home').classList.contains('active')||Date.now()<manualUntil&&p.classList.contains('settings-open')&&selected==='about';
 }
-function offer(manual=false){
- if(reloadPending){if(safeToReload())location.reload();return;}
- if(!registration?.waiting||applyingUpdate||!availableVersion)return;
- if(!safeToReload()){setUpdate('새 버전 준비 완료 · 작성 및 동기화 완료 후 적용','Update ready · finish editing and syncing');return;}
- if(!manual&&offered===availableVersion)return;
- offered=availableVersion;setUpdate('새 버전 준비 완료: '+availableVersion,'Update ready: '+availableVersion);
- if(!confirm(updateText('새 버전 적용: ','Apply update: ')+availableVersion))return;
- if(!safeToReload())return;applyingUpdate=true;setUpdate('업데이트 적용 중…','Applying update…');registration.waiting.postMessage({type:'DELTA_PROD_ACTIVATE'});
- // 전환 이벤트가 누락되면 다음 수동 확인에서 다시 시도할 수 있다.
- setTimeout(()=>{if(!reloadPending){applyingUpdate=false;offered='';}},15000);
+function applyWhenSafe(){
+ if(!reloadPending||reloading)return false;
+ if(!safeToReload()){setUpdate('새 버전 준비 완료 · 저장·동기화를 마치고 홈으로 이동하면 적용됩니다.','Update ready · finish editing and syncing, then return Home.');return false;}
+ // 새 HTML이 열리지 않은 경우 반복 새로고침을 막고 수동 재시도를 안내.
+ const key='delta:update:reload:'+controllerVersion;
+ try{if(Date.now()-Number(sessionStorage.getItem(key)||0)<15000){setUpdate('새 버전이 준비됐습니다. 잠시 후 다시 확인해 주세요.','Update ready. Please check again shortly.');return false;}sessionStorage.setItem(key,String(Date.now()));}catch{}
+ reloading=true;setUpdate('업데이트 적용 중: '+controllerVersion,'Applying update: '+controllerVersion);location.reload();return true;
+}
+function probe(prepare=false){
+ const worker=navigator.serviceWorker.controller;
+ if(!worker)return;
+ try{worker.postMessage({type:'DELTA_PROD_PROBE'});if(prepare)worker.postMessage({type:'DELTA_PROD_PREPARE'});}catch{}
+}
+function activateWaiting(){
+ const w=registration?.waiting;if(!w||!validVersion(availableVersion)||newer(CURRENT,availableVersion)||Date.now()-lastActivation<3000)return false;
+ lastActivation=Date.now();
+ try{w.postMessage({type:'DELTA_PROD_ACTIVATE'});setUpdate('다운로드 완료 · 새 버전 활성화 중…','Download complete · activating update…');return true;}catch{return false;}
 }
 const watched=new WeakSet();
 function watch(worker){
  if(!worker||watched.has(worker))return;watched.add(worker);
- worker.addEventListener('statechange',()=>{if(worker.state==='installed'){workerFailed=false;setTimeout(()=>offer(),0);}else if(worker.state==='redundant'){workerFailed=true;setUpdate('업데이트 파일 준비 실패 · 다시 확인해 주세요.','Update files could not be prepared. Check again.');}});
+ worker.addEventListener('statechange',()=>{
+  if(worker.state==='installed'){setTimeout(activateWaiting,0);}
+  if(worker.state==='activated')probe(true);
+  if(worker.state==='redundant'&&!reloadPending&&newer(availableVersion,CURRENT))setUpdate('업데이트 파일 준비 실패'+(lastInstallError?'\n'+lastInstallError:' · 다시 확인해 주세요.'),'Update files could not be prepared'+(lastInstallError?'\n'+lastInstallError:'. Check again.'));
+ });
 }
 async function register(){
  if(registration)return registration;if(registering)return registering;
- registering=navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{registration=r;r.addEventListener('updatefound',()=>watch(r.installing));watch(r.installing);return r;}).finally(()=>{registering=null;});return registering;
+ registering=navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{registration=r;r.addEventListener('updatefound',()=>watch(r.installing));watch(r.installing);watch(r.waiting);return r;}).finally(()=>{registering=null;});return registering;
+}
+function onVersion(v){
+ if(!validVersion(v))return;
+ controllerVersion=v;
+ if(newer(v,CURRENT)){reloadPending=true;applyWhenSafe();}
 }
 async function check(manual=false){
  if(deltaPreview){if(manual)setUpdate('미리보기는 본섭 업데이트를 확인하지 않습니다.','Preview does not check production updates.');return;}
- if(checking)return;
  if(!supported){if(manual)setUpdate('이 환경에서는 자동 업데이트를 지원하지 않습니다.','Automatic updates are unavailable in this environment.');return;}
+ if(manual){manualUntil=Date.now()+60000;lastActivation=0;}
+ if(reloadPending){applyWhenSafe();return;}
  if(!navigator.onLine){if(manual)setUpdate('인터넷에 연결한 뒤 다시 확인해 주세요.','Reconnect to check for updates.');return;}
- if(reloadPending){offer(manual);return;}
- if(!manual&&Date.now()-lastChecked<15000){offer();return;}
+ // 이미 설치된 워커는 update()를 다시 호출하기 전에 전환을 요청한다.
+ if(activateWaiting())return;
+ if(checking){if(manual)setUpdate('업데이트 확인 또는 다운로드 중…','Checking or downloading update…');return;}
+ if(!manual&&Date.now()-lastChecked<15000){probe();return;}
  checking=true;lastChecked=Date.now();let stage='version';if(manual)setUpdate('업데이트 확인 중…','Checking for updates…');
  const controller=typeof AbortController==='function'?new AbortController():null,timer=setTimeout(()=>controller?.abort(),12000);
+ let updateTimer;
  try{
   const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store',...(controller?{signal:controller.signal}:{})});if(!r.ok)throw Error('version');const info=await r.json();
-  if(info.environment!=='PROD'||typeof info.version!=='string'||!/^\d+\.\d+\.\d+$/.test(info.version))throw Error('invalid version');
+  if(info.environment!=='PROD'||!validVersion(info.version))throw Error('invalid version');
   if(newer(CURRENT,info.version)){availableVersion='';setUpdate('배포 버전 확인 중 · 잠시 후 다시 시도해 주세요.','Deployment version is propagating. Try again shortly.');return;}
-  availableVersion=info.version;stage='worker';const reg=await register();workerFailed=false;lastInstallError='';await reg.update();watch(reg.installing);
-  if(reg.waiting){offer(manual);return;}
-  if(reg.installing||newer(info.version,CURRENT)){setUpdate(workerFailed?'업데이트 파일 준비 실패 · 다시 확인해 주세요.':'업데이트 다운로드 중 · 준비되면 안내할게요.',workerFailed?'Update files could not be prepared. Check again.':'Downloading update · notification when ready.');}
-  else{availableVersion='';setUpdate('현재 최신 버전입니다. ('+CURRENT+')','Up to date. ('+CURRENT+')');}
- }catch(e){setUpdate(stage==='version'?'버전 정보 확인 실패 · 인터넷 연결 후 다시 시도해 주세요.':'업데이트 파일 확인 실패 · 잠시 후 다시 시도해 주세요.'+(lastInstallError?'\n'+lastInstallError:''),stage==='version'?'Could not check version information. Reconnect and try again.':'Could not check update files. Try again shortly.'+(lastInstallError?'\n'+lastInstallError:''));}finally{clearTimeout(timer);checking=false;}
+  availableVersion=info.version;stage='worker';const reg=await register();lastInstallError='';probe();
+  if(activateWaiting()||reloadPending)return;
+  // 설치 자체는 백그라운드에서 계속 진행한다. 오래 걸리는 check()가 수동 재시도를 막지 않는다.
+  const result=await Promise.race([reg.update().then(()=>true),new Promise(resolve=>{updateTimer=setTimeout(()=>resolve(false),15000);})]);
+  watch(reg.installing);watch(reg.waiting);if(activateWaiting()||reloadPending)return;probe();
+  if(reg.installing||!result||newer(info.version,CURRENT))setUpdate('업데이트 다운로드 또는 활성화 중…','Downloading or activating update…');
+  else setUpdate('현재 최신 버전입니다. ('+CURRENT+')','Up to date. ('+CURRENT+')');
+ }catch(e){
+  if(activateWaiting()||reloadPending)return;
+  setUpdate(stage==='version'?'버전 정보 확인 실패 · 인터넷 연결 후 다시 시도해 주세요.':'업데이트 파일 확인 실패 · 다시 시도해 주세요.'+(lastInstallError?'\n'+lastInstallError:''),stage==='version'?'Could not check version information. Reconnect and try again.':'Could not check update files. Try again.'+(lastInstallError?'\n'+lastInstallError:''));
+ }finally{clearTimeout(timer);clearTimeout(updateTimer);checking=false;}
 }
 $('deltaCheckUpdate').onclick=()=>check(true);
 if(supported){
- let hadController=!!navigator.serviceWorker.controller;
- navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='DELTA_PROD_READY'){ready=!!e.data.ready;refresh();}else if(e.data?.type==='DELTA_PROD_INSTALL_ERROR'){workerFailed=true;const detail=String(e.data.detail||'').slice(0,240);lastInstallError=detail;setUpdate('업데이트 파일 준비 실패: '+detail,'Update file preparation failed: '+detail);}});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{const changed=hadController;hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.controller?.postMessage({type:'DELTA_PROD_PREPARE'});if(changed||applyingUpdate){reloadPending=true;offer();}});
- register().then(r=>{r.active?.postMessage({type:'DELTA_PROD_PREPARE'});check();}).catch(()=>setUpdate('업데이트 준비 실패 · 다시 확인해 주세요.','Update setup failed. Check again.'));
+ navigator.serviceWorker.addEventListener('message',e=>{
+  const d=e.data;if(!d)return;
+  if(d.type==='DELTA_PROD_READY'){ready=!!d.ready;refresh();}
+  if(['DELTA_PROD_READY','DELTA_PROD_ACTIVE','DELTA_PROD_VERSION'].includes(d.type)&&navigator.serviceWorker.controller&&e.source===navigator.serviceWorker.controller)onVersion(d.version);
+  else if(d.type==='DELTA_PROD_ACTIVE')probe(true);
+  if(d.type==='DELTA_PROD_INSTALL_ERROR'){lastInstallError=String(d.detail||'').slice(0,240);setUpdate('업데이트 파일 준비 실패: '+lastInstallError,'Update file preparation failed: '+lastInstallError);}
+ });
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{controllerVersion='';probe(true);});
+ register().then(()=>{probe(true);check();}).catch(()=>setUpdate('업데이트 준비 실패 · 다시 확인해 주세요.','Update setup failed. Check again.'));
+ // iOS에서 controllerchange 이벤트가 누락되거나 일시 정지된 경우에도 화면 버전과 비교한다.
+ setInterval(()=>{if(!document.hidden){if(reloadPending)applyWhenSafe();else if(registration?.waiting)activateWaiting();}},2000);
 }
-window.addEventListener('online',()=>{refresh();check();});window.addEventListener('offline',refresh);window.addEventListener('focus',()=>check());document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(!document.hidden)check();},30000);
+window.addEventListener('online',()=>{refresh();check();});window.addEventListener('offline',refresh);window.addEventListener('focus',()=>{if(supported)probe();check();});document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(supported)probe();check();}});setInterval(()=>{if(!document.hidden)check();},30000);
 })();
