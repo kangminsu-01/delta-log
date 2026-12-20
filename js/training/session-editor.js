@@ -213,13 +213,15 @@
    return x;
   });});
  }
- function replaceSession(current,originals,next){
+ function replaceSession(current,originals,next,swap=false){
   const ids=new Map(originals.map(w=>[String(w.id),w])),first=originals[0],sameSession=w=>!w.meetId&&w.date===first.date&&sessionKey(w)===sessionKey(first);
   const currentRows=current.filter(sameSession);
   if(currentRows.length!==originals.length||currentRows.some(w=>!ids.has(String(w.id))||!same(w,ids.get(String(w.id)))))throw Error(t('원본 세션이 변경되었습니다. 다시 열어 주세요.','Original session changed. Reopen it.'));
-  const destination=next[0];if(destination&&current.some(w=>!ids.has(String(w.id))&&!w.meetId&&w.date===destination.date&&sessionKey(w)===sessionKey(destination)))throw Error(t('이 날짜에 같은 번호의 세션이 있습니다.','That date already has the session number.'));
+  const destination=next[0], occupied=destination?current.filter(w=>!ids.has(String(w.id))&&!w.meetId&&w.date===destination.date&&sessionKey(w)===sessionKey(destination)):[];
+  if(occupied.length&&(!swap||destination.date!==first.date))throw Error(t('이 날짜에 같은 번호의 세션이 있습니다.','That date already has the session number.'));
   if(new Set(next.map(w=>String(w.id))).size!==next.length)throw Error(t('중복 기록이 있습니다.','Duplicate record IDs.'));
-  const out=current.filter(w=>!ids.has(String(w.id))),idx=current.findIndex(w=>ids.has(String(w.id)));out.splice(Math.max(0,idx),0,...next);return out;
+  const occupiedIds=new Set(occupied.map(w=>String(w.id)));
+  const out=current.filter(w=>!ids.has(String(w.id))).map(w=>occupiedIds.has(String(w.id))?{...w,sessionNumber:first.sessionNumber}:w),idx=current.findIndex(w=>ids.has(String(w.id)));out.splice(Math.max(0,idx),0,...next);return out;
  }
  window.deltaSessionEditMath316={blocks,mergeCandidate,finalRows,replaceSession};
  function finish(e){e?.preventDefault();if(!active||opening||active.saving)return;
@@ -231,10 +233,28 @@
    const next=finalRows(groups,changed,{location:active.initialLocation,period:active.initialPeriod,ids:new Map(active.originals.map(w=>[String(w.id),w]))});
    const removed=active.originals.filter(w=>!next.some(x=>String(x.id)===String(w.id))).length;
    if(removed&&!confirm(t(removed+'개 기존 기록을 삭제하고 수정 완료할까요?', 'Save changes and remove '+removed+' original records?'))){focusGroup(oldIndex);return;}
-   const merged=replaceSession(workouts,active.originals,next);if(!persist(merged))throw Error(t('저장하지 못했어요.','Unable to save.'));
+   const dest=next[0], originalsIds=new Set(active.originals.map(w=>String(w.id)));
+   const swap=!!dest&&dest.date===active.date&&sessionKey(dest)!==active.session&&workouts.some(w=>!w.meetId&&!originalsIds.has(String(w.id))&&w.date===dest.date&&sessionKey(w)===sessionKey(dest));
+   if(swap&&!confirm(t('세션 '+active.session+'과 세션 '+sessionKey(dest)+'의 번호를 서로 바꿀까요? 두 세션의 기록과 메모는 각각 유지됩니다.','Swap sessions '+active.session+' and '+sessionKey(dest)+'? Records and notes stay with their respective sessions.'))){focusGroup(oldIndex);return;}
+   const merged=replaceSession(workouts,active.originals,next,swap);
    const moved=changed.date!==active.date||changed.sessionNumber!==active.session;
-   if(moved&&!moveSessionNote(active.date,active.session,changed.date,changed.sessionNumber))alert(t('훈련은 수정됐지만 메모 이동에 실패했어요.','Workout saved, but note move failed.'));
-   if(changed.entryTrainingNote!==active.initialNote&&!saveTrainingNoteProfile(withTrainingNotes(profile,changed.date,changed.sessionNumber,{session:changed.entryTrainingNote})))alert(t('훈련 수정 완료. 메모 저장에 실패했어요.','Workout saved; note save failed.'));
+   // 교환은 기존 메모를 각 세션에 붙인 채 저장한다. 날짜를 옮기는 경우 기존 충돌 방지 규칙 유지.
+   if(swap){
+    const notes=noteMap(profile),from=sessionNoteKey(active.date,active.session),to=sessionNoteKey(changed.date,changed.sessionNumber);
+    const left=trainingNoteText(changed.entryTrainingNote).trim(),right=readTrainingNote('session',changed.date,changed.sessionNumber);
+    if(left)notes.sessions[to]=left;else delete notes.sessions[to];
+    if(right)notes.sessions[from]=right;else delete notes.sessions[from];
+    if([active.session,changed.sessionNumber].includes(legacyNoteSession(active.date)))delete notes.days[active.date];
+    const oldP=profile,oldW=workouts;try{
+     accountStore.setItem('trainingProfile',JSON.stringify({...profile,trainingNotes:notes}));
+     profile={...profile,trainingNotes:notes};
+     if(!persist(merged))throw Error('Save failed');
+    }catch(e){try{accountStore.setItem('trainingProfile',JSON.stringify(oldP));accountStore.setItem('trainingWorkouts',JSON.stringify(oldW));profile=oldP;workouts=oldW;}catch{}throw Error(t('세션 교환 저장에 실패했어요. 원본을 확인해 주세요.','Session swap failed. Check the original records.'));}
+   }else{
+    if(!persist(merged))throw Error(t('저장하지 못했어요.','Unable to save.'));
+    if(moved&&!moveSessionNote(active.date,active.session,changed.date,changed.sessionNumber))alert(t('훈련은 수정됐지만 메모 이동에 실패했어요.','Workout saved, but note move failed.'));
+    if(changed.entryTrainingNote!==active.initialNote&&!saveTrainingNoteProfile(withTrainingNotes(profile,changed.date,changed.sessionNumber,{session:changed.entryTrainingNote})))alert(t('훈련 수정 완료. 메모 저장에 실패했어요.','Workout saved; note save failed.'));
+   }
    clearDraft();leave(true);selectedDate=changed.date;currentMonth=new Date(changed.date+'T12:00:00');renderAll();updateNotice();
    const toast=el('div',t('세션 수정이 완료되었습니다.','Session updated.'),'save-toast');document.body.append(toast);setTimeout(()=>toast.remove(),2000);
   }catch(err){status.textContent=err.message;saveDraft(true);}finally{if(active){active.saving=false;saveDraft(true);}}

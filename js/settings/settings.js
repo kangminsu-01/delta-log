@@ -49,7 +49,7 @@ const segmentTitle=document.createElement('h2'),partConfig=document.createElemen
 for(const b of [partConfig,errorConfig]){b.type='button';b.className='secondary-button';}
 partConfig.onclick=openPartSegmentSettings;errorConfig.onclick=openErrorRegionSettings;
 function segmentSettingsLabels(){segmentTitle.textContent=local('스피드 구간 설정','Speed segment settings');partConfig.textContent=local('파트 구간 설정','Part segment settings');errorConfig.textContent=local('실수 구간 설정','Error region settings');}
-const segmentButtons=document.createElement('div');segmentButtons.className='session-note-entry';segmentButtons.append(partConfig,errorConfig);segmentSettings.append(segmentTitle,segmentButtons);panels.data.append(segmentSettings);segmentSettingsLabels();
+const segmentButtons=document.createElement('div');segmentButtons.className='session-note-entry';segmentButtons.append(partConfig,errorConfig);segmentSettings.append(segmentTitle,segmentButtons);panels.data.append(segmentSettings);segmentSettingsLabels();window.deltaBulkRenameMount?.(panels.data);
 // 풀루트 인정 기준: 날짜별로 설정하며 저장된 훈련/대회 기록에는 손대지 않는다.
 const speedLimitCard=document.createElement('div');speedLimitCard.className='card';speedLimitCard.setAttribute('translate','no');speedLimitCard.id='speedLimitCard314';
 const limitTitle=document.createElement('h2'),limitLabel=document.createElement('label'),limitInput=document.createElement('input'),limitDateLabel=document.createElement('label'),limitDate=document.createElement('input'),limitSave=document.createElement('button'),limitHint=document.createElement('p'),limitSummary=document.createElement('p'),limitStatus=document.createElement('p'),limitHistory=document.createElement('div');
@@ -152,7 +152,7 @@ function show(initial){
  if(p.classList.contains('settings-open'))return;
  p.classList.add('settings-open');settings.hidden=false;window.scrollTo(0,0);
  const state={...history.state,deltaSettings:true};delete state.deltaSettingsCategory;delete state.record392;delete state.archiveMode317;delete state.archiveSport317;history.pushState(state,'');
- display(desktop.matches?'account':'');if(typeof initial==='string')choose(initial);refresh();
+ display(desktop.matches?'account':'');if(typeof initial==='string')choose(initial);window.deltaBulkRenameRefresh?.();refresh();
 }
 window.deltaSettingsClose=(back=true)=>{
  if(!p.classList.contains('settings-open'))return;
@@ -205,25 +205,61 @@ let ready=false;function refresh(){refreshSpeedLimit();const ko=document.documen
  $('deltaSyncDetail').textContent=local('오프라인 준비: ','Offline ready: ')+(ready?local('완료','Ready'):local('미확인','Not verified'))+' · '+local('마지막 동기화: ','Last sync: ')+(last?new Date(last).toLocaleString():'—')+' · '+(pending?local('미동기화 변경 있음','Pending changes'):local('대기 변경 없음','No pending changes'));
 }
 function mark(){for(const b of document.querySelectorAll('#workoutForm button'))if(/add (set|rep|attempt|weight)|세트 추가|시도 추가|반복 추가/i.test(b.textContent))b.classList.add('delta-add');}new MutationObserver(mark).observe($('workoutForm'),{childList:true,subtree:true});mark();setInterval(refresh,1500);refresh();
-/* 새 버전 확인은 캐시되지 않는 버전 파일을 사용한다. 작성 중인 기록은 강제 새로고침하지 않는다. */
-let registration=null, checking=false, applyingUpdate=false, offered='', availableVersion='';
+/* 최신 버전 확인과 파일 설치를 구분한다. 작성 중인 데이터나 인증 저장소는 건드리지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
-function safeToReload(){return !dirty&&!syncBusy&&!conflict&&!$('entryPage').classList.contains('active')&&!$('independentCompetition')?.classList.contains('active')&&!$('profile').classList.contains('record-subpage')&&!document.querySelector('dialog[open]');}
-/* 설치 완료 이후에만 안내한다. 작성 중이면 다음 확인까지 대기한다. */
-function offer(manual=false){if(!availableVersion||!registration?.waiting||applyingUpdate||!safeToReload()||(!manual&&offered===availableVersion))return false;offered=availableVersion;if(!confirm(updateText('새 버전 적용: ','Apply update: ')+availableVersion))return false;if(!safeToReload())return false;applyingUpdate=true;registration.waiting.postMessage({type:'DELTA_PROD_ACTIVATE'});return true;}
-function watch(worker){if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed')setTimeout(()=>offer(),0);});}
-async function check(manual=false){if(deltaPreview)return;if(checking)return;if(!navigator.onLine){if(manual)alert(updateText('인터넷 연결이 필요합니다.','Internet connection required.'));return;}checking=true;try{
- const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('version');const info=await r.json();if(info.environment!=='PROD')throw Error('environment');
- availableVersion=info.version==='3.13.17'?'':info.version;
- if(!availableVersion){if(manual)alert(updateText('현재 최신 버전입니다.','Current version.'));return;}
- if(registration){await registration.update();watch(registration.installing);}
- if(!offer(manual)&&manual){if(!safeToReload())alert(updateText('훈련 작성 및 동기화를 완료한 후 업데이트하세요.','Finish editing and syncing before updating.'));else if(!registration?.waiting)alert(updateText('업데이트 다운로드 중입니다. 완료되면 안내합니다.','Downloading update. You will be notified when ready.'));}
- }catch(e){if(manual)alert(updateText('업데이트 확인 실패','Update check failed'));}finally{checking=false;}}
+const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
+const CURRENT='3.13.18', supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+let registration=null,registering=null,checking=false,applyingUpdate=false,availableVersion='',reloadPending=false,offered='',lastChecked=0,workerFailed=false;
+const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
+function safeToReload(){
+ return !document.hidden&&!dirty&&!syncBusy&&!conflict&&!$('entryPage').classList.contains('active')&&!$('independentCompetition')?.classList.contains('active')&&!$('profile').classList.contains('record-subpage')&&!$('profile').classList.contains('admin-open')&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]')&&(approved||!($('authEmail')?.value||$('authPassword')?.value));
+}
+function offer(manual=false){
+ if(reloadPending){if(safeToReload())location.reload();return;}
+ if(!registration?.waiting||applyingUpdate||!availableVersion)return;
+ if(!safeToReload()){setUpdate('새 버전 준비 완료 · 작성 및 동기화 완료 후 적용','Update ready · finish editing and syncing');return;}
+ if(!manual&&offered===availableVersion)return;
+ offered=availableVersion;setUpdate('새 버전 준비 완료: '+availableVersion,'Update ready: '+availableVersion);
+ if(!confirm(updateText('새 버전 적용: ','Apply update: ')+availableVersion))return;
+ if(!safeToReload())return;applyingUpdate=true;setUpdate('업데이트 적용 중…','Applying update…');registration.waiting.postMessage({type:'DELTA_PROD_ACTIVATE'});
+ // 전환 이벤트가 누락되면 다음 수동 확인에서 다시 시도할 수 있다.
+ setTimeout(()=>{if(!reloadPending){applyingUpdate=false;offered='';}},15000);
+}
+const watched=new WeakSet();
+function watch(worker){
+ if(!worker||watched.has(worker))return;watched.add(worker);
+ worker.addEventListener('statechange',()=>{if(worker.state==='installed'){workerFailed=false;setTimeout(()=>offer(),0);}else if(worker.state==='redundant'){workerFailed=true;setUpdate('업데이트 파일 준비 실패 · 다시 확인해 주세요.','Update files could not be prepared. Check again.');}});
+}
+async function register(){
+ if(registration)return registration;if(registering)return registering;
+ registering=navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{registration=r;r.addEventListener('updatefound',()=>watch(r.installing));watch(r.installing);return r;}).finally(()=>{registering=null;});return registering;
+}
+async function check(manual=false){
+ if(deltaPreview){if(manual)setUpdate('미리보기는 본섭 업데이트를 확인하지 않습니다.','Preview does not check production updates.');return;}
+ if(checking)return;
+ if(!supported){if(manual)setUpdate('이 환경에서는 자동 업데이트를 지원하지 않습니다.','Automatic updates are unavailable in this environment.');return;}
+ if(!navigator.onLine){if(manual)setUpdate('인터넷에 연결한 뒤 다시 확인해 주세요.','Reconnect to check for updates.');return;}
+ if(reloadPending){offer(manual);return;}
+ if(!manual&&Date.now()-lastChecked<15000){offer();return;}
+ checking=true;lastChecked=Date.now();let stage='version';if(manual)setUpdate('업데이트 확인 중…','Checking for updates…');
+ const controller=typeof AbortController==='function'?new AbortController():null,timer=setTimeout(()=>controller?.abort(),12000);
+ try{
+  const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store',...(controller?{signal:controller.signal}:{})});if(!r.ok)throw Error('version');const info=await r.json();
+  if(info.environment!=='PROD'||typeof info.version!=='string'||!/^\d+\.\d+\.\d+$/.test(info.version))throw Error('invalid version');
+  if(newer(CURRENT,info.version)){availableVersion='';setUpdate('배포 버전 확인 중 · 잠시 후 다시 시도해 주세요.','Deployment version is propagating. Try again shortly.');return;}
+  availableVersion=info.version;stage='worker';const reg=await register();workerFailed=false;await reg.update();watch(reg.installing);
+  if(reg.waiting){offer(manual);return;}
+  if(reg.installing||newer(info.version,CURRENT)){setUpdate(workerFailed?'업데이트 파일 준비 실패 · 다시 확인해 주세요.':'업데이트 다운로드 중 · 준비되면 안내할게요.',workerFailed?'Update files could not be prepared. Check again.':'Downloading update · notification when ready.');}
+  else{availableVersion='';setUpdate('현재 최신 버전입니다. ('+CURRENT+')','Up to date. ('+CURRENT+')');}
+ }catch(e){setUpdate(stage==='version'?'버전 정보 확인 실패 · 인터넷 연결 후 다시 시도해 주세요.':'업데이트 파일 확인 실패 · 잠시 후 다시 시도해 주세요.',stage==='version'?'Could not check version information. Reconnect and try again.':'Could not check update files. Try again shortly.');}finally{clearTimeout(timer);checking=false;}
+}
 $('deltaCheckUpdate').onclick=()=>check(true);
-if(!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:'){
+if(supported){
+ let hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='DELTA_PROD_READY'){ready=!!e.data.ready;refresh();}});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{navigator.serviceWorker.controller?.postMessage({type:'DELTA_PROD_PREPARE'});if(applyingUpdate&&safeToReload())location.reload();});
- navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{registration=r;r.addEventListener('updatefound',()=>watch(r.installing));watch(r.installing);check();return navigator.serviceWorker.ready;}).then(r=>r.active?.postMessage({type:'DELTA_PROD_PREPARE'})).catch(console.error);
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{const changed=hadController;hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.controller?.postMessage({type:'DELTA_PROD_PREPARE'});if(changed||applyingUpdate){reloadPending=true;offer();}});
+ register().then(r=>{r.active?.postMessage({type:'DELTA_PROD_PREPARE'});check();}).catch(()=>setUpdate('업데이트 준비 실패 · 다시 확인해 주세요.','Update setup failed. Check again.'));
 }
 window.addEventListener('online',()=>{refresh();check();});window.addEventListener('offline',refresh);window.addEventListener('focus',()=>check());document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});setInterval(()=>{if(!document.hidden)check();},30000);
 })();

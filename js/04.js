@@ -60,10 +60,10 @@ function openPage(p) {
     window.scrollTo(0, 0);
 }
 
-for (const id of [
-    'exercise', 'failurePosition'
-])
-    $(id).addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/[^\x20-\x7E]/g, ''));
+// 한글 조합 중에는 입력값을 변형하지 않는다. 영문명은 기존 대문자 규칙 유지.
+$('exercise').addEventListener('input', e=>{if(!e.isComposing)e.target.value=e.target.value.toUpperCase();});
+$('exercise').addEventListener('compositionend', e=>e.target.value=e.target.value.normalize('NFC').toUpperCase());
+$('failurePosition').addEventListener('input', e=>e.target.value=e.target.value.toUpperCase().replace(/[^\x20-\x7E]/g, ''));
 for (const id of [
     'reps', 'sets', 'reaction'
 ])

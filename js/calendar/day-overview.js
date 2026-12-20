@@ -83,6 +83,7 @@ renderCalendar=function(){
     if(typeof monthSummary==='function')monthSummary();
     const rows=workouts.filter(w=>w.date===selectedDate), r=sleepRecords[selectedDate];
     el.innerHTML='<div class="metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Weight',r?.weight!=null?esc(String(r.weight))+' kg':'--')+'</div>';
+    window.deltaDailyBodyButton?.(el,selectedDate);
     for(const session of ['1','2','3','4','unassigned']){
         const items=rows.filter(w=>String(w.sessionNumber||'unassigned')===session);
         if(!items.length&&!readTrainingNote('session',selectedDate,session))continue;

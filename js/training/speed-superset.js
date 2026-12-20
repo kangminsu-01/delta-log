@@ -124,7 +124,7 @@ const oldReset=resetForm;resetForm=function(...a){resetInProgress=true;try{setEn
 const oldEdit=editWorkout;editWorkout=function(...a){setEnabled(false);panel.replaceChildren();extra.replaceChildren();const out=oldEdit(...a);refreshToggle();return out;};
 const oldUpdateFields=updateFields;updateFields=function(...a){const out=oldUpdateFields(...a);refreshToggle();return out;};
 // 직접 저장 시에도 장소 대소문자/공백 중복 방지. 원래 한글 표기는 그대로 보존.
-window.deltaCanonicalLocation=function(value){const v=String(value||'').trim().replace(/\s+/g,' ');return workouts.find(w=>String(w.location||'').trim().replace(/\s+/g,' ').toUpperCase()===v.toUpperCase())?.location?.trim().replace(/\s+/g,' ')||v;};
+window.deltaCanonicalLocation=function(value){const v=String(value||'').trim().replace(/\s+/g,' ');const normalized=trainingVenue({location:v});return workouts.map(w=>trainingVenue(w).replace(/\s+/g,' ')).find(n=>n.toUpperCase()===normalized.toUpperCase())||normalized;};
 // DOM과 별개로 그룹 레코드를 생성한다. 2~5개, 모든 세트·시도 검증 후에만 원자적으로 저장.
 function records(d,base,makeId=groupId,existing=workouts,independent=false){
  if(independent){if(!d||d.configs?.length!==1||!d.rounds?.length)throw Error(t('운동 구성을 확인해 줘.','Check exercise configuration.'));}else normalize(d);const group=makeId(),out=[];const numeric=(v)=>v===''||v==null?null:Number(v);

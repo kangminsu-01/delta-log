@@ -40,3 +40,14 @@ html body #calendarGrid .calendar-training-icon img,html[data-theme=dark] body #
 
 /* 일정과 최근 훈련의 종목 아이콘 색상 통일. */
 html body :is(#recentWorkouts,#dailyWorkouts,#dlMonths) .fitness-icon img,html[data-theme=dark] body :is(#recentWorkouts,#dailyWorkouts,#dlMonths) .fitness-icon img{filter:brightness(0) saturate(100%) invert(40%) sepia(94%) saturate(1918%) hue-rotate(188deg) brightness(95%) contrast(92%)}
+
+/* 모바일 설정 목록/하위 페이지에서는 하단 Dock과 여백 제거. PC 사이드바 유지. */
+@media(max-width:499px),(hover:none),(pointer:coarse){
+ body.authorized:has(#profile.delta-sheet.settings-open)>nav{display:none!important}
+ body.authorized:has(#profile.delta-sheet.settings-open) main{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+}
+.record-note-metrics318{font-size:12px;color:var(--secondary);font-variant-numeric:tabular-nums;margin:4px 0 6px}
+#deltaUpdateStatus318{font-size:13px;margin:8px 0 0;white-space:pre-wrap;line-height:1.5}
+.daily-body-actions318{display:flex;justify-content:flex-end;margin:0 0 14px}
+.daily-body-actions318 button{width:auto;margin:0}
+

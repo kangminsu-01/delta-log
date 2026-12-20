@@ -60,13 +60,20 @@ function sessionNoteTexts(rows){
  const speed=original.filter(w=>w.category==='Speed').sort((a,b)=>(order.get(String(a.id))??ranked.get(String(a.id)))-(order.get(String(b.id))??ranked.get(String(b.id))));
  const ordered=[...speed,...original.filter(w=>w.category!=='Speed')],counters=new Map(),partSets=new Map(),notes=[];
  for(const w of ordered){
-  let label='';if(w.category==='Speed'){
+  let label='',metrics='';if(w.category==='Speed'){
    const type=typeOf(w);
    if(type==='partial'){const key=partSetKey(w),group=partTrainingKey(w);if(!partSets.has(key)){const set=(counters.get(group)||0)+1;counters.set(group,set);partSets.set(key,Number(w.partSet)||set);}label=noteT('부분 ','Part ')+partSets.get(key)+' Set · '+(w.partRep||1)+noteT('회차',' Rep')+(w.speedSub?' · '+w.speedSub:'');}
-   else if(type==='full')label=noteT('풀 ','Full ')+fullNumber(w);
+   else if(type==='full'){
+    label=noteT('풀 ','Full ')+fullNumber(w);
+    const result=w.failed?'F':['FS','N','S'].includes(w.attemptCode)?w.attemptCode:((Number(w.time)>0)?Number(w.time).toFixed(3):'N');
+    const rt=typeof w.reaction==='number'&&Number.isFinite(w.reaction)&&w.reaction>=0?' ('+w.reaction.toFixed(3)+')':'';
+    const net=Number(w.netTime)>0&&!excludedTime(w)?'NET '+Number(w.netTime).toFixed(3):'';
+    const rate=window.race44?.rate(w,true)||'';
+    metrics=[String(result)+(Number(w.time)>0?rt:''),net,rate==='—'?'':rate].filter(Boolean).join(' · ');
+   }
    else {const k='speed:'+type,n=(counters.get(k)||0)+1;counters.set(k,n);label=noteT('템포 ','Tempo ')+n;}
   }else{const k=w.category+'|'+w.exercise,n=(counters.get(k)||0)+1;counters.set(k,n);label=(w.exercise||w.category)+' · '+noteT('세트 ','Set ')+n;}
-  const text=trainingNoteText(w.memo).trim();if(text)notes.push({label,text});
+  const text=trainingNoteText(w.memo).trim();if(text)notes.push({label,text,...(metrics?{metrics}:{})});
  }
  return notes;
 }
@@ -80,7 +87,7 @@ function appendSessionNotes(container,rows,date,session,canAdd=false){
  appendNoteCard(container,'session',date,session,canAdd);
  const notes=sessionNoteTexts(rows);if(!notes.length)return;
  const box=noteEl('section',undefined,'session-note-summary');box.setAttribute('translate','no');box.append(noteEl('h4',noteT('기록 메모','Record notes')));
- for(const {label,text} of notes){const item=noteEl('div',undefined,'record-note-item');item.append(noteEl('strong',label),noteEl('p',text));box.append(item);}container.append(box);
+ for(const {label,text,metrics} of notes){const item=noteEl('div',undefined,'record-note-item');item.append(noteEl('strong',label));if(metrics)item.append(noteEl('div',metrics,'record-note-metrics318'));item.append(noteEl('p',text));box.append(item);}container.append(box);
 }
 // 훈련 입력 화면 안에서 세션별 메모를 직접 작성한다. 저장 완료 시 해당 세션에만 반영된다.
 let entryNoteContext='';
