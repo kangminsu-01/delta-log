@@ -208,8 +208,8 @@ function mark(){for(const b of document.querySelectorAll('#workoutForm button'))
 /* 최신 버전 확인과 파일 설치를 구분한다. 작성 중인 데이터나 인증 저장소는 건드리지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.13.18', supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
-let registration=null,registering=null,checking=false,applyingUpdate=false,availableVersion='',reloadPending=false,offered='',lastChecked=0,workerFailed=false;
+const CURRENT='3.13.19', supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+let registration=null,registering=null,checking=false,applyingUpdate=false,availableVersion='',reloadPending=false,offered='',lastChecked=0,workerFailed=false,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
 function safeToReload(){
@@ -248,16 +248,16 @@ async function check(manual=false){
   const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store',...(controller?{signal:controller.signal}:{})});if(!r.ok)throw Error('version');const info=await r.json();
   if(info.environment!=='PROD'||typeof info.version!=='string'||!/^\d+\.\d+\.\d+$/.test(info.version))throw Error('invalid version');
   if(newer(CURRENT,info.version)){availableVersion='';setUpdate('배포 버전 확인 중 · 잠시 후 다시 시도해 주세요.','Deployment version is propagating. Try again shortly.');return;}
-  availableVersion=info.version;stage='worker';const reg=await register();workerFailed=false;await reg.update();watch(reg.installing);
+  availableVersion=info.version;stage='worker';const reg=await register();workerFailed=false;lastInstallError='';await reg.update();watch(reg.installing);
   if(reg.waiting){offer(manual);return;}
   if(reg.installing||newer(info.version,CURRENT)){setUpdate(workerFailed?'업데이트 파일 준비 실패 · 다시 확인해 주세요.':'업데이트 다운로드 중 · 준비되면 안내할게요.',workerFailed?'Update files could not be prepared. Check again.':'Downloading update · notification when ready.');}
   else{availableVersion='';setUpdate('현재 최신 버전입니다. ('+CURRENT+')','Up to date. ('+CURRENT+')');}
- }catch(e){setUpdate(stage==='version'?'버전 정보 확인 실패 · 인터넷 연결 후 다시 시도해 주세요.':'업데이트 파일 확인 실패 · 잠시 후 다시 시도해 주세요.',stage==='version'?'Could not check version information. Reconnect and try again.':'Could not check update files. Try again shortly.');}finally{clearTimeout(timer);checking=false;}
+ }catch(e){setUpdate(stage==='version'?'버전 정보 확인 실패 · 인터넷 연결 후 다시 시도해 주세요.':'업데이트 파일 확인 실패 · 잠시 후 다시 시도해 주세요.'+(lastInstallError?'\n'+lastInstallError:''),stage==='version'?'Could not check version information. Reconnect and try again.':'Could not check update files. Try again shortly.'+(lastInstallError?'\n'+lastInstallError:''));}finally{clearTimeout(timer);checking=false;}
 }
 $('deltaCheckUpdate').onclick=()=>check(true);
 if(supported){
  let hadController=!!navigator.serviceWorker.controller;
- navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='DELTA_PROD_READY'){ready=!!e.data.ready;refresh();}});
+ navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='DELTA_PROD_READY'){ready=!!e.data.ready;refresh();}else if(e.data?.type==='DELTA_PROD_INSTALL_ERROR'){workerFailed=true;const detail=String(e.data.detail||'').slice(0,240);lastInstallError=detail;setUpdate('업데이트 파일 준비 실패: '+detail,'Update file preparation failed: '+detail);}});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{const changed=hadController;hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.controller?.postMessage({type:'DELTA_PROD_PREPARE'});if(changed||applyingUpdate){reloadPending=true;offer();}});
  register().then(r=>{r.active?.postMessage({type:'DELTA_PROD_PREPARE'});check();}).catch(()=>setUpdate('업데이트 준비 실패 · 다시 확인해 주세요.','Update setup failed. Check again.'));
 }

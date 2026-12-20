@@ -278,6 +278,7 @@
  window.deltaOpenSessionEditor=open;
  // 신규 입력 진입 전에 수정 초안을 보호한다. 사용자 확인 전에는 resetForm을 호출하지 않는다.
  function discardForNew(){if(active)saveDraft(true);if(!getDraft()&&!active)return true;if(!confirm(t('수정 중인 세션이 있어요. 수정 임시저장을 삭제하고 새 훈련을 입력할까요? 기존 훈련 기록은 유지됩니다.','A session edit is in progress. Discard the edit draft and start a new workout? Saved workouts are retained.')))return false;clearDraft();if(active)leave(false);updateNotice();return true;}
+ window.deltaSessionGuardNew=()=>!(active||getDraft())||discardForNew();
  document.addEventListener('click',e=>{if(e.target.closest?.('#addWorkoutDate,.nav-button[data-page="entryPage"],#addCompetitionDate,#draftNotice button:first-of-type')&&!discardForNew()){e.preventDefault();e.stopImmediatePropagation();}},true);
  form.addEventListener('submit',e=>{if(active&&!opening){e.preventDefault();e.stopImmediatePropagation();finish(e);}},true);
  let noteBeforeDate=null;
@@ -294,7 +295,7 @@
   const priorCancel=$('cancelButton').onclick;$('cancelButton').onclick=e=>{if(!active)return priorCancel?.call($('cancelButton'),e);if(confirm(t('수정을 취소하고 임시저장을 삭제할까요? 기존 훈련은 유지됩니다.','Cancel editing and discard the draft? Saved records are retained.'))){clearDraft();leave(true);}};
   const priorNote=$('entryNoteSave').onclick;$('entryNoteSave').onclick=e=>active?saveDraft(true):priorNote?.call($('entryNoteSave'),e);
   const priorEdit=editWorkout;editWorkout=function(...a){if((active||getDraft())&&!discardForNew())return;return priorEdit(...a);};
-  const priorContinueFull=continueFull;continueFull=function(...a){if((active||getDraft())&&!discardForNew())return;return priorContinueFull(...a);};
+  // 풀루트 이어쓰기는 날짜 화면의 지역 함수에서 deltaSessionGuardNew를 호출한다.
   const priorContinuePart=continuePart;continuePart=function(...a){if((active||getDraft())&&!discardForNew())return;return priorContinuePart(...a);};
   const priorAdd=addSelectedDate;addSelectedDate=function(...a){if((active||getDraft())&&!discardForNew())return;return priorAdd(...a);};
   updateNotice();

@@ -29,7 +29,7 @@ document.addEventListener('keydown',e=>{
  else if(e.key.toLowerCase()==='t'){e.preventDefault();goDay(today());}
 });
 // 풀루트 시도 추가 및 기존 번호 이어가기
-function continueFull(w){openPage('entryPage');resetForm(w.date,'Speed','full',w.speedSub||'',String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;continuedSpeedId=String(w.id);window.race44.loadAttempt(w);refreshFullLabels();}
+function continueFull(w){if(window.deltaSessionGuardNew?.()===false)return;openPage('entryPage');resetForm(w.date,'Speed','full',w.speedSub||'',String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;continuedSpeedId=String(w.id);window.race44.loadAttempt(w);refreshFullLabels();}
 function refreshFullLabels(){if($('category').value!=='Speed'||$('speedType').value!=='full')return;const w={meetId:$('meetChoice').value,speedLoadMode:loadMode(),date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value,speedSub:$('speedSub').value,exercise:$('exercise').value};const old=workouts.find(x=>String(x.id)===String(editingId));const start=old?fullNumber(old):Math.max(0,...fullMembers(w).map(fullNumber))+1;$('firstAttemptNumber').textContent='ATTEMPT '+start;$('mainTimeLabel').textContent=start+' · Time (s)';[...$('queuedSpeed').children].forEach((r,i)=>{const n=old?Math.max(0,...fullMembers(w).map(fullNumber))+i+1:start+i+1;r.querySelector('.attempt-number').textContent='ATTEMPT '+n;r.querySelector('.attempt-time-label').textContent=n+' · Time (s)';});}
 // 임시저장 복원에서 사용하는 풀루트 번호 갱신 인터페이스
 window.deltaRefreshFullLabels=refreshFullLabels;
