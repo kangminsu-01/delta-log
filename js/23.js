@@ -81,12 +81,12 @@ const raceLog=(()=>{
  }
  // 날짜별 PB 이력. 삭제·수정한 기록은 다음 집계에서 자동 반영한다.
  function measured(w,metric){
-   if(w.failed||w.attemptCode||w.speedLoadMode||!(w.time>0&&w.time<6))return null;
+   if(w.failed||w.attemptCode||w.speedLoadMode||!(w.time>0&&!excludedTime(w)))return null;
    return metric==='net'?w.netTime:w.time;
  }
  let history=[];
  function rebuild(){
-   const entries=[...(profile.speedMarks||[])];
+   const entries=(profile.speedMarks||[]).filter(eligibleSpeedMark);
    for(const w of workouts){
      if(!isFull(w))continue;
      for(const metric of ['time','net']){
@@ -264,7 +264,7 @@ const raceLog=(()=>{
      if(!fields)continue;
      const [time,rt]=fields.querySelectorAll('input');
      const raw=speedValue(time.value),reaction=rt.value.trim()?rtSeconds(Number(rt.value)):null;
-     const w={...meta(row),date:$('date').value,time:raw,netTime:reaction!=null&&reaction>=0?raw-reaction:null,speedLoadMode:loadMode()};
+     const w={...meta(row),category:'Speed',speedType:$('speedType').value,date:$('date').value,time:raw,netTime:reaction!=null&&reaction>=0?raw-reaction:null,speedLoadMode:loadMode()};
      const out=fields.querySelector('output');
      out.textContent=rate(w,true);
      out.title=pbName(kind(w))+' · '+seconds(bestAt(kind(w),w.date));
@@ -346,7 +346,7 @@ const raceLog=(()=>{
  $('speedBasis').onchange=()=>{if(!saveProfileFields({speedBasis:$('speedBasis').value}))$('speedBasis').value=basis();};
  $('markSave').onclick=()=>{
    const value=Number($('markValue').value),date=$('markDate').value,k=$('markKind').value;
-   if(!(value>0&&value<6)||!date||date>today())return alert(t('날짜와 6초 미만 기록을 확인해 줘.','Check the date and a time below 6 seconds.'));
+   if(!(Number.isFinite(value)&&value>0)||!date||date>today())return alert(t('날짜와 양수 기록을 확인해 줘.','Check the date and a positive time.'));
    const raw=$('markReaction').value, rt=raw===''?null:Number(raw)/100; if(rt!==null&&(!Number.isInteger(Number(raw))||rt<0||rt>=1||rt>=value))return alert('Check reaction time'); const marks=(profile.speedMarks||[]).filter(x=>x.date!==date||x.kind!==k); const net=rt===null?null:Number((value-rt).toFixed(3)); marks.push({kind:k,metric:'time',value,date,reaction:rt,netTime:net}); if(net!==null)marks.push({kind:k,metric:'net',value:net,date,reaction:rt,time:value}); if(saveProfileFields({speedMarks:marks})){ $('markValue').value='';$('markReaction').value='';$('markNet').value=''; }
  };
  function refresh(){

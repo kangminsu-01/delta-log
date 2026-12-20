@@ -92,6 +92,13 @@ function formatTrainingDate(date){
 function refreshTrainingNoteEntry(force=false){
  const root=$('entrySessionNoteControls');if(!root)return;
  const fullSpeed=$('category').value==='Speed'&&$('speedType').value!=='partial';
+ // 풀루트/템포 시도 1의 메모는 시간·실수 입력과 같은 카드에 둔다. 다른 종목에서는 원래 공통 위치로 복원한다.
+ const wrap=$('recordMemoWrap315'),home=$('recordMemoHome315'),target=fullSpeed?$('timeFields'):home;
+ if(wrap&&target&&wrap.parentElement!==target)target.append(wrap);
+ for(const label of $('queuedSpeed').querySelectorAll('.attempt-memo-label315')){
+  const text=noteT('시도 메모 (선택)','Attempt note (optional)');if(label.textContent!==text)label.textContent=text;
+ }
+
  const label=$('recordMemoLabel');if(label){label.setAttribute('translate','no');label.textContent=fullSpeed?noteT('시도 메모 (선택)','Attempt note (optional)'):noteT('운동 메모 (선택)','Exercise note (optional)');$('memo').placeholder=noteT('메모 (선택)','Notes (optional)');}
  const date=$('date').value,session=$('sessionNumber').value||'unassigned',key=sessionNoteKey(date,session);
  let input=$('entryTrainingNote');if(!input){

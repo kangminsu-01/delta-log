@@ -118,15 +118,14 @@ function renderStatistics() {
     }
     renderErrorHeat(data.filter(w=>w.category==='Speed'));
     a = a.slice().sort((a, b) => a.date.localeCompare(b.date));
-    // 기록 시간 통계는 전체 유지, 시도 결과 통계만 과거 기록 제외
+    // 기준 초과 시간은 기록 비교에서만 제외. 실제 시도 결과와 초과 횟수는 따로 유지(기존 과거 가져오기 표본 제외).
     const actual=a.filter(w=>!isHistorical(w)), f=actual.filter(w=>w.failed===true), fs=actual.filter(w=>w.attemptCode==='FS'&&!w.failed), slips=actual.filter(w=>w.attemptCode==='S'&&!w.failed), s=a.filter(w=>!w.failed&&Number.isFinite(w.time)&&w.time>0&&!excludedTime(w)), n=actual.length, success=n-f.length-fs.length-slips.length, p=n?success/n*100:0;
-    const timed=actual.filter(w=>!w.failed&&!['FS','S'].includes(w.attemptCode)&&Number.isFinite(w.time)&&w.time>0&&!excludedTime(w)).length;
+    const recorded=actual.filter(w=>!w.failed&&!['FS','S','N'].includes(w.attemptCode)&&Number.isFinite(w.time)&&w.time>0),overLimit=recorded.filter(excludedTime).length,timed=recorded.length-overLimit;
     const rate=k=>n?k/n*100:0, label=k=>n?rate(k).toFixed(1)+'%':'--';
-    $('attemptStats').innerHTML=`<div class="metrics">${metric('Total attempts',n)}${metric('Success',success,'highlight')+metric('Untimed',success-timed)}${metric('F',f.length,'failure-text')}${type==='full'?metric('FS',fs.length,'failure-text'):''}${metric('S',slips.length)}</div><br>${bar('Success rate '+label(success),p,'#79b4ff')}${bar('Failure rate '+label(f.length),rate(f.length),'#ff6961')}${type==='full'?bar(dlText('부정 출발률 ','False start rate ')+label(fs.length),rate(fs.length),'#eab308'):''}${bar('Slip rate '+label(slips.length),rate(slips.length),'#ff9f43')}${a.length>n?'<p>HISTORICAL · '+(a.length-n)+' records excluded from attempt statistics.</p>':''}`;
-    const positions = new Map();
+    $('attemptStats').innerHTML=`<div class="metrics">${metric('Total attempts',n)}${metric('Success',success,'highlight')+metric('Untimed',Math.max(0,success-timed-overLimit))+(type==='full'?metric(dlText('기준 초과','Over threshold'),overLimit):'')}${metric('F',f.length,'failure-text')}${type==='full'?metric('FS',fs.length,'failure-text'):''}${metric('S',slips.length)}</div><br>${bar('Success rate '+label(success),p,'#79b4ff')}${bar('Failure rate '+label(f.length),rate(f.length),'#ff6961')}${type==='full'?bar(dlText('부정 출발률 ','False start rate ')+label(fs.length),rate(fs.length),'#eab308'):''}${bar('Slip rate '+label(slips.length),rate(slips.length),'#ff9f43')}${a.length>n?'<p>HISTORICAL · '+(a.length-n)+' records excluded from attempt statistics.</p>':''}`;
+    const positions = new Map(),configured=new Set(errorRegions().map(r=>r.id));
     for (const w of f) {
-        let k = w.failurePosition || 'Not specified';
-        positions.set(k, (positions.get(k) || 0) + 1);
+        for(const e of uniqueRegionErrors(w.errors||[])){if(!configured.has(e.hold))continue;const k=errorRegionLabel(e.hold,e);positions.set(k,(positions.get(k)||0)+1);}
     }
     const pos = [
         ...positions

@@ -128,3 +128,10 @@
  #recordSubpage.archive-mode317 #archiveNav317{padding-right:8px}
  #recordSubpage .archive-header317 h1,#recordSubpage .archive-detail-title317{font-size:19px}
 }
+
+/* 프로필 메인: 이미 전역 내비게이션으로 이동할 수 있으므로 뒤로가기 미표시. */
+html body #profile #profileBack,html body #profile #deltaSheetHandle{display:none!important}
+/* 터치 화면의 프로필·설정·관리자·보관함 하위 페이지는 왼쪽 가장자리 스와이프로 이동한다. */
+@media(max-width:499px),(hover:none),(pointer:coarse){
+ html body #profile :is(#deltaSettingsBack,#settingsDetailBack314,#deltaAdminBack,#recordSubpage .archive-header317 .delta-back-icon){display:none!important}
+}

@@ -38,7 +38,7 @@ function data(){if(!enabled)return null;
  const configs=[...panel.querySelectorAll('.ss-config')].map(c=>Object.fromEntries([...c.querySelectorAll('[data-ss-field]')].map(e=>[e.dataset.ssField,e.value])));
  const rounds=[...panel.querySelectorAll('.ss-round')].map(r=>[...r.querySelectorAll('.ss-member')].map(m=>({
   rest:m.querySelector('[data-ss-field=rest]')?.value||'',
-  attempts:[...m.querySelectorAll('.ss-attempt')].map(a=>{const get=k=>a.querySelector('[data-field='+k+']')?.value||'';return {time:get('time'),reaction:get('reaction'),memo:get('memo'),status:get('status')||'unknown',errors:[...(a.failureErrors||[])].map(x=>({...x}))};})
+  attempts:[...m.querySelectorAll('.ss-attempt')].map(a=>{const get=k=>a.querySelector('[data-field='+k+']')?.value||'';return {originalId:a.dataset.sessionOriginalId||null,time:get('time'),reaction:get('reaction'),memo:get('memo'),status:get('status')||'unknown',errors:[...(a.failureErrors||[])].map(x=>({...x}))};})
  })));
  return {schema:1,configs,rounds};
 }
@@ -48,7 +48,7 @@ function normalize(d){
 }
 function rerender(fn){const d=data();fn(d);render(d);}
 function attemptCard(parent,c,a,ri,ci,ai,count,mutate=rerender){
- const row=element('div','ss-attempt');parent.append(row);
+ const row=element('div','ss-attempt');if(a.originalId)row.dataset.sessionOriginalId=String(a.originalId);parent.append(row);
  const top=element('div','ss-head');top.append(element('strong','', (c.type==='partial'?'REP ':'ATTEMPT ')+(ai+1)));
  if(count>1)top.append(button(t('삭제','Remove'),()=>mutate(d=>d.rounds[ri][ci].attempts.splice(ai,1)),'secondary-button ss-remove'));row.append(top);
  const timing=element('div','ss-timing');
@@ -145,6 +145,7 @@ function records(d,base,makeId=groupId,existing=workouts,independent=false){
     if(independent){delete w.speedSupersetId;delete w.speedSupersetRound;delete w.speedSupersetOrder;w.speedBlockId=group;}
     if(c.type==='partial')Object.assign(w,{partGroup:memberId,partSet:ri+1,partRep:ai+1,partStart,partEnd});
     if(c.type==='full'){const n=(fullCounts.get(ci)||0)+1;fullCounts.set(ci,n);w.fullAttempt=n;}
+    if(a.originalId&&typeof window.deltaSessionBatchCapture==='function')w.sessionOriginalId=a.originalId;
     out.push(w);
    }
   }
@@ -167,7 +168,7 @@ function extraData(){
   const c=Object.fromEntries([...card.querySelectorAll('.ss-config [data-ss-field]')].map(x=>[x.dataset.ssField,x.value]));
   const rounds=[...card.querySelectorAll('.ss-round')].map(r=>[{rest:'',attempts:[...r.querySelectorAll('.ss-attempt')].map(a=>{
    const get=k=>a.querySelector('[data-field='+k+']')?.value||'';
-   return {time:get('time'),reaction:get('reaction'),memo:get('memo'),status:get('status')||'unknown',errors:[...(a.failureErrors||[])].map(x=>({...x}))};
+   return {originalId:a.dataset.sessionOriginalId||null,time:get('time'),reaction:get('reaction'),memo:get('memo'),status:get('status')||'unknown',errors:[...(a.failureErrors||[])].map(x=>({...x}))};
   })}]);
   return {schema:1,configs:[c],rounds};
  });

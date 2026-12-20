@@ -1,0 +1,16 @@
+/* 설명서는 기존 설정 카드 스타일 및 테마 색상을 재사용한다. */
+#deltaUserGuide{min-width:0}
+#deltaUserGuide .guide-search{display:flex;gap:8px;align-items:center;margin:0 0 14px}
+#deltaUserGuide .guide-search input{flex:1 1 0;min-width:0;width:100%;margin:0;min-height:44px;font-size:14px}
+#deltaUserGuide .guide-clear{width:auto;flex:none;min-height:44px;margin:0;padding:8px 10px;font-size:12px}
+#deltaUserGuide .guide-clear[hidden],#deltaUserGuide .guide-empty[hidden]{display:none!important}
+#deltaUserGuide .guide-topics{display:grid;gap:8px}
+#deltaUserGuide .guide-topic{margin:0!important;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+#deltaUserGuide .guide-topic>summary{padding:14px 0;cursor:pointer;font-size:15px;font-weight:700;line-height:1.4;color:var(--text)}
+#deltaUserGuide .guide-topic>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#deltaUserGuide .guide-topic-body{padding:0 0 14px;color:var(--text)}
+#deltaUserGuide .guide-topic-body section{padding:12px 0 0;border-top:1px solid var(--border)}
+#deltaUserGuide .guide-topic-body section+section{margin-top:12px}
+#deltaUserGuide h3{margin:0 0 5px;line-height:1.4;font-size:14px;font-weight:700;color:var(--text)}
+#deltaUserGuide p{margin:0;line-height:1.65;font-size:14px;overflow-wrap:anywhere;color:var(--secondary)}
+#deltaUserGuide .guide-empty{text-align:center;padding:18px 0}

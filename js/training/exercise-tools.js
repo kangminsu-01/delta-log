@@ -175,7 +175,7 @@ function weightOrderView(parent,groups,draw){
             b.textContent=title;
             b.setAttribute('aria-pressed',String(mode===grouped));
             // 카드에서 바꾼 보기는 설정의 기본값과 독립적으로 적용한다.
-            b.onclick=()=>{grouped=mode;paint();};
+            b.onclick=()=>{grouped=mode;paint();window.deltaHomeSelection?.refreshFor(parent);};
             bar.append(b);
         }
         for(const type of grouped?['main','accessory','unknown']:['all']){

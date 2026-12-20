@@ -18,19 +18,6 @@ window.fitnessIcon=function fitnessIcon(category){const k=String(category).toLow
 // 홈 최근 훈련: 날짜 아래 세션과 종목을 배치하고 스피드는 훈련 순서대로 표시한다.
 // 최근 훈련 다중 선택: 카드 단위로 선택하고 한 번에 삭제한다.
 
-function recentBulkToolbar(recent){
- const bar=document.createElement('div');bar.className='recent-bulk-bar';
- const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary-button';toggle.textContent=window.recentBulk?'CANCEL':'SELECT WORKOUTS';
- toggle.onclick=()=>{window.recentBulk=!window.recentBulk;window.recentSelected.clear();renderRecent();};bar.append(toggle);
- if(window.recentBulk){const del=document.createElement('button');del.type='button';del.className='recent-delete-button';del.id='recentBulkDelete';del.onclick=()=>{
- const ids=new Set(window.recentSelected);const count=workouts.filter(w=>ids.has(String(w.id))).length;
- if(!count||!confirm(`Delete ${count} selected records?`))return;
- if(!persist(workouts.filter(w=>!ids.has(String(w.id)))))return;
- for(const id of ids)selectedRecords.delete(id);
- if(ids.has(String(editingId)))resetForm();window.recentBulk=false;window.recentSelected.clear();renderAll();};bar.append(del);}
- recent.append(bar);window.refreshRecentBulk();
-}
-
 const originalRecent=renderRecent;
 renderRecent=function(){
     if(typeof renderSpeedSummary!=='function')return originalRecent();
@@ -48,7 +35,6 @@ window.renderDayCards=function(recent,source,limit){
     }
     recent.replaceChildren();
     if(!days.size){recent.textContent='No workouts recorded.';return;}
-    if(limit===5)recentBulkToolbar(recent);
 
     for(const [date,rows] of days){
         const day=document.createElement('section');
@@ -91,7 +77,7 @@ function renderRecentActivity(rows,group){
         count=weightTotals(rows);
 
 
-        notes.push(rows.reduce((total,w)=>total+(Number(w.reps)*Number(w.sets)*(w.repsEA?2:1)||0),0)+' REPS');
+        // 상위 요약에는 종목과 세트 수만 표시한다. 개별 세트의 REP은 유지.
     }else if(workout.category==='Running'){
         title=workout.runType||'RUNNING';
         const meters=rows.reduce((total,w)=>total+(Number(w.distance)||0),0);

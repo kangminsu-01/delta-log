@@ -3,6 +3,23 @@
 const form=$('workoutForm'), groups=['extraWeightRows','supersetRows','queuedSpeed','runRows','partRows','plyoRows'];
 const notice=document.createElement('div');notice.id='draftNotice';notice.className='card';notice.hidden=true;$('home').prepend(notice);
 let mode='idle', baseline=null, owner=null, busy=false, lastAccount=null, blocked=false;
+// 기존 초안이 있어 자동저장이 막힐 때 입력 화면에서 복원/교체를 선택할 수 있도록 알린다.
+const promptBox=document.createElement('div');promptBox.id='draftPrompt315';promptBox.className='card';promptBox.hidden=true;promptBox.setAttribute('translate','no');
+const promptText=document.createElement('p'),resumeButton=document.createElement('button'),replaceButton=document.createElement('button'),promptActions=document.createElement('div');
+for(const b of [resumeButton,replaceButton]){b.type='button';b.className='secondary-button';}promptActions.className='draft-prompt-actions315';promptActions.append(resumeButton,replaceButton);promptBox.append(promptText,promptActions);form.prepend(promptBox);
+function draftLabel(ko,en){return document.documentElement.lang==='ko'?ko:en;}
+function status(text){const el=$('draftStatus');if(el){el.setAttribute('translate','no');if(el.textContent!==text)el.textContent=text;}}
+function updatePrompt(){
+ const visible=active()&&mode==='new'&&blocked;promptBox.hidden=!visible;
+ if(!visible)return;
+ promptText.textContent=draftLabel('이전에 저장한 임시 기록이 있어요. 이어서 작성하거나 새 훈련으로 교체하세요.','A saved draft exists. Resume it or replace it with this workout.');
+ resumeButton.textContent=draftLabel('이어서 작성','Resume draft');replaceButton.textContent=draftLabel('새 훈련 시작','Start new workout');
+ status(draftLabel('기존 임시저장 보호 중 · 선택 후 자동저장','Previous draft protected · choose to enable autosave'));
+}
+resumeButton.onclick=()=>{if(mode==='new'&&baseline!==JSON.stringify(snapshot())&&!confirm(draftLabel('현재 새 입력을 취소하고 기존 임시저장을 복원할까요?','Discard unsaved input and resume the saved draft?')))return;restore();};
+replaceButton.onclick=()=>{if(!blocked||!confirm(draftLabel('기존 임시저장을 이번 훈련으로 교체할까요?','Replace the previous draft with this workout?')))return;blocked=false;updatePrompt();save(true);};
+new MutationObserver(()=>updatePrompt()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
 const key=()=>approved&&activeUser?'kangplayer:draft:v368:'+activeUser.id:null;
 const hasDraft=()=>!!(key()&&deltaProdLocal.getItem(key()));
 const active=()=> $('entryPage').classList.contains('active');
@@ -16,27 +33,53 @@ const commonFields=()=>fields(form).filter(x=>x.id&&!groups.some(g=>$(g).contain
 function snapshot(){return {schema:2,common:Object.fromEntries(commonFields().map(x=>[x.id,value(x)])),exercises:[...$('dlExercises').children].map(card=>({name:card.querySelector('.dl-name').value,role:card.querySelector('select').value,sets:[...card.querySelector('.dl-rows').children].map(r=>rowData(r))})),training:Object.fromEntries(groups.map(g=>[g,[...$(g).children].map(r=>({data:rowData(r,g==='partRows'),code:r.dataset.code||'',errors:r.failureErrors||[],reps:[...r.querySelectorAll('[data-reps] > *')].map(q=>({data:rowData(q),code:q.dataset.code||'',id:q.dataset.originalId,errors:q.failureErrors||[]}))}))])),errors:draftErrors||[],superset:!$('supersetFields').hidden,continued:continuedSpeedId??null,speedSuperset:window.deltaSpeedSuperset?.snapshot()??null,speedExtras:window.deltaSpeedExtra?.snapshot()??[]};}
 function read(){const k=key();if(!k)return null;const raw=deltaProdLocal.getItem(k);return raw?JSON.parse(raw):null;}
 function toast(text){document.querySelector('.save-toast')?.remove();const t=document.createElement('div');t.className='save-toast';t.setAttribute('role','status');t.textContent=text;document.body.append(t);setTimeout(()=>t.remove(),2000);}
-function show(){let d;try{d=read();}catch(e){notice.hidden=false;notice.textContent=dlText('임시저장 데이터를 읽을 수 없습니다. 원본은 유지됩니다.','Cannot read draft. Original retained.');return;}notice.hidden=!d;if(!d)return;notice.replaceChildren();const t=document.createElement('strong');t.textContent=dlText('작성 중인 훈련이 있습니다','Unfinished workout');notice.append(t);for(const [label,fn] of [[dlText('이어서 작성','Resume draft'),()=>restore()],[dlText('임시 기록 삭제','Discard draft'),()=>{if(!confirm(dlText('임시 기록을 삭제할까요?','Discard draft?')))return;deltaProdLocal.removeItem(key());mode='idle';blocked=false;baseline=null;show();}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;notice.append(b);}}
-function save(force=false){if(busy||blocked||editingId||!active()||!key()||owner!==key()||mode!=='new')return false;try{const d=snapshot(),raw=JSON.stringify(d);if(!force&&raw===baseline)return false;deltaProdLocal.setItem(key(),raw);if(deltaProdLocal.getItem(key())!==raw)throw Error('Storage verification failed');baseline=raw;return true;}catch(e){console.error('Draft save',e);if(force)alert(dlText('임시저장 실패: ','Draft save failed: ')+e.message);return false;}}
+function show(){let d;try{d=read();}catch(e){notice.hidden=false;notice.textContent=dlText('임시저장 데이터를 읽을 수 없습니다. 원본은 유지됩니다.','Cannot read draft. Original retained.');return;}notice.hidden=!d;if(!d)return;notice.replaceChildren();const t=document.createElement('strong');t.textContent=dlText('작성 중인 훈련이 있습니다','Unfinished workout');notice.append(t);for(const [label,fn] of [[dlText('이어서 작성','Resume draft'),()=>restore()],[dlText('임시 기록 삭제','Discard draft'),()=>{if(!confirm(dlText('임시 기록을 삭제할까요?','Discard draft?')))return;deltaProdLocal.removeItem(key());mode='idle';blocked=false;baseline=null;updatePrompt();show();}]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;notice.append(b);}}
+function save(force=false){
+ if(window.deltaSessionWorkspaceActive?.()||busy||blocked||editingId||!active()||!key()||owner!==key()||mode!=='new')return false;
+ try{
+  const d=snapshot(),raw=JSON.stringify(d);if(!force&&raw===baseline)return false;
+  const first=!hasDraft();deltaProdLocal.setItem(key(),raw);if(deltaProdLocal.getItem(key())!==raw)throw Error('Storage verification failed');
+  baseline=raw;status(draftLabel('자동 임시저장 완료','Draft autosaved'));if(first)show();return true;
+ }catch(e){console.error('Draft save',e);status(draftLabel('자동 임시저장 실패 · 임시저장 버튼으로 다시 시도','Autosave failed · try Save Draft'));if(force)alert(dlText('임시저장 실패: ','Draft save failed: ')+e.message);return false;}
+}
 // 이전 버전의 필드 배열은 복원 시에만 읽고, 새 저장 형식으로 변환한다.
 function legacyFill(root,vs=[]){const counts={};const keyed=vs.some(v=>v?.k);const map=new Map(vs.filter(Boolean).map(v=>[v.k,v]));fields(root).forEach((x,i)=>{const k=fieldName(x)||x.tagName,n=counts[k]||0;counts[k]=n+1;const v=keyed?map.get(k+':'+n):vs[i];if(v)put(x,['checkbox','radio'].includes(x.type)?v.c:v.v);});}
 function createRows(g,count){const box=$(g),button={extraWeightRows:'addWeightRow',queuedSpeed:'addSpeedAttempt',runRows:'addRun',partRows:'addPart',plyoRows:'addPlyo'}[g];if(!button)return;while(box.children.length<count){const n=box.children.length;$(button).onclick();if(box.children.length<=n)throw Error('Cannot create '+g);}while(box.children.length>count)box.lastElementChild.remove();}
-function restore(){if(busy||!key())return;busy=true;blocked=false;mode='idle';let stage='read';try{const d=read();if(!d)throw Error('No draft');const modern=d.schema===2;if(!modern&&(!Array.isArray(d.base)||!d.groups))throw Error('Unknown draft format');const common=modern?d.common:Object.fromEntries(d.base.map(([k,v,c])=>[k,$(k)?.type==='checkbox'||$(k)?.type==='radio'?!!c:v]));const rows=modern?d.training:d.groups;if(!common||!rows)throw Error('Incomplete draft');stage='reset';editingId=null;editingPartSet=null;resetForm(common.date,common.category,common.speedType,common.speedSub,common.sessionNumber,common.sessionPeriod);for(const [id,v] of Object.entries(common)){const x=$(id);if(x&&form.contains(x))put(x,v);}updateFields();updateSpeedSub(common.speedSub);if((modern?d.superset:d.super)&&$('supersetFields').hidden)$('toggleSuperset').onclick();
+// 신규 초안 및 세션 수정에서 동일한 훈련 입력 폼 복원기를 사용한다.
+function hydrate(d){let stage='read';try{if(!d)throw Error('No draft');const modern=d.schema===2;if(!modern&&(!Array.isArray(d.base)||!d.groups))throw Error('Unknown draft format');const common=modern?d.common:Object.fromEntries(d.base.map(([k,v,c])=>[k,$(k)?.type==='checkbox'||$(k)?.type==='radio'?!!c:v]));const rows=modern?d.training:d.groups;if(!common||!rows)throw Error('Incomplete draft');stage='reset';editingId=null;editingPartSet=null;resetForm(common.date,common.category,common.speedType,common.speedSub,common.sessionNumber,common.sessionPeriod);for(const [id,v] of Object.entries(common)){const x=$(id);if(x&&form.contains(x))put(x,v);}updateFields();updateSpeedSub(common.speedSub);if((modern?d.superset:d.super)&&$('supersetFields').hidden)$('toggleSuperset').onclick();
 for(const g of groups){stage='create '+g;const list=rows[g]||[];if(g!=='supersetRows')createRows(g,list.length);if(g==='supersetRows'&&$(g).children.length!==list.length)throw Error('Superset count mismatch');for(const [i,r] of list.entries()){stage=g+' '+(i+1);const el=$(g).children[i];if(!el)throw Error('Missing row');if(g==='partRows'){const box=el.querySelector('[data-reps]'),count=Math.max(1,(r.reps||[]).length);while(box.children.length<count)el.querySelector('[data-add]').onclick();while(box.children.length>count)box.lastElementChild.remove();}if(modern)apply(el,r.data,g==='partRows');else legacyFill(el,r.v);if(g==='queuedSpeed')el.querySelector('[data-field=time]').dispatchEvent(new Event('input',{bubbles:true}));el.dataset.code=r.code||'';for(const [j,q] of (r.reps||[]).entries()){const rep=el.querySelector('[data-reps]')?.children[j];if(!rep)continue;if(modern)apply(rep,q.data);rep.dataset.code=q.code||'';if(q.id)rep.dataset.originalId=q.id;if(q.errors){rep.failureErrors=q.errors;rep.renderFailure?.();}rep.querySelectorAll('.speed-code-buttons button').forEach(b=>b.classList.toggle('active',b.textContent===q.code));}if(r.errors){el.failureErrors=r.errors;el.renderFailure?.();}el.refresh?.();}}
 stage='exercises';for(const card of (modern?d.exercises:d.cards)||[]){const sets=modern?card.sets:card.rows;addExerciseCard({name:card.name,role:card.role,rows:sets.map(()=>null)});const el=$('dlExercises').lastElementChild;[...el.querySelector('.dl-rows').children].forEach((r,i)=>modern?apply(r,sets[i]):legacyFill(r,sets[i]));}
-stage='finalize';refreshTrainingNoteEntry();for(const [id,v] of Object.entries(common)){const x=$(id);if(x&&form.contains(x))put(x,v);}continuedSpeedId=d.continued??null;draftErrors=d.errors||[];renderDraftErrors();calculateNetTime();updatePartLabels();window.deltaRefreshFullLabels();window.race44?.syncForm?.();for(const [id,v] of Object.entries(common))if(id.startsWith('compTime_')&&$(id))put($(id),v);$('rpe').dispatchEvent(new Event('change',{bubbles:true}));stage='speed superset';window.deltaSpeedSuperset?.restore(d.speedSuperset);window.deltaSpeedExtra?.restore(d.speedExtras);stage='open restored entry';openPage('entryPage');owner=key();baseline=JSON.stringify(snapshot());mode='new';notice.hidden=true;toast(dlText('임시저장 복원 완료','Draft restored'));
-}catch(e){blocked=true;mode='idle';console.error('Draft restore',stage,e);alert(dlText('임시저장 복원 실패. 원본은 유지됩니다.','Draft restore failed. Original retained.')+'\n'+stage+': '+e.message);}finally{busy=false;}}
-const open=openPage;openPage=function(p){const wasActive=active();if(!busy&&p!=='entryPage')save();const out=open(p);if(!busy&&p!=='entryPage'&&mode==='edit')mode='idle';if(!busy&&p==='entryPage'&&!wasActive&&mode!=='edit'&&!editingId){owner=key();mode='new';blocked=hasDraft();baseline=JSON.stringify(snapshot());}if(p==='home')show();return out;};
-const reset=resetForm;resetForm=function(...a){const out=reset(...a);if(!busy&&active()&&mode!=='edit'){owner=key();mode='new';blocked=hasDraft();baseline=JSON.stringify(snapshot());}return out;};
+stage='finalize';refreshTrainingNoteEntry();for(const [id,v] of Object.entries(common)){const x=$(id);if(x&&form.contains(x))put(x,v);}continuedSpeedId=d.continued??null;draftErrors=d.errors||[];renderDraftErrors();calculateNetTime();updatePartLabels();window.deltaRefreshFullLabels();window.race44?.syncForm?.();for(const [id,v] of Object.entries(common))if(id.startsWith('compTime_')&&$(id))put($(id),v);$('rpe').dispatchEvent(new Event('change',{bubbles:true}));stage='speed superset';window.deltaSpeedSuperset?.restore(d.speedSuperset);window.deltaSpeedExtra?.restore(d.speedExtras);return true;}catch(e){throw Error(stage+': '+e.message);}}
+window.deltaDraftFormState={snapshot,hydrate(d){const prior=busy;busy=true;try{return hydrate(d);}finally{busy=prior;}}};
+function restore(){if(busy||!key())return;busy=true;blocked=false;mode='idle';try{hydrate(read());openPage('entryPage');owner=key();baseline=JSON.stringify(snapshot());mode='new';notice.hidden=true;updatePrompt();status(draftLabel('임시저장 복원 완료 · 자동저장 중','Draft restored · autosave enabled'));toast(dlText('임시저장 복원 완료','Draft restored'));
+}catch(e){blocked=true;mode='idle';updatePrompt();status(draftLabel('임시저장 복원 실패 · 원본 보존','Draft restore failed · original retained'));console.error('Draft restore',e);alert(dlText('임시저장 복원 실패. 원본은 유지됩니다.','Draft restore failed. Original retained.')+'\n'+e.message);}finally{busy=false;}}
+function beginNew(){
+ owner=key();mode='new';blocked=hasDraft();baseline=JSON.stringify(snapshot());updatePrompt();
+ if(!blocked)status(draftLabel('자동 임시저장 사용 중','Autosave enabled'));
+}
+const open=openPage;openPage=function(p){
+ const wasActive=active();if(!busy&&p!=='entryPage')save();
+ const out=open(p);
+ if(!busy&&p!=='entryPage'&&mode==='edit')mode='idle';
+ if(!busy&&p==='entryPage'&&!wasActive&&active()&&mode!=='edit'&&!editingId)beginNew();
+ updatePrompt();if(p==='home')show();return out;
+};
+const reset=resetForm;resetForm=function(...a){
+ // 새 날짜/운동으로 전환할 때 이전 작성본을 초기화하기 전에 저장한다.
+ if(!busy&&active()&&mode==='new')save();
+ const out=reset(...a);
+ if(!busy&&active()&&mode!=='edit'&&!window.deltaSessionWorkspaceActive?.())beginNew();
+ return out;
+};
 // 세션 일괄 수정에 진입할 때 신규 훈련 임시저장은 유지하고 편집 모드만 전환한다.
-window.deltaDraftBeginSessionEdit=()=>{save();mode='edit';};
-window.deltaDraftEndSessionEdit=()=>{mode='idle';baseline=null;};
-const edit=editWorkout;editWorkout=function(...a){save();mode='edit';busy=true;try{return edit(...a);}finally{busy=false;}};
-const submit=form.onsubmit;form.onsubmit=function(e){const wasEdit=!!editingId||mode==='edit',owned=mode==='new'&&!blocked&&owner===key(),k=key();busy=true;try{submit.call(this,e);}finally{busy=false;}if(submitSaved){if(!wasEdit&&owned&&k)deltaProdLocal.removeItem(k);mode=continueWeightEntry?'new':'idle';blocked=hasDraft();baseline=continueWeightEntry?JSON.stringify(snapshot()):null;show();}};
-$('manualDraft').onclick=()=>{if(editingId||mode==='edit')return;if(blocked){if(!confirm(dlText('기존 임시저장을 새 기록으로 교체할까요?','Replace existing draft with this workout?')))return;blocked=false;}owner=key();mode='new';if(save(true)){show();toast(dlText('임시저장되었습니다.','Draft saved.'));}else if(!active()||!key()||busy){toast(dlText('임시저장할 수 없습니다. 입력 화면을 확인해 주세요.','Draft unavailable. Check the entry screen.'));}};
+window.deltaDraftBeginSessionEdit=()=>{save();owner=key();mode='edit';updatePrompt();status('');};
+window.deltaDraftEndSessionEdit=()=>{mode='idle';baseline=null;updatePrompt();};
+const edit=editWorkout;editWorkout=function(...a){save();mode='edit';updatePrompt();status('');busy=true;try{return edit(...a);}finally{busy=false;}};
+const submit=form.onsubmit;form.onsubmit=function(e){const wasEdit=!!editingId||mode==='edit',owned=mode==='new'&&!blocked&&owner===key(),k=key();busy=true;try{submit.call(this,e);}finally{busy=false;}if(submitSaved){if(!wasEdit&&owned&&k)deltaProdLocal.removeItem(k);mode=continueWeightEntry?'new':'idle';blocked=hasDraft();baseline=continueWeightEntry?JSON.stringify(snapshot()):null;updatePrompt();show();}};
+$('manualDraft').onclick=()=>{if(editingId||mode==='edit')return;if(blocked){if(!confirm(dlText('기존 임시저장을 새 기록으로 교체할까요?','Replace existing draft with this workout?')))return;blocked=false;}owner=key();mode='new';updatePrompt();if(save(true)){show();toast(dlText('임시저장되었습니다.','Draft saved.'));}else if(!active()||!key()||busy){toast(dlText('임시저장할 수 없습니다. 입력 화면을 확인해 주세요.','Draft unavailable. Check the entry screen.'));}};
 for(const event of ['input','change','click'])form.addEventListener(event,()=>queueMicrotask(()=>save()));
 window.addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
-setInterval(()=>{if(key()!==lastAccount){lastAccount=key();if(owner!==key()){mode='idle';baseline=null;}show();}save();},1000);
+setInterval(()=>{if(key()!==lastAccount){lastAccount=key();if(owner!==key()){mode='idle';baseline=null;blocked=false;updatePrompt();}show();}save();},1000);
 })();
 // 노트 공통 동작: 줄바꿈, 자동 높이, 명시적인 저장 단축키
 (()=>{

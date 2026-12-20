@@ -13,9 +13,7 @@
 #accountBox #profileActions313 button:hover{background:var(--card)}
 #profileMenu392{grid-template-columns:repeat(2,minmax(0,1fr))}
 #profileMenu392 button{justify-content:center;text-align:center;font-size:clamp(13px,3.4vw,16px);white-space:nowrap;padding:10px 5px!important;min-width:0}
-@media(min-width:500px) and (hover:hover) and (pointer:fine){
- #accountBox #profileHamburger313,#profileActions313{display:none!important}
-}
+/* 프로필 메뉴는 PC와 모바일 모두 표시한다. 왼쪽 More 메뉴도 유지한다. */
 #profileEdit313{display:grid;gap:16px;max-width:640px;margin:0 auto}
 #profileEdit313>label,#profileEdit313 .profile-editor-pair>label{min-width:0;margin:0}
 #profileEdit313 input:not([type=radio]){box-sizing:border-box;width:100%;min-width:0}

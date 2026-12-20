@@ -11,13 +11,13 @@
   <link rel="stylesheet" href="./css/design/base.css">
  <link rel="stylesheet" href="./css/02.css"><link id="v32-dock" rel="stylesheet" href="./css/03.css"><link rel="stylesheet" href="./css/04.css">
 <link rel="stylesheet" href="./css/05.css"><link rel="stylesheet" href="./css/06.css"><link rel="stylesheet" href="./css/07.css"><link rel="stylesheet" href="./css/08.css">
-<link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./css/09.css"><link rel="stylesheet" href="./css/10.css"><link rel="stylesheet" href="./css/11.css"></head>
- <body><link rel="stylesheet" href="./css/12.css"><section id="authGate"><div class="auth-brand"><img src="./assets/brand-logo.png" alt=""><h1>DELTA LOG <span class="app-version">V3.13.12</span></h1></div><p id="authMessage" role="status" aria-live="polite">Please sign in to your account.</p><form id="authForm" onsubmit="event.preventDefault();document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';"><div id="signupFields" hidden><label>Name<input id="memberName" autocomplete="name"></label><label>Team<input id="memberTeam" autocomplete="organization"></label></div><label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label><label class="auth-session"><input id="staySignedIn" type="checkbox" role="switch" checked><span>Stay signed in</span></label><button id="authSubmit" type="button" onclick="document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';">Sign in</button></form><div class="auth-links" id="authLinks"><button id="forgotPassword" type="button">Forgot password</button><span aria-hidden="true">·</span><button id="authToggle" type="button">Create account</button></div><div id="approvalActions" hidden><button id="retryAuth" type="button">Check approval / retry</button><button id="gateLogout" type="button">Sign out</button></div></section>
+<link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./css/09.css"><link rel="stylesheet" href="./css/10.css"><link rel="stylesheet" href="./css/11.css"></head>
+ <body><link rel="stylesheet" href="./css/12.css"><section id="authGate"><div class="auth-brand"><img src="./assets/brand-logo.png" alt=""><h1>DELTA LOG <span class="app-version">V3.13.17</span></h1></div><p id="authMessage" role="status" aria-live="polite">Please sign in to your account.</p><form id="authForm" onsubmit="event.preventDefault();document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';"><div id="signupFields" hidden><label>Name<input id="memberName" autocomplete="name"></label><label>Team<input id="memberTeam" autocomplete="organization"></label></div><label>Email<input id="authEmail" type="email" required autocomplete="email"></label><label>Password<input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></label><label class="auth-session"><input id="staySignedIn" type="checkbox" role="switch" checked><span>Stay signed in</span></label><button id="authSubmit" type="button" onclick="document.getElementById('authMessage').textContent='Login initialization failed. Reload the page.';">Sign in</button></form><div class="auth-links" id="authLinks"><button id="forgotPassword" type="button">Forgot password</button><span aria-hidden="true">·</span><button id="authToggle" type="button">Create account</button></div><div id="approvalActions" hidden><button id="retryAuth" type="button">Check approval / retry</button><button id="gateLogout" type="button">Sign out</button></div></section>
   <main>
    
 <!-- 홈: 훈련 입력 및 최근 기록 -->
    <section class="page active" id="home">
-    <h1 style="display:flex;align-items:center;gap:10px"><img src="./assets/brand-logo.png" alt="" style="width:48px;height:48px;object-fit:contain">DELTA LOG<span class="app-version" style="font-size:10px;color:var(--secondary,#777);font-weight:400;letter-spacing:0;white-space:nowrap;margin-left:-5px;flex-shrink:0">v3.13.12</span><button id="homeProfile" type="button" aria-label="Profile" onclick="openPage('profile')"><span id="homeAvatarFallback">?</span><img id="homeAvatar" hidden alt=""></button></h1>
+    <h1 style="display:flex;align-items:center;gap:10px"><img src="./assets/brand-logo.png" alt="" style="width:48px;height:48px;object-fit:contain">DELTA LOG<span class="app-version" style="font-size:10px;color:var(--secondary,#777);font-weight:400;letter-spacing:0;white-space:nowrap;margin-left:-5px;flex-shrink:0">v3.13.17</span><button id="homeProfile" type="button" aria-label="Profile" onclick="openPage('profile')"><span id="homeAvatarFallback">?</span><img id="homeAvatar" hidden alt=""></button></h1>
     
     <div class="summary"><div class="card">Training days<div class="number" id="totalDays"></div></div><div class="card">Speed<div class="number" id="speedRecords"></div></div><div class="card">Weights<div class="number" id="totalRecords"></div></div><div class="card">Running<div class="number" id="runRecords"></div></div></div>
     <div class="card" id="formCard">
@@ -99,26 +99,28 @@
          <input id="netTime" placeholder="Auto-calculated" readonly=""/>
         </label>
        </div>
-      </div>
-<!-- FNS 설명 및 추가 풀런 시도 목록 -->
-      <small id="speedCodeHelp">F = Failed · FS = False start · N = Untimed · S = Satisfactory untimed</small><div id="queuedSpeed"></div>
-      <div id="speedBatch" hidden style="margin:8px 0 16px"><button type="button" class="speed-add-button" id="addSpeedAttempt">＋ Add speed attempt</button></div>
-      <!-- 기존 실패 위치 값은 과거 기록 호환용으로만 유지 -->
-<div id="failureFields" style="display:none!important"><input type="hidden" id="failurePosition"/></div>
+      <small id="speedCodeHelp">F = Failed · FS = False start · N = Untimed · S = Satisfactory untimed</small>
 <!-- 루트 실수 분석 입력 -->
       <div id="errorSection">
 <select id="errorStatus" hidden><option value="unknown">Not analyzed</option><option value="clean">No errors</option><option value="recorded">Failure location</option></select>
 <div id="errorExpand" class="error-log-expanded"><div class="error-log-heading"><span id="errorHeading" translate="no">Error regions</span> (<span id="errorCount">0</span>)</div>
 <button type="button" class="secondary-button error-region-settings" id="errorRegionSettingsInput">Region settings</button><div class="error-wall" id="errorInputWall"></div><ul id="errorEntries"></ul></div>
 </div>
+
+      </div>
+<!-- 추가 시도는 첫 번째 시도의 시간·실수·메모 이후에 표시 -->
+      <div id="queuedSpeed"></div>
+      <div id="speedBatch" hidden style="margin:8px 0 16px"><button type="button" class="speed-add-button" id="addSpeedAttempt">＋ Add speed attempt</button></div>
+      <!-- 기존 실패 위치 값은 과거 기록 호환용으로만 유지 -->
+<div id="failureFields" style="display:none!important"><input type="hidden" id="failurePosition"/></div>
 <label hidden style="display:none!important">
        RPE
        <input id="rpe" type="hidden"/><span id="rpeChoices" role="group" aria-label="RPE"></span>
       </label>
-      <label>
+      <div id="recordMemoHome315"><label id="recordMemoWrap315">
        <span id="recordMemoLabel">Attempt / exercise notes</span>
        <textarea id="memo" placeholder="Notes (optional)"></textarea>
-      </label>
+      </label></div>
 <div id="entrySessionNoteControls" class="session-note-entry" translate="no"></div><div class="dl-action-bar"><button type="button" id="manualDraft" class="secondary-button">SAVE DRAFT</button><button class="primary" id="saveButton">
        Save workout
       </button></div><small id="draftStatus" role="status"></small>
@@ -146,17 +148,15 @@
     </p>
     <div class="card">
      <div class="error-controls" id="calendarModes"><button type="button" data-mode="training" class="active">Training type</button><button type="button" data-mode="score">Sleep score</button><button type="button" data-mode="sleep">Sleep duration</button></div><div class="calendar-header">
-      <button type="button" id="calendarPrev317" class="secondary-button" onclick="changeMonth(-1)">
-       ‹
-      </button>
-      <h2 id="monthTitle">
-      </h2>
-      <button type="button" id="calendarNext317" class="secondary-button" onclick="changeMonth(1)">
-       ›
-      </button>
+      <h2 id="monthTitle"></h2>
+      <div class="calendar-header-actions314">
+       <button type="button" id="calendarPrev317" class="secondary-button" onclick="changeMonth(-1)">‹</button>
+       <button id="calendarToday317" type="button" class="secondary-button" onclick="goToday()">Today</button>
+       <button type="button" id="calendarNext317" class="secondary-button" onclick="changeMonth(1)">›</button>
+      </div>
      </div>
      <div class="calendar" id="calendarGrid">
-     </div><div id="sleepLegend" class="sleep-legend"></div><div id="calendarTodayFooter317" hidden><button id="calendarToday317" type="button" class="secondary-button" onclick="goToday()">Go to today</button></div>
+     </div><div id="sleepLegend" class="sleep-legend"></div>
     </div>
     <details class="card" id="dlMonthly">
      <summary><strong id="dlMonthlyTitle"></strong><span id="dlMonthDate"></span></summary>
@@ -268,7 +268,7 @@
     </div>
    </section>
    
-   <section class="page" id="profile"><button id="profileBack" type="button" onclick="window.deltaProfileBack?.()"><span aria-hidden="true">‹</span> <span id="profileBackText">뒤로</span></button><div class="card" id="accountBox"><div class="account-head"><div class="profile-photo-control"><label class="avatar-wrap" for="photoInput"><span id="avatarFallback">?</span><img id="memberAvatar" hidden alt="Profile photo"></label><label class="camera-badge" for="photoInput" aria-label="Change photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></label><input type="file" id="photoInput" accept="image/*" aria-label="Change photo"></div><div class="account-info"><strong id="accountName">Member</strong><p id="memberIdentity"></p><span id="cloudStatus" role="status"></span></div></div><div class="account-actions"><button id="removePhoto" hidden>Remove photo</button><button id="syncNow">Sync now</button><button id="resolveConflict" hidden>Resolve sync conflict</button><button id="accountLogout">Sign out</button></div><div id="adminPanel" hidden><div class="admin-heading"><h2>Admin Panel</h2><button id="refreshMembers">Refresh members</button></div><div id="memberList" aria-live="polite"></div></div></div>
+   <section class="page" id="profile"><button id="profileBack" type="button" hidden aria-hidden="true" tabindex="-1" onclick="window.deltaProfileBack?.()"><span aria-hidden="true">‹</span> <span id="profileBackText">뒤로</span></button><div class="card" id="accountBox"><div class="account-head"><div class="profile-photo-control"><label class="avatar-wrap" for="photoInput"><span id="avatarFallback">?</span><img id="memberAvatar" hidden alt="Profile photo"></label><label class="camera-badge" for="photoInput" aria-label="Change photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></label><input type="file" id="photoInput" accept="image/*" aria-label="Change photo"></div><div class="account-info"><strong id="accountName">Member</strong><p id="memberIdentity"></p><span id="cloudStatus" role="status"></span></div></div><div class="account-actions"><button id="removePhoto" hidden>Remove photo</button><button id="syncNow">Sync now</button><button id="resolveConflict" hidden>Resolve sync conflict</button><button id="accountLogout">Sign out</button></div><div id="adminPanel" hidden><div class="admin-heading"><h2>Admin Panel</h2><button id="refreshMembers">Refresh members</button></div><div id="memberList" aria-live="polite"></div></div></div>
     <h1>
      Profile
     </h1>
@@ -369,7 +369,7 @@
 <script src="./js/training/speed-sequence.js"></script>
 <link rel="stylesheet" href="./css/21.css"><script src="./js/calendar/day-overview.js"></script>
 <link rel="stylesheet" href="./css/22.css">
-<link rel="stylesheet" href="./css/23.css"><script src="./js/training/plyometrics.js"></script><link rel="stylesheet" href="./css/24.css"><script src="./js/training/draft.js"></script><link rel="stylesheet" href="./css/25.css"><script src="./js/statistics/home-load-statistics.js"></script><link rel="stylesheet" href="./css/26.css"><script src="./js/profile/home-avatar.js"></script><link rel="stylesheet" href="./css/27.css"><script src="./js/profile/back-label.js"></script><link rel="stylesheet" href="./css/28.css"><script src="./js/profile/avatar-sync.js"></script><link rel="stylesheet" href="./css/29.css"><link rel="stylesheet" href="./css/design/theme-overrides.css"><script src="./js/design/theme-and-sheet.js"></script><link rel="stylesheet" href="./css/31.css"><script src="./js/profile/profile-nav-ui.js"></script><script src="./js/settings/settings.js"></script><link rel="stylesheet" href="./css/32.css"><script src="./js/profile/avatar-fallback.js"></script><link rel="stylesheet" href="./css/design/auth-theme.css"><link rel="stylesheet" href="./css/34.css"><link rel="stylesheet" href="./css/35.css"><link rel="stylesheet" href="./css/36.css"><script src="./js/statistics/month-summary.js"></script><link rel="stylesheet" href="./css/37.css"><script src="./js/22.js"></script><link rel="stylesheet" href="./css/38.css">
+<link rel="stylesheet" href="./css/23.css"><script src="./js/training/plyometrics.js"></script><link rel="stylesheet" href="./css/24.css"><script src="./js/training/draft.js"></script><link rel="stylesheet" href="./css/25.css"><script src="./js/statistics/home-load-statistics.js"></script><link rel="stylesheet" href="./css/26.css"><script src="./js/profile/home-avatar.js"></script><link rel="stylesheet" href="./css/27.css"><script src="./js/profile/back-label.js"></script><link rel="stylesheet" href="./css/28.css"><script src="./js/profile/avatar-sync.js"></script><link rel="stylesheet" href="./css/29.css"><link rel="stylesheet" href="./css/design/theme-overrides.css"><script src="./js/design/theme-and-sheet.js"></script><link rel="stylesheet" href="./css/31.css"><script src="./js/profile/profile-nav-ui.js"></script><link rel="stylesheet" href="./css/design/user-guide.css"><script src="./js/settings/user-guide.js"></script><script src="./js/settings/settings.js"></script><link rel="stylesheet" href="./css/32.css"><script src="./js/profile/avatar-fallback.js"></script><link rel="stylesheet" href="./css/design/auth-theme.css"><link rel="stylesheet" href="./css/34.css"><link rel="stylesheet" href="./css/35.css"><link rel="stylesheet" href="./css/36.css"><script src="./js/statistics/month-summary.js"></script><link rel="stylesheet" href="./css/37.css"><script src="./js/22.js"></script><link rel="stylesheet" href="./css/38.css">
 <dialog id="meetDialog" translate="no">
 <form id="meetForm">
  <h2 data-ko44="대회 정보" data-en44="Competition">Competition</h2>
@@ -386,5 +386,5 @@
 <link rel="stylesheet" href="./css/47.css">
 <link rel="stylesheet" href="./css/48.css">
 <script src="./js/profile/desktop-pages.js"></script>
-<link rel="stylesheet" href="./css/49.css"><script src="./js/localization/english-labels.js"></script><script src="./js/competition/entry.js"></script><script src="./js/training/speed-editor.js"></script><link rel="stylesheet" href="./css/athletes.css"><script src="./js/competition/athletes.js"></script><link rel="stylesheet" href="./css/design/profile-settings.css"><link rel="stylesheet" href="./css/design/calendar-session.css"><script src="./js/training/session-editor.js"></script><link rel="stylesheet" href="./css/design/training-entry.css"><script src="./js/training/speed-superset.js"></script><link rel="stylesheet" href="./css/design/search-training.css"><script src="./js/search/training-results.js"></script><link rel="stylesheet" href="./css/design/workout-controls.css"><script src="./js/training/weight-entry-controls.js"></script></body>
+<link rel="stylesheet" href="./css/49.css"><script src="./js/localization/english-labels.js"></script><script src="./js/competition/entry.js"></script><script src="./js/training/speed-editor.js"></script><link rel="stylesheet" href="./css/athletes.css"><script src="./js/competition/athletes.js"></script><link rel="stylesheet" href="./css/design/profile-settings.css"><link rel="stylesheet" href="./css/design/calendar-session.css"><script src="./js/training/session-editor.js"></script><link rel="stylesheet" href="./css/design/training-entry.css"><script src="./js/training/speed-superset.js"></script><link rel="stylesheet" href="./css/design/search-training.css"><script src="./js/search/training-results.js"></script><link rel="stylesheet" href="./css/design/workout-controls.css"><script src="./js/training/weight-entry-controls.js"></script><script src="./js/calendar/home-selection.js"></script><link rel="stylesheet" href="./css/design/mobile-navigation.css"><script src="./js/design/mobile-navigation.js"></script></body>
 </html>

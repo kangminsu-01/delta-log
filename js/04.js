@@ -11,6 +11,8 @@ function cleanAggregateRpe(w){
 }
 // 훈련 기록 저장
 function persist(next) {
+    // 세션 수정 미리 검증은 신규 입력과 동일한 변환 경로를 통과하지만 DB에는 쓰지 않는다.
+    if(typeof window.deltaSessionBatchCapture==='function'){window.deltaSessionBatchCapture(next);return false;}
     next=next.map(cleanAggregateRpe);
     try {
         accountStore.setItem('trainingWorkouts', JSON.stringify(next));

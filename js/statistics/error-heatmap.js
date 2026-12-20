@@ -9,7 +9,7 @@ function renderErrorHeat(records=heatRecords){
  const rate=$('heatMode').value==='rate', all=rows.flatMap(w=>uniqueRegionErrors(w.errors));
  function calc(id,rs){const eligible=rs.filter(w=>analyzed(w)&&(validErrors(w.errors).some(e=>e.hold===id)||(Array.isArray(w.heatReached)?w.heatReached.includes(id):activeIds.includes(id)&&isFull(w)&&!w.failed&&!['F','FS','N','S'].includes(w.attemptCode)&&Number(w.time)>0)));const hits=eligible.filter(w=>validErrors(w.errors).some(e=>e.hold===id)).length;const events=rs.flatMap(w=>uniqueRegionErrors(w.errors).filter(e=>e.hold===id));return {n:eligible.length,hits,events,p:eligible.length?100*hits/eligible.length:null};}
  const colors=['#777','#60a5fa','#34d399','#ffd60a','#ff9500','#ff453a','#bf5af2'];const color=p=>p===null?'transparent':colors[p===0?0:p<5?1:p<10?2:p<20?3:p<30?4:p<50?5:6];
- const activeIds=errorRegions().map(r=>r.id), legacyIds=[...new Set(rows.flatMap(w=>[...validErrors(w.errors).map(e=>e.hold),...(Array.isArray(w.heatReached)?w.heatReached:[])]))].filter(id=>!activeIds.includes(id)&&(isErrorRegion(id)||errorPoints.some(p=>p.id===id)));
+ const activeIds=errorRegions().map(r=>r.id), legacyIds=[];
  const metrics=Object.fromEntries([...activeIds,...legacyIds].map(id=>[id,calc(id,rows)]));all.heatMetrics=Object.fromEntries(Object.entries(metrics).map(([id,m])=>[id,{color:rate?color(m.p):['transparent','#ffd60a','#ff9500','#ff453a'][Math.min(3,m.events.length)],label:rate?(m.p===null?'':m.p.toFixed(0)+'%'):m.events.length}]));
  // 실제 히트맵 색상과 동일한 범례 표시
  const legend=rate?[["transparent",t('미확인','Unknown')],...colors.map((c,i)=>[c,['0%','0–<5%','5–<10%','10–<20%','20–<30%','30–<50%','≥50%'][i]])]:[['#ffd60a',t('1회','1')],['#ff9500',t('2회','2')],['#ff453a',t('3회 이상','3+')]];

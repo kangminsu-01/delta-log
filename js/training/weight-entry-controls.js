@@ -9,8 +9,8 @@
   const keys={weight:'weight',reps:'reps',sets:'sets',maxPercent:'percent',restSeconds:'rest',mainSetRpe:'setRpe'};
   for(const [id,key] of Object.entries(keys))$(id).value=first?.querySelector('[data-field='+key+']')?.value??(id==='sets'?'1':'');
   for(const k of ['weight','reps'])$(k+'EA').checked=!!first?.querySelector('[data-ea='+k+']')?.checked;
-  if(first){first.remove();if(paired)$('supersetRows').firstElementChild?.remove();}
-  else if(paired){const partner=$('supersetRows').firstElementChild;if(partner){for(const x of partner.querySelectorAll('input,select')){if(x.type==='checkbox')x.checked=false;else x.value='';}}}
+  if(first){$('weightFields').dataset.sessionOriginalId=first.dataset.sessionOriginalId||'';first.remove();if(paired)$('supersetRows').firstElementChild?.remove();}
+  else if(paired){$('weightFields').dataset.sessionOriginalId='';const partner=$('supersetRows').firstElementChild;if(partner){for(const x of partner.querySelectorAll('input,select')){if(x.type==='checkbox')x.checked=false;else x.value='';}}}
   $('mainSetRpe').dispatchEvent(new Event('change',{bubbles:true}));
   refresh();
  }

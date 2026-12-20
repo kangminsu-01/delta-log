@@ -24,3 +24,14 @@
 }
 
 #searchResults .search-more{width:100%;min-height:44px;margin-top:12px}
+
+/* 검색과 동일한 공통 선택 버튼을 홈의 각 기록 영역에 재사용한다. */
+.home-selection-bar>button{width:auto!important;min-height:40px;padding:8px 16px;margin:0;border-radius:10px}
+.home-selection-bar .search-selection-actions,.home-selection-scope{width:100%}
+.home-selection-scope{font-size:12px;color:var(--secondary);margin:0;text-align:right}
+.home-selection-bar [data-home-delete]{color:var(--danger,#d33);background:var(--surface);border:1px solid var(--danger,#d33)}
+.home-record-check{appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:var(--accent,#1678e8);flex:0 0 22px!important;display:inline-block!important;vertical-align:middle!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;padding:0!important;margin:0 6px 0 0!important;cursor:pointer}
+.home-select-active summary:has(>.home-record-check){display:flex!important;align-items:center!important;gap:6px!important;min-width:0;flex-wrap:wrap}
+.home-select-active :is(.recent-delete-button,.dl-grip,.speed-drag-handle,[data-part-continue],.speed-add-button,.session-edit-button316,.actions){display:none!important}
+.home-select-active .part-result-grid .home-record-check{margin:0 0 5px!important}
+.home-record-check:focus-visible{outline:2px solid var(--accent,#1678e8);outline-offset:2px}

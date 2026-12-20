@@ -1,0 +1,42 @@
+/* 3.13.14: 기존 화면에 맞춘 글라스 네비, 달력 숫자 강조 및 공통 카드 */
+#home .calendar-header{gap:6px;justify-content:space-between;align-items:center}
+#home .calendar-header #monthTitle{margin:0;text-align:left;flex:1;min-width:0;font-size:clamp(15px,4vw,21px);overflow-wrap:anywhere}
+.calendar-header-actions314{display:flex;align-items:center;gap:5px;flex-shrink:0}
+#home #calendarToday317{min-height:30px;width:auto;min-width:55px;padding:5px 10px;margin:0;background:var(--control)!important;color:var(--text)!important;border:0!important;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+#home .calendar-header-actions314 .home-nav-arrow317{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;flex-basis:30px;border:0!important;border-radius:50%;background:var(--control)!important}
+#home .calendar-header-actions314 .home-nav-arrow317 svg{width:16px;height:16px}
+/* 날짜 셀의 선택 색은 없애고 숫자만 강조. 훈련 아이콘의 파란색은 고정한다. */
+html body #calendarGrid .day:is(.selected,.today){background:var(--background)!important;color:var(--text)!important;border-color:transparent!important}
+html body #calendarGrid[data-period=day] .day:is(.selected,.today){background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important}
+#calendarGrid:is([data-period=month],[data-period=week]) .calendar-day-number{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;box-sizing:border-box;border:1px solid transparent;border-radius:50%;line-height:1;flex-shrink:0;margin:0 1px 0 0}
+#calendarGrid .day.today .calendar-day-number{border-color:#1678e8;color:var(--blue-text)}
+#calendarGrid .day.selected:not(:only-child) .calendar-day-number{background:#1678e8;color:#fff;border-color:#1678e8;font-weight:700}
+#calendarGrid[data-period=day] .day .calendar-day-number{background:transparent!important;border:0;color:var(--text)!important}
+#calendarGrid .mini-day:is(.today,.selected){border-radius:50%}
+html body #calendarGrid .calendar-training-icon img,html[data-theme=dark] body #calendarGrid .calendar-training-icon img{filter:brightness(0) saturate(100%) invert(40%) sepia(94%) saturate(1918%) hue-rotate(188deg) brightness(95%) contrast(92%)}
+#calendarGrid .calendar-training-icon{color:#1678e8}
+#dayOverview .day-heading{margin-bottom:16px}
+#dailyWorkouts > .metrics{margin:8px 0 14px}
+#sessionEditor316 .session-location-clear314{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--secondary)}
+#sessionEditor316 .session-location-clear314 input{width:18px;height:18px;margin:0}
+#speedLimitCard314 .primary{width:100%;margin-top:8px}
+#speedLimitCard314 p{font-size:13px}
+@media(max-width:499px),(hover:none),(pointer:coarse){
+ body.authorized>nav{--dock-scale:1;border-radius:999px!important;transform:translateX(-50%) scale(var(--dock-scale))!important;transform-origin:50% 100%;background:rgba(250,250,255,.48)!important;border:1px solid rgba(255,255,255,.74)!important;backdrop-filter:blur(24px) saturate(175%)!important;-webkit-backdrop-filter:blur(24px) saturate(175%)!important;box-shadow:0 6px 24px #0002,inset 0 1px 1px #fff8!important;transition:transform .22s ease,background .22s ease}
+ html[data-theme=dark] body.authorized>nav{background:rgba(29,29,35,.48)!important;border-color:rgba(255,255,255,.18)!important;box-shadow:0 6px 24px #0006,inset 0 1px 1px #fff2!important}
+ body.authorized>nav.nav-compact314{--dock-scale:.85}
+ body.authorized>nav .nav-button{border-radius:999px;min-height:52px}
+ #home .calendar-header-actions314 :is(#calendarPrev317,#calendarNext317),#home #homeRange :is(#homePrev,#homeNext),#dayOverview .day-heading button.home-nav-arrow317{display:none!important}
+ #dayOverview .day-heading h2{text-align:left}
+ #home #homeRange{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){body.authorized>nav{transition:none!important}}
+/* 기존 오늘의 훈련은 카드 안에 카드가 중첩되어 폭이 줄어들었다. 바깥은 영역만 유지. */
+#dayOverview.card{padding:0;background:transparent;margin-bottom:0;border:0;box-shadow:none}
+.speed-limit-history314{display:grid;gap:6px;margin-top:12px}
+.speed-limit-row314{display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.speed-limit-row314 span{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#speedLimitCard314 .speed-limit-row314 button{width:auto;min-width:44px;min-height:36px;padding:6px 8px;margin:0;font-size:12px}
+
+/* 일정과 최근 훈련의 종목 아이콘 색상 통일. */
+html body :is(#recentWorkouts,#dailyWorkouts,#dlMonths) .fitness-icon img,html[data-theme=dark] body :is(#recentWorkouts,#dailyWorkouts,#dlMonths) .fitness-icon img{filter:brightness(0) saturate(100%) invert(40%) sepia(94%) saturate(1918%) hue-rotate(188deg) brightness(95%) contrast(92%)}

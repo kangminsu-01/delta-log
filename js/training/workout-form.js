@@ -1,7 +1,14 @@
 // 반응속도 변환: 18은 0.180초, 184는 0.184초
 function rtSeconds(n){return n===null?null:n<100?n/100:n/1000;}
-// 풀런 6초 이상 통계 제외 조건
-function excludedTime(w){return w.category==='Speed'&&typeOf(w)==='full'&&w.time>=6;}
+// 사용자별 풀루트 기록 인정 기준. 원본 시간·반응·실패 여부는 변경하지 않는다.
+// 적용 시작일이 있는 기준을 먼저 조회하고, 이전에는 기존 기본값을 유지한다.
+function baseSpeedTimeLimit(){const v=Number(profile.speedTimeLimit);return Number.isFinite(v)&&v>0?v:6;}
+function validSpeedLimitDate(date){return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T00:00:00Z'))&&new Date(date+'T00:00:00Z').toISOString().slice(0,10)===date;}
+function speedLimitHistory(){const map=new Map();for(const rule of Array.isArray(profile.speedTimeLimits)?profile.speedTimeLimits:[]){const v=Number(rule?.value);if(validSpeedLimitDate(rule?.date)&&Number.isFinite(v)&&v>0)map.set(rule.date,v);}return [...map].sort(([a],[b])=>a.localeCompare(b)).map(([date,value])=>({date,value}));}
+function speedTimeLimit(date=today()){const rule=speedLimitHistory().filter(x=>x.date<=date).at(-1);return rule?.value??baseSpeedTimeLimit();}
+function officialSpeedRecord(w){return w.kind==='official'||!!(w.meetId&&w.round&&!['p1','p2'].includes(w.round));}
+function excludedTime(w){return w.category==='Speed'&&typeOf(w)==='full'&&!officialSpeedRecord(w)&&Number(w.time)>=speedTimeLimit(w.date);}
+function eligibleSpeedMark(m){const v=Number(m.metric==='net'?(m.time??(Number(m.value)+(Number(m.reaction)||0))):m.value);return Number.isFinite(v)&&v>0&&(officialSpeedRecord(m)||v<speedTimeLimit(m.date));}
 // 상태 코드 판별: FS(부정 출발)는 F(실패)와 독립적으로 저장한다.
 function speedCode(v){return /^(?:F|FS|N|S)$/i.test(v.trim())?v.trim().replace(/\s+/g,' ').toUpperCase():null;}
 function speedValue(v){return speedCode(v)||!v.trim()?null:Number(v);}
@@ -196,13 +203,6 @@ function editWorkout(id) {
 window.refreshRecentBulk=function(){const b=$('recentBulkDelete');if(b){b.textContent=`DELETE SELECTED (${window.recentSelected.size})`;b.disabled=!window.recentSelected.size;}}
 window.addRecentDelete=function(body,rows){
     const ids=new Set(rows.map(w=>String(w.id)));
-    if(window.recentBulk){
-        const card=body.closest('details');const head=card&&card.querySelector(':scope > summary');
-        if(head){const label=document.createElement('label');label.className='recent-bulk-check';const check=document.createElement('input');check.type='checkbox';check.checked=[...ids].every(id=>window.recentSelected.has(id));
-        check.addEventListener('click',e=>e.stopPropagation());label.addEventListener('click',e=>e.stopPropagation());
-        check.onchange=()=>{for(const id of ids){if(check.checked)window.recentSelected.add(id);else window.recentSelected.delete(id);}window.refreshRecentBulk();};label.append(check);head.prepend(label);}
-        return;
-    }
     const b=document.createElement('button');
     b.type='button';b.className='recent-delete-button';
     b.textContent=document.documentElement.lang==='ko'?'훈련 삭제':'Delete workout';

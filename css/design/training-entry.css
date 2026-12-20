@@ -55,3 +55,27 @@
  #speedSupersetPanel.ss-panel-collapsed .ss-panel-body,#speedSupersetPanel .ss-round.ss-collapsed>.ss-member{display:none!important}
  #speedSupersetPanel .ss-round.ss-collapsed>.ss-head{margin-bottom:0;padding-bottom:0;border-bottom:0}
 }
+
+/* 자동저장이 보류된 경우에만 기존 초안 보호 안내를 표시한다. */
+#draftPrompt315[hidden]{display:none!important}
+#draftPrompt315{padding:12px;margin:0 0 12px;border:1px solid var(--border);background:var(--surface);border-radius:12px}
+#draftPrompt315 p{margin:0 0 10px;font-size:13px;color:var(--text)}
+.draft-prompt-actions315{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#draftPrompt315 button{min-width:0;width:100%;min-height:44px;margin:0;padding:8px 5px;font-size:13px}
+#draftPrompt315 button:first-child{background:#1678e8!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#1678e8!important}
+#draftStatus{font-size:12px;color:var(--secondary);line-height:1.5}
+
+/* 세션 수정은 기존 입력 카드 위에서 모든 운동 블록을 선택할 수 있다. */
+#sessionEditor316[hidden]{display:none!important}
+#sessionEditor316{display:grid;gap:7px;margin:0 0 16px;min-width:0}
+.session-edit-head316{display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px}
+.session-edit-line316{display:grid;grid-template-columns:minmax(0,1fr) 32px 32px 32px;gap:5px;align-items:center}
+#sessionEditor316 button{min-width:0;width:100%;margin:0;min-height:38px;padding:6px 4px}
+#sessionEditor316 .session-block316{text-align:left;padding-left:10px;overflow-wrap:anywhere;font-size:13px}
+#sessionEditor316 .session-block316[aria-pressed=true]{background:#1678e8!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#1678e8!important}
+#sessionEditor316 .session-add316{min-height:44px}
+.session-editing316 #entryNoteSave,.session-editing316 #meetBar,.session-editing316 #sleepEdit{display:none!important}
+#sessionDraftNotice316[hidden]{display:none!important}
+#sessionDraftNotice316 button{margin-top:6px;min-height:40px}
+#sessionFirstAttemptRemove316{display:none}
+.session-editing316 #sessionFirstAttemptRemove316:not([hidden]){display:block;margin:5px 0 10px;width:100%;min-height:36px}

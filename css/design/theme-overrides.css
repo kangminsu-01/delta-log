@@ -13,6 +13,13 @@ body,body:not(.authorized){background:var(--background);color:var(--text)}
 [data-theme=dark] #home h1{color:var(--text)}
 #adminPage{color:var(--text)}#adminPage :is(p,label,small){color:var(--secondary)}#adminPage #memberList>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0;color:var(--text)}#adminPage button{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--control);color:var(--text)}
 /* 프로필 시트: 원래 페이지는 그대로 두고 위에 표시 */
-#profileBack{display:none!important}#deltaSheetBackdrop{position:fixed;inset:0;background:#0006;z-index:300;opacity:0;transition:opacity .2s}#deltaSheetBackdrop.shown{opacity:1}
-#profile.delta-sheet{display:block;position:fixed;z-index:301;left:50%;bottom:0;width:min(100%,900px);height:95dvh;transform:translate(-50%,105%);transition:transform .25s ease;background:var(--background);color:var(--text);border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:contain;padding:0 18px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 40px #0003}#profile.delta-sheet.shown{transform:translate(-50%,0)}#deltaSheetHandle{position:sticky;top:0;z-index:2;height:40px;width:100%;display:grid;place-items:center;background:var(--background);border:0;touch-action:none}#deltaSheetHandle:before{content:'';width:38px;height:5px;border-radius:9px;background:var(--secondary)}
+#profileBack{display:none!important}
+#profile.delta-sheet{display:block;position:static;color:var(--text);width:auto;height:auto;overflow:visible;transform:none;box-shadow:none;border-radius:0}
+#deltaSheetHandle{position:static;height:40px;width:100%;display:flex;align-items:center;background:transparent;border:0;touch-action:auto}
 #deltaAppearance{display:flex;gap:6px}#deltaAppearance button{flex:1;padding:12px 4px;border:0;border-radius:10px;background:var(--control);color:var(--text)}#deltaAppearance button[aria-pressed=true]{background:#1678e8;color:white}
+
+/* 종목 이미지: 알파 채널과 원본 형태를 유지하고 밝은 화면은 검정, 어두운 화면은 흰색. */
+html body .fitness-icon{background:transparent!important;color:#000!important}
+html body :is(.fitness-icon,.calendar-training-icon) img{filter:brightness(0)}
+html[data-theme=dark] body .fitness-icon{color:#fff!important}
+html[data-theme=dark] body :is(.fitness-icon,.calendar-training-icon) img{filter:brightness(0) invert(1)}

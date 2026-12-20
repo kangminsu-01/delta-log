@@ -48,8 +48,8 @@ function refreshHomeCalendarChrome(){
  const prev=ko?'이전 '+unit[0]:'Previous '+unit[1],next=ko?'다음 '+unit[0]:'Next '+unit[1];
  for(const id of ['calendarPrev317','homePrev'])setHomeNavArrow($(id),'left',prev);
  for(const id of ['calendarNext317','homeNext'])setHomeNavArrow($(id),'right',next);
- const footer=$('calendarTodayFooter317'),todayButton=$('calendarToday317');
- if(footer&&todayButton){footer.hidden=selectedDate===today();todayButton.textContent=ko?'오늘로 이동':'Go to today';}
+ const todayButton=$('calendarToday317');
+ if(todayButton){todayButton.textContent=ko?'오늘':'Today';todayButton.setAttribute('aria-label',ko?'오늘로 이동':'Go to today');}
 }
 // 달력 영역의 수평 이동은 현재 기간 단위로 이동하고 수직 스크롤은 유지한다.
 (function(){

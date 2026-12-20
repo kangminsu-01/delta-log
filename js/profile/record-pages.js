@@ -29,7 +29,7 @@ for(const card of [info,pb,$('deltaSeason')?.closest('.card'),$('oneRMCard'),$('
 for(const c of p.children)if(c.tagName==='H1'||c.tagName==='P')c.dataset.profileHidden='';
 
 // 수동 기록과 실제 훈련 기록을 합쳐 매번 재계산. 원본은 삭제하지 않는다.
-function rows(){return [...(profile.speedMarks||[]).filter(x=>x.metric==='time'),...workouts.filter(w=>isFull(w)&&!w.failed&&!w.attemptCode&&!w.speedLoadMode&&w.time>0&&w.time<6).map(w=>({date:w.date,value:Number(w.time),kind:w.meetId&&w.round&&!['p1','p2'].includes(w.round)?'official':'training'}))].filter(x=>x.date&&Number(x.value)>0&&Number(x.value)<6).sort((a,b)=>a.date.localeCompare(b.date)||a.value-b.value);}
+function rows(){return [...(profile.speedMarks||[]).filter(x=>x.metric==='time'&&eligibleSpeedMark(x)),...workouts.filter(w=>isFull(w)&&!w.failed&&!w.attemptCode&&!w.speedLoadMode&&w.time>0&&!excludedTime(w)).map(w=>({date:w.date,value:Number(w.time),kind:w.meetId&&w.round&&!['p1','p2'].includes(w.round)?'official':'training'}))].filter(x=>x.date&&Number(x.value)>0).sort((a,b)=>a.date.localeCompare(b.date)||a.value-b.value);}
 function progression(list,k,year){let best=Infinity;return list.filter(x=>{if(x.kind!==k||(year&&!x.date.startsWith(year+'-'))||Number(x.value)>=best)return false;best=Number(x.value);return true;});}
 window.deltaBestTiles=()=>[null,today().slice(0,4)].flatMap(y=>['official','training'].map(k=>{const x=progression(rows(),k,y).at(-1);return [x?Number(x.value).toFixed(2):'—',k.toUpperCase()+' '+(y?'SB':'PB')];}));
 function save(fields){const next={...profile,...fields,speedBasis:'time'};try{accountStore.setItem('trainingProfile',JSON.stringify(next));profile=next;renderAll();return true;}catch(e){alert(t('저장 실패','Save failed'));return false;}}
@@ -43,32 +43,32 @@ function close(pop=true){
  if(!mode||pop&&window.deltaProfileEditor.isBusy())return;
  if(pop&&mode!=='edit'&&!desktop.matches&&history.state?.archiveMode317){history.back();return;}
  if(mode==='edit')window.deltaProfileEditor.discard();
- const depth=recordDepth();mode='';archiveLevel='root';sub.hidden=true;p.classList.remove('record-subpage');p.scrollTop=0;
+ const depth=recordDepth();mode='';archiveLevel='root';sub.hidden=true;p.classList.remove('record-subpage');window.scrollTo(0,0);
  if(pop&&depth){if(depth===1)history.back();else history.go(-depth);}
 }
 window.deltaRecordBack=()=>close();
 function open(m){
  mode=m;if(m==='edit')window.deltaProfileEditor.start();
  resetRecordEditors();recordSport='speed';archiveLevel=desktop.matches?'detail':'root';
- p.classList.add('record-subpage');sub.hidden=false;p.scrollTop=0;
+ p.classList.add('record-subpage');sub.hidden=false;window.scrollTo(0,0);
  const state={...history.state,record392:true};delete state.archiveMode317;delete state.archiveSport317;history.pushState(state,'');draw();
 }
 function selectMode(key){
  mode=key;recordSport='speed';resetRecordEditors();
  if(desktop.matches){archiveLevel='detail';}
  else{archiveLevel='sports';const state={...history.state,archiveMode317:key};delete state.archiveSport317;history.pushState(state,'');}
- p.scrollTop=0;draw();
+ window.scrollTo(0,0);draw();
 }
 function selectSport(key,sport){
  mode=key;recordSport=sport;resetRecordEditors();archiveLevel='detail';
  if(!desktop.matches)history.pushState({...history.state,archiveMode317:key,archiveSport317:sport},'');
- p.scrollTop=0;draw();
+ window.scrollTo(0,0);draw();
 }
 function readArchiveHistory(){
  if(!mode||mode==='edit')return;
  if(desktop.matches){archiveLevel='detail';if(history.state?.archiveMode317)mode=history.state.archiveMode317;if(history.state?.archiveSport317)recordSport=history.state.archiveSport317;}
  else{const state=history.state;mode=state?.archiveMode317||'view';recordSport=state?.archiveSport317||'speed';archiveLevel=state?.archiveSport317?'detail':state?.archiveMode317?'sports':'root';}
- resetRecordEditors();p.scrollTop=0;draw();
+ resetRecordEditors();window.scrollTo(0,0);draw();
 }
 window.addEventListener('popstate',()=>{if(mode&&!history.state?.record392)close(false);else if(mode&&mode!=='edit')readArchiveHistory();});
 desktop.addEventListener?.('change',()=>{if(mode&&mode!=='edit')readArchiveHistory();});
@@ -102,7 +102,7 @@ function draw(){
  }
  if(recordSport==='weight'){drawWeight();return;}
 if(mode==='view'){const select=make('select');for(const k of ['official','training'])for(const b of ['PB','SB'])select.add(new Option(k.toUpperCase()+' '+b,k+'-'+b));const year=make('select');for(const y of [...new Set([today().slice(0,4),...rows().map(x=>x.date.slice(0,4))])].sort().reverse())year.add(new Option(y,y));const result=make('div');select.setAttribute('aria-label',t('기록 종류','Record type'));year.setAttribute('aria-label',t('시즌','Season'));const filters=make('div');filters.className='archive-filters314';filters.append(select,year);content.append(filters,result);function show(){const [k,b]=select.value.split('-');year.hidden=b==='PB';const scope=rows().filter(x=>x.kind===k&&(b==='PB'||x.date.startsWith(year.value+'-')));const r=progression(scope,k,b==='SB'?year.value:null);result.replaceChildren();window.deltaArchiveChart(result,r,{unit:'s',digits:3,direction:'lower',label:(k==='official'?'Official':'Training')+' '+b,total:scope.length});}select.onchange=year.onchange=show;show();return;}
-const marks=profile.speedMarks||[],x=editing;const d=field(t('달성 날짜','Date'),'date',x?.date||today()),k=make('select');k.add(new Option('TRAINING','training'));k.add(new Option('OFFICIAL','official'));k.value=x?.kind||'training';content.append(k);const v=field(t('총기록 (초)','Total time (s)'),'number',x?.value),rt=field(t('반응속도 (18 또는 184)','Reaction (18 or 184)'),'number',x?.reaction==null?'':Math.round(x.reaction*1000)),memo=field(t('메모','Memo'),'text',x?.memo);v.type='text';v.inputMode='decimal';const net=make('p');content.append(net);function calc(){const r=rt.value===''?null:rtSeconds(+rt.value);net.textContent=t('순기록','NET TIME')+' · '+(r!=null&&+v.value>r?(+v.value-r).toFixed(3):'—');}v.oninput=rt.oninput=calc;calc();content.append(btn(t('저장','SAVE'),()=>{const value=+v.value,r=rt.value===''?null:rtSeconds(+rt.value);if(!d.value||d.value>today()||!(value>0&&value<6)||r!==null&&(!Number.isInteger(+rt.value)||r<0||r>=1||r>=value))return alert(t('날짜와 기록을 확인해주세요.','Check date and time.'));const next=marks.filter(z=>!(z.kind===k.value&&z.date===d.value)&&!(x&&z.kind===x.kind&&z.date===x.date));next.push({kind:k.value,date:d.value,metric:'time',value,reaction:r,netTime:r===null?null:+(value-r).toFixed(3),memo:memo.value});if(save({speedMarks:next})){editing=null;draw();}}));if(x)content.append(btn(t('취소','CANCEL'),()=>{editing=null;draw();}));for(const z of marks.filter(z=>z.metric==='time').sort((a,b)=>b.date.localeCompare(a.date))){const line=make('div');line.className='record-row';line.append(make('div',z.date+' · '+z.kind.toUpperCase()+' · '+Number(z.value).toFixed(3)),btn(t('수정','EDIT'),()=>{editing=z;draw();}),btn(t('삭제','DELETE'),()=>{if(confirm(t('수동 기록을 삭제할까요?','Delete manual record?'))&&save({speedMarks:marks.filter(q=>q.date!==z.date||q.kind!==z.kind)})){editing=null;draw();}}));content.append(line);}}
+const marks=profile.speedMarks||[],x=editing;const d=field(t('달성 날짜','Date'),'date',x?.date||today()),k=make('select');k.add(new Option('TRAINING','training'));k.add(new Option('OFFICIAL','official'));k.value=x?.kind||'training';content.append(k);const v=field(t('총기록 (초)','Total time (s)'),'number',x?.value),rt=field(t('반응속도 (18 또는 184)','Reaction (18 or 184)'),'number',x?.reaction==null?'':Math.round(x.reaction*1000)),memo=field(t('메모','Memo'),'text',x?.memo);v.type='text';v.inputMode='decimal';const net=make('p');content.append(net);function calc(){const r=rt.value===''?null:rtSeconds(+rt.value);net.textContent=t('순기록','NET TIME')+' · '+(r!=null&&+v.value>r?(+v.value-r).toFixed(3):'—');}v.oninput=rt.oninput=calc;calc();content.append(btn(t('저장','SAVE'),()=>{const value=+v.value,r=rt.value===''?null:rtSeconds(+rt.value);if(!d.value||d.value>today()||!(Number.isFinite(value)&&value>0)||r!==null&&(!Number.isInteger(+rt.value)||r<0||r>=1||r>=value))return alert(t('날짜와 기록을 확인해주세요.','Check date and time.'));const next=marks.filter(z=>!(z.kind===k.value&&z.date===d.value)&&!(x&&z.kind===x.kind&&z.date===x.date));next.push({kind:k.value,date:d.value,metric:'time',value,reaction:r,netTime:r===null?null:+(value-r).toFixed(3),memo:memo.value});if(save({speedMarks:next})){editing=null;draw();}}));if(x)content.append(btn(t('취소','CANCEL'),()=>{editing=null;draw();}));for(const z of marks.filter(z=>z.metric==='time').sort((a,b)=>b.date.localeCompare(a.date))){const line=make('div');line.className='record-row';line.append(make('div',z.date+' · '+z.kind.toUpperCase()+' · '+Number(z.value).toFixed(3)),btn(t('수정','EDIT'),()=>{editing=z;draw();}),btn(t('삭제','DELETE'),()=>{if(confirm(t('수동 기록을 삭제할까요?','Delete manual record?'))&&save({speedMarks:marks.filter(q=>q.date!==z.date||q.kind!==z.kind)})){editing=null;draw();}}));content.append(line);}}
 // 실제 1회 수행 기록과 기존 수동 1RM을 통합하여 날짜순으로 계산한다.
 function weightRows(){const h=rmHistory(),out=[];for(const [key,rs] of Object.entries(h))for(const r of rs)if(r.source!=='auto'&&r.source!=='legacy'&&r.date&&Number(r.value)>0)out.push({...r,key,value:Number(r.value)});for(const w of workouts)if(w.category==='Weights'&&Number(w.reps)===1&&Number(w.weight)>0&&w.date&&rmKey(w.exercise))out.push({key:rmKey(w.exercise),date:w.date,value:Number(w.weight),source:'workout'});return out.sort((a,b)=>a.date.localeCompare(b.date)||b.value-a.value);}
 function drawWeight(){const all=weightRows(),keys=[...new Set([...Object.keys(rmHistory()),...workouts.filter(w=>w.category==='Weights').map(w=>rmKey(w.exercise)),...all.map(x=>x.key)])].filter(Boolean).sort();if(mode==='view'){const ex=make('select'),kind=make('select'),year=make('select'),result=make('div');for(const k of keys)ex.add(new Option(k,k));for(const k of ['PB','SB'])kind.add(new Option(k,k));for(const y of [...new Set([today().slice(0,4),...all.map(x=>x.date.slice(0,4))])].sort().reverse())year.add(new Option(y,y));ex.setAttribute('aria-label',t('운동','Exercise'));kind.setAttribute('aria-label',t('기록 종류','Record type'));year.setAttribute('aria-label',t('시즌','Season'));const filters=make('div');filters.className='archive-filters314';filters.append(ex,kind,year);content.append(filters,result);function show(){year.hidden=kind.value==='PB';let best=0;const scope=all.filter(x=>x.key===ex.value&&(kind.value==='PB'||x.date.startsWith(year.value+'-')));const r=scope.filter(x=>{if(x.value<=best)return false;best=x.value;return true;});result.replaceChildren();const current=rmAt(ex.value,today());if(current!=null)result.append(make('p',t('현재 1RM','Current 1RM')+' · '+current+' kg'));

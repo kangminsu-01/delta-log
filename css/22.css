@@ -35,13 +35,13 @@ button.speed-add-button:focus-visible {
     font-size: 13px;
     color: #bec4ce;
 }
-:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card {
+:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card, #dailyWorkouts > .fitness-card {
     padding: 8px 10px;
     margin: 5px 0;
     border-radius: 12px;
 }
-:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card > summary { gap: 9px; cursor: pointer; }
-:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card > summary::after {
+:is(:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card,#dailyWorkouts > .fitness-card) > summary { gap: 9px; cursor: pointer; }
+:is(:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card,#dailyWorkouts > .fitness-card) > summary::after {
     content: '';
     width: 7px;
     height: 7px;
@@ -51,18 +51,18 @@ button.speed-add-button:focus-visible {
     transform: rotate(45deg);
     margin: 0 4px 3px;
 }
-:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card[open] > summary::after {
+:is(:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card,#dailyWorkouts > .fitness-card)[open] > summary::after {
     transform: rotate(225deg);
     margin-bottom: -3px;
 }
-:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card > summary .fitness-icon {
+:is(:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card,#dailyWorkouts > .fitness-card) > summary .fitness-icon {
     width: 34px;
     height: 34px;
     flex: 0 0 34px;
 }
-:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card > summary img { width: 27px; height: 27px; }
-:is(#recentWorkouts,#dlMonths) .recent-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; }
-:is(#recentWorkouts,#dlMonths) .recent-line strong { font-size: 15px; color: #f5f6f8; }
-:is(#recentWorkouts,#dlMonths) .recent-count { font-size: 14px; font-weight: 700; color: #8ec3ff; }
-:is(#recentWorkouts,#dlMonths) .recent-route { font-weight: 600; font-size: 14px; }
-:is(#recentWorkouts,#dlMonths) .recent-meta { margin-top: 2px; color: #bec4ce; font-size: 12px; }
+:is(:is(#recentWorkouts,#dlMonths) .recent-session > .fitness-card,#dailyWorkouts > .fitness-card) > summary img { width: 27px; height: 27px; }
+:is(#recentWorkouts,#dlMonths,#dailyWorkouts) .recent-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; }
+:is(#recentWorkouts,#dlMonths,#dailyWorkouts) .recent-line strong { font-size: 15px; color: #f5f6f8; }
+:is(#recentWorkouts,#dlMonths,#dailyWorkouts) .recent-count { font-size: 14px; font-weight: 700; color: #8ec3ff; }
+:is(#recentWorkouts,#dlMonths,#dailyWorkouts) .recent-route { font-weight: 600; font-size: 14px; }
+:is(#recentWorkouts,#dlMonths,#dailyWorkouts) .recent-meta { margin-top: 2px; color: #bec4ce; font-size: 12px; }
