@@ -64,7 +64,7 @@
    }else{
     // 템포 및 초기 데이터도 개별 시도 항목이 항상 보이게 구성.
     const {b}=detail(parent,'weight-summary search-speed-other',label,t(rs.length+'회',rs.length+' ATTEMPTS'),bulkMode);
-    rs.forEach((x,i)=>{const result=x.failed?'F':x.attemptCode|| (x.time==null?'N':fmt(x.time));const {b:inner}=detail(b,'compact-set search-speed-attempt','ATTEMPT '+(i+1),result);renderWorkouts([x],inner);});
+    if(typeOf(w)==='tempo')renderWorkouts(rs,b);else rs.forEach((x,i)=>{const result=x.failed?'F':x.attemptCode|| (x.time==null?'N':fmt(x.time));const {b:inner}=detail(b,'compact-set search-speed-attempt','ATTEMPT '+(i+1),result);renderWorkouts([x],inner);});
    }
   }
  }
@@ -126,7 +126,7 @@
    sec.dataset.searchSession=k;sec.append(title);if(!bulkMode&&window.deltaOpenSessionEditor&&rs.some(x=>!x.meetId)){const b=element("button","secondary-button session-edit-button316 search-edit-session",t("세션 수정","Edit session"));b.type="button";b.onclick=()=>window.deltaOpenSessionEditor(w.date,String(w.sessionNumber||"unassigned"));title.append(b);}box.append(sec);
    if(w.category==='Weights')drawWeights(rs,sec);
    else if(w.category==='Speed')drawSpeed(rs,sec);
-   else {const b=element('div');b.dataset.searchChild='1';sec.append(b);renderWorkouts(rs,b);}
+   else {for(const activity of window.deltaActivityGroups331(rs).values()){const d=window.deltaRenderRecentActivity331(activity,sec,true);d.open=bulkMode;}}
    // 세부 필터나 재렌더링 후 동일한 카드의 펼침 상태 유지. 새 선택 모드 진입 시 묶음은 기본적으로 열린다.
    for(const [i,d] of [...sec.querySelectorAll('details')].entries()){const text=d.querySelector('summary')?.textContent||'';d.dataset.searchKey=JSON.stringify([k,i,text]);if(before.has(d.dataset.searchKey)&&!bulkMode)d.open=before.get(d.dataset.searchKey);}
   }

@@ -35,3 +35,23 @@
 .home-select-active :is(.recent-delete-button,.dl-grip,.speed-drag-handle,[data-part-continue],.speed-add-button,.session-edit-button316,.actions){display:none!important}
 .home-select-active .part-result-grid .home-record-check{margin:0 0 5px!important}
 .home-record-check:focus-visible{outline:2px solid var(--accent,#1678e8);outline-offset:2px}
+
+.record-summary331>summary{min-width:0;gap:8px!important}.record-summary331 .compact-label{flex:0 0 auto;white-space:nowrap}.record-summary331 .compact-results{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-width:0}.record-summary331 .record-value331{overflow-wrap:anywhere;font-size:12px}.record-summary331 .record-value331+.record-value331:not(.compact-result)::before{content:'·';margin-right:6px;color:var(--secondary)}.record-summary331 .compact-detail>.workout{margin:0;border:0;padding:10px}.record-summary331 .compact-detail{min-width:0}
+
+.pb-stats331{margin:14px 0;min-width:0}
+.pb-stat-heading331{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.pb-stat-heading331 h3{margin:0;font-size:1rem}
+.pb-stat-heading331 select{width:auto;min-width:84px;padding:8px 12px;margin:0}
+.pb-stat-tiles331{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pb-stat-tiles331>.metric{display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px}
+.pb-stat-tiles331 small,.pb-stat-caption331{color:var(--secondary);font-size:11px}
+.pb-stat-tiles331 strong{font-size:1.1rem;font-weight:750;color:var(--blue-text)}
+.pb-stat-caption331{display:block;margin-top:7px}
+.weekly-error-rate331{margin-top:10px}.weekly-error-rate331>summary{font-weight:600;cursor:pointer;padding:8px 0}
+
+/* Clear the query independently of category filters and record deletion. */
+#search .search-query332{position:relative;min-width:0;width:100%}
+#search .search-query332 #searchInput{box-sizing:border-box;width:100%;padding-right:49px}
+#search .search-query332 #clearSearch332{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:40px;min-height:40px;margin:0;padding:0;border:0;border-radius:8px;box-shadow:none;background:transparent;color:var(--secondary);font-size:23px;line-height:1;cursor:pointer}
+#search .search-query332 #clearSearch332:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#search .search-query332 #clearSearch332[hidden]{display:none!important}

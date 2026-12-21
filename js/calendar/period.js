@@ -6,7 +6,7 @@ function calendarDate(value){
 }
 function calendarBounds(value=selectedDate,mode=calendarPeriod){
  const anchor=calendarDate(value),start=new Date(anchor),end=new Date(anchor);
- if(mode==='week'){start.setDate(start.getDate()-(start.getDay()+6)%7);end.setTime(start.getTime());end.setDate(end.getDate()+7);}
+ if(mode==='week'){start.setDate(start.getDate()-start.getDay());end.setTime(start.getTime());end.setDate(end.getDate()+7);}
  else if(mode==='month'){start.setDate(1);end.setTime(start.getTime());end.setMonth(end.getMonth()+1);}
  else if(mode==='year'){start.setMonth(0,1);end.setTime(start.getTime());end.setFullYear(end.getFullYear()+1);}
  else end.setDate(end.getDate()+1);

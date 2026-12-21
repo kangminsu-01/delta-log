@@ -69,3 +69,28 @@ function runPartialMemoMigration31310(){
   return true;
  }catch(err){console.error('Partial memo migration: old notes kept or resumable',err);return false;}
 }
+
+// v3.13.30: remove the old exercise memo field while preserving per-attempt and session notes.
+function planExerciseMemoCleanup330(rows) {
+ const partialCounts=new Map(),key=w=>JSON.stringify([w.date,String(w.sessionNumber||'unassigned'),w.partGroup||w.speedSub||w.exercise||'',String(w.memo||'').trim()]);
+ for(const w of rows)if(w.category==='Speed'&&w.speedType==='partial'&&!w.meetId&&w.memoKind!=='attempt'&&String(w.memo||'').trim())partialCounts.set(key(w),(partialCounts.get(key(w))||0)+1);
+ const removed=[];
+ const next=rows.map(w=>{
+  if(w.meetId||w.memoKind==='attempt'||!String(w.memo||'').trim())return w;
+  const generic=w.category!=='Speed'||(w.speedType==='partial'&&partialCounts.get(key(w))>1);
+  if(!generic)return w;
+  removed.push({id:w.id,memo:w.memo});return {...w,memo:''};
+ });return {next,removed};
+}
+function runExerciseMemoCleanup330(){
+ if(!approved||!activeUser)return false;
+ try {
+  const raw=accountStore.getItem('trainingWorkouts'),rows=raw==null?[]:JSON.parse(raw);
+  if(!Array.isArray(rows))return false;
+  const plan=planExerciseMemoCleanup330(rows);if(!plan.removed.length)return false;
+  const backupKey=scoped('exerciseMemoCleanupBackup330'),old=JSON.parse(deltaProdLocal.getItem(backupKey)||'[]');
+  const merged=[...old,...plan.removed.filter(x=>!old.some(y=>String(y.id)===String(x.id)&&y.memo===x.memo))];
+  const backup=JSON.stringify(merged);deltaProdLocal.setItem(backupKey,backup);if(deltaProdLocal.getItem(backupKey)!==backup)throw Error('Unable to preserve memo backup');
+  accountStore.setItem('trainingWorkouts',JSON.stringify(plan.next));workouts=plan.next.map(normalizeCategory).map(cleanAggregateRpe);return true;
+ }catch(error){console.error('Exercise memo cleanup skipped',error);return false;}
+}

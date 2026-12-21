@@ -1,6 +1,12 @@
 let workouts = load('trainingWorkouts', []), profile = load('trainingProfile', {}), editingId = null, period = 0, selectedDate = today(), currentMonth = new Date();
 // 기존 종목명 호환 처리
-function normalizeCategory(w){return {...w,category:({'\uC2A4\uD53C\uB4DC':'Speed','\uC6E8\uC774\uD2B8':'Weights','\uD2B8\uB799':'Running','\uB2EC\uB9AC\uAE30':'Running','\uBCFC\uB354\uB9C1':'Bouldering','\uAE30\uD0C0':'Other'}[w.category]||w.category)};}
+function normalizeCategory(w){
+ const category=({'\uC2A4\uD53C\uB4DC':'Speed','\uC6E8\uC774\uD2B8':'Weights','\uD2B8\uB799':'Running','\uB2EC\uB9AC\uAE30':'Running','\uBCFC\uB354\uB9C1':'Bouldering','\uAE30\uD0C0':'Other'}[w.category]||w.category);
+ // 기존 단거리 기록은 식별자, 기록, 메모 등 원본 데이터를 유지하고 종목만 분리한다.
+ const type=String(w.runType||w.exercise||'').trim().toUpperCase();
+ if(category==='Running'&&isSprintType(type))return {...w,category:'Sprint',runType:type};
+ return {...w,category};
+}
 if (!Array.isArray(workouts)) workouts=[]; else workouts=workouts.map(normalizeCategory);
 
 // 종합 RPE만 정리하고 웨이트 메인 세트의 RPE는 보존한다.
@@ -40,8 +46,8 @@ function persist(next) {
     }
 }
 const opts = a => a.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-$('category').innerHTML = opts(categories);
-$('searchCategory').innerHTML = '<option value="">All categories</option>' + opts(categories);
+$('category').innerHTML = opts(categories);$('category').querySelector('option[value=Bouldering]').textContent='Bouldering & Endurance';
+$('searchCategory').innerHTML = '<option value="">All categories</option>' + opts(categories);$('searchCategory').querySelector('option[value=Bouldering]').textContent='Bouldering & Endurance';
 
 const pages=['home','statistics','entryPage','search','profile'];
 const labels=['Home','Summary','Add workout','Search','Profile'];
@@ -72,11 +78,12 @@ for (const id of [
         calculateNetTime();
     });
 for (const id of [
-    'weight', 'rpe', 'profileHeight', 'profileWeight'
+    'weight', 'rpe', 'profileHeight', 'profileWeight', 'dailyWeight'
 ])
     $(id).addEventListener('input', e => {
         let [a, ...b] = e.target.value.replace(/,/g, '.').replace(/[^0-9.]/g, '').split('.');
-        e.target.value = a + (b.length ? '.' + b.join('') : '');
+        const sanitized = a + (b.length ? '.' + b.join('') : '');
+        if (e.target.value !== sanitized) {const caret=e.target.selectionStart;const removed=e.target.value.length-sanitized.length;e.target.value=sanitized;if(caret!==null)e.target.setSelectionRange(Math.max(0,caret-removed),Math.max(0,caret-removed));}
         calculateNetTime();
     });
 

@@ -43,12 +43,12 @@ function renderCalendar() {
  const byDate=new Map();
  // 동일 세션과 종목의 시도는 한 아이콘, 다른 세션은 같은 종목도 따로 표시한다.
  for(const w of [...workouts].reverse()){if(w.meetId)continue;if(!byDate.has(w.date))byDate.set(w.date,new Map());const session=String(w.sessionNumber||'unassigned'),sessions=byDate.get(w.date);if(!sessions.has(session))sessions.set(session,new Set());sessions.get(session).add(w.category);}
- const iconPaths={Speed:'speed',Weights:'weights',Running:'running',Plyometrics:'plyometrics',Bouldering:'bouldering'};
+ const iconPaths={Speed:'speed',Weights:'weights',Running:'running',Sprint:'sprint',Plyometrics:'plyometrics',Bouldering:'bouldering'};
  const categoryMarks=d=>{const icons=[...(byDate.get(d)||[])].sort(([a],[b])=>a.localeCompare(b,undefined,{numeric:true})).flatMap(([session,categories])=>[...categories].map(c=>'<span class="calendar-training-icon" data-session="'+esc(session)+'" title="'+esc((ko?'세션 ':'Session ')+session+' · '+c)+'">'+(iconPaths[c]?'<img src="./assets/category-'+iconPaths[c]+'.png" alt="">':'…')+'</span>'));
   const compact=calendarPeriod==='month'||calendarPeriod==='week';
   return '<span class="calendar-icon-grid">'+(compact?icons.slice(0,4):icons).join('')+(compact&&icons.length>4?'<span class="calendar-icon-overflow">+'+(icons.length-4)+'</span>':'')+'</span>';};
 
- const weekdays=ko?['월','화','수','목','금','토','일']:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const weekdays=ko?['일','월','화','수','목','금','토']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
  const marks=d=>{
   if(calendarMode!=='training')return sleepRecords[d]?sleepBadge(sleepRecords[d],calendarMode):'';
   const competitions=events.filter(e=>e.start<=d&&d<=e.end);
@@ -63,7 +63,7 @@ function renderCalendar() {
   // 12개 월의 실제 날짜를 축소 표시하고, 월을 누르면 월간으로 진입한다.
   for(let month=0;month<12;month++){
    const first=new Date(y,month,1,12),date=dateString(first),title=first.toLocaleDateString(ko?'ko-KR':'en-US',{month:'short'});
-   h+=`<button type="button" class="calendar-mini-month${month===m?' current':''}" aria-label="${esc(first.toLocaleDateString(ko?'ko-KR':'en-US',{year:'numeric',month:'long'}))}" onclick="setCalendarAnchor('${date}','month')"><strong>${esc(title)}</strong><span class="calendar-mini-grid">`+weekdays.map(d=>'<span class="mini-weekday">'+esc(ko?d:d[0])+'</span>').join('')+'<span></span>'.repeat((first.getDay()+6)%7);
+   h+=`<button type="button" class="calendar-mini-month${month===m?' current':''}" aria-label="${esc(first.toLocaleDateString(ko?'ko-KR':'en-US',{year:'numeric',month:'long'}))}" onclick="setCalendarAnchor('${date}','month')"><strong>${esc(title)}</strong><span class="calendar-mini-grid">`+weekdays.map(d=>'<span class="mini-weekday">'+esc(ko?d:d[0])+'</span>').join('')+'<span></span>'.repeat(first.getDay());
    for(let i=1;i<=monthDays(month);i++){const d=dateString(new Date(y,month,i,12)),has=calendarMode==='training'?byDate.has(d)||events.some(e=>e.start<=d&&d<=e.end):!!(calendarMode==='score'?sleepRecords[d]?.score!=null:sleepRecords[d]?.minutes!=null);
     h+='<span class="mini-day'+(has?' has-record':'')+(d===today()?' today':'')+(d===selectedDate?' selected':'')+'">'+i+'</span>';}
    h+='</span></button>';
@@ -73,7 +73,7 @@ function renderCalendar() {
  }else if(calendarPeriod==='week'){
   h=weekHeader();for(let i=0;i<7;i++){const d=calendarShift(range.start,'day',i);h+=individual(d,calendarDate(d).getDate());}
  }else{
-  h=weekHeader()+'<div></div>'.repeat((new Date(y,m,1).getDay()+6)%7);
+  h=weekHeader()+'<div></div>'.repeat(new Date(y,m,1).getDay());
   for(let i=1;i<=monthDays(m);i++)h+=individual(dateString(new Date(y,m,i,12)),i);
  }
  grid.innerHTML=h;
@@ -88,7 +88,7 @@ function renderCalendar() {
  const sessionItems=list.filter(w=>String(w.sessionNumber||'unassigned')===session); if(!sessionItems.length)continue;
  const section=document.createElement('details'), title=document.createElement('summary'), sessionBody=document.createElement('div'); section.open=true; title.textContent=session==='unassigned'?'Unassigned session':`Session ${session} · ${[...new Set(sessionItems.map(w=>w.sessionPeriod).filter(Boolean))].join(' / ')}`; section.append(title,sessionBody);el.append(section);
  const listForSession=sessionItems;
- for(const [name,items] of [['FULL RUN',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='full')],['PART',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='partial')],['TEMPO RUN',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='tempo')],['Unclassified',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='unknown')],['Weights',listForSession.filter(w=>w.category==='Weights')],['Running',listForSession.filter(w=>w.category==='Running')],['Other',listForSession.filter(w=>!['Speed','Weights','Running'].includes(w.category))]]){
+ for(const [name,items] of [['FULL RUN',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='full')],['PART',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='partial')],['TEMPO RUN',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='tempo')],['Unclassified',listForSession.filter(w=>w.category==='Speed'&&typeOf(w)==='unknown')],['Weights',listForSession.filter(w=>w.category==='Weights')],['Running',listForSession.filter(w=>w.category==='Running')],['Sprint',listForSession.filter(w=>w.category==='Sprint')],['Other',listForSession.filter(w=>!['Speed','Weights','Running','Sprint'].includes(w.category))]]){
  if(!items.length)continue; const d=document.createElement('details'),head=document.createElement('summary'),body=document.createElement('div');head.textContent=`${name} · ${items.length} records`;d.append(head,body);sessionBody.append(d);if(name==='Weights'){for(const [role,label] of [['main','Main'],['accessory','Accessory'],['unknown','Unclassified']]){const subset=items.filter(w=>(['main','accessory'].includes(w.weightRole)?w.weightRole:'unknown')===role);if(!subset.length)continue;const heading=document.createElement('h3');heading.textContent=label;heading.className='weight-role-heading';body.append(heading);const groups=new Map();for(const w of subset){const key=w.exercise.trim().replace(/\s+/g,' ').toUpperCase();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(w);}for(const [key,records] of groups){const sub=document.createElement('details'),title=document.createElement('summary'),content=document.createElement('div');title.textContent=`${key} · ${records.reduce((n,w)=>n+Number(w.sets||0),0)} sets`;sub.append(title,content);body.append(sub);renderWorkouts(records,content);}}}else renderWorkouts(items,body);
  }
  }

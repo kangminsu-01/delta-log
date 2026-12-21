@@ -12,7 +12,7 @@ const raceLog=(()=>{
    sf:t('준결승','Semifinal'),bronze:t('3·4위전','Small final'),final:t('결승','Final')
  });
  const knockout=k=>['r32','r16','qf','sf','bronze','final'].includes(k);
- const kind=w=>w.meetId&&w.round&&!['p1','p2'].includes(w.round)?'official':'training';
+ const kind=w=>officialSpeedRecord(w)?'official':'training';
  // 대회 전용 진입 화면: 기존 대회 ID와 시도 저장 구조를 그대로 사용한다.
  const chooser=document.createElement('dialog');
  chooser.id='competitionChooser'; chooser.setAttribute('translate','no');
@@ -85,15 +85,19 @@ const raceLog=(()=>{
    return metric==='net'?w.netTime:w.time;
  }
  let history=[];
- function rebuild(){
-   const entries=(profile.speedMarks||[]).filter(eligibleSpeedMark);
+ function recordEntries331(){
+   const entries=(profile.speedMarks||[]).filter(x=>eligibleSpeedMark(x)&&x.date&&x.date<=today());
    for(const w of workouts){
-     if(!isFull(w))continue;
+     if(!isFull(w)||!w.date||w.date>today())continue;
      for(const metric of ['time','net']){
        const value=measured(w,metric);
        if(value>0)entries.push({date:w.date,kind:kind(w),metric,value,source:w.id});
      }
    }
+   return entries;
+ }
+ function rebuild(){
+   const entries=recordEntries331();
    entries.sort((a,b)=>a.date.localeCompare(b.date)||a.value-b.value);
    const best=new Map();
    history=entries.filter(x=>{
@@ -117,7 +121,29 @@ const raceLog=(()=>{
    if(!w.meetId)return '';
    return [stages()[w.round],w.lane,w.outcome].filter(Boolean).join(' · ');
  }
- function stats(){
+ let statisticsSeason331=today().slice(0,4),lastStatisticsPB331='';
+ function performanceRecords331(entries,year){
+   const value=(kind,season)=>{const valid=entries.filter(x=>x.metric==='time'&&x.kind===kind&&Number.isFinite(Number(x.value))&&Number(x.value)>0&&(!season||String(x.date).startsWith(season+'-'))).map(x=>Number(x.value));return valid.length?Math.min(...valid):null;};
+   return {trainingPB:value('training',null),trainingSB:value('training',year),officialPB:value('official',null),officialSB:value('official',year)};
+ }
+ window.deltaPerformanceRecords331=performanceRecords331;
+ function renderPBStats331(){
+   const box=$('pbStats');if(!box)return;
+   const items=recordEntries331(),years=[...new Set([today().slice(0,4),...items.map(x=>x.date.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
+   if(!years.includes(statisticsSeason331))statisticsSeason331=years[0];
+   const best=performanceRecords331(items,statisticsSeason331);const signature=JSON.stringify([document.documentElement.lang,statisticsSeason331,years,best]);if(signature===lastStatisticsPB331)return;lastStatisticsPB331=signature;
+   const head=document.createElement('div');head.className='pb-stat-heading331';
+   const heading=document.createElement('h3');heading.textContent=t('풀루트 최고기록','Full-route bests');
+   const year=document.createElement('select');year.id='pbStatsSeason331';year.setAttribute('aria-label',t('시즌 선택','Season'));
+   year.replaceChildren(...years.map(y=>new Option(y,y)));year.value=statisticsSeason331;year.onchange=()=>{statisticsSeason331=year.value;renderPBStats331();};head.append(heading,year);
+   const grid=document.createElement('div');grid.className='pb-stat-tiles331';
+   for(const [k,label] of [['trainingPB','TRAINING PB'],['trainingSB','TRAINING SB'],['officialPB','OFFICIAL PB'],['officialSB','OFFICIAL SB']]){
+     const tile=document.createElement('div');tile.className='metric';tile.dataset.recordKind=k;
+     const name=document.createElement('small'),number=document.createElement('strong');name.textContent=label;number.textContent=best[k]==null?'—':seconds(best[k]);tile.append(name,number);grid.append(tile);
+   }
+   const caption=document.createElement('small');caption.textContent=t('PB · 역대 최고 / SB · 선택 연도 최고','PB · All-time best / SB · Selected season best');caption.className='pb-stat-caption331';box.replaceChildren(head,grid,caption);
+ }
+ function stats(){renderPBStats331();
    const box=$('raceStats');
    box.hidden=!!$('summarySport').value&&$('summarySport').value!=='Speed';
    const year=$('meetYear'),type=$('meetFilter');
@@ -341,7 +367,7 @@ const raceLog=(()=>{
    }
    $('speedBasis').value=basis();
    $('markDate').value ||= today();
-   $('pbStats').textContent=['training','official'].map(k=>pbName(k)+' '+seconds(bestAt(k,today()))).join('  ·  ');
+
  }
  $('speedBasis').onchange=()=>{if(!saveProfileFields({speedBasis:$('speedBasis').value}))$('speedBasis').value=basis();};
  $('markSave').onclick=()=>{

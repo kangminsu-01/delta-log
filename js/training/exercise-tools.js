@@ -14,7 +14,7 @@ function partSegments(){let raw;try{raw=profile?.partSegments;}catch{}const list
 const speedGroups = {
     get partial(){return partSegments();},
     tempo: [
-        '60%', '65%', '70%', '75%', '80%'
+        '60%', '70%', '80%'
     ]
 };
 const subOf = w => w.speedSub || w.exercise;
@@ -30,12 +30,13 @@ function updateSpeedSub(preferred) {
     $('speedSub').innerHTML = opts(choices);
     if (choices.includes(old))
         $('speedSub').value = old;
-    else if (preferred && choices.length) {
-        $('speedSub').add(new Option(preferred + ' (Existing records)', preferred));
-        $('speedSub').value = preferred;
+    else if ((preferred || type==='tempo'&&['65%','75%'].includes(old)) && choices.length) {
+        $('speedSub').add(new Option(old + ' (Existing records)', old));
+        $('speedSub').value = old;
     }
     if (speed)
         $('exercise').value = type === 'full' ? 'FULL RUN' : $('speedSub').value;
+    if(type==='tempo'||$('speedSub')._tempoControl331)setTempoChoices331($('speedSub'),speed&&type==='tempo');
     if(typeof refreshSpeedCodeLayout==='function')refreshSpeedCodeLayout();
 }
 $('speedType').onchange = () => updateSpeedSub();

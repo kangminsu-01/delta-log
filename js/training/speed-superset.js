@@ -90,9 +90,11 @@ function render(d){
   const card=element('div','weight-extra ss-config'),head=element('div','ss-head');head.append(element('strong','',t('운동 ','Exercise ')+letter(ci)));
   if(d.configs.length>2)head.append(button(t('삭제','Remove'),()=>rerender(next=>{next.configs.splice(ci,1);for(const r of next.rounds)r.splice(ci,1);}), 'secondary-button ss-remove'));card.append(head);
   const mode=field(t('스피드 유형','Speed mode'),'mode',[['',t('일반','Normal')],['accelerate',t('엑셀','Accelerate')],['weighted',t('중량','Weighted')]],c.mode);
+  attachThreeChoices(mode.querySelector('select'),speedModeChoices,['스피드 모드','Speed mode']);
   const type=field(t('훈련 구간','Training section'),'type',[['full',t('풀루트','Full Route')],['partial',t('파트','Part')],['tempo',t('템포','Tempo')]],c.type);
+  attachThreeChoices(type.querySelector('select'),[['full','풀루트','Full route'],['partial','부분훈련','Part'],['tempo','템포','Tempo']],['스피드 훈련 종류','Speed training type']);
   card.append(mode,type);
-  if(c.type!=='full'){const values=[...new Set([...(speedGroups[c.type]||[]),c.sub].filter(Boolean))];card.append(field(t('세부 구간','Subtype'),'sub',values.map(v=>[v,v]),c.sub||values[0]));}
+  if(c.type!=='full'){const values=[...new Set([...(speedGroups[c.type]||[]),c.sub].filter(Boolean))];const subField=field(t('세부 구간','Subtype'),'sub',values.map(v=>[v,v]),c.sub||values[0]);if(c.type==='tempo')setTempoChoices331(subField.querySelector('select'),true);card.append(subField);}
   else {const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value='';card.append(sub);}
   if(c.mode)card.append(field(c.mode==='accelerate'?t('보조 중량 (kg)','Assisted weight (kg)'):t('추가 중량 (kg)','Added weight (kg)'),'kg',null,c.kg,{type:'number',min:'0',step:'any',inputmode:'decimal'}));
   else {const kg=element('input');kg.type='hidden';kg.dataset.ssField='kg';kg.value='';card.append(kg);}
@@ -124,7 +126,7 @@ const oldReset=resetForm;resetForm=function(...a){resetInProgress=true;try{setEn
 const oldEdit=editWorkout;editWorkout=function(...a){setEnabled(false);panel.replaceChildren();extra.replaceChildren();const out=oldEdit(...a);refreshToggle();return out;};
 const oldUpdateFields=updateFields;updateFields=function(...a){const out=oldUpdateFields(...a);refreshToggle();return out;};
 // 직접 저장 시에도 장소 대소문자/공백 중복 방지. 원래 한글 표기는 그대로 보존.
-window.deltaCanonicalLocation=function(value){const v=String(value||'').trim().replace(/\s+/g,' ');const normalized=trainingVenue({location:v});return workouts.map(w=>trainingVenue(w).replace(/\s+/g,' ')).find(n=>n.toUpperCase()===normalized.toUpperCase())||normalized;};
+window.deltaCanonicalLocation=function(value){const v=String(value||'').trim().replace(/\s+/g,' ');const normalized=trainingVenue({location:v});return upperPlace(workouts.map(w=>trainingVenue(w).replace(/\s+/g,' ')).find(n=>n.toUpperCase()===normalized.toUpperCase())||normalized);};
 // DOM과 별개로 그룹 레코드를 생성한다. 2~5개, 모든 세트·시도 검증 후에만 원자적으로 저장.
 function records(d,base,makeId=groupId,existing=workouts,independent=false){
  if(independent){if(!d||d.configs?.length!==1||!d.rounds?.length)throw Error(t('운동 구성을 확인해 줘.','Check exercise configuration.'));}else normalize(d);const group=makeId(),out=[];const numeric=(v)=>v===''||v==null?null:Number(v);
@@ -182,10 +184,12 @@ function renderExtra(list){
   card.append(head);extra.append(card);
   const config=element('div','ss-config');
   const mode=field(t('스피드 유형','Speed mode'),'mode',[['',t('일반','Normal')],['accelerate',t('엑셀','Accelerate')],['weighted',t('중량','Weighted')]],c.mode);
+  attachThreeChoices(mode.querySelector('select'),speedModeChoices,['스피드 모드','Speed mode']);
   const type=field(t('훈련 구간','Training section'),'type',[['full',t('풀루트','Full Route')],['partial',t('파트','Part')],['tempo',t('템포','Tempo')]],c.type);
+  attachThreeChoices(type.querySelector('select'),[['full','풀루트','Full route'],['partial','부분훈련','Part'],['tempo','템포','Tempo']],['스피드 훈련 종류','Speed training type']);
   config.append(mode,type);
   const subOptions=[...new Set([...(speedGroups[c.type]||[]),c.sub].filter(Boolean))];
-  if(c.type!=='full')config.append(field(t('세부 구간','Subtype'),'sub',subOptions.map(x=>[x,x]),c.sub||subOptions[0]));
+  if(c.type!=='full'){const subField=field(t('세부 구간','Subtype'),'sub',subOptions.map(x=>[x,x]),c.sub||subOptions[0]);if(c.type==='tempo')setTempoChoices331(subField.querySelector('select'),true);config.append(subField);}
   else{const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value='';config.append(sub);}
   if(c.mode)config.append(field(t('중량 (kg)','Load (kg)'),'kg',null,c.kg,{type:'number',min:'0',step:'any',inputmode:'decimal'}));
   else{const kg=element('input');kg.type='hidden';kg.dataset.ssField='kg';kg.value='';config.append(kg);}

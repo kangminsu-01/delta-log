@@ -56,6 +56,8 @@ const limitTitle=document.createElement('h2'),limitLabel=document.createElement(
 limitInput.type='number';limitInput.min='0.001';limitInput.step='0.001';limitInput.inputMode='decimal';limitInput.id='speedTimeLimit314';limitLabel.htmlFor=limitInput.id;
 limitDate.type='date';limitDate.id='speedTimeLimitDate314';limitDateLabel.htmlFor=limitDate.id;limitDate.value=today();limitSave.type='button';limitSave.className='primary';limitStatus.setAttribute('role','status');limitHistory.className='speed-limit-history314';
 speedLimitCard.append(limitTitle,limitSummary,limitDateLabel,limitDate,limitLabel,limitInput,limitHint,limitSave,limitStatus,limitHistory);panels.data.append(speedLimitCard);
+const dataGroups=[['동기화 및 백업','Sync & backup',[syncCard,$('importFile').closest('.card')]],['훈련 설정','Training settings',[segmentSettings,speedLimitCard]],['기록 관리','Record management',Array.from(panels.data.children).filter(x=>![syncCard,$('importFile').closest('.card'),segmentSettings,speedLimitCard].includes(x))]];
+for(const [ko,en,cards] of dataGroups){const group=document.createElement('section'),title=document.createElement('h3');group.className='data-settings-group330';title.textContent=local(ko,en);group.append(title,...cards);panels.data.append(group);new MutationObserver(()=>title.textContent=local(ko,en)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
 let lastLimitState='',editDate=null;
 function limitDraft(date){limitDate.value=date;limitInput.value=String(date?speedTimeLimit(date):baseSpeedTimeLimit());editDate=null;limitStatus.textContent='';}
 function refreshSpeedLimit(){
@@ -209,7 +211,7 @@ function mark(){for(const b of document.querySelectorAll('#workoutForm button'))
    버전은 실제 제어 중인 워커의 응답으로 확인하며 작성 중에는 새로고침하지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.13.24',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+const CURRENT='3.13.32',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
 let registration=null,registering=null,checking=false,availableVersion='',controllerVersion='',reloadPending=false,reloading=false,lastChecked=0,lastActivation=0,manualUntil=0,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);

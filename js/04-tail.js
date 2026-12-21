@@ -9,7 +9,7 @@ function buildTrainingSearchIndex(rows,p){
  return rows.map(w=>{
   const sn=String(w.sessionNumber||'unassigned'),note=notes.sessions?.[JSON.stringify([String(w.date),sn])],legacy=firstSession.get(w.date)===sn?notes.days?.[w.date]:'';
   const code=String(w.attemptCode||'').toUpperCase()|| (w.failed?'F':w.category==='Speed'&&w.time==null?'N':'');
-  const parts=[w.exercise,w.category,w.date,w.memo,note,legacy,w.location,w.failurePosition,code,w.speedType,w.speedSub,w.partStart,w.partEnd,[w.partStart,w.partEnd].filter(Boolean).join('-'),w.weight,w.reps,w.sets,w.time,w.reaction,w.netTime,w.speedLoadKg,w.distance,w.height,w.plyoWeight,w.sessionNumber,w.sessionPeriod,w.weightRole,isHistorical(w)?'HIS HISTORICAL 과거기록':''].filter(v=>v!=null).join(' ').toLowerCase();
+  const parts=[w.exercise,w.category,w.date,w.memo,note,legacy,w.location,w.failurePosition,code,w.speedType,w.speedSub,w.partStart,w.partEnd,[w.partStart,w.partEnd].filter(Boolean).join('-'),w.weight,w.reps,w.sets,w.time,w.reaction,w.netTime,w.speedLoadKg,w.distance,w.runType,w.boulderType,w.routeName,w.grade,w.holdCount,w.runTempoPercent==null?null:w.runTempoPercent+'%',w.flyAccelDistance,w.height,w.plyoWeight,w.sessionNumber,w.sessionPeriod,w.weightRole,isHistorical(w)?'HIS HISTORICAL 과거기록':''].filter(v=>v!=null).join(' ').toLowerCase();
   return {w,parts,code:code.toLowerCase()};
  });
 }
@@ -18,6 +18,7 @@ function filterTrainingSearch(index,q,c){
  return index.filter(({w,parts,code})=>(!c||w.category===c)&&tokens.every(token=>['f','fs','n','s'].includes(token)?code===token:parts.includes(token))).map(x=>x.w);
 }
 function renderSearch(){
+ updateSearchClear332();
  if(searchComposing)return;
  clearTimeout(searchTimer);searchTimer=null;
  if(searchIndexRows!==workouts||searchIndexProfile!==profile){searchIndex=buildTrainingSearchIndex(workouts,profile);searchIndexRows=workouts;searchIndexProfile=profile;}
@@ -27,6 +28,7 @@ function renderSearch(){
  if(window.deltaSearchTraining)window.deltaSearchTraining.render(a,$('searchResults'),JSON.stringify([q.trim().toLowerCase(),c]));
 }
 function queueTrainingSearch(){
+ updateSearchClear332();
  clearTimeout(searchTimer);
  // 이전 검색의 선택이 새 검색에 남아 삭제되는 것을 방지한다.
  selectedRecords.clear();updateBulkCount();
@@ -38,6 +40,16 @@ $('searchInput').oninput=queueTrainingSearch;
 $('searchInput').addEventListener('compositionstart',()=>{searchComposing=true;queueTrainingSearch();});
 $('searchInput').addEventListener('compositionend',()=>{searchComposing=false;queueTrainingSearch();});
 $('searchCategory').onchange=()=>{selectedRecords.clear();renderSearch();};
+function updateSearchClear332(){
+ const b=$('clearSearch332');if(!b)return;
+ const label=dlText('검색어 지우기','Clear search');b.setAttribute('aria-label',label);b.title=label;b.hidden=!$('searchInput').value;
+}
+$('clearSearch332').onclick=()=>{
+ const input=$('searchInput');input.value='';searchComposing=false;
+ queueTrainingSearch();renderSearch();input.focus({preventScroll:true});
+};
+new MutationObserver(updateSearchClear332).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+updateSearchClear332();
 /* ========================================
    30. Profile
 ======================================== */

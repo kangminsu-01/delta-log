@@ -72,7 +72,7 @@ function sessionNoteTexts(rows){
     metrics=[String(result)+(Number(w.time)>0?rt:''),net,rate==='—'?'':rate].filter(Boolean).join(' · ');
    }
    else {const k='speed:'+type,n=(counters.get(k)||0)+1;counters.set(k,n);label=noteT('템포 ','Tempo ')+n;}
-  }else{const k=w.category+'|'+w.exercise,n=(counters.get(k)||0)+1;counters.set(k,n);label=(w.exercise||w.category)+' · '+noteT('세트 ','Set ')+n;}
+  }else{const k=w.category+'|'+w.exercise,n=(counters.get(k)||0)+1;counters.set(k,n);label=(w.exercise||w.category)+' · '+(w.category==='Bouldering'?(w.boulderType==='endurance'?'SET '+(w.boulderSet||1)+' · REP '+(w.boulderRep||1):'ATTEMPT '+n):(w.category==='Sprint'?'REP ':noteT('세트 ','Set '))+n);}
   const text=trainingNoteText(w.memo).trim();if(text)notes.push({label,text,...(metrics?{metrics}:{})});
  }
  return notes;
@@ -102,6 +102,7 @@ function refreshTrainingNoteEntry(force=false){
  // 풀루트/템포 시도 1의 메모는 시간·실수 입력과 같은 카드에 둔다. 다른 종목에서는 원래 공통 위치로 복원한다.
  const wrap=$('recordMemoWrap315'),home=$('recordMemoHome315'),target=fullSpeed?$('timeFields'):home;
  if(wrap&&target&&wrap.parentElement!==target)target.append(wrap);
+ if(wrap){wrap.hidden=!fullSpeed;$('memo').disabled=!fullSpeed;if(!fullSpeed)$('memo').value='';}
  for(const label of $('queuedSpeed').querySelectorAll('.attempt-memo-label315')){
   const text=noteT('시도 메모 (선택)','Attempt note (optional)');if(label.textContent!==text)label.textContent=text;
  }
@@ -119,6 +120,9 @@ function refreshTrainingNoteEntry(force=false){
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const date=$('date'),wrap=noteEl('span',undefined,'training-date-wrap'),shown=noteEl('span',undefined,'training-date-display');shown.id='trainingDateDisplay';shown.setAttribute('aria-hidden','true');shown.setAttribute('translate','no');date.before(wrap);wrap.append(shown,date);
+ const choose=noteEl('button',undefined,'training-date-tap');choose.type='button';choose.setAttribute('aria-label',noteT('훈련 날짜 선택','Select workout date'));choose.onclick=e=>{e.preventDefault();e.stopPropagation();window.deltaOpenDatePicker?.(date.value,value=>{date.value=value;date.dispatchEvent(new Event('input',{bubbles:true}));date.dispatchEvent(new Event('change',{bubbles:true}));});};wrap.append(choose);
+ new MutationObserver(()=>choose.setAttribute('aria-label',noteT('훈련 날짜 선택','Select workout date'))).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
  refreshTrainingNoteEntry(true);
  for(const id of ['date','sessionNumber','category','speedType'])$(id).addEventListener('change',()=>refreshTrainingNoteEntry());
  date.addEventListener('input',()=>refreshTrainingNoteEntry());

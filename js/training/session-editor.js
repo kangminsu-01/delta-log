@@ -43,8 +43,14 @@
      Object.assign(next,{time,reaction,netTime:reaction==null?null:Number((time-reaction).toFixed(3)),failed:false,attemptCode:null});
     }else Object.assign(next,{time:code==='F'?0:null,reaction:null,netTime:null,failed:code==='F',attemptCode:code});
    }
-  }else if(original.category==='Running'){
+  }else if(isRunningCategory(original.category)){
    setNum('distance',{min:0.001});
+   if(original.runType==='FLY')setNum('flyAccelDistance',{min:0.001,optional:true});
+   if(original.runType==='TEMPO'&&has('runTempoPercent')){
+    const n=parseNum(edits.runTempoPercent,{optional:true,integer:true});
+    if(n!=null&&![60,65,70,75,80].includes(n))throw Error(t('템포 강도를 확인해 주세요.','Check tempo intensity.'));
+    next.runTempoPercent=n;
+   }
    if(has('result')||has('time')){
     const code=has('result')?edits.result:original.attemptCode==='N'?'N':'time';
     if(code==='N'){next.attemptCode='N';next.time=null;}else{next.attemptCode=null;next.time=parseNum(has('time')?edits.time:String(original.time??''),{min:0.001});}
@@ -89,13 +95,14 @@
   // speedBlocks에서 지원하지 않는 오래된 스피드 기록 역시 빠짐없이 포함한다.
   const seen=new Set(ordered.map(w=>String(w.id)));for(const w of originals)if(!seen.has(String(w.id)))ordered.push(w);
   for(const w of ordered){
-   const type=w.category==='Speed'?typeOf(w):'',k=w.category==='Speed'?(w.speedSupersetId?'ss:'+w.speedSupersetId:JSON.stringify(['Speed',w.speedBlockId||blockKeys.get(String(w.id))||'',type,w.speedLoadMode,w.speedLoadKg,type==='partial'?'':w.speedSub,type==='partial'?'':w.exercise])):w.category==='Weights'&&w.supersetId?JSON.stringify(['pair',w.supersetOrder===2?w.supersetPartner:w.exercise,w.supersetOrder===2?w.exercise:w.supersetPartner,w.exerciseOrder||0]):JSON.stringify([w.category,w.exercise,w.weightRole,w.runType,w.category==='Bouldering'||w.category==='Other'?w.id:'']);
+   const type=w.category==='Speed'?typeOf(w):'',k=w.category==='Speed'?(w.speedSupersetId?'ss:'+w.speedSupersetId:JSON.stringify(['Speed',w.speedBlockId||blockKeys.get(String(w.id))||'',type,w.speedLoadMode,w.speedLoadKg,type==='partial'?'':w.speedSub,type==='partial'?'':w.exercise])):w.category==='Weights'&&w.supersetId?JSON.stringify(['pair',w.supersetOrder===2?w.supersetPartner:w.exercise,w.supersetOrder===2?w.exercise:w.supersetPartner,w.exerciseOrder||0]):JSON.stringify([w.category,w.exercise,w.weightRole,w.runType,w.runGroup||'',w.category==='Bouldering'?(w.boulderGroup||w.id):w.category==='Other'?w.id:'']);
    if(!by.has(k)){const b={id:newWeightId(),label:name(w),category:w.category,originals:[],state:null,initial:null};by.set(k,b);output.push(b);}by.get(k).originals.push(w);
   }
-  return output;
+  const order=b=>Math.min(Infinity,...b.originals.map(w=>Number(w.sessionExerciseOrder)).filter(n=>Number.isFinite(n)&&n>0));
+  return output.sort((a,b)=>{const left=order(a),right=order(b);return left===right?0:left-right;});
  }
  function tagNodes(){return [
-  $('timeFields'),$('weightFields'),...rows('queuedSpeed'),...rows('extraWeightRows'),...rows('supersetRows'),...rows('runRows'),...rows('plyoRows'),...$('partRows').querySelectorAll('[data-reps]> *'),...$('dlExercises').querySelectorAll('.dl-rows > *')
+  $('timeFields'),$('weightFields'),...rows('queuedSpeed'),...rows('extraWeightRows'),...rows('supersetRows'),...rows('runRows'),...(window.deltaSprintExtra330?.nodes()||[]),...(window.deltaBoulder330?.nodes()||[]),...rows('plyoRows'),...$('partRows').querySelectorAll('[data-reps]> *'),...$('dlExercises').querySelectorAll('.dl-rows > *')
  ];}
  function readState(){return {form:window.deltaDraftFormState.snapshot(),tags:tagNodes().map(n=>n.dataset.sessionOriginalId||'')};}
  function restoreState(state){window.deltaDraftFormState.hydrate(state.form);tagNodes().forEach((n,i)=>n.dataset.sessionOriginalId=state.tags[i]||'');}
@@ -144,10 +151,11 @@
     for(const x of ws.slice(1)){$('addSpeedAttempt').onclick();const row=$('queuedSpeed').lastElementChild;set(row,'[data-field=time]',recordCode(x));set(row,'[data-field=reaction]',rt(x));set(row,'[data-field=memo]',x.memo);row.failureErrors=validErrors(x.errors);row.renderFailure();tag(row,x);row.querySelector('[data-field=time]').dispatchEvent(new Event('input',{bubbles:true}));}
    }
    $('speedLoadMode').dispatchEvent(new Event('change',{bubbles:true}));
-  }else if(w.category==='Running'){
-   val('runType',w.runType||'RUNNING');$('runRows').replaceChildren();for(const x of ws){window.deltaSessionRowBuilders.runRow(x);tag($('runRows').lastElementChild,x);}
-  }else if(w.category==='Plyometrics'){$('plyoRows').replaceChildren();for(const x of ws){plyoRow(x);tag($('plyoRows').lastElementChild,x);}}
-  applyCommon();
+  }else if(isRunningCategory(w.category)){
+   val('runType',w.runType||(w.category==='Sprint'?'SPRINT':'RUNNING'));$('runRows').replaceChildren();for(const x of ws){window.deltaSessionRowBuilders.runRow(x);tag($('runRows').lastElementChild,x);}
+  }else if(w.category==='Bouldering'){window.deltaBoulder330?.load(ws);window.deltaBoulder330?.nodes().forEach((r,i)=>tag(r,ws[i]));}
+  else if(w.category==='Plyometrics'){$('plyoRows').replaceChildren();for(const x of ws){plyoRow(x);tag($('plyoRows').lastElementChild,x);}}
+  applyCommon();refreshThreeChoices();
  }
  function focusGroup(i){
   if(!active||i<0||i>=active.blocks.length)return;opening=true;
@@ -164,13 +172,42 @@
  const notice=el('div',null,'card');notice.id='sessionDraftNotice316';notice.hidden=true;$('home').prepend(notice);
  function updateNotice(){const d=getDraft();notice.hidden=!d;notice.replaceChildren();if(!d)return;notice.append(el('strong',t('수정 중인 세션이 있습니다','Unfinished session edit')),el('p',d.date+' · '+t('세션 ','Session ')+d.session),button(t('수정 이어서 하기','Resume edit'),()=>open(d.date,d.session,true)),button(t('수정 임시저장 삭제','Discard edit draft'),()=>{if(confirm(t('수정 임시저장을 삭제할까요? 기존 훈련은 유지됩니다.','Discard the edit draft? Saved workouts are retained.'))){clearDraft();updateNotice();}}));}
  function saveDraft(force=false){if(!active||opening||!key()||String(active.owner)!==String(activeUser?.id))return false;try{stash();const d=clone(active);delete d.saving;const raw=JSON.stringify(d),k=key();if(!force&&deltaProdLocal.getItem(k)===raw)return true;deltaProdLocal.setItem(k,raw);if(deltaProdLocal.getItem(k)!==raw)throw Error('storage');$('draftStatus').textContent=t('수정 임시저장 완료','Edit draft autosaved');return true;}catch(e){$('draftStatus').textContent=t('수정 임시저장 실패','Edit draft failed');return false;}}
+ function moveSessionBlock(source,target){
+  if(!active||opening||active.saving||source===target)return;
+  const from=active.blocks.indexOf(source),to=active.blocks.indexOf(target);
+  if(from<0||to<0)return;
+  stash();
+  const selected=active.blocks[active.index],y=window.scrollY;
+  active.blocks.splice(from,1);active.blocks.splice(to,0,source);
+  active.index=active.blocks.indexOf(selected);
+  paint();saveDraft(true);requestAnimationFrame(()=>window.scrollTo(0,y));
+ }
  let status=null;function paint(){
   editor.hidden=false;editor.replaceChildren();const heading=el('div',null,'session-edit-head316');heading.append(el('strong',t('세션 운동 목록','Session exercises')));editor.append(heading);
   active.blocks.forEach((b,i)=>{const line=el('div',null,'session-edit-line316');const selected=i===active.index;
    const openButton=button((i+1)+'. '+(b.originals[0]?.speedSupersetId||b.originals[0]?.supersetId?b.label:(b.state?.form.common.exercise||b.label||b.category)),()=>{if(!selected){stash();focusGroup(i);saveDraft();}},'secondary-button session-block316');openButton.setAttribute('aria-pressed',String(selected));line.append(openButton);
-   for(const [char,delta] of [['↑',-1],['↓',1]]){const move=button(char,()=>{stash();const j=i+delta,keep=active.blocks[active.index];[active.blocks[i],active.blocks[j]]=[active.blocks[j],active.blocks[i]];active.index=active.blocks.indexOf(keep);paint();saveDraft();});move.disabled=i+delta<0||i+delta>=active.blocks.length;move.setAttribute('aria-label',delta<0?t('위로 이동','Move up'):t('아래로 이동','Move down'));line.append(move);}
+   line._sessionExercise=b;
+   const grip=window.deltaSpeedInline.attachReorderHandle(line,line,()=>[...editor.querySelectorAll('.session-edit-line316')],target=>{
+    if(line.isConnected&&target.isConnected)moveSessionBlock(b,target._sessionExercise);
+   },'⠿',openButton,true);
+   grip.classList.add('session-drag-handle332');grip.setAttribute('aria-label',t('운동 순서 변경: ','Reorder exercise: ')+b.label);
+   if(active.blocks.length<2){grip.tabIndex=-1;grip.setAttribute('aria-disabled','true');}
    line.append(button('×',()=>{if(!confirm(t('이 운동을 수정본에서 제거할까요? 원본은 수정 완료 전까지 유지됩니다.','Remove this exercise from the draft? Saved records are retained until final save.')))return;stash();const was=active.blocks[active.index];active.blocks.splice(i,1);if(!active.blocks.length){active.blocks.push({id:newWeightId(),label:t('새 운동','New exercise'),category:b.category,originals:[],state:null,initial:null});focusGroup(0);}else if(was===b)focusGroup(Math.min(i,active.blocks.length-1));else{active.index=active.blocks.indexOf(was);paint();}saveDraft();}));editor.append(line);});
   editor.append(button(t('+ 운동 추가','+ Add exercise'),()=>{stash();active.blocks.push({id:newWeightId(),label:t('새 운동','New exercise'),category:$('category').value,originals:[],state:null,initial:null});focusGroup(active.blocks.length-1);saveDraft();},'secondary-button session-add316'));
+  const moveExercise=button(t('선택 운동 세션 이동','Move selected exercise to session'),()=>{
+   stash();const block=active.blocks[active.index];if(!block.originals.length){status.textContent=t('저장된 운동을 선택해 줘.','Choose a saved exercise.');return;}
+   if(active.shared.date!==active.date||active.shared.sessionNumber!==active.session||active.shared.sessionPeriod!==active.initialPeriod||active.shared.trainingLocation!==active.initialLocation||active.shared.entryTrainingNote!==active.initialNote||active.blocks.some(b=>!b.originals.length||b.state&&b.initial!==null&&comparable(b.state)!==b.initial)||active.blocks.flatMap(b=>b.originals).length!==active.originals.length){status.textContent=t('현재 수정 내용을 먼저 저장한 뒤 운동을 이동해 줘.','Save the current edits before moving an exercise.');return;}
+   const dialog=el('dialog'),label=el('label',t('이동할 세션','Destination session')),select=el('select');for(const value of ['1','2','3','4']){select.add(new Option(t('세션 ','Session ')+value,value));}
+   select.value=active.session==='1'?'2':'1';label.append(select);dialog.append(label,button(t('취소','Cancel'),()=>dialog.close()),button(t('이동','Move'),()=>{
+    const target=select.value;if(target===active.session){dialog.close();return;}
+    const source=active.originals,ids=new Set(block.originals.map(w=>String(w.id)));if(source.some(w=>!workouts.some(x=>String(x.id)===String(w.id)&&same(x,w)))){status.textContent=t('원본이 변경됐어. 세션을 다시 열어 줘.','Session changed. Reopen it.');dialog.close();return;}
+    const destinationRows=workouts.filter(w=>!w.meetId&&w.date===active.date&&sessionKey(w)===target);const destPeriod=destinationRows[0]?.sessionPeriod;
+    const orders=destinationRows.map(w=>Number(w.sessionExerciseOrder)).filter(n=>Number.isFinite(n)&&n>0);
+    const destOrder=orders.length?Math.max(...orders)+1:undefined;
+    const next=workouts.map(w=>ids.has(String(w.id))?{...w,sessionNumber:target,sessionExerciseOrder:destOrder,...(destPeriod?{sessionPeriod:destPeriod}:{})}:w);
+    if(!persist(next))return;const date=active.date;dialog.close();clearDraft();leave(true);selectedDate=date;currentMonth=new Date(date+'T12:00:00');renderAll();
+   },'primary'));dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+  });editor.append(moveExercise);
   status=el('small',null,'session-status316');status.setAttribute('role','status');editor.append(status);
  }
  // 각 기존 입력 행의 식별자: 새 세트는 빈 값, 제거한 세트는 후보에 들어오지 않는다.
@@ -179,7 +216,7 @@
   const id=n=>n?.dataset.sessionOriginalId||'';
   if(c==='Speed')return $('speedType').value==='partial'?[...$('partRows').querySelectorAll('[data-reps] > *')].map(id):[id($('timeFields')),...rows('queuedSpeed').map(id)];
   if(c==='Weights'){const main=[$('weightFields'),...rows('extraWeightRows')],paired=!$('supersetFields').hidden,partners=rows('supersetRows');return [...main.flatMap((r,i)=>paired?[id(r),id(partners[i])]:[id(r)]),...[...$('dlExercises').querySelectorAll('.dl-rows > *')].map(id)];}
-  if(c==='Running')return rows('runRows').map(id);if(c==='Plyometrics')return rows('plyoRows').map(id);return [active.blocks[active.index]?.originals[0]?.id||''];
+  if(isRunningCategory(c))return [...rows('runRows'),...(c==='Sprint'?window.deltaSprintExtra330?.nodes()||[]:[])].map(id);if(c==='Bouldering')return (window.deltaBoulder330?.nodes()||[]).map(id);if(c==='Plyometrics')return rows('plyoRows').map(id);return [active.blocks[active.index]?.originals[0]?.id||''];
  }
  function mergeCandidate(candidate,ids,originals){
   const map=new Map(originals.map(w=>[String(w.id),w])),used=new Set();
@@ -189,7 +226,7 @@
    // 슈퍼세트 취소 시 오래된 연결 필드를 남기지 않는다.
    for(const k of ['supersetId','supersetOrder','supersetPartner','speedSupersetId','speedSupersetRound','speedSupersetOrder','speedBlockId','partGroup','partSet','partRep','partStart','partEnd','fullAttempt'])if(!(k in next))delete retained[k];
    // 기존 웨이트 세트별 메모는 공통 입력에서 변경하지 않는 한 그대로 둔다.
-   if(['Weights','Running','Plyometrics'].includes(w.category)&&i>0&&(next.memo||'')===(originals[0]?.memo||''))retained.memo=old.memo;
+   if(['Weights','Running','Plyometrics','Other'].includes(w.category))retained.memo='';
    return retained;
   });
  }
@@ -206,7 +243,7 @@
  function finalRows(groups,shared,initial){
   let speedOrder=0,weightOrder=0;const fullCounts=new Map(),partCounts=new Map(),partSetNumbers=new Map();
   return groups.flatMap((group,gi)=>{const weightRanks=new Map(),blockId=group.find(w=>w.speedBlockId)?.speedBlockId||newWeightId();return group.map(w=>{
-   const x={...w,date:shared.date,sessionNumber:shared.sessionNumber==='unassigned'?'':shared.sessionNumber,sessionPeriod:shared.sessionPeriod===initial.period&&initial.ids.has(String(w.id))?(initial.ids.get(String(w.id)).sessionPeriod||'Morning'):shared.sessionPeriod||w.sessionPeriod||'Morning'};
+   const x={...w,sessionExerciseOrder:gi+1,date:shared.date,sessionNumber:shared.sessionNumber==='unassigned'?'':shared.sessionNumber,sessionPeriod:shared.sessionPeriod===initial.period&&initial.ids.has(String(w.id))?(initial.ids.get(String(w.id)).sessionPeriod||'Morning'):shared.sessionPeriod||w.sessionPeriod||'Morning'};
    if(shared.trainingLocation!==initial.location||!initial.ids.has(String(w.id)))x.location=window.deltaCanonicalLocation(shared.trainingLocation);else x.location=initial.ids.get(String(w.id)).location;
    if(x.category==='Weights'){const k=x.supersetId||JSON.stringify([x.exercise,x.weightRole]);if(!weightRanks.has(k))weightRanks.set(k,++weightOrder);x.exerciseOrder=weightRanks.get(k);x.eaSaved=weightOrder*10000+speedOrder++;}
    if(x.category==='Speed'){x.speedSummaryOrder=++speedOrder;if(!x.speedBlockId)x.speedBlockId=blockId;const k=JSON.stringify([x.speedLoadMode,x.speedLoadKg,x.speedSub,x.exercise]);if(typeOf(x)==='full'){x.fullAttempt=(fullCounts.get(k)||0)+1;fullCounts.set(k,x.fullAttempt);}else if(typeOf(x)==='partial'){const setKey=JSON.stringify([gi,x.partGroup,x.partSet,k]);if(!partSetNumbers.has(setKey)){const n=(partCounts.get(k)||0)+1;partCounts.set(k,n);partSetNumbers.set(setKey,n);}x.partSet=partSetNumbers.get(setKey);}}

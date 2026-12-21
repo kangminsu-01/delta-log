@@ -46,6 +46,7 @@ function updateFields() {
     $('time').type='text'; $('time').inputMode='decimal';
     $('time').placeholder=s?speedAttemptPlaceholder($('speedType').value==='full'):'Time (s)';
     $('time').disabled=false; if(document.querySelector('#timeFields .speed-code-buttons'))document.querySelector('#timeFields .speed-code-buttons').style.display=s?'flex':'none';
+    $('speedType').deltaChoicePaint?.();
     calculateNetTime();
 }
 $('category').onchange = () => {
@@ -57,7 +58,15 @@ $('category').onchange = () => {
 
 
 // 입력 폼 초기화
-function resetForm(date = today(), category = 'Speed', type = 'full', sub = '', session = '1', daypart = 'Morning') {
+function nextAvailableSession330(date, extraSession=null){
+ const used=new Set(workouts.filter(w=>!w.meetId&&w.date===date).map(w=>Number(w.sessionNumber||1)).filter(n=>n>=1&&n<=4));
+ if(extraSession!=null)used.add(Number(extraSession));
+ const highest=Math.max(0,...used);
+ if(highest<4)return String(highest+1);
+ return ['1','2','3','4'].find(n=>!used.has(Number(n)))||null;
+}
+function resetForm(date = today(), category = 'Speed', type = 'full', sub = '', session = null, daypart = 'Morning') {
+    session=session==null?(nextAvailableSession330(date)||'4'):String(session);
     editingId = null;
     $('workoutForm').reset();
     clearWeightRows(); speedQueue=[]; renderSpeedQueue();
@@ -97,7 +106,7 @@ $('workoutForm').onsubmit = e => {
         return alert('Enter an RPE between 1 and 10.');
     if (category === 'Weights' && (!Number.isFinite(weight) || weight < 0 || !Number.isInteger(reps) || reps < 1 || !Number.isInteger(sets) || sets < 1))
         return alert('Check weight, reps and sets.');
-    if ((category === 'Running' || (category === 'Speed' && time !== null)) && !failed && (!Number.isFinite(time) || time <= 0))
+    if ((isRunningCategory(category) || (category === 'Speed' && time !== null)) && !failed && (!Number.isFinite(time) || time <= 0))
         return alert('Enter a valid positive time (optional for Speed).');
     if (category === 'Speed' && reaction !== null && (!Number.isFinite(reaction) || reaction < 0 || (!failed && time !== null && reaction >= time)))
         return alert('Check the reaction time.');
@@ -108,8 +117,8 @@ $('workoutForm').onsubmit = e => {
         errors: category==='Speed' ? validErrors(draftErrors) : [],
         errorStatus: category==='Speed' ? (validErrors(draftErrors).length?'recorded':'clean') : 'unknown',
         id: editingId || globalThis.crypto?.randomUUID?.() || Date.now() + Math.random().toString(36), date: $('date').value, category, exercise, speedType: category === 'Speed' ? $('speedType').value : null, speedSub: category === 'Speed' ? $('speedSub').value : '', attemptCode: category==='Speed'?(code||(time===null?'N':null)):null, failed, failurePosition: failed ? (errorRegionText(draftErrors) || ($('failurePosition').value.trim())) : '', weight: category === 'Weights' ? weight : 0, reps: category === 'Weights' ? reps : 0, sets: category === 'Weights' ? sets : 0, time: [
-            'Speed', 'Running'
-        ].includes(category) && !failed ? time : 0, reaction: category === 'Speed' ? reaction : null, netTime: category === 'Speed' && !failed && time !== null && reaction !== null ? Number((time - reaction).toFixed(3)) : null, rpe: rpe ?? null, memo: $('memo').value
+            'Speed', 'Running', 'Sprint'
+        ].includes(category) && !failed ? time : 0, reaction: category === 'Speed' ? reaction : null, netTime: category === 'Speed' && !failed && time !== null && reaction !== null ? Number((time - reaction).toFixed(3)) : null, rpe: rpe ?? null, memo: category==='Speed'?$('memo').value:''
     };
     if(category==='Speed'&&loadMode()&&(!$('fullLoadKg').value||Number($('fullLoadKg').value)<0))return alert('Enter load (kg).');
     if(category==='Speed'&&editingId){const prior=workouts.find(x=>String(x.id)===String(editingId));if(Array.isArray(prior?.heatReached))w.heatReached=[...prior.heatReached];if(prior?.speedSupersetId){for(const k of ['speedSupersetId','speedSupersetRound','speedSupersetOrder','speedBlockId'])w[k]=prior[k];}}

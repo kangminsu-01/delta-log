@@ -12,6 +12,27 @@ const archiveNav=make('div'),archiveLayout=make('div');archiveNav.id='archiveNav
 const desktop=window.deltaDesktopProfile;let mode='',editing=null,recordSport='speed',weightEdit=null,archiveLevel='root';
 const back=btn('',()=>close());const title=make('h1'),header=make('header');header.className='archive-header317';header.append(back,title);sub.append(header,archiveLayout);
 const edit=btn('',()=>open('edit')),view=btn('',()=>open('view'));menu.append(edit,view);
+// Delta Hub 준비 안내: 별도 페이지 이동 없이 프로필에서 소개와 예정 기능을 읽는다.
+const hub=make('section');hub.id='deltaHubEntrance';hub.className='card';hub.setAttribute('translate','no');hub.setAttribute('aria-labelledby','deltaHubHeading');
+const hubHead=make('header');hubHead.className='delta-hub-heading';const hubTitle=make('h2','Delta Hub');hubTitle.id='deltaHubHeading';hubHead.append(hubTitle,make('small','Coming Soon'));
+const hubIntro=make('p');hubIntro.className='delta-hub-description';
+const hubDetails=make('details');hubDetails.className='delta-hub-intro';const hubSummary=make('summary'),hubList=make('ul'),hubNote=make('p');
+hubDetails.append(hubSummary,hubList,hubNote);hub.append(hubHead,hubIntro,hubDetails);menu.after(hub);
+let hubLanguage='';
+function refreshHub(){
+ const lang=ko()?'ko':'en';if(hubLanguage===lang)return;hubLanguage=lang;
+ hubIntro.textContent=t('다른 선수들의 기록이나 지난 대회 결과가 궁금할 때가 있죠? Delta Hub는 국내 스피드 클라이밍 대회 성적과 선수들의 기록을 한곳에서 쉽게 찾아볼 수 있도록 준비 중인 공간이에요.','Curious about other athletes’ times or past competition results? We’re building Delta Hub so you can easily find domestic speed climbing results and athlete records in one place.');
+ hubSummary.textContent=t('자세히 보기','Learn more');
+ const items=[
+ [t('대회 결과','Competition results'),t('대회별 순위와 예선·본선 기록을 한눈에 확인할 수 있어요.','Find rankings, qualification times and final results at a glance.')],
+ [t('선수 기록','Athlete records'),t('선수별 대회 이력과 시즌별 기록이 어떻게 달라졌는지 살펴볼 수 있어요.','Explore athletes’ competition history and how their times change from season to season.')],
+ [t('부문별 비교','Compare divisions'),t('일반부·고등부·중등부와 남녀별로 기록을 나누어 볼 수 있어요.','Explore results by senior, high school and middle school divisions and by gender.')],
+ [t('데이터 다운로드','Download results'),t('공식 출처를 확인하고 대회 성적을 CSV로 내려받아 나만의 분석에 활용할 수 있어요.','Check official sources and download competition results as CSV for your own analysis.')]
+ ];
+ hubList.replaceChildren(...items.map(([name,desc])=>{const li=make('li');li.append(make('strong',name),make('p',desc));return li;}));
+ hubNote.textContent=t('아직 준비 중이에요. 조금만 기다려 주세요!','We’re still getting things ready. Stay tuned!');
+}
+refreshHub();
 // 모바일 프로필 메뉴: PC는 사이드바 More에서 동일 핸들러를 사용한다.
 const hamburger=btn('',()=>setActions(actions.hidden));hamburger.id='profileHamburger313';
 hamburger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
@@ -29,7 +50,7 @@ for(const card of [info,pb,$('deltaSeason')?.closest('.card'),$('oneRMCard'),$('
 for(const c of p.children)if(c.tagName==='H1'||c.tagName==='P')c.dataset.profileHidden='';
 
 // 수동 기록과 실제 훈련 기록을 합쳐 매번 재계산. 원본은 삭제하지 않는다.
-function rows(){return [...(profile.speedMarks||[]).filter(x=>x.metric==='time'&&eligibleSpeedMark(x)),...workouts.filter(w=>isFull(w)&&!w.failed&&!w.attemptCode&&!w.speedLoadMode&&w.time>0&&!excludedTime(w)).map(w=>({date:w.date,value:Number(w.time),kind:w.meetId&&w.round&&!['p1','p2'].includes(w.round)?'official':'training'}))].filter(x=>x.date&&Number(x.value)>0).sort((a,b)=>a.date.localeCompare(b.date)||a.value-b.value);}
+function rows(){return [...(profile.speedMarks||[]).filter(x=>x.metric==='time'&&eligibleSpeedMark(x)),...workouts.filter(w=>isFull(w)&&!w.failed&&!w.attemptCode&&!w.speedLoadMode&&w.time>0&&!excludedTime(w)).map(w=>({date:w.date,value:Number(w.time),kind:officialSpeedRecord(w)?'official':'training'}))].filter(x=>x.date&&Number(x.value)>0).sort((a,b)=>a.date.localeCompare(b.date)||a.value-b.value);}
 function progression(list,k,year){let best=Infinity;return list.filter(x=>{if(x.kind!==k||(year&&!x.date.startsWith(year+'-'))||Number(x.value)>=best)return false;best=Number(x.value);return true;});}
 window.deltaBestTiles=()=>[null,today().slice(0,4)].flatMap(y=>['official','training'].map(k=>{const x=progression(rows(),k,y).at(-1);return [x?Number(x.value).toFixed(2):'—',k.toUpperCase()+' '+(y?'SB':'PB')];}));
 function save(fields){const next={...profile,...fields,speedBasis:'time'};try{accountStore.setItem('trainingProfile',JSON.stringify(next));profile=next;renderAll();return true;}catch(e){alert(t('저장 실패','Save failed'));return false;}}
@@ -82,6 +103,7 @@ function draw(){
  content.replaceChildren();archiveNav.replaceChildren();window.deltaBackButton(back,t('뒤로','Back'));
  sub.classList.toggle('archive-mode317',mode!=='edit');
  if(mode==='edit'){title.textContent=t('프로필 수정','Edit Profile');archiveNav.hidden=true;content.hidden=false;window.deltaProfileEditor.draw(content,close);return;}
+
  if(desktop.matches){
   title.textContent=t('데이터 보관함','View Archive');archiveNav.hidden=false;content.hidden=false;
   for(const key of ['view','set']){
@@ -111,7 +133,7 @@ const showHistory=()=>{const h=rmHistory()[ex.value]||[];if(!h.length)return;con
 if(!r.length){result.append(make('p',t('확인된 1RM 기록 없음','No verified 1RM records')));showHistory();return;}window.deltaArchiveChart(result,r,{unit:'kg',digits:2,direction:'higher',label:kind.value,total:scope.length});showHistory();}ex.onchange=kind.onchange=year.onchange=show;show();return;}
 const x=weightEdit,n=field(t('운동명','Exercise'),'text',x?.key),d=field(t('달성 날짜','Date'),'date',x?.date||today()),v=field(t('실제 1RM (kg)','Actual 1RM (kg)'),'number',x?.value);v.type='text';v.inputMode='decimal';const dl=make('datalist');dl.id='recordWeightOptions394';for(const k of keys)dl.append(new Option(k,k));n.setAttribute('list',dl.id);content.append(dl,make('p',t('1회 수행한 추가 중량만 등록하세요.','Enter actual single-rep load; exclude body weight.')));function commit(h){try{saveRMHistory(h);renderAll();weightEdit=null;draw();}catch(e){alert(t('저장 실패','Save failed'));}}content.append(btn(t('저장','SAVE'),()=>{const k=rmKey(n.value);if(!k||!d.value||d.value>today()||!Number.isFinite(+v.value)||+v.value<=0)return alert(t('입력값을 확인해주세요.','Check values.'));const h=rmHistory();if((h[k]||[]).some(z=>z.date===d.value)&&!(x?.key===k&&x.date===d.value)&&!confirm(t('같은 날짜의 1RM을 교체할까요?','Replace 1RM on this date?')))return;if(x)h[x.key]=(h[x.key]||[]).filter(z=>z.date!==x.date);rmPut(h,k,d.value,+v.value,'manual');commit(h);}));if(x)content.append(btn(t('취소','CANCEL'),()=>{weightEdit=null;draw();}));for(const z of all.filter(z=>z.source!=='workout').reverse()){const row=make('div');row.className='record-row';row.append(make('div',z.key+' · '+z.date+' · '+z.value+' kg'),btn(t('수정','EDIT'),()=>{weightEdit=z;draw();}),btn(t('삭제','DELETE'),()=>{if(confirm(t('수동 1RM을 삭제할까요?','Delete manual 1RM?'))){const h=rmHistory();h[z.key]=(h[z.key]||[]).filter(q=>q.date!==z.date);commit(h);}}));content.append(row);}}
 function refresh(){
- edit.textContent=t('프로필 수정','Edit Profile');view.textContent=t('데이터 보관함','View Archive');
+ refreshHub();edit.textContent=t('프로필 수정','Edit Profile');view.textContent=t('데이터 보관함','View Archive');
  hamburger.setAttribute('aria-label',t('프로필 메뉴','Profile menu'));
  gear.setAttribute('aria-label',t('설정','Settings'));$('deltaGearLabel').textContent=t('설정','Settings');
  $('accountLogout').innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>'+t('로그아웃','Log Out')+'</span>';

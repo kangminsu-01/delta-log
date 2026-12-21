@@ -1,11 +1,46 @@
 // 공통 DOM 접근 함수와 종목별 색상
 const $ = id => document.getElementById(id), categories = [
-    'Speed', 'Weights', 'Running', 'Bouldering', 'Other', 'Plyometrics'
+    'Speed', 'Weights', 'Running', 'Sprint', 'Bouldering', 'Other', 'Plyometrics'
 ], colors = Object.fromEntries(categories.map((c, i) => [
     c, [
-        '#ef4444', '#22c55e', '#fb923c', '#f472b6', '#9ca3af', '#facc15'
+        '#ef4444', '#22c55e', '#fb923c', '#8b5cf6', '#f472b6', '#9ca3af', '#facc15'
     ][i]
 ]));
+// 러닝은 장거리, 스프린트는 단거리·템포·플라이를 별도 분류한다.
+const isRunningCategory=c=>c==='Running'||c==='Sprint';
+const isSprintType=v=>['SPRINT','TEMPO','FLY'].includes(String(v??'').trim().toUpperCase());
+function sprintDistance331(records){
+ const meters=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?n:0;};
+ return records.reduce((sum,w)=>sum+meters(w.distance)+(String(w.runType||'').toUpperCase()==='FLY'?meters(w.flyAccelDistance):0),0);
+}
+function distanceLabel331(value){return new Intl.NumberFormat(document.documentElement.lang==='ko'?'ko-KR':'en-US',{maximumFractionDigits:2}).format(value)+' m';}
+
+// 세 칸 선택 버튼은 원래 select 값을 그대로 사용하므로 저장 형식이 변하지 않는다.
+function attachThreeChoices(select,choices,label){
+ if(select.deltaChoicePaint)return select.deltaChoicePaint;
+ const row=document.createElement('span');row.className='delta-three-choice';row.setAttribute('role','group');row.setAttribute('translate','no');
+ select.hidden=true;select.tabIndex=-1;select.setAttribute('aria-hidden','true');select.after(row);
+ const buttons=choices.map(([v,ko,en])=>{const b=document.createElement('button');b.type='button';b.dataset.value=v;b.onclick=()=>{if(select.disabled)return;select.value=v;select.dispatchEvent(new Event('change',{bubbles:true}));paint();};row.append(b);return {b,v,ko,en};});
+ function paint(){const ko=document.documentElement.lang==='ko';row.setAttribute('aria-label',label[ko?0:1]);for(const x of buttons){const title=ko?x.ko:x.en;if(x.b.textContent!==title)x.b.textContent=title;const on=select.value===x.v;x.b.classList.toggle('active',on);x.b.setAttribute('aria-pressed',String(on));x.b.disabled=select.disabled;}}
+ select.deltaChoicePaint=paint;select.addEventListener('change',paint);paint();return paint;
+}
+const tempoPercents331=[60,70,80];
+function setTempoChoices331(select,enabled,numeric=false){
+ if(!select._tempoControl331){
+  attachThreeChoices(select,tempoPercents331.map(v=>[numeric?String(v):v+'%',v+'%',v+'%']),['강도','Intensity']);
+  const row=select.nextElementSibling,existing=document.createElement('small');existing.className='tempo-existing331';existing.hidden=true;row.after(existing);
+  const original=select.deltaChoicePaint;
+  select._tempoControl331={row,existing,active:false,values:tempoPercents331.map(v=>numeric?String(v):v+'%')};
+  select.deltaChoicePaint=function(){original();const c=select._tempoControl331,legacy=c.active&&select.value&&!c.values.includes(select.value);c.existing.hidden=!legacy;
+   if(legacy)c.existing.textContent=(document.documentElement.lang==='ko'?'기존 기록: ':'Existing record: ')+select.value+(numeric?'%':'');};
+  select.addEventListener('change',()=>select.deltaChoicePaint());
+ }
+ const c=select._tempoControl331;c.active=enabled;c.row.hidden=!enabled;select.hidden=enabled;select.tabIndex=enabled?-1:0;select.setAttribute('aria-hidden',String(enabled));select.deltaChoicePaint();
+}
+const upperPlace=v=>String(v??'').replace(/[a-z]/g,c=>c.toUpperCase());
+const speedModeChoices=[['','일반','Normal'],['accelerate','엑셀','Accelerate'],['weighted','중량','Weighted']];
+function refreshThreeChoices(){document.querySelectorAll('select').forEach(s=>s.deltaChoicePaint?.());}
+document.addEventListener('DOMContentLoaded',()=>{new MutationObserver(refreshThreeChoices).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});});
 // HTML 출력용 문자 이스케이프
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'

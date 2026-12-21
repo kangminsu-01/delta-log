@@ -11,7 +11,7 @@
 function sportOptions(select){
     const old=select.value;
     select.replaceChildren(new Option(dlText('전체 종목','All sports'),''));
-    const names=['스피드','웨이트','러닝','볼더링','기타','플라이오메트릭'];
+    const names=['스피드','웨이트','러닝','스프린트','볼더링&지구력','기타','플라이오메트릭'];
     categories.forEach((c,i)=>select.add(new Option(dlText(names[i],c),c)));
     select.value=old;
 }

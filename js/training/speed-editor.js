@@ -49,7 +49,7 @@
    return workouts.map(w=>changed.get(id(w))||w);
  }
  // 같은 카드에 있는 그립만 이동. 짧게 눌러도 상세가 열린다거나 폼이 제출되지 않는다.
- function handle(item,header,peers,onMove,label='⠿',before=null){
+ function handle(item,header,peers,onMove,label='⠿',before=null,immediateMouse=false){
    const h=document.createElement('span');h.className='dl-grip speed-inline-grip';h.textContent=label;h.tabIndex=0;h.setAttribute('role','button');
    h.title=t('길게 눌러 순서 변경','Hold to reorder');h.setAttribute('aria-label',h.title);
    if(before)before.before(h);else header.prepend(h);
@@ -57,9 +57,10 @@
    h.onkeydown=e=>{if(!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();const cards=peers(),i=cards.indexOf(item),to=cards[i+(e.key==='ArrowUp'?-1:1)];if(to)onMove(to);};
    h.onpointerdown=e=>{
      if(e.button!==0||e.isPrimary===false)return;e.preventDefault();e.stopPropagation();
-     const cards=peers();if(cards.length<2)return;let target=item,active=false,done=false;const start=e.clientY;
+     const cards=peers();if(cards.length<2)return;let target=item,active=immediateMouse&&e.pointerType==='mouse',done=false;const start=e.clientY;
      try{h.setPointerCapture(e.pointerId);}catch{}
-     const timer=setTimeout(()=>{active=true;item.classList.add('dl-moving');},350);
+     if(active)item.classList.add('dl-moving');
+     const timer=active?null:setTimeout(()=>{active=true;item.classList.add('dl-moving');},350);
      h.onpointermove=ev=>{
        if(!active){if(Math.abs(ev.clientY-start)>9)clearTimeout(timer);return;}
        let best=Infinity;for(const c of cards){const head=c._speedGripHeader||c.querySelector('summary')||c;const r=head.getBoundingClientRect();if(!r.height)continue;const dist=Math.abs(ev.clientY-r.top-r.height/2);if(dist<best){best=dist;target=c;}}
@@ -124,7 +125,7 @@
    }
  }
  function refreshInput(){inputPart();inputFull();}
- window.deltaSpeedInline={attachSaved};
+ window.deltaSpeedInline={attachSaved,attachReorderHandle:handle};
  const observer=new MutationObserver(refreshInput);
  for(const box of [$('partRows'),queue])observer.observe(box,{childList:true});
  $('workoutForm').addEventListener('change',refreshInput);

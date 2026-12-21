@@ -135,3 +135,30 @@ html body #profile #profileBack,html body #profile #deltaSheetHandle{display:non
 @media(max-width:499px),(hover:none),(pointer:coarse){
  html body #profile :is(#deltaSettingsBack,#settingsDetailBack314,#deltaAdminBack,#recordSubpage .archive-header317 .delta-back-icon){display:none!important}
 }
+
+/* 프로필의 두 버튼 아래 Delta Hub 준비 중 메뉴 */
+#profileMenu392 #deltaHubEntrance{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:72px;white-space:normal}
+#deltaHubEntrance strong{font-size:16px}#deltaHubEntrance small{font-size:12px;color:var(--secondary);font-weight:400}
+.delta-hub-empty{min-height:220px;display:grid;place-items:center;text-align:center;color:var(--secondary)}
+.delta-hub-empty h2{margin:0;font-weight:500;font-size:18px}
+#recordSubpage .delta-hub-empty{min-height:180px}
+#recordSubpage .delta-hub-intro{max-width:620px;margin:0 auto 20px;border:1px solid var(--border);border-radius:14px;background:var(--card);padding:14px 16px;color:var(--text)}
+#recordSubpage .delta-hub-intro summary{cursor:pointer;font-weight:650;padding:4px 0}
+#recordSubpage .delta-hub-intro p,#recordSubpage .delta-hub-intro li{font-size:14px;line-height:1.6}
+#recordSubpage .delta-hub-intro ul{padding-inline-start:20px;margin:12px 0}
+#recordSubpage .delta-hub-intro p:last-child{font-size:12px;color:var(--secondary)}
+/* v3.13.29: 프로필에서 읽는 Delta Hub 소개 카드 */
+#profile #deltaHubEntrance{margin:12px 0 16px;padding:18px;border-radius:16px;min-width:0;color:var(--text);text-align:left}
+#deltaHubEntrance .delta-hub-heading{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 14px}
+#deltaHubEntrance h2{margin:0;font-size:19px;line-height:1.3}
+#deltaHubEntrance .delta-hub-heading small{color:var(--secondary);font-size:12px;font-weight:500}
+#deltaHubEntrance .delta-hub-description{margin:0 0 14px;font-size:14px;line-height:1.7;overflow-wrap:anywhere;color:var(--text)}
+#deltaHubEntrance .delta-hub-intro{border:0;border-top:1px solid var(--border);padding-top:12px;margin:0}
+#deltaHubEntrance .delta-hub-intro summary{font-size:14px;font-weight:600;line-height:1.5;color:var(--accent);cursor:pointer;padding:4px 0;list-style-position:inside}
+#deltaHubEntrance .delta-hub-intro ul{padding:0;list-style:none;margin:16px 0 12px;display:grid;gap:14px}
+#deltaHubEntrance .delta-hub-intro li{margin:0;overflow-wrap:anywhere}
+#deltaHubEntrance .delta-hub-intro li strong{display:block;font-size:14px;margin:0 0 4px}
+#deltaHubEntrance .delta-hub-intro li p{margin:0;color:var(--secondary);font-size:13px;line-height:1.6}
+#deltaHubEntrance .delta-hub-intro>p{font-size:12px;color:var(--secondary);line-height:1.5;margin:16px 0 0}
+
+.data-settings-group330{display:grid;gap:10px;margin:0 0 22px}.data-settings-group330>h3{margin:0 4px;color:var(--secondary);font-size:.8rem;font-weight:700;letter-spacing:.025em}.data-settings-group330>.card{margin:0;min-width:0}
