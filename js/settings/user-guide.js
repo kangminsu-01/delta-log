@@ -1,6 +1,12 @@
 // 앱 사용 설명서. 화면 언어에 맞는 문구만 표시하고, 운영 기록이나 계정 데이터를 읽거나 변경하지 않는다.
 (function(){
  const topics=[
+  {id:'account-privacy',ko:'회원가입 및 계정 관리',en:'Registration and account management',items:[
+   ['회원가입','한글·영문 이름과 소속, 이메일, 비밀번호를 입력하고 비밀번호 확인, 만 14세 이상 확인과 개인정보 수집·이용 동의를 완료하세요. 인증 메일의 링크를 열고 로그인하세요. 미리보기에서는 실제 이메일을 발송하지 않습니다.','Registration','Enter your Korean and English names, affiliation, email and password, confirm the password, declare age 14+ and consent to account data collection. Open the verification link and sign in. Preview never sends real email.'],
+   ['비밀번호 변경','설정 → 보안 → 비밀번호 변경에서 현재 비밀번호, 새로운 비밀번호, 새 비밀번호 확인을 입력하세요. 새 비밀번호는 8자 이상이며 특수문자를 포함해야 합니다. 미리보기의 테스트 비밀번호는 화면에 안내됩니다.','Change password','In Settings → Security → Change password enter your current password, new password and confirmation. Use at least 8 characters with a special character. The preview screen displays a test password.'],
+   ['비밀번호 재설정','로그인 화면의 비밀번호 찾기 또는 설정 → 보안 → 재설정 메일 보내기를 이용하세요. 인증된 재설정 링크를 열면 새 비밀번호와 확인을 입력하는 전용 화면이 표시됩니다. 미리보기에서는 실제 메일 발송 없이 화면을 확인합니다.','Reset password','Use Forgot password or Settings → Security → Send reset email. The verified reset link opens a dedicated form for the new password and confirmation. Preview does not send email.'],
+   ['회원탈퇴','설정 → 계정 → 회원탈퇴에서 데이터를 먼저 백업하고 현재 비밀번호를 다시 확인하세요. 원본 삭제는 본섭의 서버 함수가 활성화된 후에만 가능합니다. 미리보기는 실제 데이터를 지우지 않습니다.','Account deletion','In Settings → Account → Delete account, export your records first and reconfirm your current password. Real deletion requires the deployed production function. Preview does not delete records.'] 
+  ]},
   {id:'start',ko:'시작하기 및 훈련 입력',en:'Getting started and recording workouts',items:[
    ['화면 이동','모바일과 PC 모두 프로필은 일반 페이지로 열리며 전역 메뉴로 이동합니다. 모바일에서 프로필 수정, 설정, 데이터 보관함의 하위 화면은 왼쪽 가장자리에서 오른쪽으로 스와이프하여 한 단계 돌아갑니다. PC 하위 화면에는 뒤로가기 화살표가 표시됩니다. 모바일 하단 메뉴는 스크롤 방향에 따라 크기가 조절됩니다.','Navigation','Profile opens as a normal page on mobile and desktop. Navigate with the global menu. On mobile, swipe right from the left edge to go back one level in profile editing, settings and the archive. Desktop subpages retain back arrows. The mobile navigation changes size with scroll direction.'],
    ['훈련 입력','하단 + 또는 홈에서 날짜를 선택한 뒤 훈련 추가를 누르세요. 날짜, 세션(1~4), 시간대, 종목을 확인하고 훈련 내용을 입력한 뒤 저장하세요. 수면·체중은 선택 사항입니다.','Record a workout','Tap +, or select a date on Home and tap Add Workout. Check the date, session (1–4), time of day and sport, enter your workout, then save. Sleep and body weight are optional.'],
@@ -33,11 +39,11 @@
    ['통계 확인','통계에서 기간과 종목을 선택하여 스피드 시도 기록, 성공률, 실패 정보, 웨이트 중량·볼륨 등을 확인하세요. 입력한 기록을 기준으로 계산됩니다.','View statistics','Choose a period and sport in Statistics to review recorded speed attempts, success rates, error information, weight and volume. Calculations use saved records.']
   ]},
   {id:'competition',ko:'대회 기록',en:'Competition records',items:[
-   ['대회 입력','홈에서 날짜를 선택하고 대회 추가로 이동하세요. 대회명, 날짜, 레인 유형 및 필요한 정보를 입력한 뒤 단계별 시도를 기록할 수 있습니다.','Enter a competition','Select a date on Home and choose Add Competition. Enter the competition name, date, lane type and required information, then record the applicable rounds.'],
+   ['대회 입력','홈에서 날짜를 선택하고 대회 추가로 이동하세요. 대회명, 날짜, 레인 유형 및 필요한 정보를 입력한 뒤 단계별 시도를 기록할 수 있습니다. 시도별 실수 구간과 메모를 저장하며 예선·본선 날짜의 기본값은 선택한 날짜입니다.','Enter a competition','Select a date on Home and choose Add Competition. Enter the competition name, date, lane type and required information, then record the applicable rounds.'],
    ['결과 확인','대회 정보와 저장한 시도는 대회 기록 화면에서 확인합니다. 결과 파일을 가져오는 경우 지원되는 형식을 사용하고 적용된 결과를 확인한 뒤 저장하세요.','Review results','Open the competition record to review saved details and attempts. For imported results, use a supported format and verify the applied results before saving.']
   ]},
   {id:'profile',ko:'프로필과 개인 기록',en:'Profile and personal records',items:[
-   ['프로필 수정','프로필 → 프로필 수정에서 개인 정보를 관리합니다.','Edit your profile','Manage your personal information under Profile → Edit Profile.'],
+   ['프로필 수정','프로필 → 프로필 수정에서 한글·영문 성과 이름, 소속을 설정합니다. 이름 등록이 완료되지 않으면 프로필 사진에 노란 느낌표가 표시되며 등록 완료 후 사라집니다.','Edit your profile','Under Profile → Edit Profile, register Korean and English family/given names and team. A yellow exclamation badge remains until the names are complete.'],
    ['데이터 보관함','프로필 → 데이터 보관함 → 기록 설정 또는 기록 조회에서 스피드 및 웨이트 기록을 관리합니다. PB는 개인 최고기록, SB는 시즌 최고기록입니다. 스피드의 Training과 Official은 훈련 기록과 공식 기록을 구분합니다.','Record archive','Use Profile → View Archive → Set Record or View Record to manage speed and weight records. PB means personal best; SB means season best. Training and Official distinguish training and official speed results.'],
    ['1RM','웨이트는 데이터 보관함에서 운동별 1RM을 관리할 수 있습니다. 기록 조회에서는 확인된 최고 중량의 변화를 확인할 수 있습니다.','One-rep maximum','Manage exercise-specific one-rep maximums in the weight archive. View Record shows changes in verified best weights.']
   ]},

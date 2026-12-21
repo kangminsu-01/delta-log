@@ -1,0 +1,47 @@
+/* 기존 카드·버튼의 색상과 간격을 사용하며 가입/계정 화면에만 적용 */
+#signupPolicyFields[hidden],#authVerifyPanel[hidden],#authVerifyMock[hidden]{display:none!important}
+#signupPolicyFields{display:grid;gap:12px;margin:12px 0;}
+#authGate .account-check,.account-dialog .account-check{display:flex;align-items:flex-start;gap:10px;line-height:1.5;text-align:left}
+#authGate .account-check input,.account-dialog .account-check input{width:18px;height:18px;flex:0 0 18px;margin:2px 0 0;accent-color:var(--accent,#2688f5);}
+.account-muted{font-size:13px;line-height:1.55;color:var(--muted,#888)}
+.account-consent{font-size:13px;line-height:1.55;text-align:left}
+#authGate .account-link{background:none;border:0;text-decoration:underline;color:inherit;min-height:38px;font-size:13px;}
+#authLinks{flex-wrap:wrap}
+#authVerifyPanel{display:grid;gap:12px;text-align:left;}
+#authVerifyPanel button{width:100%;min-height:44px;}
+#authVerifyAddress{overflow-wrap:anywhere;font-weight:600}
+.account-dialog{box-sizing:border-box;width:min(92vw,520px);max-height:85dvh;overflow-y:auto;padding:24px;background:var(--card,#17171b);color:var(--text,#fff);border:1px solid var(--border,#8885);border-radius:20px;}
+.account-dialog::backdrop{background:rgba(0,0,0,.55);}
+.account-dialog h2{margin:0 0 16px;font-size:22px;}
+.account-dialog h3{margin:20px 0 7px;font-size:15px;}
+.account-dialog p{line-height:1.6;overflow-wrap:anywhere;font-size:14px;}
+.account-dialog button{min-height:44px;}
+.account-dialog>button{width:100%;margin-top:12px}
+.account-delete-form{display:grid;gap:16px;margin-top:18px}
+.account-delete-form label:not(.account-check){display:grid;gap:8px;}
+.account-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.account-dialog .account-danger{background:#c52e44;color:white;border:1px solid transparent;border-radius:12px;font-weight:600;}
+.account-dialog .account-danger:disabled{opacity:.42;}
+
+/* 개인정보 문서는 앱 내 독립 문서처럼 읽을 수 있도록 구성한다. */
+#deltaPrivacyPolicy{width:min(94vw,760px);padding:0;max-height:90dvh;overflow:auto;color:var(--text);background:var(--background);}
+#deltaPrivacyPolicy .privacy-document-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:var(--background);border-bottom:1px solid var(--border);padding:14px 22px;z-index:1;}
+#deltaPrivacyPolicy .privacy-document-head h2{font-size:19px;margin:0;line-height:1.35;}
+#deltaPrivacyPolicy .privacy-document-close{flex:0 0 44px;border:0;background:transparent;color:inherit;font-size:25px;min-height:44px;}
+#deltaPrivacyPolicy .privacy-document-body{padding:20px 24px 28px;}
+#deltaPrivacyPolicy .privacy-document-body>button{width:100%;margin-top:20px;}
+#deltaPrivacyPolicy .privacy-clause{border-top:1px solid var(--border);padding-top:17px;margin-top:22px;}
+#deltaPrivacyPolicy .privacy-clause h3{font-size:16px;font-weight:700;margin:0 0 10px;}
+#deltaPrivacyPolicy p{font-size:14px;line-height:1.7;margin:9px 0;word-break:keep-all;overflow-wrap:anywhere;}
+#deltaPrivacyPolicy .privacy-table-wrap{max-width:100%;overflow-x:auto;margin:15px 0;}
+#deltaPrivacyPolicy .privacy-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;}
+#deltaPrivacyPolicy .privacy-table th,#deltaPrivacyPolicy .privacy-table td{padding:10px 8px;vertical-align:top;text-align:left;line-height:1.5;border:1px solid var(--border);word-break:keep-all;overflow-wrap:anywhere;}
+#deltaPrivacyPolicy .privacy-table th:first-child{width:27%;}
+#deltaPrivacyPolicy .privacy-table thead th{background:var(--card);}
+#deltaPrivacyPolicy a{color:var(--accent);overflow-wrap:anywhere;}
+@media(max-width:600px){#deltaPrivacyPolicy{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;margin:0;border:0;border-radius:0;}#deltaPrivacyPolicy .privacy-document-body{padding:16px 18px max(24px,env(safe-area-inset-bottom));}#deltaPrivacyPolicy .privacy-document-head{padding-top:max(12px,env(safe-area-inset-top));}}
+/* 로그인·가입·변경·재설정·탈퇴 비밀번호 입력의 공통 보기 토글 */
+.delta-password-wrap{position:relative;display:block;width:100%;min-width:0;}
+.delta-password-wrap input{width:100%;padding-right:46px!important;}
+#authGate .delta-password-wrap .delta-password-eye,.account-dialog .delta-password-wrap .delta-password-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;min-width:40px;height:40px;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:0;background:transparent;box-shadow:none;color:var(--secondary,#777);}
+.delta-password-eye:focus-visible{outline:2px solid var(--accent,#1678e8);border-radius:8px;}

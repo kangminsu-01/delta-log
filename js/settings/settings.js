@@ -30,7 +30,7 @@ viewSelect.onchange=()=>{
 const syncCard=$('deltaSyncCard');for(const id of ['cloudStatus','syncNow','resolveConflict']){const el=$(id);if(el)syncCard.append(el);}
 /* 관리자 기능은 일반 설정과 분리하고 기존 권한 확인을 유지한다. */
 const adminEntry=$('deltaAdminEntry'),adminPanel=$('adminPanel'),adminPage=$('adminPage');
-const adminScreen=document.createElement('section');adminScreen.id='deltaAdminScreen';adminScreen.hidden=true;adminScreen.innerHTML='<button type="button" class="secondary-button" id="deltaAdminBack">‹ Back</button><h1 id="deltaAdminTitle">Admin Panel</h1>';adminScreen.append(adminPanel);p.append(adminScreen);settings.append(adminEntry);adminEntry.className='secondary-button';adminEntry.onclick=()=>{if(adminPanel.hidden)return;settings.hidden=true;adminScreen.hidden=false;p.classList.add('admin-open');window.scrollTo(0,0);$('refreshMembers').click();};
+const adminScreen=document.createElement('section');adminScreen.id='deltaAdminScreen';adminScreen.hidden=true;adminScreen.innerHTML='<button type="button" class="secondary-button" id="deltaAdminBack">‹ Back</button><h1 id="deltaAdminTitle">Admin Panel</h1>';adminScreen.append(adminPanel);p.append(adminScreen);settings.append(adminEntry);adminEntry.className='secondary-button';adminEntry.hidden=adminPanel.hidden;new MutationObserver(()=>{adminEntry.hidden=adminPanel.hidden;}).observe(adminPanel,{attributes:true,attributeFilter:['hidden']});adminEntry.onclick=()=>{if(adminPanel.hidden)return;settings.hidden=true;adminScreen.hidden=false;p.classList.add('admin-open');window.scrollTo(0,0);$('refreshMembers').click();};
 function closeAdmin(){adminScreen.hidden=true;p.classList.remove('admin-open');settings.hidden=false;window.scrollTo(0,0);}
 $('deltaAdminBack').onclick=closeAdmin;new MutationObserver(()=>{if(adminPanel.hidden&&p.classList.contains('admin-open'))closeAdmin();}).observe(adminPanel,{attributes:true,attributeFilter:['hidden']});
 
@@ -113,8 +113,8 @@ const passwordCard=document.createElement('div');passwordCard.className='card';
 passwordCard.innerHTML='<h2 id="settingsPasswordTitle317"></h2><button type="button" class="secondary-button" id="settingsPassword314"></button><p id="settingsPasswordStatus314" role="status"></p>';
 panels.security.append(securityCard,passwordCard);
 const deleteCard=document.createElement('div');deleteCard.className='card';deleteCard.id='settingsDeleteAccount317';
-deleteCard.innerHTML='<h2 id="settingsDeleteTitle317"></h2><p id="settingsDeleteHint317"></p><button type="button" class="secondary-button" id="settingsDeleteButton317" disabled></button>';
-panels.account.append(deleteCard);
+deleteCard.innerHTML='<h2 id="settingsDeleteTitle317"></h2><p id="settingsDeleteHint317"></p><button type="button" class="secondary-button" id="settingsDeleteButton317"></button>';
+panels.account.append(deleteCard,adminEntry,adminIssue);
 const securitySwitch=$('settingsStaySwitch317');
 securitySwitch.checked=$('staySignedIn').checked;
 securitySwitch.onchange=()=>{
@@ -127,7 +127,7 @@ $('settingsPassword314').onclick=async()=>{
  if(!approved||!activeUser?.email||!client||!navigator.onLine){$('settingsPasswordStatus314').textContent=local('온라인 로그인 상태에서 이용할 수 있습니다.','Available when signed in online.');return;}
  if(!confirm(local('비밀번호 재설정 메일을 보낼까요?','Send a password reset email?')))return;
  const b=$('settingsPassword314');b.disabled=true;
- try{const r=await client.auth.resetPasswordForEmail(activeUser.email,{redirectTo:location.origin+location.pathname});$('settingsPasswordStatus314').textContent=r.error?local('메일 전송 실패. 잠시 후 다시 시도하세요.','Could not send email. Try again later.'):local('재설정 메일을 확인하세요.','Check your password reset email.');}
+ try{const r=await client.auth.resetPasswordForEmail(activeUser.email,{redirectTo:window.deltaSignupPolicy.redirectURL});$('settingsPasswordStatus314').textContent=r.error?local('메일 전송 실패. 잠시 후 다시 시도하세요.','Could not send email. Try again later.'):local('재설정 메일을 확인하세요.','Check your password reset email.');}
  catch(e){$('settingsPasswordStatus314').textContent=local('메일 전송 실패.','Could not send email.');}finally{b.disabled=false;}
 };
 function display(key){
@@ -190,8 +190,8 @@ let ready=false;function refresh(){refreshSpeedLimit();const ko=document.documen
  $('settingsPasswordTitle317').textContent=local('비밀번호 재설정','Reset password');
  $('settingsPassword314').textContent=local('재설정 메일 보내기','Send reset email');
  $('settingsDeleteTitle317').textContent=local('회원탈퇴','Delete account');
- $('settingsDeleteHint317').textContent=local('회원탈퇴 기능은 아직 지원되지 않습니다.','Account deletion is not available yet.');
- $('settingsDeleteButton317').textContent=local('준비 중','Coming soon');
+ $('settingsDeleteHint317').textContent=local('탈퇴 전 기록을 백업하고 비밀번호를 다시 확인하세요.','Back up your records and confirm your password before deleting your account.');
+ $('settingsDeleteButton317').textContent=local('회원탈퇴','Delete account');
  $('deltaSyncTitle').textContent=local('동기화','Sync');$('deltaCheckUpdate').textContent=local('업데이트 확인','Check for updates');
  }
  $('settingsAccountEmail314').textContent=deltaPreview?local('로컬 테스트 계정','Local test account'):(activeUser?.email||'—');
@@ -209,14 +209,14 @@ function mark(){for(const b of document.querySelectorAll('#workoutForm button'))
    버전은 실제 제어 중인 워커의 응답으로 확인하며 작성 중에는 새로고침하지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.13.20',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+const CURRENT='3.13.24',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
 let registration=null,registering=null,checking=false,availableVersion='',controllerVersion='',reloadPending=false,reloading=false,lastChecked=0,lastActivation=0,manualUntil=0,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
 const newer=(a,b)=>{if(!validVersion(a)||!validVersion(b))return false;const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i];return false;};
 function safeToReload(){
- if(document.hidden||!navigator.onLine||dirty||syncBusy||conflict||document.body.classList.contains('auth-checking')||document.querySelector('dialog[open],#entryPage.active,#independentCompetition.active,#profile.record-subpage,#profile.admin-open')||document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]'))return false;
- if(!approved)return !($('authEmail')?.value||$('authPassword')?.value||$('memberName')?.value||$('memberTeam')?.value);
+ if(document.hidden||!navigator.onLine||dirty||syncBusy||conflict||(typeof authBusy!=='undefined'&&authBusy)||(typeof recovery!=='undefined'&&recovery)||document.body.classList.contains('auth-checking')||document.querySelector('dialog[open],#entryPage.active,#independentCompetition.active,#profile.record-subpage,#profile.admin-open')||document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]'))return false;
+ if(!approved)return !(['authEmail','authPassword','authPasswordConfirm','memberName','memberTeam','signup-familyKo','signup-givenKo','signup-familyEn','signup-givenEn'].some(id=>$(id)?.value)||$('authAgeConfirm')?.checked||$('authPrivacyConsent')?.checked);
  // 자동 적용은 홈, 수동 적용은 사용자가 업데이트 확인을 누른 앱 정보 화면만 허용.
  return $('home').classList.contains('active')||Date.now()<manualUntil&&p.classList.contains('settings-open')&&selected==='about';
 }

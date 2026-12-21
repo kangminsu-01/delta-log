@@ -1,0 +1,29 @@
+/* 프로필 사진 바깥의 경고 배지: 사진 자체를 변경하지 않는다. */
+.identity-badge-host{position:relative} 
+#accountBox .profile-photo-control.identity-badge-host{overflow:visible!important}
+.identity-warning-dot{position:absolute!important;z-index:5;display:grid!important;place-items:center;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;padding:0!important;margin:0!important;background:#ffd43b!important;border:2px solid var(--surface,#fff)!important;color:#29220a!important;border-radius:50%!important;font:bold 12px/1 Arial,sans-serif!important;box-sizing:border-box;box-shadow:none!important}
+.identity-warning-dot[hidden],#identityRegistrationNotice[hidden]{display:none!important}
+.identity-photo{bottom:0;right:0;width:27px!important;height:27px!important;font-size:16px!important;cursor:pointer}
+#homeProfile .identity-home{right:0;bottom:0}
+#nav .identity-nav{right:3px;bottom:4px;pointer-events:none}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){#nav .identity-nav{left:27px;right:auto;bottom:8px}}
+.identity-notice{margin:6px 0 12px!important;width:100%;text-align:center;min-height:44px}
+.identity-name-group{border:0;margin:0;padding:0;min-width:0}
+.identity-name-group legend,.identity-caption{font-weight:600;color:var(--text);margin:0 0 8px;font-size:14px}
+.identity-form-notice{border:1px solid #c59a0f;background:color-mix(in srgb,#ffd43b 13%,var(--surface));padding:12px;border-radius:10px;color:var(--text);font-size:13px;margin:0!important}
+#profileEdit313 .identity-missing{border-color:#d8a90d!important;box-shadow:none!important}
+#signupFields .identity-name-fields{display:grid;gap:8px;margin-bottom:12px}
+#signupFields .profile-editor-pair{gap:10px}
+#signupFields .profile-editor-pair label{min-width:0;margin:0}
+#signupFields .profile-editor-pair input{min-width:0;width:100%;box-sizing:border-box}
+#signupFields label[hidden]{display:none!important}
+
+/* 동일한 상단 배치: 작은 화면과 PC에서 사진·기록 카드가 같은 규칙을 사용한다. */
+#accountBox .account-head{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important;column-gap:clamp(8px,2vw,24px)!important;justify-content:stretch!important}
+#accountBox #profileCounts{min-width:0;width:100%}
+#accountBox .profile-summary394{overflow-wrap:anywhere;max-width:100%}
+#accountBox .account-info{min-width:0;overflow-wrap:anywhere}
+#accountBox .identity-photo{inset:auto 0 0 auto}
+#profile:is(.record-subpage,.settings-open,.admin-open) :is(#identityRegistrationNotice,#identityPreviewSignup){display:none!important}
+#deltaSettings #deltaAdminEntry[hidden]{display:none!important}
+.rename-matching-count{font-size:13px;color:var(--secondary);margin:4px 0 10px}

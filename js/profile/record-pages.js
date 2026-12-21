@@ -47,6 +47,7 @@ function close(pop=true){
  if(pop&&depth){if(depth===1)history.back();else history.go(-depth);}
 }
 window.deltaRecordBack=()=>close();
+window.deltaOpenIdentityEdit=()=>{if(!mode)open('edit');};
 function open(m){
  mode=m;if(m==='edit')window.deltaProfileEditor.start();
  resetRecordEditors();recordSport='speed';archiveLevel=desktop.matches?'detail':'root';
@@ -115,7 +116,8 @@ function refresh(){
  gear.setAttribute('aria-label',t('설정','Settings'));$('deltaGearLabel').textContent=t('설정','Settings');
  $('accountLogout').innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>'+t('로그아웃','Log Out')+'</span>';
  const weight=latestProfileWeight();
- if(summary)summary.textContent=[profile.name,profile.height?profile.height+'cm':'',weight!==''?weight+'kg':''].filter(Boolean).join(' | ');
+ if(summary)summary.textContent=[(window.deltaIdentity.complete(window.deltaIdentity.current())?window.deltaIdentity.display(window.deltaIdentity.current(),ko()):window.deltaIdentity.legacy()),profile.height?profile.height+'cm':'',weight!==''?weight+'kg':''].filter(Boolean).join(' | ');
+ window.deltaIdentity.refresh();
  counts.replaceChildren(...window.deltaBestTiles().map(([v,k])=>{const d=make('div');d.append(make('strong',v),make('small',k));return d;}));
 }
 window.deltaProfileRefresh=refresh;

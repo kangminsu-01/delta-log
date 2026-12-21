@@ -30,30 +30,35 @@ async function refreshAdminAccess(loadMembers=false){
 }
 window.deltaRefreshAdminAccess=refreshAdminAccess;
 // 로그인 잠금 및 승인 확인
-function lock(){ $('authForm').hidden=false;$('authLinks').hidden=false;$('approvalActions').hidden=true;epoch++;document.body.classList.remove('authorized');approved=false;activeUser=null;resetAdminAccess();workouts=[];profile={};sleepRecords={};clearTimeout(timer);if(channel){client.removeChannel(channel);channel=null;}dirty=false;conflict=false;stamp=null;}
+function lock(){ window.deltaPasswordVisibility?.hideAuth();window.deltaSignupPolicy?.hideVerification();$('authPassword').value='';$('authPasswordConfirm').value='';$('authForm').hidden=false;$('authLinks').hidden=false;$('approvalActions').hidden=true;epoch++;document.body.classList.remove('authorized');approved=false;activeUser=null;resetAdminAccess();workouts=[];profile={};sleepRecords={};clearTimeout(timer);if(channel){client.removeChannel(channel);channel=null;}dirty=false;conflict=false;stamp=null;}
 // 인증 성공 후 회원 확인이 끝날 때까지 입력창 유지
-async function enter(sessionOverride){if(!client)return message('Connection library unavailable. Reopen online.');lock();document.body.classList.add('auth-checking');const e=epoch;const cachedId=(staySignedIn?deltaProdLocal:deltaProdSession).getItem('deltaOfflineUser');const result=(!navigator.onLine&&cachedId)?{data:{session:{user:{id:cachedId}}}}:sessionOverride?.user?{data:{session:sessionOverride}}:await client.auth.getSession();if(result.error)throw result.error;const session=result.data.session;if(e!==epoch||!session){document.body.classList.remove('auth-checking');return;}document.body.classList.remove('auth-checking');activeUser=session.user;$('authForm').hidden=true;$('authLinks').hidden=true;$('approvalActions').hidden=false;message('Checking membership…');let member;try{if(!navigator.onLine)throw Error('Offline');const r=await client.rpc('register_member');if(r.error)throw r.error;const q=await client.from('members').select('*').eq('user_id',activeUser.id).single();if(q.error)throw q.error;member=q.data;if(e!==epoch)return;if(member.status!=='approved'){deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');deltaProdLocal.removeItem(scoped('approved'));return message('Membership status: '+member.status);}deltaProdLocal.setItem(scoped('approved'),JSON.stringify(member));(staySignedIn?deltaProdLocal:deltaProdSession).setItem('deltaOfflineUser',activeUser.id);}catch(err){if(navigator.onLine)return message('Membership check failed: '+err.message);member=JSON.parse(deltaProdLocal.getItem(scoped('approved'))||'null');if(!member||member.status!=='approved')return message('Connect online to verify approval.');}if(e!==epoch)return;approved=true;dirty=deltaProdLocal.getItem(scoped('dirty'))==='1';stamp=JSON.parse(deltaProdLocal.getItem(scoped('stamp'))||'null');refreshData();$('accountName').textContent=member.name;$('avatarFallback').textContent=(member.name||'?').slice(0,1).toUpperCase();$('memberIdentity').textContent=member.team+' · '+member.email;$('removePhoto').hidden=!member.avatar;$('resolveConflict').hidden=!conflict;$('memberAvatar').hidden=!member.avatar;if(member.avatar)$('memberAvatar').src=member.avatar;document.body.classList.add('authorized');openPage('home');$('authForm').hidden=true;$('authLinks').hidden=true;await refreshAdminAccess(true);if(e!==epoch)return;if(navigator.onLine){channel=client.channel('training-'+activeUser.id).on('postgres_changes',{event:'*',schema:'public',table:'training_data',filter:'user_id=eq.'+activeUser.id},()=>scheduleSync()).subscribe();}await sync();}
-$('authToggle').onclick=()=>{signup=!signup;$('signupFields').hidden=!signup;$('authSubmit').textContent=signup?'Create account':'Sign in';$('authToggle').textContent=signup?'Back to sign in':'Create account';$('authPassword').autocomplete=signup?'new-password':'current-password';message(signup?'Create your account.':'Please sign in to your account.');};
+async function enter(sessionOverride){if(recovery)return;if(!client)return message('Connection library unavailable. Reopen online.');lock();document.body.classList.add('auth-checking');const e=epoch;const cachedId=(staySignedIn?deltaProdLocal:deltaProdSession).getItem('deltaOfflineUser');const result=(!navigator.onLine&&cachedId)?{data:{session:{user:{id:cachedId}}}}:sessionOverride?.user?{data:{session:sessionOverride}}:await client.auth.getSession();if(result.error)throw result.error;const session=result.data.session;if(e!==epoch||!session){document.body.classList.remove('auth-checking');return;}document.body.classList.remove('auth-checking');activeUser=session.user;$('authForm').hidden=true;$('authLinks').hidden=true;$('approvalActions').hidden=false;message('Checking membership…');let member;try{if(!navigator.onLine)throw Error('Offline');const r=await client.rpc('register_member');if(r.error)throw r.error;const q=await client.from('members').select('*').eq('user_id',activeUser.id).single();if(q.error)throw q.error;member=q.data;if(e!==epoch)return;if(member.status!=='approved'){deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');deltaProdLocal.removeItem(scoped('approved'));return message('Membership status: '+member.status);}deltaProdLocal.setItem(scoped('approved'),JSON.stringify(member));(staySignedIn?deltaProdLocal:deltaProdSession).setItem('deltaOfflineUser',activeUser.id);}catch(err){if(navigator.onLine)return message('Membership check failed: '+err.message);member=JSON.parse(deltaProdLocal.getItem(scoped('approved'))||'null');if(!member||member.status!=='approved')return message('Connect online to verify approval.');}if(e!==epoch)return;approved=true;window.deltaIdentity.setMember(member);dirty=deltaProdLocal.getItem(scoped('dirty'))==='1';stamp=JSON.parse(deltaProdLocal.getItem(scoped('stamp'))||'null');refreshData();$('accountName').textContent=member.name;$('avatarFallback').textContent=(member.name||'?').slice(0,1).toUpperCase();$('memberIdentity').textContent=member.team+' · '+member.email;window.deltaIdentity.refresh();$('removePhoto').hidden=!member.avatar;$('resolveConflict').hidden=!conflict;$('memberAvatar').hidden=!member.avatar;if(member.avatar)$('memberAvatar').src=member.avatar;document.body.classList.add('authorized');openPage('home');$('authForm').hidden=true;$('authLinks').hidden=true;await refreshAdminAccess(true);if(e!==epoch)return;if(navigator.onLine){channel=client.channel('training-'+activeUser.id).on('postgres_changes',{event:'*',schema:'public',table:'training_data',filter:'user_id=eq.'+activeUser.id},()=>scheduleSync()).subscribe();}await sync();}
+$('authToggle').onclick=()=>{signup=!signup;$('signupFields').hidden=!signup;$('authSubmit').textContent=signup?'Create account':'Sign in';$('authToggle').textContent=signup?'Back to sign in':'Create account';$('authPassword').autocomplete=signup?'new-password':'current-password';window.deltaSignupPolicy.setMode(signup);message(signup?'Create your account.':'Please sign in to your account.');};
 // 로그인 요청 중 중복 제출 방지 및 오류 안내
 let authBusy=false;
 $('authForm').noValidate=true;
 // 로그인 버튼은 기본 폼 제출 없이 인증 함수만 실행한다.
 async function submitAuthentication(e){
- e.preventDefault(); if(authBusy)return;
+ e.preventDefault(); if(authBusy||recovery)return;
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  if(!email||!password)return message('Please check your email and password.');
- if(signup&&password.length<6)return message('Password must be at least 6 characters.');
- if(!client)return message('Connection library unavailable. Reopen online.');
- if(!navigator.onLine)return message('Check your internet connection.');
+ if(signup){const error=window.deltaSignupPolicy.validate(email,password);if(error)return message(error);}
+ if(!deltaPreview&&!client)return message('Connection library unavailable. Reopen online.');
+ if(!deltaPreview&&!navigator.onLine)return message('Check your internet connection.');
  const creating=signup, button=$('authSubmit');
- const name=$('memberName').value.trim(),team=$('memberTeam').value.trim();
- if(creating&&(!name||!team))return message('Name and team required.');
+ const identity=creating?window.deltaIdentity.validateSignup():null;
+ if(creating&&!identity)return message(dlText('한글·영문 성과 이름 및 소속을 확인해 주세요.','Enter Korean and English family/given names and team.'));
+ const name=identity?window.deltaIdentity.display(identity,true):'',team=identity?.team||'';
  authBusy=true;button.disabled=true;$('authToggle').disabled=true;
  button.textContent=creating?'Creating account…':'Signing in…';message(button.textContent);
  try{
-  const r=creating?await client.auth.signUp({email,password,options:{data:{name,team},emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword({email,password});
-  if(r.error){const invalid=!creating&&(r.error.code==='invalid_credentials'||/invalid login credentials|invalid email or password/i.test(r.error.message||''));return message(invalid?'Please check your email and password.':r.error.message);}
-  if(creating&&!r.data.session)return message('Check your email, then sign in after confirming your email.');
+  const r=creating?await client.auth.signUp({email,password,options:{data:{name,team,deltaIdentity:identity,privacyConsentVersion:window.deltaSignupPolicy.version,privacyConsentAt:new Date().toISOString(),age14Confirmed:true},emailRedirectTo:window.deltaSignupPolicy.redirectURL}}):await client.auth.signInWithPassword({email,password});
+  if(r.error){if(!creating&&r.error.code==='email_not_confirmed'){window.deltaSignupPolicy.showVerification(email);return;}const invalid=!creating&&(r.error.code==='invalid_credentials'||/invalid login credentials|invalid email or password/i.test(r.error.message||''));return message(invalid?'Please check your email and password.':r.error.message);}
+  if(creating){
+   // 서버의 이메일 확인 설정이 잘못되었을 때 인증을 건너뛰지 않는다.
+   if(r.data.session){await client.auth.signOut({scope:'local'});return message(dlText('서버의 이메일 인증 설정을 확인해 주세요.','Email confirmation must be enabled on the server.'));}
+   window.deltaSignupPolicy.showVerification(email);return;
+  }
   await enter(r.data.session);
   if(approved)$('authPassword').value='';
  }catch(err){message('Login failed: '+(err?.message||String(err)));console.error('Authentication error',err);}
@@ -62,7 +67,7 @@ async function submitAuthentication(e){
 $('authForm').onsubmit=e=>{e.preventDefault();return submitAuthentication(e);};
 $('authSubmit').onclick=submitAuthentication;
 $('authForm').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submitAuthentication(e);}});
-$('forgotPassword').onclick=async()=>{const email=$('authEmail').value.trim();if(!email)return message('Enter your email first.');const r=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});message(r.error?.message||'Check your email.');};
+$('forgotPassword').onclick=async()=>{const email=$('authEmail').value.trim();if(!email)return message('Enter your email first.');const r=await client.auth.resetPasswordForEmail(email,{redirectTo:window.deltaSignupPolicy.redirectURL});message(r.error?.message||'Check your email.');};
 async function logout(){if(dirty&&!confirm('Unsynced changes remain on this device. Sign out?'))return;deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');lock();await client.auth.signOut({scope:'local'});message('Signed out.');}
 $('gateLogout').onclick=$('accountLogout').onclick=logout;$('retryAuth').onclick=()=>enter().catch(err=>message('Login failed: '+err.message));$('syncNow').onclick=sync;
 // 동기화 충돌 처리 및 회원 관리
@@ -116,13 +121,16 @@ async function cropProfilePhoto(f,onSelected){if(!f)return;
 try{const im=await createImageBitmap(f);const d=document.createElement('dialog');d.style.cssText='width:min(92vw,400px);background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px';d.innerHTML='<h2>'+dlText('사진 조정','Adjust Photo')+'</h2><canvas width="512" height="512" style="width:100%;border-radius:50%;touch-action:none"></canvas><label>'+dlText('확대','Zoom')+'<input type="range" min="1" max="4" step=".01" value="1"></label><button type="button" class="primary">'+dlText('적용','Apply')+'</button><button type="button" class="secondary-button">'+dlText('취소','Cancel')+'</button>';document.body.append(d);const c=d.querySelector('canvas'),z=d.querySelector('input'),ctx=c.getContext('2d');let x=0,y=0,last=null;function draw(){const k=512/Math.min(im.width,im.height)*Number(z.value),w=im.width*k,h=im.height*k;x=Math.max(-(w-512)/2,Math.min((w-512)/2,x));y=Math.max(-(h-512)/2,Math.min((h-512)/2,y));ctx.clearRect(0,0,512,512);ctx.drawImage(im,(512-w)/2+x,(512-h)/2+y,w,h);}z.oninput=draw;c.onpointerdown=e=>{last=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(!last)return;const k=512/c.getBoundingClientRect().width;x+=(e.clientX-last[0])*k;y+=(e.clientY-last[1])*k;last=[e.clientX,e.clientY];draw();};c.onpointerup=c.onpointercancel=()=>last=null;d.querySelectorAll('button')[0].onclick=async()=>{if(await onSelected(c.toDataURL('image/jpeg',.75)))d.close();};d.querySelectorAll('button')[1].onclick=()=>d.close();d.onclose=()=>{im.close();d.remove();};draw();d.showModal();}catch{alert('Unable to read image.');}}
 $('removePhoto').onclick=()=>photo(null);
 $('photoInput').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await cropProfilePhoto(f,photo);};
-if(!deltaPreview)window.addEventListener('online',()=>{if(approved){refreshAdminAccess(true);sync();}else enter();});if(!deltaPreview)window.addEventListener('offline',()=>{status('Offline');if(approved){resetAdminAccess();setAdminAccess(false,'offline');}});setInterval(()=>{if(approved)sync();},15000);
-if(deltaPreview){
- // 가상 계정은 로컬 저장소만 사용하며 서버 인증을 호출하지 않는다.
- activeUser={id:'delta-preview-local',email:'preview@localhost'};approved=true;dirty=false;
- refreshData();const previewAvatar=deltaProdLocal.getItem(scoped('previewAvatar'));if(previewAvatar){$('memberAvatar').src=previewAvatar;$('memberAvatar').hidden=false;}$('accountName').textContent='Preview';$('avatarFallback').textContent='P';$('memberIdentity').textContent='LOCAL TEST DATA';
- document.body.classList.add('authorized');openPage('home');
- for(const id of ['adminPanel','accountLogout','syncNow','resolveConflict','photoInput','removePhoto']){const el=$(id);if(el){el.hidden=true;el.disabled=true;}}
- status('DEV MODE · Local only');
-}else if(client){client.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;setTimeout(async()=>{const p=prompt('New password (at least 6 characters)');if(p&&p.length>=6){const r=await client.auth.updateUser({password:p});message(r.error?.message||'Password updated.');}recovery=false;enter();},0);}});setTimeout(()=>{if(!recovery&&!authBusy)enter().catch(err=>{message('Login failed. Check your connection and try again.');console.error(err);});},300);}else message('Unable to load connection library.');
-
+if(!deltaPreview)window.addEventListener('online',()=>{if(recovery)return;if(approved){refreshAdminAccess(true);sync();}else enter();});if(!deltaPreview)window.addEventListener('offline',()=>{status('Offline');if(approved){resetAdminAccess();setAdminAccess(false,'offline');}});setInterval(()=>{if(approved)sync();},15000);
+if(client){
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'&&session?.user?.id){
+   recovery=true;document.body.classList.remove('authorized');
+   // Auth 이벤트 콜백 안에서 SDK 비동기 호출을 수행하지 않는다.
+   const openRecovery=()=>window.deltaPasswordChange?.showRecovery(session);
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openRecovery,{once:true});else setTimeout(openRecovery,0);
+  }
+ });
+ const start=()=>{if(!recovery&&!authBusy)enter().then(()=>{if(!approved)window.deltaSignupPolicy.showCallbackError();}).catch(err=>{message('Login failed. Check your connection and try again.');console.error(err);});};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+}else message('Unable to load connection library.');
