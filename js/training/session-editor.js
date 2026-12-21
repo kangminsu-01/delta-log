@@ -43,8 +43,14 @@
      Object.assign(next,{time,reaction,netTime:reaction==null?null:Number((time-reaction).toFixed(3)),failed:false,attemptCode:null});
     }else Object.assign(next,{time:code==='F'?0:null,reaction:null,netTime:null,failed:code==='F',attemptCode:code});
    }
-  }else if(original.category==='Running'){
+  }else if(isRunningCategory(original.category)){
    setNum('distance',{min:0.001});
+   if(original.runType==='FLY')setNum('flyAccelDistance',{min:0.001,optional:true});
+   if(original.runType==='TEMPO'&&has('runTempoPercent')){
+    const n=parseNum(edits.runTempoPercent,{optional:true,integer:true});
+    if(n!=null&&![60,65,70,75,80].includes(n))throw Error(t('템포 강도를 확인해 주세요.','Check tempo intensity.'));
+    next.runTempoPercent=n;
+   }
    if(has('result')||has('time')){
     const code=has('result')?edits.result:original.attemptCode==='N'?'N':'time';
     if(code==='N'){next.attemptCode='N';next.time=null;}else{next.attemptCode=null;next.time=parseNum(has('time')?edits.time:String(original.time??''),{min:0.001});}
@@ -144,10 +150,10 @@
     for(const x of ws.slice(1)){$('addSpeedAttempt').onclick();const row=$('queuedSpeed').lastElementChild;set(row,'[data-field=time]',recordCode(x));set(row,'[data-field=reaction]',rt(x));set(row,'[data-field=memo]',x.memo);row.failureErrors=validErrors(x.errors);row.renderFailure();tag(row,x);row.querySelector('[data-field=time]').dispatchEvent(new Event('input',{bubbles:true}));}
    }
    $('speedLoadMode').dispatchEvent(new Event('change',{bubbles:true}));
-  }else if(w.category==='Running'){
-   val('runType',w.runType||'RUNNING');$('runRows').replaceChildren();for(const x of ws){window.deltaSessionRowBuilders.runRow(x);tag($('runRows').lastElementChild,x);}
+  }else if(isRunningCategory(w.category)){
+   val('runType',w.runType||(w.category==='Sprint'?'SPRINT':'RUNNING'));$('runRows').replaceChildren();for(const x of ws){window.deltaSessionRowBuilders.runRow(x);tag($('runRows').lastElementChild,x);}
   }else if(w.category==='Plyometrics'){$('plyoRows').replaceChildren();for(const x of ws){plyoRow(x);tag($('plyoRows').lastElementChild,x);}}
-  applyCommon();
+  applyCommon();refreshThreeChoices();
  }
  function focusGroup(i){
   if(!active||i<0||i>=active.blocks.length)return;opening=true;
@@ -179,7 +185,7 @@
   const id=n=>n?.dataset.sessionOriginalId||'';
   if(c==='Speed')return $('speedType').value==='partial'?[...$('partRows').querySelectorAll('[data-reps] > *')].map(id):[id($('timeFields')),...rows('queuedSpeed').map(id)];
   if(c==='Weights'){const main=[$('weightFields'),...rows('extraWeightRows')],paired=!$('supersetFields').hidden,partners=rows('supersetRows');return [...main.flatMap((r,i)=>paired?[id(r),id(partners[i])]:[id(r)]),...[...$('dlExercises').querySelectorAll('.dl-rows > *')].map(id)];}
-  if(c==='Running')return rows('runRows').map(id);if(c==='Plyometrics')return rows('plyoRows').map(id);return [active.blocks[active.index]?.originals[0]?.id||''];
+  if(isRunningCategory(c))return rows('runRows').map(id);if(c==='Plyometrics')return rows('plyoRows').map(id);return [active.blocks[active.index]?.originals[0]?.id||''];
  }
  function mergeCandidate(candidate,ids,originals){
   const map=new Map(originals.map(w=>[String(w.id),w])),used=new Set();
@@ -189,7 +195,7 @@
    // 슈퍼세트 취소 시 오래된 연결 필드를 남기지 않는다.
    for(const k of ['supersetId','supersetOrder','supersetPartner','speedSupersetId','speedSupersetRound','speedSupersetOrder','speedBlockId','partGroup','partSet','partRep','partStart','partEnd','fullAttempt'])if(!(k in next))delete retained[k];
    // 기존 웨이트 세트별 메모는 공통 입력에서 변경하지 않는 한 그대로 둔다.
-   if(['Weights','Running','Plyometrics'].includes(w.category)&&i>0&&(next.memo||'')===(originals[0]?.memo||''))retained.memo=old.memo;
+   if(['Weights','Running','Sprint','Plyometrics'].includes(w.category)&&i>0&&(next.memo||'')===(originals[0]?.memo||''))retained.memo=old.memo;
    return retained;
   });
  }

@@ -187,3 +187,26 @@
     padding: 6px 4px;
   }
 }
+
+/* 3.13.29 러닝 구간 입력: 기존 카드 및 테마를 그대로 사용한다. */
+#workoutForm #runRows .run-card,
+#workoutForm #runRows .run-card label,
+#workoutForm #runRows .run-distance-fields {
+  min-width: 0;
+  max-width: 100%;
+}
+#workoutForm #runRows .run-distance-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+#workoutForm #runRows .run-distance-fields.run-fly-distances {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#workoutForm #runRows .run-card :is(input,select) {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 16px;
+}

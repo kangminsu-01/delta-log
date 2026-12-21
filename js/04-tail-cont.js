@@ -68,13 +68,18 @@ function trainingVenue(w,p=profile){
 // 운동 이름 자동완성
 function installExerciseSuggestions(id, partner=false){
  const input=typeof id==='string'?$(id):id, box=document.createElement('div');
- box.className='exercise-suggestions'; box.hidden=true; input.after(box);const location=partner==='location';if(location){input.removeAttribute('list');input.dataset.locationSuggest='1';input.setAttribute('autocapitalize','none');}
+ box.className='exercise-suggestions'; box.hidden=true; input.after(box);const location=partner==='location';if(location){input.removeAttribute('list');input.dataset.locationSuggest='1';input.setAttribute('autocapitalize','characters');}
  input.setAttribute('autocomplete','off'); input.setAttribute('aria-autocomplete','list');
  let matches=[], active=-1;
  function close(){box.hidden=true;active=-1;input.setAttribute('aria-expanded','false');}
- function choose(name){input.value=name;input.dispatchEvent(new Event('change',{bubbles:true}));close();}
+ function choose(name){input.value=location?upperPlace(name):name;input.dispatchEvent(new Event('change',{bubbles:true}));close();}
  function paint(){box.replaceChildren();matches.forEach((name,i)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.className=i===active?'suggest-active':'';b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>choose(name);box.append(b);});box.hidden=!matches.length;input.setAttribute('aria-expanded',String(!!matches.length));}
- function refresh(){const q=input.value.trim().replace(/\s+/g,' ').toUpperCase();active=-1;if(!q){close();return;}if(location){const unique=new Map();for(const w of [...workouts].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))){const name=trainingVenue(w).replace(/\s+/g,' '),key=name.toUpperCase();if(name&&!unique.has(key))unique.set(key,name);}matches=[...unique].filter(([k])=>k.includes(q)&&k!==q).map(([,n])=>n).slice(0,8);paint();return;}const category=partner?'Weights':$('category').value;matches=[...new Set(workouts.filter(w=>w.category===category).map(w=>String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase()))].filter(n=>n.startsWith(q)&&n!==q).sort().slice(0,8);paint();}
+ function refresh(){const q=input.value.trim().replace(/\s+/g,' ').toUpperCase();active=-1;if(!q){close();return;}if(location){const unique=new Map();for(const w of [...workouts].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))){const name=upperPlace(trainingVenue(w).replace(/\s+/g,' ')),key=name.toUpperCase();if(name&&!unique.has(key))unique.set(key,name);}matches=[...unique].filter(([k])=>k.includes(q)&&k!==q).map(([,n])=>n).slice(0,8);paint();return;}const category=partner?'Weights':$('category').value;matches=[...new Set(workouts.filter(w=>w.category===category).map(w=>String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase()))].filter(n=>n.startsWith(q)&&n!==q).sort().slice(0,8);paint();}
+ if(location){
+ const uppercase=()=>{const start=input.selectionStart,end=input.selectionEnd,old=input.value,value=upperPlace(old);if(old===value)return;input.value=value;if(start!=null&&end!=null)input.setSelectionRange(start,end);};
+ input.addEventListener('input',e=>{if(!e.isComposing)uppercase();});
+ input.addEventListener('compositionend',()=>{uppercase();refresh();});
+ }
  input.addEventListener('input',refresh);input.addEventListener('focus',refresh);input.addEventListener('blur',()=>setTimeout(close,150));
  input.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=(active+(e.key==='ArrowDown'?1:active<0?0:-1)+matches.length)%matches.length;paint();}else if(e.key==='Enter'&&active>=0){e.preventDefault();choose(matches[active]);}else if(e.key==='Escape'){close();}});
  if(typeof id!=='string')return; $('category').addEventListener('change',close);$('workoutForm').addEventListener('reset',close);

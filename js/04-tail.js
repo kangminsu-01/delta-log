@@ -9,7 +9,7 @@ function buildTrainingSearchIndex(rows,p){
  return rows.map(w=>{
   const sn=String(w.sessionNumber||'unassigned'),note=notes.sessions?.[JSON.stringify([String(w.date),sn])],legacy=firstSession.get(w.date)===sn?notes.days?.[w.date]:'';
   const code=String(w.attemptCode||'').toUpperCase()|| (w.failed?'F':w.category==='Speed'&&w.time==null?'N':'');
-  const parts=[w.exercise,w.category,w.date,w.memo,note,legacy,w.location,w.failurePosition,code,w.speedType,w.speedSub,w.partStart,w.partEnd,[w.partStart,w.partEnd].filter(Boolean).join('-'),w.weight,w.reps,w.sets,w.time,w.reaction,w.netTime,w.speedLoadKg,w.distance,w.height,w.plyoWeight,w.sessionNumber,w.sessionPeriod,w.weightRole,isHistorical(w)?'HIS HISTORICAL 과거기록':''].filter(v=>v!=null).join(' ').toLowerCase();
+  const parts=[w.exercise,w.category,w.date,w.memo,note,legacy,w.location,w.failurePosition,code,w.speedType,w.speedSub,w.partStart,w.partEnd,[w.partStart,w.partEnd].filter(Boolean).join('-'),w.weight,w.reps,w.sets,w.time,w.reaction,w.netTime,w.speedLoadKg,w.distance,w.runType,w.runTempoPercent==null?null:w.runTempoPercent+'%',w.flyAccelDistance,w.height,w.plyoWeight,w.sessionNumber,w.sessionPeriod,w.weightRole,isHistorical(w)?'HIS HISTORICAL 과거기록':''].filter(v=>v!=null).join(' ').toLowerCase();
   return {w,parts,code:code.toLowerCase()};
  });
 }

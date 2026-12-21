@@ -49,7 +49,14 @@ function renderWorkouts(list, el) {
         if (w.category === 'Weights')
             d = metric('Weight (kg)', esc(w.weight)+(w.weightEA?' EA':'')) + metric('Reps', esc(w.reps)+(w.repsEA?' EA':'')) + metric('Sets', esc(w.sets)) + (w.maxPercent!=null?metric('% of 1RM',esc(w.maxPercent)):'') + (w.restSeconds!=null?metric('Rest (s)',esc(w.restSeconds)):'');
         if(w.category==='Plyometrics') d=metric('Height (cm)',esc(w.height??'--'))+metric('Distance (m)',esc(w.distance??'--'))+metric('Weight (kg)',esc(w.plyoWeight??'--'))+metric('Reps',esc(w.reps))+metric('Sets',esc(w.sets))+metric('Rest (s)',esc(w.restSeconds??'--'));
-        if (w.category === 'Running') d = metric('Distance (m)',w.distance??'--') + metric('Time (s)',w.attemptCode==='N'?'N':fmt(w.time)) + (w.runType==='RUNNING'?metric('Avg pace / km',paceText(w.time,w.distance)):'');
+        if (isRunningCategory(w.category)) {
+            const fly=w.runType==='FLY',tempo=w.runType==='TEMPO',hasAccel=fly&&w.flyAccelDistance!=null;
+            d=(tempo?metric(noteT('세부 유형','Subtype'),w.runTempoPercent==null?'--':esc(w.runTempoPercent)+'%'):'')
+             +(fly?metric(noteT('가속구간 (m)','Acceleration (m)'),hasAccel?esc(w.flyAccelDistance):'--'):'')
+             +metric(fly&&hasAccel?noteT('본구간 (m)','Main section (m)'):noteT('거리 (m)','Distance (m)'),esc(w.distance??'--'))
+             +metric(fly&&hasAccel?noteT('본구간 기록 (s)','Main time (s)'):noteT('기록 (s)','Time (s)'),w.attemptCode==='N'||w.time==null?'N':fmt(w.time))
+             +(w.runType==='RUNNING'?metric('Avg pace / km',paceText(w.time,w.distance)):'');
+        }
         if(w.partSet) d=metric('Set',w.partSet)+metric('Rep',w.partRep)+metric('Section',esc(w.partStart+' → '+w.partEnd))+d;
         return `<div class="workout" data-home-record-id="${esc(w.id)}">${(el.id==='searchResults'||el.dataset.searchChild==='1')&&bulkMode?`<label style="display:flex;align-items:center;gap:8px"><input style="width:22px;height:22px;margin:0" type="checkbox" data-pick="${esc(w.id)}" ${selectedRecords.has(String(w.id))?'checked':''}> Select record</label>`:''}<div class="badge" style="color:${colors[w.category] || '#aaa'}">${esc(w.date)} · ${w.sessionNumber ? `Session ${esc(w.sessionNumber)} · ${esc(w.sessionPeriod||'')}` : 'Unassigned session'} · ${esc(w.category)} ${w.category === 'Speed' ? '· ' + ({
             full: 'FULL RUN', partial: 'PART', tempo: 'TEMPO RUN', unknown: 'Unclassified'
@@ -59,10 +66,10 @@ function renderWorkouts(list, el) {
     const visible=new Map(list.map(w=>[String(w.id),w]));
     let runNo=0;const plyoNumbers=new Map(); // 플라이오 번호는 종목·날짜·세션별로 독립적으로 계산
     [...el.children].filter(x=>x.classList.contains('workout')).forEach((card,i)=>{
-      const w=visible.get(card.querySelector('[data-edit]')?.dataset.edit);if(!w||!['Running','Plyometrics'].includes(w.category))return;
-      const run=w.category==='Running', key=JSON.stringify([w.date,w.sessionNumber||'unassigned',w.sessionPeriod||'',String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase()]), n=run?++runNo:(plyoNumbers.get(key)||0)+1, size=Number(w.sets)||1;if(!run)plyoNumbers.set(key,n+size-1);
+      const w=visible.get(card.querySelector('[data-edit]')?.dataset.edit);if(!w||!['Running','Sprint','Plyometrics'].includes(w.category))return;
+      const run=isRunningCategory(w.category), key=JSON.stringify([w.date,w.sessionNumber||'unassigned',w.sessionPeriod||'',String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase()]), n=run?++runNo:(plyoNumbers.get(key)||0)+1, size=Number(w.sets)||1;if(!run)plyoNumbers.set(key,n+size-1);
       const d=document.createElement('details');d.className='compact-set unified-record';
-      const h=document.createElement('summary');h.innerHTML=`<span class="compact-label">${run?'RUN':'SET'} ${n}${!run&&size>1?'–'+(n+size-1):''}</span><span class="compact-results">${run?esc(w.distance??'--')+' m · '+(w.attemptCode==='N'?'N':fmt(w.time)+' s'):esc(w.reps)+' REP'+(size>1?' · '+size+' SETS':'')}</span>`;
+      const h=document.createElement('summary');h.innerHTML=`<span class="compact-label">${run?'RUN':'SET'} ${n}${!run&&size>1?'–'+(n+size-1):''}</span><span class="compact-results">${run?(w.runType==='TEMPO'&&w.runTempoPercent!=null?esc(w.runTempoPercent)+'% · ':'')+(w.runType==='FLY'&&w.flyAccelDistance!=null?esc(w.flyAccelDistance)+' + ':'')+esc(w.distance??'--')+' m · '+(w.attemptCode==='N'||w.time==null?'N':fmt(w.time)+' s'):esc(w.reps)+' REP'+(size>1?' · '+size+' SETS':'')}</span>`;
       const body=document.createElement('div');body.className='compact-detail';card.replaceWith(d);body.append(card);d.append(h,body);
     });
     el.querySelectorAll('[data-part-continue]').forEach(b=>b.onclick=()=>continuePart(b.dataset.partContinue));
@@ -84,7 +91,7 @@ function renderRecent(){const el=$('recentWorkouts');el.replaceChildren();const 
 // 홈 화면 갱신
 function renderHome() {
     $('totalDays').textContent = new Set(workouts.map(w => w.date)).size;
-    $('totalRecords').textContent = countDays('Weights'); $('runRecords').textContent = countDays('Running');
+    $('totalRecords').textContent = countDays('Weights'); $('runRecords').textContent = countDays('Running'); $('sprintRecords').textContent = countDays('Sprint');
     $('speedRecords').textContent = countDays('Speed');
     renderRecent();
 }

@@ -119,6 +119,9 @@ function refreshTrainingNoteEntry(force=false){
 }
 document.addEventListener('DOMContentLoaded',()=>{
  const date=$('date'),wrap=noteEl('span',undefined,'training-date-wrap'),shown=noteEl('span',undefined,'training-date-display');shown.id='trainingDateDisplay';shown.setAttribute('aria-hidden','true');shown.setAttribute('translate','no');date.before(wrap);wrap.append(shown,date);
+ const choose=noteEl('button',undefined,'training-date-tap');choose.type='button';choose.setAttribute('aria-label',noteT('훈련 날짜 선택','Select workout date'));choose.onclick=e=>{e.preventDefault();e.stopPropagation();window.deltaOpenDatePicker?.(date.value,value=>{date.value=value;date.dispatchEvent(new Event('input',{bubbles:true}));date.dispatchEvent(new Event('change',{bubbles:true}));});};wrap.append(choose);
+ new MutationObserver(()=>choose.setAttribute('aria-label',noteT('훈련 날짜 선택','Select workout date'))).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
  refreshTrainingNoteEntry(true);
  for(const id of ['date','sessionNumber','category','speedType'])$(id).addEventListener('change',()=>refreshTrainingNoteEntry());
  date.addEventListener('input',()=>refreshTrainingNoteEntry());

@@ -14,7 +14,7 @@ const approval=$('approvalActions');approval.insertAdjacentHTML('afterbegin','<d
 // 종목별 승인된 PNG 아이콘 (투명 배경, 160px)
 const workoutIcons={"bouldering": "./assets/category-bouldering.png", "plyometrics": "./assets/category-plyometrics.png", "running": "./assets/category-running.png", "speed": "./assets/category-speed.png", "weights": "./assets/category-weights.png"};
 // 종목별 아이콘 선택
-window.fitnessIcon=function fitnessIcon(category){const k=String(category).toLowerCase();const src=workoutIcons[k]||workoutIcons[({weight:"weights",run:"running",boulder:"bouldering"})[k]];return src?`<img src="${src}" alt="" width="44" height="44">`:"●";}
+window.fitnessIcon=function fitnessIcon(category){const k=String(category).toLowerCase();const src=workoutIcons[k]||workoutIcons[({weight:"weights",run:"running",sprint:"running",boulder:"bouldering"})[k]];return src?`<img src="${src}" alt="" width="44" height="44">`:"●";}
 // 홈 최근 훈련: 날짜 아래 세션과 종목을 배치하고 스피드는 훈련 순서대로 표시한다.
 // 최근 훈련 다중 선택: 카드 단위로 선택하고 한 번에 삭제한다.
 
@@ -78,11 +78,20 @@ function renderRecentActivity(rows,group){
 
 
         // 상위 요약에는 종목과 세트 수만 표시한다. 개별 세트의 REP은 유지.
-    }else if(workout.category==='Running'){
+    }else if(isRunningCategory(workout.category)){
         title=workout.runType||'RUNNING';
         const meters=rows.reduce((total,w)=>total+(Number(w.distance)||0),0);
         count=title==='RUNNING'?Number((meters/1000).toFixed(2))+' km':meters+' m';
         notes.push(rows.length+' RUNS');
+        if(title==='FLY'){
+            const known=rows.filter(w=>w.flyAccelDistance!=null);
+            const accel=known.reduce((total,w)=>total+(Number(w.flyAccelDistance)||0),0);
+            if(known.length===rows.length&&rows.length){count=noteT('본구간 ','Main ')+meters+' m';notes.push(noteT('가속구간 ','Acceleration ')+accel+' m');}
+            else if(known.length){notes.push(noteT('가속구간 (입력된 기록) ','Acceleration (recorded) ')+accel+' m');}
+        }else if(title==='TEMPO'){
+            const intensities=[...new Set(rows.map(w=>w.runTempoPercent).filter(v=>v!=null))].sort((a,b)=>a-b);
+            if(intensities.length)notes.push(intensities.map(v=>v+'%').join(' / '));
+        }
     }
     const card=document.createElement('details');
     card.className='fitness-card';
