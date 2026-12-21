@@ -79,3 +79,111 @@
 #sessionDraftNotice316 button{margin-top:6px;min-height:40px}
 #sessionFirstAttemptRemove316{display:none}
 .session-editing316 #sessionFirstAttemptRemove316:not([hidden]){display:block;margin:5px 0 10px;width:100%;min-height:36px}
+
+/* 3.13.25: 모바일 부분 훈련 카드 내부의 가로 넘침 방지.
+   실수 구간만 가로 스크롤하고, 기록·메모·F/N/S는 카드 폭에 맞춘다. */
+@media (max-width:499px), (hover:none), (pointer:coarse) {
+  #workoutForm #partFields,
+  #workoutForm #partRows,
+  #workoutForm #partRows > .weight-extra,
+  #workoutForm #partRows [data-reps],
+  #workoutForm #partRows [data-reps] > .weight-extra {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #workoutForm #partRows > .weight-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #workoutForm #partRows > .weight-extra > :is(strong,label,[data-reps]) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+  #workoutForm #partRows > .weight-extra > strong { display: block; }
+  #workoutForm #partRows > .weight-extra > label,
+  #workoutForm #partRows [data-reps] > .weight-extra > label {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  #workoutForm #partRows :is(select,input:not([type=hidden]),textarea) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  #workoutForm #partRows [data-reps] > .weight-extra {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px;
+    gap: 8px;
+    width: 100%;
+  }
+  #workoutForm #partRows [data-reps] > .weight-extra > :is(label,.speed-code-buttons,.attempt-error-picker) {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+  #workoutForm #partRows [data-reps] > .weight-extra > strong {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+  #workoutForm #partRows [data-reps] > .weight-extra > button[data-remove] {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 4px;
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    background: var(--control) !important;
+  }
+  #workoutForm #partRows [data-reps] .speed-code-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #workoutForm #partRows [data-reps] .speed-code-buttons button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 2px;
+    min-height: 42px;
+  }
+  #workoutForm #partRows [data-reps] .speed-code-buttons button:not(.active),
+  #workoutForm #partRows > .weight-extra > button[data-remove-set] {
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    background: var(--control) !important;
+  }
+  #workoutForm #partRows [data-reps] .speed-code-buttons button.active {
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    background: var(--accent) !important;
+  }
+  #workoutForm #partRows [data-reps] :is(.attempt-error-picker,.error-log-expanded,.error-wall,.error-region-row) {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #workoutForm #partRows [data-reps] .error-region-row {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  #workoutForm #partRows > .weight-extra > :is(button[data-add],button[data-remove-set]) {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px !important;
+    margin: 0;
+    padding: 6px 4px;
+  }
+}
