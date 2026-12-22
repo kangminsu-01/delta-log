@@ -173,17 +173,20 @@ html body #profile #profileBack,html body #profile #deltaSheetHandle{display:non
 #deltaSettings .settings-category314{
  display:grid!important;grid-template-columns:32px minmax(0,1fr) 12px;align-items:center;gap:10px;
  min-height:48px;padding:8px 11px;width:100%;margin:0;border:0!important;border-radius:0!important;
- color:var(--text)!important;background:transparent!important;text-align:left;white-space:normal;
+ color:var(--text)!important;background:transparent!important;text-align:left;white-space:normal;position:relative;
+ --settings-divider-start:53px;
 }
-#deltaSettings .settings-category314+.settings-category314{border-top:1px solid var(--border)!important}
+#deltaSettings .settings-category314+.settings-category314::before{
+ content:"";position:absolute;inset-block-start:0;inset-inline-start:var(--settings-divider-start);inset-inline-end:14px;height:1px;background:var(--border);pointer-events:none
+}
 #deltaSettings .settings-category314:hover{background:var(--card)!important}
 #deltaSettings .settings-category314[aria-pressed=true]{background:var(--icon-bg)!important;color:var(--blue-text)!important}
 #deltaSettings .settings-category314:focus-visible{outline-offset:-3px}
 .settings-category-icon315{
- display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid var(--border);
- border-radius:10px;background:var(--icon-bg,var(--card));color:var(--blue-text,var(--accent));box-sizing:border-box
+ display:grid;place-items:center;flex:none;width:32px;height:32px;
+ color:var(--text);box-sizing:border-box
 }
-.settings-category-icon315 svg{display:block;width:19px;height:19px}
+.settings-category-icon315 svg{display:block;width:24px;height:24px}
 .settings-category-label315{display:block;min-width:0;overflow-wrap:anywhere}
 .settings-category-label315 strong{font-size:14px;font-weight:700;line-height:1.28}
 #deltaSettings .settings-chevron314{justify-self:end;line-height:1;color:var(--secondary);font-size:18px}
@@ -191,8 +194,7 @@ html body #profile #profileBack,html body #profile #deltaSheetHandle{display:non
  box-sizing:border-box;min-width:0;border:1px solid var(--border);border-radius:20px;
  background:var(--surface);color:var(--text);padding:12px 14px;margin:0 0 12px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px 10px;align-items:center;justify-items:start
 }
-#deltaSettings .settings-intro315 .settings-category-icon315{width:36px;height:36px;border-radius:11px}
-#deltaSettings .settings-intro315 .settings-category-icon315 svg{width:20px;height:20px}
+#deltaSettings .settings-intro315 .settings-category-icon315{width:36px;height:36px}
 #deltaSettings .settings-intro315 h2{font-size:16px;line-height:1.3;font-weight:700;letter-spacing:-.02em;margin:0}
 #deltaSettings .settings-intro315 p{grid-column:1/-1;font-size:13px;line-height:1.55;color:var(--secondary);margin:0;overflow-wrap:anywhere}
 #deltaSettings .settings-panel314 .card{border-radius:18px}
@@ -210,9 +212,8 @@ html body #profile #profileBack,html body #profile #deltaSheetHandle{display:non
 #favoriteVenueQuick315 .favorite-location-chip315[aria-pressed=true]{background:var(--icon-bg)!important;box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)!important}
 #favoriteVenueQuick315 .favorite-location-chip315:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(min-width:500px) and (hover:hover) and (pointer:fine){
- #deltaSettings #settingsCategories314 .settings-category314{grid-template-columns:32px minmax(0,1fr);gap:9px;padding:8px 9px;min-height:48px}
+ #deltaSettings #settingsCategories314 .settings-category314{grid-template-columns:32px minmax(0,1fr);gap:9px;padding:8px 9px;min-height:48px;--settings-divider-start:50px}
  #deltaSettings #settingsCategories314 .settings-category-icon315{width:32px;height:32px}
- #deltaSettings #settingsCategories314 .settings-category-icon315 svg{width:20px;height:20px}
  #deltaSettings #favoriteTrainingLocations315 .favorite-location-fields315{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:499px),(hover:none),(pointer:coarse){
@@ -220,7 +221,7 @@ html body #profile #profileBack,html body #profile #deltaSheetHandle{display:non
  #deltaSettings .settings-category-label315 strong{font-size:14px}
 }
 @media(min-width:500px) and (max-width:760px) and (hover:hover) and (pointer:fine){
- #deltaSettings #settingsCategories314 .settings-category314{grid-template-columns:28px minmax(0,1fr);gap:6px;padding:10px 6px}
- #deltaSettings #settingsCategories314 .settings-category-icon315{width:28px;height:28px;border-radius:7px}
- #deltaSettings #settingsCategories314 .settings-category-icon315 svg{width:17px;height:17px}
+ #deltaSettings #settingsCategories314 .settings-category314{grid-template-columns:28px minmax(0,1fr);gap:6px;padding:10px 6px;--settings-divider-start:40px}
+ #deltaSettings #settingsCategories314 .settings-category-icon315{width:28px;height:28px}
+ #deltaSettings #settingsCategories314 .settings-category-icon315 svg{width:22px;height:22px}
 }

@@ -52,7 +52,7 @@ CONFIRMED_IDS = (
     ('clivo-47-173-522', 'clivo-71-291-163'),  # 윤성훈: 대천리중학교 / 예천중학교
     ('clivo-47-174-620', 'clivo-71-316-241'),  # 이승현: 임자중학교 / 황평주등반교실
     ('clivo-47-174-601', 'clivo-71-316-238'),  # 박은송: 구미인덕중학교 / 학교밖청소년
-    ('clivo-53-113', 'kaf-athlete-04f53449c367e64d57'),  # 최종빈: 더쉴 (광주/제주, 사용자 확인)
+    ('clivo-53-113', 'kaf-athlete-04f53449c367e64d57'),  # 최종빈: 더쉴 (광주, 제주 표기 오류 사용자 확인)
     ('clivo-53-109', 'kaf-athlete-3839ef01d4967823f7'),  # 김주한
     ('clivo-47-174-620', 'kaf-athlete-63a55052d9924c930d'),  # 이승현 (여자)
     ('clivo-53-216', 'kaf-athlete-c6885d4643834fcb96'),  # 양희수
@@ -68,6 +68,12 @@ ENTRY_TEAM_CORRECTIONS = {
     ('clivo-71-speed', '배시우', '남자', '일반', '191'): '한광고등학교',
     ('clivo-71-speed', '김혜성', '남자', '일반', '190'): '에스트로맨',
 }
+
+# Correct the region of the specific entry while retaining the published region.
+ENTRY_REGION_CORRECTIONS = {
+    ('gg-kaf-2026-sports-council', '최종빈', '남자', '일반', '279'): '광주',
+}
+
 
 # The owner reviewed these identities and wants them kept separate for now.
 SEPARATE_ID_GROUPS = (
@@ -158,6 +164,9 @@ def assign_aliases(data, pinned_ids=()):
     for r in results:
         raw = r.setdefault('teamRaw', r.get('team', ''))
         entry = (r['event'], r['name'], r['gender'], r['group'], r['bib'])
+        if entry in ENTRY_REGION_CORRECTIONS:
+            r.setdefault('regionRaw', r.get('region', ''))
+            r['region'] = ENTRY_REGION_CORRECTIONS[entry]
         canonical_team = ALIASES.get((r.get('region', ''), raw), ALIASES.get((comparison_region(r), raw), raw))
         r['team'] = ENTRY_TEAM_CORRECTIONS.get(entry, canonical_team)
 

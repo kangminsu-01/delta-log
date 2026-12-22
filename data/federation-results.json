@@ -4533,7 +4533,7 @@
       "gender": "남자",
       "group": "일반",
       "team": "더쉴",
-      "region": "제주",
+      "region": "광주",
       "bib": "279",
       "overallRank": 6,
       "qualificationRank": 4,
@@ -4547,7 +4547,8 @@
       },
       "publishedBest": null,
       "remark": "",
-      "teamRaw": "더쉴"
+      "teamRaw": "더쉴",
+      "regionRaw": "제주"
     },
     {
       "event": "gg-kaf-2026-sports-council",
