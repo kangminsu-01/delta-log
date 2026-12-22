@@ -2623,7 +2623,7 @@
       "name": "김혜성",
       "gender": "남자",
       "group": "고등",
-      "team": "애스트로맨",
+      "team": "에스트로맨",
       "region": "경기",
       "bib": "572",
       "overallRank": 2,
@@ -2956,7 +2956,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-36624842e80817ecc3",
+      "athlete": "clivo-53-125",
       "name": "박석민",
       "gender": "남자",
       "group": "일반",
@@ -5449,39 +5449,6 @@
       ]
     },
     {
-      "name": "박석민",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-53-125",
-          "teams": [
-            "애스트로맨"
-          ],
-          "regions": [
-            "경기"
-          ],
-          "events": [
-            "clivo-46-speed",
-            "clivo-53-speed",
-            "clivo-69-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-36624842e80817ecc3",
-          "teams": [
-            "에스트로맨"
-          ],
-          "regions": [
-            "경기"
-          ],
-          "events": [
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
       "name": "안상현",
       "gender": "남자",
       "year": "2026",
@@ -5935,5 +5902,5 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-22T05:48:17+00:00"
+  "updatedAt": "2026-12-22T05:55:17+00:00"
 }
