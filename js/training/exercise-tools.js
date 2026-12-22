@@ -195,7 +195,7 @@ function weightOrderView(parent,groups,draw){
                 const card=section.lastElementChild,head=card.querySelector('summary');
                 const handle=document.createElement('span');
                 handle.className='dl-grip';
-                handle.textContent=String(i+1).padStart(2,'0')+' ⠿';
+                handle.textContent=String(i+1).padStart(2,'0')+' =';
                 handle.title=dlText('길게 눌러 순서 변경','Hold to reorder');
                 handle.tabIndex=0;
                 head.prepend(handle);

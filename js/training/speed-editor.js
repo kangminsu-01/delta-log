@@ -49,7 +49,7 @@
    return workouts.map(w=>changed.get(id(w))||w);
  }
  // 같은 카드에 있는 그립만 이동. 짧게 눌러도 상세가 열린다거나 폼이 제출되지 않는다.
- function handle(item,header,peers,onMove,label='⠿',before=null,immediateMouse=false){
+ function handle(item,header,peers,onMove,label='=',before=null,immediateMouse=false){
    const h=document.createElement('span');h.className='dl-grip speed-inline-grip';h.textContent=label;h.tabIndex=0;h.setAttribute('role','button');
    h.title=t('길게 눌러 순서 변경','Hold to reorder');h.setAttribute('aria-label',h.title);
    if(before)before.before(h);else header.prepend(h);
@@ -84,7 +84,7 @@
    for(const b of normal){
      const seed=b.rows[0], cards=normal.filter(x=>scope(x.rows[0])===scope(seed)), getCards=()=>cards.map(x=>x.card);
      b.card._speedIds=b.rows.map(id);
-     if(cards.length>1)handle(b.card,b.head,getCards,c=>save(seed,'block',id(seed),id(cards.find(x=>x.card===c).rows[0])),String(cards.indexOf(b)+1).padStart(2,'0')+' ⠿');
+     if(cards.length>1)handle(b.card,b.head,getCards,c=>save(seed,'block',id(seed),id(cards.find(x=>x.card===c).rows[0])),String(cards.indexOf(b)+1).padStart(2,'0')+' =');
      const set=units(b);let children=[...b.body.querySelectorAll('[data-speed-row]')];
      // 템포/기타 스피드는 일반 시도 카드이므로 실제 저장 ID를 기존 수정 버튼에서 얻는다.
      if(!children.length&&!isPartRecord(seed)&&!isFull(seed))children=[...b.body.querySelectorAll('.workout')].filter(c=>c.querySelector('[data-edit]')).map(c=>{c.dataset.speedRow=c.querySelector('[data-edit]').dataset.edit;return c;});
@@ -96,7 +96,7 @@
  function inputPart(){
    const box=$('partRows'),rows=[...box.children];
    for(const r of rows){const strong=r.querySelector('strong');if(!strong)continue;const head=strong.parentElement;let h=head.querySelector('.speed-inline-grip');
-     if(!h)h=handle(r,head,()=>[...box.children],to=>{relocate(box,r,to);updatePartLabels();},'⠿',strong);h.hidden=rows.length<2;}
+     if(!h)h=handle(r,head,()=>[...box.children],to=>{relocate(box,r,to);updatePartLabels();},'=',strong);h.hidden=rows.length<2;}
  }
  // 첫 시도는 고정 입력 필드이므로 카드 순서 변경 시 모든 시도 값을 함께 옮긴다.
  // 기존 단일 기록 수정 화면에서는 그 기록 ID를 유지하기 위해 추가한 시도끼리만 이동한다.
