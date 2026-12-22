@@ -254,6 +254,57 @@ def parse_speed_pdf(blob, event, base):
     return results
 
 
+def parse_general_speed_sheet(blob, event, base):
+    """Import the verified Hanok and Jeju general-division speed score sheets."""
+    if not blob.startswith(b'%PDF'):
+        raise ValueError('Attachment is not PDF')
+    results = []
+    with pdfplumber.open(io.BytesIO(blob)) as document:
+        for page in document.pages:
+            for table in page.extract_tables():
+                title_index = next((i for i, row in enumerate(table[:2]) if row and '스피드' in clean(row[0])), None)
+                if title_index is None:
+                    continue
+                title = clean(table[title_index][0]); gender = '남자' if '남자' in title else '여자' if '여자' in title else None
+                header = [clean(v) for v in table[title_index+1]]
+                lane_header = [clean(v) for v in table[title_index+2]]
+                if not gender or '일반부' not in title.replace(' ','') or len(header)!=14 or header[1:5]!=['이름','시도','소속','배번'] or lane_header[5:7]!=['레인A','레인B']:
+                    raise ValueError('Unsupported general speed sheet columns')
+                combined = event['format']=='hanok-speed'
+                if combined and lane_header[9:13]!=['16강','8강','4강','3,4 / 1,2위전']:
+                    raise ValueError('Hanok final columns changed')
+                if not combined and (lane_header[9:11]!=['8강','4강'] or header[11:13]!=['3.4','1.2']):
+                    raise ValueError('Jeju final columns changed')
+                for row in table[title_index+3:]:
+                    if len(row)!=14 or not clean(row[4]).isdigit():
+                        continue
+                    name,region,club,bib=map(clean,row[1:5]); rank=rank_value(row[0]);q1,q2,qualification=map(time_value,row[5:8])
+                    rounds=['16강','8강','4강','결승' if rank in (1,2) else '3위결정'] if combined else ['8강','4강','3위결정','결승']
+                    times={rnd:time_value(value) for rnd,value in zip(rounds,row[9:13]) if time_value(value) is not None}
+                    tail=clean(row[13]);reported=time_value(tail) if re.fullmatch(r'\d+(?:\.\d{1,3})?',tail) else None
+                    results.append(dict(event=event['id'],athlete=athlete_id(event,gender,name,club,region,bib,base),name=name,gender=gender,group='일반',team=club or region,region=region,bib=bib,overallRank=rank,qualificationRank=rank_value(row[8]),q1=q1,q2=q2,qualificationResult=qualification,time=min((v for v in times.values() if isinstance(v,float)),default=None),roundRecords=times,publishedBest=reported,remark='' if reported is not None else tail))
+    expected=event.get('expectedRows')
+    if not results or (expected is not None and len(results)!=expected) or len({(r['gender'],r['bib']) for r in results})!=len(results):
+        raise ValueError('Incomplete or duplicate general speed results')
+    return results
+
+
+def confirmed_matches(meta, rows):
+    """Use the published bracket's exact time, lane and result for confirmed matches."""
+    entries={(r['gender'],r['bib']):r for r in rows}
+    matches=[]
+    for index,(gender,round_name,bib_a,time_a,bib_b,time_b,winner) in enumerate(meta.get('bracket',[]),1):
+        for bib,value,lane in [(bib_a,time_a,'A'),(bib_b,time_b,'B')]:
+            row=entries[(gender,str(bib))];time=time_value(value);source=row['roundRecords'].get(round_name)
+            if isinstance(source,(int,float)) and isinstance(time,(int,float)):
+                if abs(source-time)>0.011:raise ValueError('Bracket time conflicts with official result sheet')
+            elif source!=time:raise ValueError('Bracket result conflicts with official result sheet')
+            row['roundRecords'][round_name]=time
+            row['time']=min((t for t in row['roundRecords'].values() if isinstance(t,float)),default=None)
+            matches.append(dict(event=meta['id'],athlete=row['athlete'],name=row['name'],gender=gender,group='일반',round=round_name,match=f'{round_name}-{index}',lane=lane,place=1 if bib==winner else 2,time=time))
+    return matches
+
+
 def event_record(meta, federation):
     keys = ['id','title','date','endDate','place','notice','source','note']
     scope=meta.get('scope',federation['scope'])
@@ -314,7 +365,10 @@ def parse_podium(blob,event,base):
 
 def download_result(meta):
     with tempfile.TemporaryDirectory() as tmp:
-        session=Session(tmp);page=session.page(meta['source'])
+        session=Session(tmp)
+        if meta.get('directPdf'):
+            return [session.get(meta['source'])]
+        page=session.page(meta['source'])
         if str(meta.get('format','')).startswith('podium-'):return [page.encode('utf-8')]
         files=[(url,name) for url,name in attachment_links(page,meta['source']) if name.casefold().endswith('.pdf')]
         requested=meta.get('attachments') or [meta['attachment']]
@@ -329,7 +383,7 @@ def download_result(meta):
 def parse_event(blobs,meta,base):
     if meta.get('scope') == 'international' or meta.get('format') in {'world', 'asian-games'} or international_title(meta.get('title')):
         raise ValueError('International competition results are outside the DELTA HUB scope')
-    parser={'four-attempts':parse_four_attempts,'podium-2025':parse_podium,'podium-2026':parse_podium}.get(meta.get('format'),parse_speed_pdf)
+    parser={'four-attempts':parse_four_attempts,'podium-2025':parse_podium,'podium-2026':parse_podium,'hanok-speed':parse_general_speed_sheet,'jeju-speed':parse_general_speed_sheet}.get(meta.get('format'),parse_speed_pdf)
     result=[r for blob in blobs for r in parser(blob,meta,base)]
     if len({(r['gender'],r['group'],r['bib'] or r['athlete']) for r in result})!=len(result):
         raise ValueError('Duplicate division athlete between attachments')
@@ -447,6 +501,9 @@ def main():
     for r in previous['results']:
         if r['event'] in events:
             results[r['event']].append(r)
+    prior_matches=defaultdict(list)
+    for match in previous.get('matches',[]):
+        if match['event'] in events:prior_matches[match['event']].append(match)
     schedule={e['id']:e for e in previous.get('schedule',[]) if domestic_event(e)}
     report=read('federation-discovery.json',{'sources':{},'review':[]})
     reviewed={}
@@ -465,13 +522,15 @@ def main():
                    'gn-kaf-2026-presidents':['gn-presidents-results.pdf'],'gn-kaf-2026-provincial':['gn-provincial-results.pdf'],
                    'gg-kaf-2026-sports-council':['gg-results.pdf'],'ic-kaf-2026-national-trials':['ic-results.pdf'],
                    'gw-kaf-2025-provincial':['gw-1145.html'],'gw-kaf-2026-provincial':['gw-1149.html'],
-                   'central-2026-kolon-youth':['kolon-2026-speed.pdf']}
+                   'central-2026-kolon-youth':['kolon-2026-speed.pdf'],'jb-kaf-2026-hanok':['hanok-speed.pdf'],'jeju-kaf-2026-governor':['jeju-speed.pdf']}
     for meta in confirmed:
         event=event_record(meta,source_map[meta['federation']])
         schedule[event['id']]=schedule_record(event)
         try:
             blobs=[(args.fixtures/name).read_bytes() for name in fixture_names[meta['id']]] if args.fixtures else download_result(meta)
             data=parse_event(blobs,meta,base)
+            event_matches=confirmed_matches(meta,data)
+            prior_matches[event['id']]=event_matches
             events[event['id']]=event
             results[event['id']]=data
             print(event['title'],len(data),'results')
@@ -530,7 +589,7 @@ def main():
     # Files are changed atomically; keep unrecognized documents in a review list, never infer match pairs.
     report['review']=sorted(reviewed.values(),key=lambda r:r['url'])
     data={'events':sorted(events.values(),key=lambda e:(e['date'],e['id']),reverse=True),
-          'results':[r for e in sorted(results) for r in results[e]],'matches':[],
+          'results':[r for e in sorted(results) for r in results[e]],'matches':[m for e in sorted(prior_matches) if e in events for m in prior_matches[e]],
           'schedule':sorted(schedule.values(),key=lambda e:(e['start'],e['id'])),
           'athleteAliases':previous.get('athleteAliases',{})}
     data=normalize_federation(base,data)

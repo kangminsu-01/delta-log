@@ -1,6 +1,6 @@
 (function(root){
   'use strict';
-  const youthGroups=new Set(['초등저','초등고','초등','중등','고등','학생','유소년','청소년','U15','U17','U19','U21']);
+  const youthGroups=new Set(['초등저','초등고','초등','중등','고등','중고등','학생','유소년','청소년','U15','U17','U19','U21']);
   const firstEight=[100,80,70,65,60,55,50,45];
   // The published competition definitions equate U19, U15 and U13 with
   // high school, middle school and elementary respectively. U17 mixes ages.

@@ -884,11 +884,11 @@
     },
     {
       "event": "clivo-102-speed",
-      "athlete": "clivo-102-480-405",
+      "athlete": "clivo-71-316-236",
       "name": "김도연",
       "gender": "여자",
       "group": "중등",
-      "team": "용두중학교",
+      "team": "일신중학교",
       "region": "광주",
       "bib": "405",
       "overallRank": 6,
@@ -6104,7 +6104,7 @@
       "name": "김도연",
       "gender": "여자",
       "group": "학생",
-      "team": "일산중학교",
+      "team": "일신중학교",
       "region": "광주",
       "bib": "236",
       "overallRank": 5,
@@ -10650,7 +10650,7 @@
     },
     {
       "event": "clivo-102-speed",
-      "athlete": "clivo-102-480-405",
+      "athlete": "clivo-71-316-236",
       "name": "김도연",
       "gender": "여자",
       "group": "중등",
@@ -10995,7 +10995,8 @@
     "clivo-71-291-163": "clivo-47-173-522",
     "clivo-71-316-241": "clivo-47-174-620",
     "clivo-71-316-238": "clivo-47-174-601",
-    "kaf-athlete-36624842e80817ecc3": "clivo-53-125"
+    "kaf-athlete-36624842e80817ecc3": "clivo-53-125",
+    "clivo-102-480-405": "clivo-71-316-236"
   },
   "athleteDisplayNames": {
     "clivo-53-134": {
