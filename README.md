@@ -1,6 +1,10 @@
 # DELTA LOG
 
-운영 환경 (PROD) v3.14.9 · 기존 운영 계정 인증 및 Supabase 동기화
+운영 환경 (PROD) v3.14.10 · 기존 운영 계정 인증 및 Supabase 동기화
+
+## v3.14.10
+
+- DELTA HUB 성적 등록 및 랭킹은 국내 지역대회·전국대회로 운영한다. 국제대회 성적은 등록 대상에서 제외하며, DELTA LOG의 World Climbing 공식 국제대회 일정 조회는 유지한다.
 
 ## v3.14.9
 

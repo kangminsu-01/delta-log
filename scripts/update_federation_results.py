@@ -24,6 +24,8 @@ DIRECTORY = 'https://www.kaf.or.kr/branches'
 ROUNDS = {'32강': '32강', '16강': '16강', '8강': '8강', '4강': '4강', '3.4': '3위결정', '1.2': '결승'}
 REGION = {'gyeongbuk': '경북', 'gyeongnam': '경남', 'gyeonggi':'경기','incheon':'인천'}
 REGIONS={'서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주'}
+DOMESTIC_SCOPES = {'regional', 'national'}
+INTERNATIONAL_TITLE = re.compile(r'월드\s*(?:컵|클라이밍|시리즈)|아시안\s*게임|(?:아시아|세계)\s*(?:유스|청소년)?\s*선수권|국제\s*(?:대회|선수권|스포츠\s*클라이밍\s*대회)|World\s*(?:Climbing|Cup|Championship)|Asian\s*Games|Asia[n]?\s*(?:Youth\s*)?Championship|\bIFSC\b', re.I)
 
 
 def read(name, default):
@@ -83,7 +85,21 @@ def is_post(url):
                 re.search(r'/(?:forum_\d+|data_\d+|news_\d+|member_\d+)/(?:read/|view/)?\d+/?$', parsed.path))
 
 
+def international_title(title):
+    return bool(INTERNATIONAL_TITLE.search(title or ''))
+
+
+def domestic_event(event):
+    return event.get('scope') in DOMESTIC_SCOPES and event.get('type') != '국제대회' and not international_title(event.get('title'))
+
+
+def domestic_meta(meta, federation):
+    return meta.get('scope', federation['scope']) in DOMESTIC_SCOPES and meta.get('format') not in {'world', 'asian-games'} and not international_title(meta.get('title'))
+
+
 def kind(title):
+    if international_title(title):
+        return None
     if re.search(r'아이스|드라이툴링|시등영상|출전순서만|참가현황|강습|등산대회|트레일', title) or ('스피드' not in title and re.search(r'파라시리즈|\(리드\)$|\(볼더\)$',title)):
         return None
     if not re.search(r'클라이밍|스피드|도민체전|도민체육대회|시민체전|전국체육대회|전국체전', title):
@@ -238,83 +254,16 @@ def parse_speed_pdf(blob, event, base):
 def event_record(meta, federation):
     keys = ['id','title','date','endDate','place','notice','source','note']
     scope=meta.get('scope',federation['scope'])
-    return {**{k:meta[k] for k in keys if k in meta}, 'type':{'regional':'지역대회','national':'전국대회','international':'국제대회'}[scope],
-            'scope':scope,'sourceName':federation['name'],'status':'published','resultFormat':{'four-attempts':'attempts','asian-games':'summary','podium-2025':'podium','podium-2026':'podium'}.get(meta.get('format'),'round-times')}
+    if not domestic_meta(meta, federation):
+        raise ValueError('DELTA HUB accepts domestic national and regional competitions only')
+    return {**{k:meta[k] for k in keys if k in meta}, 'type':{'regional':'지역대회','national':'전국대회'}[scope],
+            'scope':scope,'sourceName':federation['name'],'status':'published','resultFormat':{'four-attempts':'attempts','podium-2025':'podium','podium-2026':'podium'}.get(meta.get('format'),'round-times')}
 
 
 def schedule_record(event):
     return dict(id=event['id'],title=event['title'],start=event['date'],end=event['endDate'],place=event['place'],
                 discipline='speed',status='scheduled',source=event['sourceName'],url=event.get('notice') or event['source'],
                 scope=event['scope'],resultUrl=event.get('source',''))
-
-
-def international_value(value):
-    return time_value({'FALL':'F','FALSE START':'FS','WILDCARD':'부전승','DID NOT START':'DNS','NOT STARTED':'DNS','DID NOT FINISH':'DNF','DISQUALIFIED':'DSQ'}.get(clean(value),clean(value)))
-
-
-def international_athlete(name, country, gender):
-    key='|'.join((norm(name),country,gender))
-    return 'wc-athlete-'+hashlib.sha256(key.encode()).hexdigest()[:18]
-
-
-def parse_world_pdf(blob, event, base):
-    results=[]
-    with pdfplumber.open(io.BytesIO(blob)) as document:
-        first=document.pages[0].extract_text() or ''
-        gender='여자' if re.search(r'Women Speed Official General Result',first) else '남자' if re.search(r'Men Speed Official General Result',first) else None
-        group=next((g for g in ('U17','U19') if re.search(r'\b'+g+r'\b',first)),'일반')
-        if not gender:raise ValueError('Not an individual World Climbing speed result')
-        for page in document.pages:
-            table=page.extract_table()
-            if not table:raise ValueError('World Climbing result table missing')
-            header=clean(table[0][0])
-            if 'Name CC Bib' not in header or 'Qualification' not in header:raise ValueError('Unsupported World Climbing columns')
-            columns=['결승']
-            if 'Small Final' in header or (' Small ' in ' '+header+' ' and header.endswith('Final')):columns.append('3위결정')
-            columns += [label for term,label in [('1/2','4강'),('1/4','8강'),('1/8','16강'),('1/16','32강')] if term in header]
-            for row in table[1:]:
-                if len(row)!=len(columns)+5 or not row[1] or not clean(row[3]).isdigit():continue
-                rank=rank_value(row[0]);name,country,bib=map(clean,row[1:4])
-                if not re.fullmatch('[A-Z]{3}',country):raise ValueError('Invalid federation code')
-                rounds={label:international_value(value) for label,value in zip(columns,row[4:-1]) if clean(value)}
-                raw=clean(row[-1]);m=re.fullmatch(r'(.*?)\s*\((.*?)\)',raw)
-                if m:
-                    qual=international_value(m[1])
-                    attempts=[international_value(value) for value in m[2].split(';') if clean(value)]
-                else:
-                    qual=international_value(raw);attempts=[]
-                final=[v for v in rounds.values() if isinstance(v,float)]
-                results.append(dict(event=event['id'],athlete=international_athlete(name,country,gender),name=name,gender=gender,group=group,team=country,region=country,bib=bib,
-                    overallRank=rank,qualificationRank=None,q1=attempts[0] if attempts else None,q2=attempts[1] if len(attempts)>1 else None,
-                    qualificationAttempts=attempts,qualificationResult=qual,time=min(final,default=None),roundRecords=rounds,publishedBest=None))
-    if not results or len({(r['gender'],r['group'],r['bib']) for r in results})!=len(results):
-        raise ValueError('Incomplete or duplicate World Climbing rows')
-    return results
-
-
-def parse_asian_games(blob,event,base):
-    results=[]
-    with pdfplumber.open(io.BytesIO(blob)) as document:
-        text='\n'.join(page.extract_text() or '' for page in document.pages)
-    gender='여자' if "Women's Speed 4" in text else '남자' if "Men's Speed 4" in text else None
-    if not gender or 'Fastest Time' not in text:raise ValueError('Unsupported Asian Games speed summary')
-    stage=None
-    for row in text.splitlines():
-        if row in ('Final','Semifinal','Quarterfinal','Qualification'):
-            stage=row
-            continue
-        m=re.fullmatch(r'(\d+) (\d+) (.+?) ([A-Z]{3}) ((?:\d+\.\d+|FS|F|DNS)(?: (?:\d+\.\d+|FS|F|DNS))?)',row)
-        if not m or not stage:continue
-        rank,bib,name,country,values=m.groups()
-        vals=[international_value(v) for v in values.split()]
-        fastest=vals[-1]
-        rounds={}
-        if stage=='Final' and len(vals)==2:
-            rounds['결승' if int(rank)<=2 else '3위결정']=vals[0]
-        results.append(dict(event=event['id'],athlete=international_athlete(name,country,gender),name=name,gender=gender,group='일반',team=country,region=country,bib=bib,
-            overallRank=int(rank),qualificationRank=None,q1=None,q2=None,time=fastest,roundRecords=rounds,publishedBest=fastest,stage=stage))
-    if not results:raise ValueError('No Asian Games rows')
-    return results
 
 
 def parse_four_attempts(blob,event,base):
@@ -375,7 +324,9 @@ def download_result(meta):
 
 
 def parse_event(blobs,meta,base):
-    parser={'world':parse_world_pdf,'asian-games':parse_asian_games,'four-attempts':parse_four_attempts,'podium-2025':parse_podium,'podium-2026':parse_podium}.get(meta.get('format'),parse_speed_pdf)
+    if meta.get('scope') == 'international' or meta.get('format') in {'world', 'asian-games'} or international_title(meta.get('title')):
+        raise ValueError('International competition results are outside the DELTA HUB scope')
+    parser={'four-attempts':parse_four_attempts,'podium-2025':parse_podium,'podium-2026':parse_podium}.get(meta.get('format'),parse_speed_pdf)
     result=[r for blob in blobs for r in parser(blob,meta,base)]
     if len({(r['gender'],r['group'],r['bib'] or r['athlete']) for r in result})!=len(result):
         raise ValueError('Duplicate division athlete between attachments')
@@ -459,7 +410,7 @@ def current_metadata(posts_by_source, confirmed):
     notices = {}
     for key, state in posts_by_source.items():
         for post in state['posts']:
-            if post['kind'] != 'notice' or post['url'] in confirmed:
+            if kind(post['title']) != 'notice' or post['url'] in confirmed:
                 continue
             with tempfile.TemporaryDirectory() as tmp:
                 try:
@@ -478,29 +429,6 @@ def current_metadata(posts_by_source, confirmed):
     return notices
 
 
-def auto_world_post(post,source,base,existing):
-    with tempfile.TemporaryDirectory() as tmp:
-        session=Session(tmp);page=session.page(post['url'])
-        files=[(url,name) for url,name in attachment_links(page,post['url']) if name.lower().endswith('.pdf') and '스피드' in name and '릴레이' not in name]
-        if not files:return None
-        blobs=[session.get(url,post['url']) for url,_ in files]
-    with pdfplumber.open(io.BytesIO(blobs[0])) as doc:
-        first=(doc.pages[0].extract_text() or '').splitlines()
-    if len(first)<3 or not first[0].startswith('World Climbing') or 'Speed Official General Result' not in first[2]:
-        return None
-    title=clean(first[0]);dates=re.fullmatch(r'(\d{1,2} [A-Za-z]+ 20\d{2}) - (\d{1,2} [A-Za-z]+ 20\d{2})',clean(first[1]))
-    if not dates:return None
-    start,end=[dt.datetime.strptime(d,'%d %B %Y').date().isoformat() for d in dates.groups()]
-    prior=next((e for e in existing.values() if norm(e['title'])==norm(title) and e['date']==start),None)
-    calendar=read('competitions.json',{'events':[]})['events']
-    scheduled=next((e for e in calendar if norm(e['title'])==norm(title) and e['start']==start),None)
-    identifier=prior['id'] if prior else 'kaf-world-'+hashlib.sha256((title+'|'+start).encode()).hexdigest()[:16]
-    meta=dict(id=identifier,federation=source['id'],scope='international',title=title,date=start,endDate=end,
-              place=scheduled.get('place','') if scheduled else prior.get('place','') if prior else '',source=post['url'],format='world')
-    data=parse_event(blobs,meta,base)
-    return event_record(meta,source),data
-
-
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--fixtures', type=Path, help='locally collected PDF files for the four confirmed events')
@@ -508,15 +436,19 @@ def main():
     args=parser.parse_args()
     sources=read('federation-sources.json',[])
     source_map={s['id']:s for s in sources}
-    confirmed=read('federation-confirmed-events.json',[])
+    confirmed=[meta for meta in read('federation-confirmed-events.json',[]) if domestic_meta(meta,source_map[meta['federation']])]
     base=read('hub-results.json',{'events':[],'results':[],'matches':[]})
     previous=read('federation-results.json',{'events':[],'results':[],'matches':[],'schedule':[]})
-    events={e['id']:e for e in previous['events']}
+    events={e['id']:e for e in previous['events'] if domestic_event(e)}
     results=defaultdict(list)
-    for r in previous['results']:results[r['event']].append(r)
-    schedule={e['id']:e for e in previous.get('schedule',[])}
+    for r in previous['results']:
+        if r['event'] in events:
+            results[r['event']].append(r)
+    schedule={e['id']:e for e in previous.get('schedule',[]) if domestic_event(e)}
     report=read('federation-discovery.json',{'sources':{},'review':[]})
     reviewed={}
+    for state in report['sources'].values():
+        state['posts']=[post for post in state.get('posts',[]) if kind(post['title'])]
     if not args.skip_discovery:
         with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
             for key,state in pool.map(discover,sources):
@@ -529,9 +461,6 @@ def main():
     fixture_names={'gb-kaf-2026-championship':['results-championship.pdf'],'gb-kaf-2026-provincial':['results-provincial.pdf'],
                    'gn-kaf-2026-presidents':['gn-presidents-results.pdf'],'gn-kaf-2026-provincial':['gn-provincial-results.pdf'],
                    'gg-kaf-2026-sports-council':['gg-results.pdf'],'ic-kaf-2026-national-trials':['ic-results.pdf'],
-                   'central-2026-guiyang':['central-175672703-스피드남.pdf','central-175672703-스피드여.pdf'],
-                   'central-2026-guiyang-youth':['central-175672705-U17_스피드_남.pdf','central-175672705-U17_스피드_여.pdf','central-175672705-U19_스피드_남.pdf','central-175672705-U19_스피드_여.pdf'],
-                   'central-2026-asian-games-speed':['central-175672701-남자_스피드.pdf','central-175672701-여자_스피드.pdf'],
                    'gw-kaf-2025-provincial':['gw-1145.html'],'gw-kaf-2026-provincial':['gw-1149.html']}
     for meta in confirmed:
         event=event_record(meta,source_map[meta['federation']])
@@ -562,18 +491,11 @@ def main():
     # A newly published result is imported only when its same-year source series identifies a unique verified notice.
     for key,state in report['sources'].items():
         for post in state['posts']:
-            if post_identity(post['url']) in {post_identity(url) for url in known_urls} or post['kind']!='result':
+            if post_identity(post['url']) in {post_identity(url) for url in known_urls} or kind(post['title'])!='result':
                 continue
             if ('제107회' in post['title'] and '전국체육대회' in post['title']) or ('제4회 전남광주' in post['title'] and '학생' in post['title']) or ('BIG5' in post['title'] and '부산' in post['title']):
                 reviewed[post['url']]={'url':post['url'],'title':post['title'],'reason':'기존 CLIVO 대회 등록됨 · 공식 원본 추가 검토'}
                 continue
-            if key=='central' and '스피드' in post['title'] and not args.skip_discovery:
-                try:
-                    imported=auto_world_post(post,source_map[key],base,events)
-                    if imported:
-                        event,data=imported;events[event['id']]=event;results[event['id']]=data;schedule[event['id']]=schedule_record(event);continue
-                except Exception as exc:
-                    reviewed[post['url']]={'url':post['url'],'title':post['title'],'reason':str(exc)[:200]};continue
             series=series_key(post['title'])
             year_match=re.search(r'20\d{2}',post['title'])
             year=year_match[0] if year_match else None

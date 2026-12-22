@@ -72,54 +72,6 @@
     "note": "성적표의 1~4차 시도와 평균기록 순위를 그대로 표기."
   },
   {
-    "id": "central-2026-guiyang",
-    "federation": "central",
-    "scope": "international",
-    "title": "World Climbing Series Guiyang 2026",
-    "date": "2026-09-11",
-    "endDate": "2026-09-13",
-    "place": "Guiyang, China",
-    "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672703",
-    "attachments": [
-      "스피드남.pdf",
-      "스피드여.pdf"
-    ],
-    "format": "world"
-  },
-  {
-    "id": "central-2026-guiyang-youth",
-    "federation": "central",
-    "scope": "international",
-    "title": "World Climbing Asia Youth Championship Guiyang 2026",
-    "date": "2026-08-21",
-    "endDate": "2026-08-25",
-    "place": "Guiyang, China",
-    "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672705",
-    "attachments": [
-      "U17 스피드_남.pdf",
-      "U17 스피드_여.pdf",
-      "U19 스피드_남.pdf",
-      "U19 스피드_여.pdf"
-    ],
-    "format": "world"
-  },
-  {
-    "id": "central-2026-asian-games-speed",
-    "federation": "central",
-    "scope": "international",
-    "title": "Asian Games Aichi-Nagoya 2026",
-    "date": "2026-10-01",
-    "endDate": "2026-10-01",
-    "place": "Portmesse Nagoya Exhibition Hall 1",
-    "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672701",
-    "attachments": [
-      "남자 스피드.pdf",
-      "여자 스피드.pdf"
-    ],
-    "format": "asian-games",
-    "note": "스피드 개인 종합성적표의 최종 순위와 대회 최고기록. 예선별 시도 및 상대 정보 미제공."
-  },
-  {
     "id": "gw-kaf-2025-provincial",
     "federation": "gangwon",
     "title": "제60회 강원특별자치도민체육대회 스포츠클라이밍",

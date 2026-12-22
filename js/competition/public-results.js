@@ -5,6 +5,11 @@
   const cacheKey='deltaFederationPublicResults1';
   const empty={events:[],results:[],matches:[],schedule:[]};
   const safe=data=>data&&['events','results','matches'].every(k=>Array.isArray(data[k]));
+  const domestic=e=>e.type!=='국제대회'&&(e.scope?['regional','national'].includes(e.scope):['지역대회','전국대회'].includes(e.type));
+  function domesticResults(data){
+    const events=data.events.filter(domestic),ids=new Set(events.map(e=>e.id));
+    return {...data,events,results:data.results.filter(r=>ids.has(r.event)),matches:data.matches.filter(r=>ids.has(r.event)),schedule:(data.schedule||[]).filter(domestic)};
+  }
   async function get(url){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
     try{
@@ -24,21 +29,22 @@
     const [local,remote]=await Promise.all([localPromise,remotePromise]);
     const candidates=[remote,local,cached()].filter(Boolean);
     const data=candidates.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0]||empty;
-    if(remote||local)save(data);
-    return data;
+    const filtered=domesticResults(data);
+    if(remote||local||cached())save(filtered);
+    return filtered;
   }
   async function load(){
     const [base,federation]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation()]);
-    const known=new Set(base.events.map(e=>e.id));
+    const domesticBase=domesticResults(base),known=new Set(domesticBase.events.map(e=>e.id));
     // Federation and CLIVO source IDs remain stable; a repeated import replaces its own source event.
-    const aliases={...(federation.athleteAliases||{}),...(base.athleteAliases||{})};
+    const aliases={...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{})};
     function canonical(id){
       const seen=new Set();
       while(aliases[id]&&!seen.has(id)){seen.add(id);id=aliases[id];}
       return id;
     }
     for(const id of Object.keys(aliases))aliases[id]=canonical(id);
-    const sourceResults=[...base.results,...federation.results.filter(r=>!known.has(r.event))];
+    const sourceResults=[...domesticBase.results,...federation.results.filter(r=>!known.has(r.event))];
     const resultKey=r=>JSON.stringify([r.event,r.gender,r.group,canonical(r.athlete)]);
     const counts=new Map();
     for(const r of sourceResults){const key=resultKey(r);counts.set(key,(counts.get(key)||0)+1);}
@@ -47,9 +53,9 @@
     const blocked=new Set(sourceResults.filter(r=>counts.get(resultKey(r))>1&&canonical(r.athlete)!==r.athlete).map(r=>r.athlete));
     for(const id of blocked)delete aliases[id];
     const remap=r=>({...r,athlete:canonical(r.athlete)});
-    return {events:[...base.events,...federation.events.filter(e=>!known.has(e.id))],
+    return {events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id))],
       results:sourceResults.map(remap),
-      matches:[...base.matches,...federation.matches.filter(r=>!known.has(r.event))].map(remap),
+      matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event))].map(remap),
       athleteAliases:aliases,identityReview:federation.identityReview||[],schedule:federation.schedule||[]};
   }
   const order=['32강','16강','8강','4강','3위결정','결승'];
