@@ -109,7 +109,7 @@ $('cancelButton').onclick = () => {const origin=entryOrigin;entryOrigin=null;if(
 $('workoutForm').onsubmit = e => {
     e.preventDefault();
     
-    const category = $('category').value, exercise = $('exercise').value.trim().replace(/\s+/g,' ').toUpperCase(), code = category==='Speed'?speedCode($('time').value):null, failed = code==='F', time = category==='Speed'?speedValue($('time').value):num('time'), reaction = code || num('reaction') === null ? null : rtSeconds(num('reaction')), weight = num('weight'), reps = num('reps'), sets = num('sets'), rpe = num('rpe');
+    const category = $('category').value, exercise = (category==='Speed'&&$('speedType').value==='tempo'?$('speedSub').value:$('exercise').value).trim().replace(/\s+/g,' ').toUpperCase(), code = category==='Speed'?speedCode($('time').value):null, failed = code==='F', time = category==='Speed'?speedValue($('time').value):num('time'), reaction = code || num('reaction') === null ? null : rtSeconds(num('reaction')), weight = num('weight'), reps = num('reps'), sets = num('sets'), rpe = num('rpe');
     if(category==='Speed' && code==='FS' && $('speedType').value!=='full')return alert(dlText('FS는 풀루트에서만 선택할 수 있습니다.','FS is available only for full-route attempts.'));
     if(category==='Weights' && !['main','accessory'].includes($('weightRole').value)) return alert('Select Main or Accessory.');
     if(category==='Weights' && !$('supersetFields').hidden && !['main','accessory'].includes($('partnerRole').value)) return alert('Select the superset exercise type.');
@@ -128,7 +128,7 @@ $('workoutForm').onsubmit = e => {
     if (category === 'Speed' && reaction !== null && (!Number.isFinite(reaction) || reaction < 0 || (!failed && time !== null && reaction >= time)))
         return alert('Check the reaction time.');
     const w = {
-        speedLoadMode: category==='Speed'?loadMode():null, speedLoadKg: category==='Speed'&&loadMode()?Number($('fullLoadKg').value):null,
+        ...(category==='Speed'?readSpeedLoad():loadFields(null)),
         sessionNumber: $('sessionNumber').value, sessionPeriod: $('sessionPeriod').value,
         weightRole: category==='Weights' ? $('weightRole').value : null,
         errors: category==='Speed' ? validErrors(draftErrors) : [],
@@ -137,7 +137,7 @@ $('workoutForm').onsubmit = e => {
             'Speed', 'Running', 'Sprint'
         ].includes(category) && !failed ? time : 0, reaction: category === 'Speed' ? reaction : null, netTime: category === 'Speed' && !failed && time !== null && reaction !== null ? Number((time - reaction).toFixed(3)) : null, rpe: rpe ?? null, memo: category==='Speed'?$('memo').value:''
     };
-    if(category==='Speed'&&loadMode()&&(!$('fullLoadKg').value||Number($('fullLoadKg').value)<0))return alert('Enter load (kg).');
+    if(category==='Speed'&&!validLoad(w))return alert(dlText('저항 또는 보조 중량을 확인해 주세요.','Check the resistance or assisted load.'));
     if(category==='Speed'&&editingId){const prior=workouts.find(x=>String(x.id)===String(editingId));if(Array.isArray(prior?.heatReached))w.heatReached=[...prior.heatReached];if(prior?.speedSupersetId){for(const k of ['speedSupersetId','speedSupersetRound','speedSupersetOrder','speedBlockId'])w[k]=prior[k];}}
     let batch=[w];
     if(category==='Speed') {

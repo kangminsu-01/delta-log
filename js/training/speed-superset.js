@@ -12,9 +12,9 @@ const anchor=form.querySelector('.dl-action-bar')||$('speedTypeFields');anchor.b
 let enabled=false, resetInProgress=false, previousNoValidate=form.noValidate, mobilePanelOpen=true, mobileRound=0;
 const groupId=()=>newWeightId(), letter=i=>String.fromCharCode(65+i);
 const blankAttempt=()=>({time:'',reaction:'',memo:'',status:'unknown',errors:[]});
-const blankConfig=(type='full')=>({type,mode:'',sub:type==='partial'?speedGroups.partial[0]:type==='tempo'?speedGroups.tempo[0]:'',kg:''});
+const blankConfig=(type='full')=>({type,mode:'',sub:type==='partial'?speedGroups.partial[0]:type==='tempo'?speedGroups.tempo[0]:'',kg:'',kind:'weight',band:'medium'});
 const blankRound=configs=>configs.map(()=>({rest:'',attempts:[blankAttempt()]}));
-const defaultState=()=>{const configs=[blankConfig($('speedType').value==='partial'?'partial':$('speedType').value==='tempo'?'tempo':'full'),blankConfig($('speedType').value==='partial'?'full':'partial')];configs[0].mode=$('speedLoadMode').value;configs[0].kg=$('fullLoadKg').value;if(configs[0].type!=='full')configs[0].sub=$('speedSub').value||configs[0].sub;return {schema:1,configs,rounds:[blankRound(configs)]};};
+const defaultState=()=>{const configs=[blankConfig($('speedType').value==='partial'?'partial':$('speedType').value==='tempo'?'tempo':'full'),blankConfig($('speedType').value==='partial'?'full':'partial')];configs[0].mode=$('speedLoadMode').value;configs[0].kg=$('fullLoadKg').value;configs[0].kind=$('speedResistanceType').value;configs[0].band=$('speedBandLevel').value;if(configs[0].type!=='full')configs[0].sub=$('speedSub').value||configs[0].sub;return {schema:1,configs,rounds:[blankRound(configs)]};};
 function element(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 function button(label,fn,cls='secondary-button'){const b=element('button',cls,label);b.type='button';b.onclick=fn;return b;}
 function field(label,k,options,value,attrs={}){
@@ -23,9 +23,17 @@ function field(label,k,options,value,attrs={}){
  else for(const [key,val] of Object.entries(attrs))input.setAttribute(key,val);
  input.value=value??'';l.append(input);return l;
 }
-function modeName(v){return v==='accelerate'?t('엑셀','Accelerate'):v==='weighted'?t('중량','Weighted'):t('일반','Normal');}
+function resistanceConfig(card,c,change){
+ if(c.mode==='weighted'){
+  const kind=field(t('저항 종류','Resistance type'),'kind',[['weight',t('중량','Weight')],['band',t('밴드','Band')]],c.kind||'weight');
+  kind.querySelector('select').onchange=change;card.append(kind);
+ }
+ if(c.mode==='weighted'&&c.kind==='band')card.append(field(t('밴드 저항 강도','Band intensity'),'band',bandLevels.map(b=>[b[0],t(b[1],b[2])]),c.band||'medium'));
+ else if(c.mode)card.append(field(c.mode==='accelerate'?t('보조 중량 (kg)','Assisted weight (kg)'):t('추가 중량 (kg)','Added weight (kg)'),'kg',null,c.kg,{type:'number',min:'0',step:'any',inputmode:'decimal'}));
+}
+function modeName(v){return v==='accelerate'?t('엑셀','Accelerate'):v==='weighted'?t('저항','Resistance'):t('일반','Normal');}
 function typeName(v){return v==='partial'?t('파트','Part'):v==='tempo'?t('템포','Tempo'):t('풀루트','Full Route');}
-function name(c){return typeName(c.type)+(c.sub?' · '+c.sub:'')+' / '+modeName(c.mode)+(c.mode&&c.kg!==''?' '+c.kg+' kg':'');}
+function name(c){return typeName(c.type)+(c.sub?' · '+c.sub:'')+' / '+(speedLoadText(loadFields(c.mode,c.kind,c.kg,c.band))||modeName(c.mode));}
 function setEnabled(value){
  if(value&&!enabled){previousNoValidate=form.noValidate;mobilePanelOpen=true;mobileRound=0;}enabled=value;panel.hidden=!enabled;form.classList.toggle('speed-superset-active',enabled);form.noValidate=enabled?true:previousNoValidate;$('category').disabled=enabled;
  // 기존 표준 입력란은 그대로 유지한다. 숨긴 필수 운동명은 검증 대상에서 제외한다.
@@ -89,15 +97,14 @@ function render(d){
  d.configs.forEach((c,ci)=>{
   const card=element('div','weight-extra ss-config'),head=element('div','ss-head');head.append(element('strong','',t('운동 ','Exercise ')+letter(ci)));
   if(d.configs.length>2)head.append(button(t('삭제','Remove'),()=>rerender(next=>{next.configs.splice(ci,1);for(const r of next.rounds)r.splice(ci,1);}), 'secondary-button ss-remove'));card.append(head);
-  const mode=field(t('스피드 유형','Speed mode'),'mode',[['',t('일반','Normal')],['accelerate',t('엑셀','Accelerate')],['weighted',t('중량','Weighted')]],c.mode);
+  const mode=field(t('스피드 유형','Speed mode'),'mode',[['',t('일반','Normal')],['accelerate',t('엑셀','Accelerate')],['weighted',t('저항','Resistance')]],c.mode);
   attachThreeChoices(mode.querySelector('select'),speedModeChoices,['스피드 모드','Speed mode']);
   const type=field(t('훈련 구간','Training section'),'type',[['full',t('풀루트','Full Route')],['partial',t('파트','Part')],['tempo',t('템포','Tempo')]],c.type);
-  attachThreeChoices(type.querySelector('select'),[['full','풀루트','Full route'],['partial','부분훈련','Part'],['tempo','템포','Tempo']],['스피드 훈련 종류','Speed training type']);
+  attachThreeChoices(type.querySelector('select'),[['full','풀루트','Full route'],['partial','파트','Part'],['tempo','템포','Tempo']],['스피드 훈련 종류','Speed training type']);
   card.append(mode,type);
   if(c.type!=='full'){const values=[...new Set([...(speedGroups[c.type]||[]),c.sub].filter(Boolean))];const subField=field(t('세부 구간','Subtype'),'sub',values.map(v=>[v,v]),c.sub||values[0]);if(c.type==='tempo')setTempoChoices331(subField.querySelector('select'),true);card.append(subField);}
   else {const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value='';card.append(sub);}
-  if(c.mode)card.append(field(c.mode==='accelerate'?t('보조 중량 (kg)','Assisted weight (kg)'):t('추가 중량 (kg)','Added weight (kg)'),'kg',null,c.kg,{type:'number',min:'0',step:'any',inputmode:'decimal'}));
-  else {const kg=element('input');kg.type='hidden';kg.dataset.ssField='kg';kg.value='';card.append(kg);}
+  resistanceConfig(card,c,()=>rerender(()=>{}));
   mode.querySelector('select').onchange=()=>rerender(next=>{if(!next.configs[ci].mode)next.configs[ci].kg='';});
   type.querySelector('select').onchange=()=>rerender(next=>{const cfg=next.configs[ci];cfg.sub=speedGroups[cfg.type]?.[0]||'';for(const r of next.rounds){for(const a of r[ci].attempts){if(cfg.type!=='full'&&a.time==='FS')a.time='';if(cfg.type==='partial'){a.reaction='';a.status='unknown';a.errors=[];}}}});
   card.querySelector('[data-ss-field=sub]')?.addEventListener('change',()=>{const now=data();panel.querySelectorAll('.ss-member[data-col="'+ci+'"] .ss-member-label').forEach(e=>e.textContent=letter(ci)+'. '+name(now.configs[ci]));});
@@ -131,7 +138,7 @@ window.deltaCanonicalLocation=function(value){const v=String(value||'').trim().r
 function records(d,base,makeId=groupId,existing=workouts,independent=false){
  if(independent){if(!d||d.configs?.length!==1||!d.rounds?.length)throw Error(t('운동 구성을 확인해 줘.','Check exercise configuration.'));}else normalize(d);const group=makeId(),out=[];const numeric=(v)=>v===''||v==null?null:Number(v);
  const fail=()=>{throw Error(t('슈퍼세트의 기록, 중량 또는 휴식 시간을 확인해 줘.','Check the exercise times and loads.'));};
- for(const c of d.configs){if(!['full','partial','tempo'].includes(c.type)||!['','accelerate','weighted'].includes(c.mode)||c.type!=='full'&&!c.sub||c.mode&&(numeric(c.kg)===null||!Number.isFinite(numeric(c.kg))||numeric(c.kg)<0))fail();}
+ for(const c of d.configs){if(!['full','partial','tempo'].includes(c.type)||!['','accelerate','weighted'].includes(c.mode)||c.type!=='full'&&!c.sub||!validLoad(loadFields(c.mode,c.kind,c.kg,c.band)))fail();}
  const fullCounts=new Map();
  for(const [ri,round] of d.rounds.entries()){
   if(round.length!==d.configs.length)fail();
@@ -143,7 +150,7 @@ function records(d,base,makeId=groupId,existing=workouts,independent=false){
     const raw=String(a.time||'').trim().toUpperCase(),code=speedCode(raw)||(!raw?'N':null),seconds=code?null:Number(raw),reaction=code||c.type==='partial'||a.reaction===''||a.reaction==null?null:rtSeconds(Number(a.reaction));
     const errors=validErrors(a.errors||[]),status=errors.length?'recorded':'clean';
     if(code==='FS'&&c.type!=='full'||!code&&(!Number.isFinite(seconds)||seconds<=0)||reaction!==null&&(!Number.isFinite(reaction)||reaction<0||reaction>=seconds)||status==='recorded'&&!errors.length)fail();
-    const w={...base,id:makeId(),category:'Speed',exercise,speedType:c.type,speedSub:sub,speedLoadMode:c.mode||null,speedLoadKg:c.mode?numeric(c.kg):null,time:code==='F'?0:seconds,reaction,netTime:seconds!==null&&reaction!==null?Number((seconds-reaction).toFixed(3)):null,attemptCode:code,failed:code==='F',failurePosition:code==='F'?errorRegionText(errors):'',errors,errorStatus:status,memo:a.memo||'',restSeconds:rest,weight:0,reps:0,sets:0,speedSupersetId:group,speedSupersetRound:ri+1,speedSupersetOrder:ci+1,speedBlockId:memberId};
+    const w={...base,id:makeId(),category:'Speed',exercise,speedType:c.type,speedSub:sub,...loadFields(c.mode,c.kind,c.kg,c.band),time:code==='F'?0:seconds,reaction,netTime:seconds!==null&&reaction!==null?Number((seconds-reaction).toFixed(3)):null,attemptCode:code,failed:code==='F',failurePosition:code==='F'?errorRegionText(errors):'',errors,errorStatus:status,memo:a.memo||'',restSeconds:rest,weight:0,reps:0,sets:0,speedSupersetId:group,speedSupersetRound:ri+1,speedSupersetOrder:ci+1,speedBlockId:memberId};
     if(independent){delete w.speedSupersetId;delete w.speedSupersetRound;delete w.speedSupersetOrder;w.speedBlockId=group;}
     if(c.type==='partial')Object.assign(w,{partGroup:memberId,partSet:ri+1,partRep:ai+1,partStart,partEnd});
     if(c.type==='full'){const n=(fullCounts.get(ci)||0)+1;fullCounts.set(ci,n);w.fullAttempt=n;}
@@ -183,16 +190,15 @@ function renderExtra(list){
   head.append(element('strong','',t('운동 ','Exercise ')+(i+2)),button('×',()=>{const all=extraData();all.splice(i,1);renderExtra(all);},'secondary-button weight-set-remove'));
   card.append(head);extra.append(card);
   const config=element('div','ss-config');
-  const mode=field(t('스피드 유형','Speed mode'),'mode',[['',t('일반','Normal')],['accelerate',t('엑셀','Accelerate')],['weighted',t('중량','Weighted')]],c.mode);
+  const mode=field(t('스피드 유형','Speed mode'),'mode',[['',t('일반','Normal')],['accelerate',t('엑셀','Accelerate')],['weighted',t('저항','Resistance')]],c.mode);
   attachThreeChoices(mode.querySelector('select'),speedModeChoices,['스피드 모드','Speed mode']);
   const type=field(t('훈련 구간','Training section'),'type',[['full',t('풀루트','Full Route')],['partial',t('파트','Part')],['tempo',t('템포','Tempo')]],c.type);
-  attachThreeChoices(type.querySelector('select'),[['full','풀루트','Full route'],['partial','부분훈련','Part'],['tempo','템포','Tempo']],['스피드 훈련 종류','Speed training type']);
+  attachThreeChoices(type.querySelector('select'),[['full','풀루트','Full route'],['partial','파트','Part'],['tempo','템포','Tempo']],['스피드 훈련 종류','Speed training type']);
   config.append(mode,type);
   const subOptions=[...new Set([...(speedGroups[c.type]||[]),c.sub].filter(Boolean))];
   if(c.type!=='full'){const subField=field(t('세부 구간','Subtype'),'sub',subOptions.map(x=>[x,x]),c.sub||subOptions[0]);if(c.type==='tempo')setTempoChoices331(subField.querySelector('select'),true);config.append(subField);}
   else{const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value='';config.append(sub);}
-  if(c.mode)config.append(field(t('중량 (kg)','Load (kg)'),'kg',null,c.kg,{type:'number',min:'0',step:'any',inputmode:'decimal'}));
-  else{const kg=element('input');kg.type='hidden';kg.dataset.ssField='kg';kg.value='';config.append(kg);}
+  resistanceConfig(config,c,()=>mutate(()=>{}));
   mode.querySelector('select').onchange=()=>mutate(x=>{if(!x.configs[0].mode)x.configs[0].kg='';});
   type.querySelector('select').onchange=()=>mutate(x=>{const cfg=x.configs[0];cfg.sub=speedGroups[cfg.type]?.[0]||'';if(cfg.type!=='partial'&&x.rounds.length>1)x.rounds=[[{rest:'',attempts:x.rounds.flatMap(r=>r[0].attempts)}]];for(const r of x.rounds)for(const a of r[0].attempts){if(cfg.type!=='full'&&a.time==='FS')a.time='';if(cfg.type==='partial'){a.reaction='';a.errors=[];a.status='unknown';}}});
   card.append(config);
@@ -251,7 +257,7 @@ function displayGroup(chunk,el,opened,prefix,summaryMode){
  const rounds=[...new Set(rows.map(w=>w.speedSupersetRound))].sort((a,b)=>a-b);
  const info=element('span','recent-info'),strong=element('strong','',t('슈퍼세트','Superset')),meta=element('span','recent-meta',orders.map(w=>typeName(typeOf(w))+(w.speedSub?' '+w.speedSub:'')).join(' + ')+' · '+rounds.length+' SET'+(rounds.length===1?'':'S'));
  info.append(strong,meta);const icon=element('span','fitness-icon');icon.innerHTML=fitnessIcon('Speed');h.append(icon,info);d.append(h);const body=element('div','ss-saved');d.append(body);el.append(d);
- for(const n of rounds){const set=element('section','ss-saved-round');set.append(element('h4','','SET '+n));body.append(set);for(const order of orders){const members=rows.filter(x=>x.speedSupersetRound===n&&x.speedSupersetOrder===order.speedSupersetOrder);if(!members.length)continue;const w=members[0],detail=element('details','compact-set');detail.append(element('summary','',letter(w.speedSupersetOrder-1)+'. '+typeName(typeOf(w))+(w.speedSub?' · '+w.speedSub:'')+' · '+modeName(w.speedLoadMode)+(w.speedLoadKg!=null?' '+w.speedLoadKg+' kg':'')));const child=element('div','ss-saved-detail');child.dataset.speedBlock='1';if(el.id==='searchResults'||el.dataset.searchChild==='1')child.dataset.searchChild='1';detail.append(child);set.append(detail);priorRender(members,child);}}
+ for(const n of rounds){const set=element('section','ss-saved-round');set.append(element('h4','','SET '+n));body.append(set);for(const order of orders){const members=rows.filter(x=>x.speedSupersetRound===n&&x.speedSupersetOrder===order.speedSupersetOrder);if(!members.length)continue;const w=members[0],detail=element('details','compact-set');detail.append(element('summary','',letter(w.speedSupersetOrder-1)+'. '+typeName(typeOf(w))+(w.speedSub?' · '+w.speedSub:'')+' · '+speedLoadText(w)));const child=element('div','ss-saved-detail');child.dataset.speedBlock='1';if(el.id==='searchResults'||el.dataset.searchChild==='1')child.dataset.searchChild='1';detail.append(child);set.append(detail);priorRender(members,child);}}
  if(summaryMode&&el.classList.contains('recent-session'))window.addRecentDelete(body,rows);
 }
 renderSpeedSummary=function(list,el,opened=new Set(),prefix=''){if(!list.some(groupKey))return priorSummary(list,el,opened,prefix);for(const c of chunks(list)){if(c.key)displayGroup(c,el,opened,prefix,true);else priorSummary(c.rows,el,opened,prefix);}};

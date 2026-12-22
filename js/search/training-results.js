@@ -6,8 +6,8 @@
  const sets=w=>Math.max(1,Number(w.sets)||1);
  const name=w=>String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase();
  const role=w=>w.weightRole==='main'?t('메인','Main'):w.weightRole==='accessory'?t('보조','Accessory'):t('미분류','Unclassified');
- const typeLabel=w=>typeOf(w)==='full'?t('풀루트','Full route'):typeOf(w)==='partial'?t('부분훈련','Part'):typeOf(w)==='tempo'?t('템포','Tempo'):t('미분류','Unclassified');
- const modeLabel=w=>w.speedLoadMode==='accelerate'?t('엑셀','Accelerate'):w.speedLoadMode==='weighted'?t('중량','Weighted'):'';
+ const typeLabel=w=>typeOf(w)==='full'?t('풀루트','Full route'):typeOf(w)==='partial'?t('파트','Part'):typeOf(w)==='tempo'?t('템포','Tempo'):t('미분류','Unclassified');
+ const modeLabel=w=>speedLoadText(w);
  const mapGroups=(rows,key)=>{const map=new Map();for(const w of rows){const k=key(w);if(!map.has(k))map.set(k,[]);map.get(k).push(w);}return map;};
  function sessions(rows){return mapGroups(sorted(rows),sessionKey);}
  // 같은 슈퍼세트 조합을 여러 세트에 걸쳐 표시하되, 날짜/세션이 다른 기록은 절대 합치지 않는다.
@@ -19,7 +19,7 @@
   return mapGroups(rows,w=>w.supersetId?pairedKey(w):'exercise:'+signature(w));
  }
  function speedGroups(rows){return mapGroups(rows,w=>w.speedSupersetId&&!w.meetId?'superset:'+w.speedSupersetId:
-  isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'other:'+JSON.stringify([typeOf(w),w.exercise,w.speedSub,w.speedLoadMode,w.meetId||'']));}
+  isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'other:'+JSON.stringify([typeOf(w),w.exercise,w.speedSub,...speedLoadSignature(w),w.meetId||'']));}
  function detail(parent,cls,label,meta,open=false){
   const d=element('details',cls),h=element('summary','search-card-summary'),labelBox=element('span','search-card-label',label);
   h.append(labelBox);if(meta)h.append(element('span','search-card-meta',meta));

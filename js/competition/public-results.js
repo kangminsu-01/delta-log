@@ -34,7 +34,9 @@
     return filtered;
   }
   async function load(){
-    const [base,federation]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation()]);
+    const [base,fed,manual]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation(),get('/data/manual-results.json').catch(()=>empty)]);
+    const fedIds=new Set(fed.events.map(e=>e.id));
+    const federation={...fed,events:[...fed.events,...manual.events.filter(e=>!fedIds.has(e.id))],results:[...fed.results,...manual.results.filter(r=>!fedIds.has(r.event))],matches:[...fed.matches,...manual.matches.filter(r=>!fedIds.has(r.event))],schedule:[...(fed.schedule||[]),...(manual.schedule||[])]};
     const domesticBase=domesticResults(base),known=new Set(domesticBase.events.map(e=>e.id));
     // Federation and CLIVO source IDs remain stable; a repeated import replaces its own source event.
     const aliases={...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{})};

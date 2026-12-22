@@ -7,7 +7,7 @@ function speedOrderIndex(){
 function speedBlocks(list){
     const order=speedOrderIndex(), blocks=[];
     for(const w of [...list].reverse().sort((a,b)=>order.get(String(a.id))-order.get(String(b.id)))){
-        const key=isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'speed:'+typeOf(w)+':'+subOf(w);
+        const key=isFull(w)?'full:'+fullKey(w):isPartRecord(w)?'part:'+partTrainingKey(w):'speed:'+typeOf(w)+':'+subOf(w)+':'+JSON.stringify(speedLoadSignature(w));
         const last=blocks.at(-1);
         if(last?.key===key&&(last.rows[0].speedBlockId||'')===(w.speedBlockId||''))last.rows.push(w);
         else blocks.push({key,rows:[w]});
@@ -56,8 +56,8 @@ persist=function(next){
         return {...w,speedSummaryOrder:sequence,...(blockId?{speedBlockId:blockId}:{})};
     }));
 };
-function continuePart(id){const w=workouts.find(x=>String(x.id)===String(id));if(!w)return;openPage('entryPage');resetForm(w.date,'Speed','partial',w.speedSub||w.exercise,String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;$('sessionPeriod').value=w.sessionPeriod||'Morning';const sub=$('partFields').querySelector('[data-k=sub]');if(sub){const v=w.speedSub||w.exercise;if(![...sub.options].some(o=>o.value===v))sub.add(new Option(v,v));sub.value=v;}continuedSpeedId=String(w.id);updatePartLabels();}
-function updatePartLabels(){if($('category').value!=='Speed'||$('speedType').value!=='partial')return;const base={date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value};[...$('partFields').querySelectorAll('[data-k=sub]')].forEach((sub,i)=>{const [partStart,partEnd]=sub.value.split('-');const h=sub.closest('.weight-extra').querySelector('strong');if(h){const old=workouts.find(x=>String(x.id)===String(editingId));h.textContent='SET '+(editingPartSet?Number(editingPartSet.set)+i:old&&i===0?old.partSet:nextPartNumber({...base,speedSub:sub.value,partStart,partEnd},[],i));}});}
+function continuePart(id){const w=workouts.find(x=>String(x.id)===String(id));if(!w)return;openPage('entryPage');resetForm(w.date,'Speed','partial',w.speedSub||w.exercise,String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;setSpeedLoad(w);const loadRow=$('partRows').firstElementChild;if(loadRow){loadRow.querySelector('[data-k=loadkg]').value=w.speedLoadKg??'';loadRow.querySelector('[data-k=bandlevel]').value=w.speedBandLevel||'medium';}$('sessionPeriod').value=w.sessionPeriod||'Morning';const sub=$('partFields').querySelector('[data-k=sub]');if(sub){const v=w.speedSub||w.exercise;if(![...sub.options].some(o=>o.value===v))sub.add(new Option(v,v));sub.value=v;}continuedSpeedId=String(w.id);updatePartLabels();}
+function updatePartLabels(){if($('category').value!=='Speed'||$('speedType').value!=='partial')return;const base={date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value};[...$('partFields').querySelectorAll('[data-k=sub]')].forEach((sub,i)=>{const [partStart,partEnd]=sub.value.split('-');const h=sub.closest('.weight-extra').querySelector('strong');if(h){const old=workouts.find(x=>String(x.id)===String(editingId));h.textContent='SET '+(editingPartSet?Number(editingPartSet.set)+i:old&&i===0?old.partSet:nextPartNumber({...base,...readSpeedLoad(sub.closest('.weight-extra')),speedSub:sub.value,partStart,partEnd},[],i));}});}
 $('workoutForm').addEventListener('change',updatePartLabels);$('addPart').addEventListener('click',updatePartLabels);
 // 저장 성공 여부는 기존 persist 반환값으로 판정한다. 서버 동기화 방식은 변경하지 않는다.
 /* 종목 연속 입력: 저장 성공 시 입력 화면 유지 */

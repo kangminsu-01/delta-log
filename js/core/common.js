@@ -42,7 +42,20 @@ function setTempoChoices331(select,enabled,numeric=false){
  const c=select._tempoControl331;c.active=enabled;c.row.hidden=!enabled;select.hidden=enabled;select.tabIndex=enabled?-1:0;select.setAttribute('aria-hidden',String(enabled));select.deltaChoicePaint();
 }
 const upperPlace=v=>String(v??'').replace(/[a-z]/g,c=>c.toUpperCase());
-const speedModeChoices=[['','일반','Normal'],['accelerate','엑셀','Accelerate'],['weighted','중량','Weighted']];
+const speedModeChoices=[['','일반','Normal'],['accelerate','엑셀','Accelerate'],['weighted','저항','Resistance']];
+// Legacy weighted records without a resistance type are weight records.
+const bandLevels=[['light','약함','Light resistance'],['medium','보통','Medium resistance'],['heavy','강함','Heavy resistance'],['extra-heavy','매우 강함','Extra heavy resistance']];
+function bandLabel(v){const x=bandLevels.find(b=>b[0]===v);return x?x[document.documentElement.lang==='ko'?1:2]:'—';}
+function bandOptions(){return bandLevels.map(b=>'<option value="'+b[0]+'">'+b[2]+'</option>').join('');}
+function loadFields(mode,kind,kg,band){
+ const isBand=mode==='weighted'&&kind==='band';
+ return {speedLoadMode:mode||null,speedResistanceType:mode==='weighted'?(isBand?'band':'weight'):null,speedLoadKg:mode&&!isBand&&String(kg??'').trim()!==''?Number(kg):null,speedBandLevel:isBand?(band||null):null};
+}
+function validLoad(w){return !w.speedLoadMode||(w.speedResistanceType==='band'?bandLevels.some(b=>b[0]===w.speedBandLevel):Number.isFinite(w.speedLoadKg)&&w.speedLoadKg>=0);}
+function speedLoadSignature(w){return [w.speedLoadMode||'normal',w.speedResistanceType==='band'?'band':'weight',w.speedResistanceType==='band'?w.speedBandLevel:w.speedLoadKg??null];}
+function speedLoadText(w){const ko=document.documentElement.lang==='ko';if(!w.speedLoadMode)return '';if(w.speedResistanceType==='band')return (ko?'저항 · 밴드 ':'Resistance · Band ')+bandLabel(w.speedBandLevel);return (w.speedLoadMode==='accelerate'?(ko?'엑셀':'Accelerate'):(ko?'저항 · 중량':'Resistance · Weight'))+(w.speedLoadKg!=null?' '+w.speedLoadKg+' kg':'');}
+function readSpeedLoad(row=null){return loadFields($('speedLoadMode')?.value,$('speedResistanceType')?.value,row?row.querySelector('[data-k=loadkg]')?.value:$('fullLoadKg')?.value,row?row.querySelector('[data-k=bandlevel]')?.value:$('speedBandLevel')?.value);}
+function setSpeedLoad(w){$('speedLoadMode').value=w.speedLoadMode||'';$('speedResistanceType').value=w.speedResistanceType==='band'?'band':'weight';$('fullLoadKg').value=w.speedLoadKg??'';$('speedBandLevel').value=w.speedBandLevel||'medium';window.deltaSyncSpeedMode?.();}
 function refreshThreeChoices(){document.querySelectorAll('select').forEach(s=>s.deltaChoicePaint?.());}
 document.addEventListener('DOMContentLoaded',()=>{new MutationObserver(refreshThreeChoices).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});});
 // HTML 출력용 문자 이스케이프

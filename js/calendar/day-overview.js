@@ -59,8 +59,8 @@ document.addEventListener('keydown',e=>{
  }
 });
 // 풀루트 시도 추가 및 기존 번호 이어가기
-function continueFull(w){if(window.deltaSessionGuardNew?.()===false)return;openPage('entryPage');resetForm(w.date,'Speed','full',w.speedSub||'',String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;continuedSpeedId=String(w.id);window.race44.loadAttempt(w);refreshFullLabels();}
-function refreshFullLabels(){if($('category').value!=='Speed'||$('speedType').value!=='full')return;const w={meetId:$('meetChoice').value,speedLoadMode:loadMode(),date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value,speedSub:$('speedSub').value,exercise:$('exercise').value};const old=workouts.find(x=>String(x.id)===String(editingId));const start=old?fullNumber(old):Math.max(0,...fullMembers(w).map(fullNumber))+1;$('firstAttemptNumber').textContent='ATTEMPT '+start;$('mainTimeLabel').textContent=start+' · Time (s)';[...$('queuedSpeed').children].forEach((r,i)=>{const n=old?Math.max(0,...fullMembers(w).map(fullNumber))+i+1:start+i+1;r.querySelector('.attempt-number').textContent='ATTEMPT '+n;r.querySelector('.attempt-time-label').textContent=n+' · Time (s)';});}
+function continueFull(w){if(window.deltaSessionGuardNew?.()===false)return;openPage('entryPage');resetForm(w.date,'Speed','full',w.speedSub||'',String(w.sessionNumber||'1'),w.sessionPeriod||'Morning');$('exercise').value=w.exercise;setSpeedLoad(w);continuedSpeedId=String(w.id);window.race44.loadAttempt(w);refreshFullLabels();}
+function refreshFullLabels(){if($('category').value!=='Speed'||$('speedType').value!=='full')return;const w={meetId:$('meetChoice').value,...readSpeedLoad(),date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value,speedSub:$('speedSub').value,exercise:$('exercise').value};const old=workouts.find(x=>String(x.id)===String(editingId));const start=old?fullNumber(old):Math.max(0,...fullMembers(w).map(fullNumber))+1;$('firstAttemptNumber').textContent='ATTEMPT '+start;$('mainTimeLabel').textContent=start+' · Time (s)';[...$('queuedSpeed').children].forEach((r,i)=>{const n=old?Math.max(0,...fullMembers(w).map(fullNumber))+i+1:start+i+1;r.querySelector('.attempt-number').textContent='ATTEMPT '+n;r.querySelector('.attempt-time-label').textContent=n+' · Time (s)';});}
 // 임시저장 복원에서 사용하는 풀루트 번호 갱신 인터페이스
 window.deltaRefreshFullLabels=refreshFullLabels;
 const reset52=resetForm;resetForm=function(...a){continuedSpeedId=null;reset52(...a);updatePartLabels();refreshFullLabels();};const edit52=editWorkout;editWorkout=function(...a){edit52(...a);refreshFullLabels();};const renumber52=renumberSpeedAttempts;renumberSpeedAttempts=function(){renumber52();refreshFullLabels();};$('workoutForm').addEventListener('change',refreshFullLabels);$('exercise').addEventListener('input',refreshFullLabels);
@@ -87,7 +87,7 @@ renderSpeedSummary=function(list,el,opened=new Set(),prefix=''){
         const sets=isPartRecord(w)?new Set(rows.map(partSetKey)).size:0;
         const reps=sets&&rows.length%sets===0&&[...new Set(rows.map(partSetKey))].every(k=>rows.filter(x=>partSetKey(x)===k).length===rows.length/sets)?rows.length/sets:0;
         const count=sets?(reps?reps+' REPS × '+sets+' SETS':sets+' SETS · '+rows.length+' REPS'):(isFull(w)||typeOf(w)==='tempo')?rows.length+' ATTEMPTS':rows.length+' records';
-        const section=label==='PART'||typeOf(w)==='tempo'?(w.speedSub||w.exercise):'';
+        const section=[label==='PART'||typeOf(w)==='tempo'?(w.speedSub||w.exercise):'',speedLoadText(w)].filter(Boolean).join(' · ');
         head.innerHTML='<span class="fitness-icon">'+fitnessIcon(w.category)+'</span><span class="recent-info"><strong>'+esc(label)+(rows.some(isHistorical)?historicalBadge(rows.find(isHistorical)):'')+'</strong><span class="recent-meta">'+(section?'<span class="workout-title">'+esc(section)+'</span> · ':'')+esc(count)+'</span></span>';
         if(el.classList.contains('recent-session')||el.id==='dailyWorkouts'){
             head.innerHTML='<span class="fitness-icon">'+fitnessIcon(w.category)+'</span><span class="recent-info"><span class="recent-line"><strong>'+esc(label)+'</strong>'+(section?'<span class="recent-route workout-title">'+esc(section)+'</span>':'')+'<span class="recent-count">'+esc(count)+'</span></span></span>';
@@ -112,7 +112,7 @@ renderCalendar=function(){
     window.race44?.calendar();
     if(typeof monthSummary==='function')monthSummary();
     const rows=workouts.filter(w=>w.date===selectedDate), r=sleepRecords[selectedDate];
-    el.innerHTML='<div class="metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Weight',r?.weight!=null?esc(String(r.weight))+' kg':'--')+'</div>';
+    el.innerHTML='<div class="metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Body weight',r?sleepBadge(r,'weight'):'--')+metric('Fatigue',r?sleepBadge(r,'fatigue'):'--')+metric('Stress',r?sleepBadge(r,'stress'):'--')+'</div>';
     window.deltaDailyBodyButton?.(el,selectedDate);
     for(const session of ['1','2','3','4','unassigned']){
         const items=rows.filter(w=>String(w.sessionNumber||'unassigned')===session);

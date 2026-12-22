@@ -62,7 +62,7 @@ function sessionNoteTexts(rows){
  for(const w of ordered){
   let label='',metrics='';if(w.category==='Speed'){
    const type=typeOf(w);
-   if(type==='partial'){const key=partSetKey(w),group=partTrainingKey(w);if(!partSets.has(key)){const set=(counters.get(group)||0)+1;counters.set(group,set);partSets.set(key,Number(w.partSet)||set);}label=noteT('부분 ','Part ')+partSets.get(key)+' Set · '+(w.partRep||1)+noteT('회차',' Rep')+(w.speedSub?' · '+w.speedSub:'');}
+   if(type==='partial'){const key=partSetKey(w),group=partTrainingKey(w);if(!partSets.has(key)){const set=(counters.get(group)||0)+1;counters.set(group,set);partSets.set(key,Number(w.partSet)||set);}label=noteT('파트 ','Part ')+partSets.get(key)+' Set · '+(w.partRep||1)+noteT('회차',' Rep')+(w.speedSub?' · '+w.speedSub:'');}
    else if(type==='full'){
     label=noteT('풀 ','Full ')+fullNumber(w);
     const result=w.failed?'F':['FS','N','S'].includes(w.attemptCode)?w.attemptCode:((Number(w.time)>0)?Number(w.time).toFixed(3):'N');
