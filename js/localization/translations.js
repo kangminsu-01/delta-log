@@ -20,7 +20,13 @@ function element(e){if(e.closest(excluded))return;let a=attrs.get(e)||{};for(con
 function scan(root){if(root.nodeType===3){textNode(root);return;}if(root.nodeType!==1)return;element(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(n.nodeType===3)textNode(n);else element(n);}}
 const card=document.createElement('div');card.className='card';card.innerHTML='<h2>Language</h2><select id="displayLanguage" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option></select>';document.getElementById('profile').append(card);
 const select=document.getElementById('displayLanguage');select.value=lang;
-const langButtons=document.createElement('div');langButtons.className='dl-choice';select.hidden=true;select.after(langButtons);for(const [v,label] of [['ko','한국어'],['en','English']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.lang=v;b.onclick=()=>{select.value=v;select.onchange();};langButtons.append(b);}function paintLanguage(){for(const b of langButtons.children){b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang));}}paintLanguage();
+const langButtons=document.createElement('div');langButtons.className='dl-choice';select.hidden=true;select.after(langButtons);for(const [v,label] of [['ko','한국어'],['en','English']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.lang=v;b.onclick=()=>{select.value=v;select.onchange();};langButtons.append(b);}const publicLanguageButtons=document.querySelectorAll('[data-public-language]');
+for(const button of publicLanguageButtons)button.onclick=()=>{select.value=lang==='ko'?'en':'ko';select.onchange();};
+function paintLanguage(){
+ for(const b of langButtons.children){b.classList.toggle('active',b.dataset.lang===lang);b.setAttribute('aria-pressed',String(b.dataset.lang===lang));}
+ for(const button of publicLanguageButtons){button.textContent=lang==='ko'?'EN':'한국어';button.setAttribute('aria-label',lang==='ko'?'언어 변경 (English)':'Switch language (한국어)');}
+ document.querySelector('.auth-home346')?.setAttribute('aria-label',lang==='ko'?'DELTA LOG 홈':'DELTA LOG home');
+}paintLanguage();
 const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')textNode(r.target);else if(r.type==='attributes')element(r.target);else for(const n of r.addedNodes)scan(n);}});
 function apply(){observer.disconnect();document.documentElement.lang=lang;scan(document.body);observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});}
 select.onchange=()=>{lang=select.value;try{deltaProdLocal.setItem(key,lang);}catch(e){}paintLanguage();apply();};

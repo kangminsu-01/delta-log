@@ -58,3 +58,18 @@ body.delta-guest:not(.authorized) #feedAvatar340{display:none!important}
 .feed-event-track340{touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:thin}.feed-event-track340::-webkit-scrollbar{display:block;height:3px}.feed-event-track340::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px}.feed-event340{cursor:pointer;text-decoration:none;margin:0;white-space:normal}
 .feed-competition-dialog343{width:min(94vw,800px);max-width:min(94vw,800px);box-sizing:border-box;min-width:0;overflow-x:hidden;overflow-y:auto}.feed-competition-dialog343 .feed-section-head340{align-items:flex-start}.feed-competition-dialog343 .feed-section-head340 h2{font-size:21px;overflow-wrap:anywhere}.feed-competition-dialog343 .feed-section-head340 button{width:auto;flex:none;padding:6px 10px;min-height:35px;margin:0}.feed-competition-meta343{color:var(--secondary);font-size:13px;margin:2px 0 8px}.feed-competition-meta343 a{color:var(--accent)}.feed-competition-actions343{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}.feed-competition-actions343 select{width:auto;max-width:70%;margin:0}.feed-competition-tabs343{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 14px}.feed-competition-tabs343 button{margin:0;min-height:40px;font-size:13px;border:1px solid var(--border);border-radius:9px;color:var(--secondary);background:var(--card);padding:5px}.feed-competition-tabs343 button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}.feed-result-table343{width:100%;overflow-x:auto}.feed-result-table343 table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}.feed-result-table343 th,.feed-result-table343 td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border)}.feed-result-table343 th{color:var(--secondary);font-size:12px}.feed-competition-dialog343 .dl-bracket-scroll{width:100%;max-width:100%;min-width:0}.feed-competition-dialog343 .dl-bracket-match,.feed-competition-dialog343 .dl-bracket-podium{color:var(--text)}
 @media(max-width:600px){.feed-release343{min-height:88px;padding:14px}.feed-release343 span{font-size:12px;white-space:nowrap}.feed-hub343{padding:18px;margin-bottom:27px;gap:8px}.feed-hub343 h2{font-size:23px}.feed-hub343>span{font-size:13px}.feed-section-actions343{gap:6px}.feed-section-actions343 select{min-width:65px}.feed-section-head340 h2{font-size:20px}.feed-competition-dialog343{padding:14px}}
+
+/* Public language control shares the HUB toggle and aligns with the sign-in button. */
+.feed-actions346{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none}
+.public-language346{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;min-height:44px;margin:0;padding:0 10px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);font-size:14px;font-weight:650;line-height:1;white-space:nowrap}
+body.authorized .feed-language346{display:none!important}
+body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{align-items:center;justify-content:center;height:44px;margin:0;line-height:1}
+@media(max-width:380px){
+ body.delta-guest:not(.authorized) .feed-heading340{gap:6px}
+ body.delta-guest:not(.authorized) .feed-title340{gap:5px;min-width:0}
+ body.delta-guest:not(.authorized) .feed-title340 img{width:32px;height:32px;flex:none}
+ body.delta-guest:not(.authorized) .feed-title340 h1{font-size:21px;white-space:nowrap}
+ .feed-actions346{gap:6px}
+ .feed-language346{padding:0 8px}
+ body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{min-width:62px;padding:0 8px}
+}
