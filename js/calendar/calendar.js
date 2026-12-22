@@ -64,7 +64,7 @@ function renderCalendar() {
   for(let month=0;month<12;month++){
    const first=new Date(y,month,1,12),date=dateString(first),title=first.toLocaleDateString(ko?'ko-KR':'en-US',{month:'short'});
    h+=`<button type="button" class="calendar-mini-month${month===m?' current':''}" aria-label="${esc(first.toLocaleDateString(ko?'ko-KR':'en-US',{year:'numeric',month:'long'}))}" onclick="setCalendarAnchor('${date}','month')"><strong>${esc(title)}</strong><span class="calendar-mini-grid">`+weekdays.map(d=>'<span class="mini-weekday">'+esc(ko?d:d[0])+'</span>').join('')+'<span></span>'.repeat(first.getDay());
-   for(let i=1;i<=monthDays(month);i++){const d=dateString(new Date(y,month,i,12)),has=calendarMode==='training'?byDate.has(d)||events.some(e=>e.start<=d&&d<=e.end):!!(calendarMode==='score'?sleepRecords[d]?.score!=null:sleepRecords[d]?.minutes!=null);
+   for(let i=1;i<=monthDays(month);i++){const d=dateString(new Date(y,month,i,12)),has=calendarMode==='training'?byDate.has(d)||events.some(e=>e.start<=d&&d<=e.end):dailyValue(sleepRecords[d],calendarMode)!=null;
     h+='<span class="mini-day'+(has?' has-record':'')+(d===today()?' today':'')+(d===selectedDate?' selected':'')+'">'+i+'</span>';}
    h+='</span></button>';
   }
@@ -77,7 +77,7 @@ function renderCalendar() {
   for(let i=1;i<=monthDays(m);i++)h+=individual(dateString(new Date(y,m,i,12)),i);
  }
  grid.innerHTML=h;
- $('sleepLegend').innerHTML=calendarPeriod==='year'?(ko?(calendarMode==='training'?'● 기록이 있는 날짜':'● 수면 기록이 있는 날짜'):(calendarMode==='training'?'● Days with records':'● Days with sleep records')):calendarMode==='training'?'':(calendarMode==='score'?['90–100','80–89','70–79','0–69']:['8h or more','7–<8h','6–<7h','<6h']).map((t,i)=>'<span class="sleep-tone tone-'+i+'">'+t+'</span>').join('');
+ $('sleepLegend').innerHTML=calendarPeriod==='year'?(ko?(calendarMode==='training'?'● 기록이 있는 날짜':'● 선택한 기록이 있는 날짜'):(calendarMode==='training'?'● Days with records':'● Days with selected records')):['training','weight'].includes(calendarMode)?'':(calendarMode==='fatigue'||calendarMode==='stress'?['1–3','4–6','7–8','9–10']:calendarMode==='score'?['90–100','80–89','70–79','0–69']:['8h or more','7–<8h','6–<7h','<6h']).map((t,i)=>'<span class="sleep-tone tone-'+i+'">'+t+'</span>').join('');
  $('selectedDateTitle').textContent=selectedDate;
  refreshHomeCalendarChrome();
  window.deltaRenderHomePeriod?.();

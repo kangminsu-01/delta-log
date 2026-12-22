@@ -6,11 +6,11 @@ let bulkMode=false; const selectedRecords=new Set();
 // 부분 훈련은 실제 저장 그룹과 세트 번호가 같은 기록만 묶는다.
 // 풀루트는 날짜, 세션, 훈련 시각 및 훈련 이름으로 통합한다.
 function loadMode(){return $("speedLoadMode")?.value||null;}
-function fullKey(w){return JSON.stringify([w.meetId||'',w.speedLoadMode||"normal",w.date,String(w.sessionNumber||'1'),w.sessionPeriod||'Morning',String(w.speedSub||w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase(),String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase(),w.speedSupersetId||'',w.speedSupersetOrder||0]);}
+function fullKey(w){return JSON.stringify([w.meetId||'',...speedLoadSignature(w),w.date,String(w.sessionNumber||'1'),w.sessionPeriod||'Morning',String(w.speedSub||w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase(),String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase(),w.speedSupersetId||'',w.speedSupersetOrder||0]);}
 function isFull(w){return w.category==='Speed'&&typeOf(w)==='full';}
 function fullMembers(w){return workouts.filter(x=>isFull(x)&&fullKey(x)===fullKey(w));}
 function fullNumber(w){const rows=fullMembers(w);return Number(w.fullAttempt)||Math.max(1,rows.length-rows.findIndex(x=>String(x.id)===String(w.id)));}
-function partTrainingKey(w){return JSON.stringify([w.speedLoadMode||"normal",w.date,String(w.sessionNumber||"1"),w.sessionPeriod||"Morning",String(w.speedSub||w.exercise||"").trim().replace(/\s+/g,' ').toUpperCase(),String(w.partStart||String(w.speedSub||w.exercise||"").split("-")[0]||"").trim().replace(/\s+/g,' ').toUpperCase(),String(w.partEnd||String(w.speedSub||w.exercise||"").split("-")[1]||"").trim().replace(/\s+/g,' ').toUpperCase(),w.speedSupersetId||'',w.speedSupersetOrder||0]);}
+function partTrainingKey(w){return JSON.stringify([...speedLoadSignature(w),w.date,String(w.sessionNumber||"1"),w.sessionPeriod||"Morning",String(w.speedSub||w.exercise||"").trim().replace(/\s+/g,' ').toUpperCase(),String(w.partStart||String(w.speedSub||w.exercise||"").split("-")[0]||"").trim().replace(/\s+/g,' ').toUpperCase(),String(w.partEnd||String(w.speedSub||w.exercise||"").split("-")[1]||"").trim().replace(/\s+/g,' ').toUpperCase(),w.speedSupersetId||'',w.speedSupersetOrder||0]);}
 function partSetKey(w){return JSON.stringify([w.date,w.sessionNumber,w.sessionPeriod,w.partGroup??w.id,w.partSet,w.exercise,w.partStart,w.partEnd]);}
 function isPartRecord(w){return w.category==='Speed'&&typeOf(w)==='partial'&&w.partSet!=null;}
 function partSetMembers(w){return workouts.filter(x=>isPartRecord(x)&&partSetKey(x)===partSetKey(w)).sort((a,b)=>Number(a.partRep)-Number(b.partRep));}
