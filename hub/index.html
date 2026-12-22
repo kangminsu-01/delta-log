@@ -41,7 +41,7 @@ body.dark{color-scheme:dark;--bg:#0b0b0c;--paper:#151516;--ink:#f3f3f4;--muted:#
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="athletes">선수 기록</button><button data-page="rankings">랭킹</button></nav><div class="head-actions"><button class="icon" id="searchToggle" aria-label="통합 검색" aria-expanded="false">⌕</button><button class="icon" id="langToggle" aria-label="Language">EN</button><button class="icon" id="themeToggle" aria-label="테마 변경">◐</button><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a></div></div><div id="globalSearch"><form class="search" id="globalForm"><span>⌕</span><input id="globalInput" placeholder="대회명 또는 선수 이름 검색" aria-label="통합 검색어"><button type="submit">검색</button></form></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">CLIVO 제공 예비성적 · 공식 결과 확인 전</div></footer>
-<script src="/js/competition/route-labels.js?delta-v=3.14.4"></script>
+<script src="/js/competition/route-labels.js?delta-v=3.14.5"></script>
 <script>
 let dataset={events:[],results:[],matches:[]};
 let language='ko';try{if(localStorage.getItem('kangplayerDisplayLanguage')==='en')language='en'}catch{}
@@ -167,6 +167,7 @@ function translate(){
 }
 document.querySelector('#langToggle').onclick=()=>{
  language=language==='ko'?'en':'ko';
+ try{localStorage.setItem('kangplayerDisplayLanguage',language)}catch{}
  const reversed=Object.fromEntries(Object.entries(labels).map(([k,v])=>[v,k]));
  if(language==='ko'){
   for(const area of [document.querySelector('header'),document.querySelector('footer')]){
