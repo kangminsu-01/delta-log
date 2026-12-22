@@ -1,6 +1,10 @@
 # DELTA LOG
 
-운영 환경 (PROD) v3.14.3 · 기존 운영 계정 인증 및 Supabase 동기화
+운영 환경 (PROD) v3.14.4 · 기존 운영 계정 인증 및 Supabase 동기화
+
+## v3.14.4
+
+- DELTA HUB 전용 로고(라이트·다크), 홈 HUB 바로가기 로고 및 브라우저 탭 아이콘을 적용했다. DELTA LOG와 DELTA HUB 각각의 공유용 Open Graph/Twitter 카드 및 1200×630 PNG를 제공한다.
 
 ## v3.14.3
 
