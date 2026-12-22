@@ -46,7 +46,7 @@
   const divisions=[...new Set(eventRows.map(r=>`${r.gender}|${r.group}`))];
   if(!divisions.includes(competitionDivision))competitionDivision=divisions[0]||'';
   const rows=eventRows.filter(r=>`${r.gender}|${r.group}`===competitionDivision),matches=publicEventMatches(event,competitionDivision);
-  const terms={남자:t('남자','Men'),여자:t('여자','Women'),일반:t('일반','Senior'),고등:t('고등','High school'),중등:t('중등','Middle school'),학생:t('학생','Student'),초등고:t('초등고','Upper elementary'),초등저:t('초등저','Lower elementary'),'1부':t('1부','Division 1'),'2부':t('2부','Division 2')};
+  const terms={남자:t('남자','Men'),여자:t('여자','Women'),일반:t('일반','Senior'),고등:t('고등','High school'),중등:t('중등','Middle school'),중고등:t('중고등','Middle / high school'),학생:t('학생','Student'),초등고:t('초등고','Upper elementary'),초등저:t('초등저','Lower elementary'),'1부':t('1부','Division 1'),'2부':t('2부','Division 2')};
   const formatDivision=value=>value.split('|').map(v=>terms[v]||v).join(' ');
   const source=safeUrl(event.source),hubUrl='/hub/?event='+encodeURIComponent(event.id)+'&tab='+competitionTab;
   competitionDialog.innerHTML=`<div class="feed-section-head340"><h2>${esc(event.title)}</h2><button type="button" class="secondary-button" data-close>${t('닫기','Close')}</button></div><p class="feed-competition-meta343">${esc(dateLabel(event.date)+(event.endDate&&event.endDate!==event.date?' – '+dateLabel(event.endDate):''))} · ${esc(event.place||'')}</p>${(event.status==='preliminary'||event.sourceName)?`<p class="feed-competition-meta343">${event.status==='preliminary'?t('CLIVO 제공 예비성적','CLIVO preliminary results'):esc(event.sourceName||'')} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener">${t('원본 확인 ↗','View source ↗')}</a>`:''}</p>`:''}<div class="feed-competition-actions343"><select id="feedDivision343" aria-label="${t('성별 및 부문','Gender and division')}">${divisions.map(v=>`<option value="${esc(v)}" ${v===competitionDivision?'selected':''}>${esc(formatDivision(v))}</option>`).join('')}</select><a class="feed-link340" href="${esc(hubUrl)}">DELTA HUB ↗</a></div><div class="feed-competition-tabs343" role="tablist">${[['overall',t('종합','Overall')],['qualification',t('예선','Qualification')],['tournament',t('토너먼트','Tournament')]].map(([v,label])=>`<button type="button" role="tab" data-public-tab="${v}" aria-selected="${competitionTab===v}">${label}</button>`).join('')}</div><div id="feedCompetitionResults343" role="tabpanel"></div>`;
@@ -54,6 +54,11 @@
   competitionDialog.querySelector('#feedDivision343').onchange=e=>{competitionDivision=e.target.value;drawCompetition();};
   for(const b of competitionDialog.querySelectorAll('[data-public-tab]'))b.onclick=()=>{competitionTab=b.dataset.publicTab;drawCompetition();};
   const body=competitionDialog.querySelector('#feedCompetitionResults343');
+  if(rows.length&&rows.every(r=>r.summaryOnly)){
+   if(competitionTab!=='overall'){body.textContent=competitionTab==='qualification'?t('일부 성적만 등록 (예선 미확인)','Partial results only (qualification unverified)'):t('일부 성적만 등록 (라운드별 기록 미확인)','Partial results only (round times unverified)');return;}
+   const partial=[...rows].sort((a,b)=>(a.overallRank??Infinity)-(b.overallRank??Infinity));
+   body.innerHTML='<div class="feed-result-table343"><table><thead><tr><th>'+t('순위','Rank')+'</th><th>'+t('선수','Athlete')+'</th><th>'+t('레인','Lane')+'</th><th>'+t('확인 기록','Confirmed time')+'</th><th>'+t('비고','Remarks')+'</th></tr></thead><tbody>'+partial.map(r=>'<tr><td>'+esc(r.overallRank??'—')+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.resultLane??'—')+'</td><td>'+esc(timeText(r.time))+'</td><td>'+esc(r.remark==='8강 탈락'?t('8강 탈락','Eliminated in quarterfinals'):r.remark||'—')+'</td></tr>').join('')+'</tbody></table></div>';return;
+  }
   if(competitionTab==='tournament'){
    if(!matches.length&&event.resultFormat){body.innerHTML=window.deltaPublicResults.roundTable(rows,document.documentElement.lang,'rank-table','feed-result-table343');return;}
    if(!matches.length){body.textContent=t('등록된 토너먼트 결과가 없어.','No tournament results are registered.');return;}
