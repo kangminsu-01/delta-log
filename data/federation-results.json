@@ -423,11 +423,11 @@
     },
     {
       "event": "central-2026-kolon-youth",
-      "athlete": "kaf-athlete-b08b60d0c1e036392e",
+      "athlete": "clivo-69-259-217",
       "name": "유지한",
       "gender": "남자",
       "group": "U17",
-      "team": "경기호원고등학교",
+      "team": "호원고등학교부설방송통신고등학교",
       "region": "경기",
       "bib": "257",
       "overallRank": 2,
@@ -539,11 +539,11 @@
     },
     {
       "event": "central-2026-kolon-youth",
-      "athlete": "kaf-athlete-5778e9ac2d38c1c8e6",
+      "athlete": "clivo-102-479-321",
       "name": "황예성",
       "gender": "남자",
       "group": "U17",
-      "team": "서구스포츠클라이밍클럽",
+      "team": "광주동명중학교",
       "region": "광주",
       "bib": "270",
       "overallRank": 7,
@@ -3531,7 +3531,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-00351ac2343ea95627",
+      "athlete": "clivo-71-291-180",
       "name": "윤정철",
       "gender": "남자",
       "group": "초등고",
@@ -3599,11 +3599,11 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-d9d81fb850a68f0f73",
+      "athlete": "clivo-71-316-250",
       "name": "박아송",
       "gender": "여자",
       "group": "초등고",
-      "team": "황평주등반교실",
+      "team": "금부초등학교",
       "region": "광주",
       "bib": "474",
       "overallRank": 3,
@@ -3803,11 +3803,11 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-5778e9ac2d38c1c8e6",
+      "athlete": "clivo-102-479-321",
       "name": "황예성",
       "gender": "남자",
       "group": "중등",
-      "team": "서구스포츠클라이밍클럽",
+      "team": "광주동명중학교",
       "region": "광주",
       "bib": "521",
       "overallRank": 3,
@@ -4686,11 +4686,11 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-ab7ef042f0cba9c24d",
+      "athlete": "clivo-69-259-217",
       "name": "유지한",
       "gender": "남자",
       "group": "일반",
-      "team": "경기산악연맹",
+      "team": "호원고등학교부설방송통신고등학교",
       "region": "경기",
       "bib": "209",
       "overallRank": 13,
@@ -5170,11 +5170,11 @@
     },
     {
       "event": "gn-kaf-2026-presidents",
-      "athlete": "kaf-athlete-8a576838bb94827de2",
+      "athlete": "clivo-71-289-106",
       "name": "김현빈",
       "gender": "남자",
       "group": "일반",
-      "team": "코아클라이밍",
+      "team": "더코아클라이밍",
       "region": "김해",
       "bib": "106",
       "overallRank": 5,
@@ -5458,7 +5458,7 @@
     },
     {
       "event": "gn-kaf-2026-provincial",
-      "athlete": "kaf-athlete-ea96ff7a6a0fcb3f29",
+      "athlete": "clivo-71-289-106",
       "name": "김현빈",
       "gender": "남자",
       "group": "일반",
@@ -6062,11 +6062,11 @@
     },
     {
       "event": "gn-kaf-2026-provincial",
-      "athlete": "kaf-athlete-46d818ad7551051e39",
+      "athlete": "clivo-71-290-205",
       "name": "김은미",
       "gender": "여자",
       "group": "일반",
-      "team": "창원시산악연맹",
+      "team": "광클라이밍",
       "region": "창원",
       "bib": "221",
       "overallRank": 10,
@@ -6897,227 +6897,23 @@
     "kaf-athlete-f4cf14244ebebacca1": "clivo-102-480-403",
     "kaf-athlete-1ebe72f4c0908f8831": "clivo-47-173-535",
     "kaf-athlete-c5457e4b19ac11db7d": "clivo-47-174-608",
-    "kaf-athlete-d83aec474c7e17dbde": "kaf-athlete-5778e9ac2d38c1c8e6",
+    "kaf-athlete-d83aec474c7e17dbde": "clivo-102-479-321",
     "kaf-athlete-73598d5404b1d78103": "kaf-athlete-7faa107ca5339d6efd",
     "kaf-athlete-5e0feb39a95222a78c": "kaf-athlete-079c36e54ccccd3a78",
     "kaf-athlete-c8f7b050a0c74fe1f0": "clivo-53-208",
     "kaf-athlete-991c9fbe3109bf7c55": "clivo-49-189-194",
     "kaf-athlete-96786ef5dbcce56181": "clivo-53-207",
     "kaf-athlete-d482cb41ff72142a55": "clivo-71-291-166",
-    "kaf-athlete-36ffdcbd4b246caaf9": "kaf-athlete-86e1825090e160aaa8"
+    "kaf-athlete-36ffdcbd4b246caaf9": "kaf-athlete-86e1825090e160aaa8",
+    "kaf-athlete-5778e9ac2d38c1c8e6": "clivo-102-479-321",
+    "kaf-athlete-b08b60d0c1e036392e": "clivo-69-259-217",
+    "kaf-athlete-ab7ef042f0cba9c24d": "clivo-69-259-217",
+    "kaf-athlete-8a576838bb94827de2": "clivo-71-289-106",
+    "kaf-athlete-ea96ff7a6a0fcb3f29": "clivo-71-289-106",
+    "kaf-athlete-00351ac2343ea95627": "clivo-71-291-180",
+    "kaf-athlete-46d818ad7551051e39": "clivo-71-290-205",
+    "kaf-athlete-d9d81fb850a68f0f73": "clivo-71-316-250"
   },
-  "identityReview": [
-    {
-      "name": "황예성",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-102-479-321",
-          "teams": [
-            "광주동명중학교"
-          ],
-          "regions": [
-            "광주"
-          ],
-          "events": [
-            "clivo-102-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-5778e9ac2d38c1c8e6",
-          "teams": [
-            "서구스포츠클라이밍클럽"
-          ],
-          "regions": [
-            "광주"
-          ],
-          "events": [
-            "central-2026-kolon-youth",
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "유지한",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-69-259-217",
-          "teams": [
-            "호원고등학교부설방송통신고등학교"
-          ],
-          "regions": [
-            "경기"
-          ],
-          "events": [
-            "clivo-69-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-b08b60d0c1e036392e",
-          "teams": [
-            "경기호원고등학교"
-          ],
-          "regions": [
-            "경기"
-          ],
-          "events": [
-            "central-2026-kolon-youth"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-ab7ef042f0cba9c24d",
-          "teams": [
-            "경기산악연맹"
-          ],
-          "regions": [
-            "경기"
-          ],
-          "events": [
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "김현빈",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-71-289-106",
-          "teams": [
-            "더코리아클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "clivo-71-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-8a576838bb94827de2",
-          "teams": [
-            "코아클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-presidents"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-ea96ff7a6a0fcb3f29",
-          "teams": [
-            "더코아클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-provincial"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "윤정철",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-71-291-180",
-          "teams": [
-            "강원산악연맹"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "clivo-71-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-00351ac2343ea95627",
-          "teams": [
-            "태장초등학교"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "김은미",
-      "gender": "여자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-71-290-205",
-          "teams": [
-            "광클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "clivo-71-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-46d818ad7551051e39",
-          "teams": [
-            "창원시산악연맹"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-provincial"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "박아송",
-      "gender": "여자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-71-316-250",
-          "teams": [
-            "금부초등학교"
-          ],
-          "regions": [
-            "광주"
-          ],
-          "events": [
-            "clivo-71-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-d9d81fb850a68f0f73",
-          "teams": [
-            "황평주등반교실"
-          ],
-          "regions": [
-            "광주"
-          ],
-          "events": [
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    }
-  ],
-  "updatedAt": "2026-12-22T14:07:14+00:00"
+  "identityReview": [],
+  "updatedAt": "2026-12-22T14:27:17+00:00"
 }

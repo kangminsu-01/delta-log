@@ -68,7 +68,27 @@ CONFIRMED_IDS = (
     ('clivo-53-207', 'kaf-athlete-96786ef5dbcce56181'),  # 함주연
     ('clivo-71-291-166', 'kaf-athlete-d482cb41ff72142a55'),  # 이재효
     ('kaf-athlete-86e1825090e160aaa8', 'kaf-athlete-36ffdcbd4b246caaf9'),  # 안준서
+    ('clivo-102-479-321', 'kaf-athlete-5778e9ac2d38c1c8e6'),  # 황예성
+    ('clivo-102-479-321', 'kaf-athlete-d83aec474c7e17dbde'),  # 황예성
+    ('clivo-69-259-217', 'kaf-athlete-b08b60d0c1e036392e'),  # 유지한
+    ('clivo-69-259-217', 'kaf-athlete-ab7ef042f0cba9c24d'),  # 유지한
+    ('clivo-71-289-106', 'kaf-athlete-8a576838bb94827de2'),  # 김현빈
+    ('clivo-71-289-106', 'kaf-athlete-ea96ff7a6a0fcb3f29'),  # 김현빈
+    ('clivo-71-291-180', 'kaf-athlete-00351ac2343ea95627'),  # 윤정철
+    ('clivo-71-290-205', 'kaf-athlete-46d818ad7551051e39'),  # 김은미
+    ('clivo-71-316-250', 'kaf-athlete-d9d81fb850a68f0f73'),  # 박아송
 )
+
+
+# Owner-confirmed affiliations for the current season. Original source labels remain in teamRaw.
+CONFIRMED_SEASON_TEAMS = {
+    ('2026', 'clivo-102-479-321'): '광주동명중학교',  # 황예성
+    ('2026', 'clivo-69-259-217'): '호원고등학교부설방송통신고등학교',  # 유지한
+    ('2026', 'clivo-71-289-106'): '더코아클라이밍',  # 김현빈
+    ('2026', 'clivo-71-291-180'): '태장초등학교',  # 윤정철
+    ('2026', 'clivo-71-290-205'): '광클라이밍',  # 김은미
+    ('2026', 'clivo-71-316-250'): '금부초등학교',  # 박아송
+}
 
 
 # These corrections apply only to the exact competition entry confirmed by the
@@ -237,6 +257,9 @@ def assign_aliases(data, pinned_ids=()):
 
     for r in results:
         r['athlete'] = resolve(r['athlete'])
+        key = (years[r['event']], r['athlete'])
+        if key in CONFIRMED_SEASON_TEAMS:
+            r['team'] = CONFIRMED_SEASON_TEAMS[key]
     for match in data['matches']:
         match['athlete'] = resolve(match['athlete'])
     data['athleteAliases'] = {key: resolve(key) for key in aliases if key != resolve(key)}
