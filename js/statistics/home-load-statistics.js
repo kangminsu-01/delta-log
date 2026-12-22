@@ -25,6 +25,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.21',['델타 허브 토너먼트 라운드별 결과 화면 통일'],['Unified DELTA HUB tournament round results']],
  ['3.14.20',['시즌 랭킹과 대회 결과의 지역·소속 열 정리','전주 한옥마을배·제주도지사배·상주곶감배 스피드 성적 추가'],['Separated region and team columns in rankings and event results','Added Hanok, Jeju Governor Cup, and Sangju Gotgam Cup speed results']],
  ['3.14.19',['델타 허브 대회별 배점 탭 추가','확인된 선수 6명의 소속 및 중복 프로필 정리'],['Event points tab in DELTA HUB','Unified confirmed affiliations and duplicate profiles for six athletes']],
  ['3.14.18',['설정 목록 아이콘 및 구분선 정리','최종빈 선수 소속 지역 광주 정정'],['Simplified settings icons and dividers','Corrected Choi Jong-bin’s affiliation region to Gwangju']],
