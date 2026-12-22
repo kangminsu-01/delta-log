@@ -12,17 +12,18 @@ const archiveNav=make('div'),archiveLayout=make('div');archiveNav.id='archiveNav
 const desktop=window.deltaDesktopProfile;let mode='',editing=null,recordSport='speed',weightEdit=null,archiveLevel='root';
 const back=btn('',()=>close());const title=make('h1'),header=make('header');header.className='archive-header317';header.append(back,title);sub.append(header,archiveLayout);
 const edit=btn('',()=>open('edit')),view=btn('',()=>open('view'));menu.append(edit,view);
-// Delta Hub 준비 안내: 별도 페이지 이동 없이 프로필에서 소개와 예정 기능을 읽는다.
+// Delta Hub 소개 및 공개 프리뷰 진입점.
 const hub=make('section');hub.id='deltaHubEntrance';hub.className='card';hub.setAttribute('translate','no');hub.setAttribute('aria-labelledby','deltaHubHeading');
-const hubHead=make('header');hubHead.className='delta-hub-heading';const hubTitle=make('h2','Delta Hub');hubTitle.id='deltaHubHeading';hubHead.append(hubTitle,make('small','Coming Soon'));
+const hubHead=make('header');hubHead.className='delta-hub-heading';const hubTitle=make('h2','Delta Hub');hubTitle.id='deltaHubHeading';hubHead.append(hubTitle,make('small','COMING SOON'));
 const hubIntro=make('p');hubIntro.className='delta-hub-description';
 const hubDetails=make('details');hubDetails.className='delta-hub-intro';const hubSummary=make('summary'),hubList=make('ul'),hubNote=make('p');
-hubDetails.append(hubSummary,hubList,hubNote);hub.append(hubHead,hubIntro,hubDetails);menu.after(hub);
+hubDetails.append(hubSummary,hubList,hubNote);const hubOpen=make('a');hubOpen.href='/hub/';hubOpen.target='_blank';hubOpen.rel='noopener';hubOpen.className='delta-hub-open340';hub.append(hubHead,hubIntro,hubOpen,hubDetails);menu.after(hub);
 let hubLanguage='';
 function refreshHub(){
  const lang=ko()?'ko':'en';if(hubLanguage===lang)return;hubLanguage=lang;
  hubIntro.textContent=t('다른 선수들의 기록이나 지난 대회 결과가 궁금할 때가 있죠? Delta Hub는 국내 스피드 클라이밍 대회 성적과 선수들의 기록을 한곳에서 쉽게 찾아볼 수 있도록 준비 중인 공간이에요.','Curious about other athletes’ times or past competition results? We’re building Delta Hub so you can easily find domestic speed climbing results and athlete records in one place.');
  hubSummary.textContent=t('자세히 보기','Learn more');
+ hubOpen.textContent=t('DELTA HUB ↗','Open DELTA HUB ↗');
  const items=[
  [t('대회 결과','Competition results'),t('대회별 순위와 예선·본선 기록을 한눈에 확인할 수 있어요.','Find rankings, qualification times and final results at a glance.')],
  [t('선수 기록','Athlete records'),t('선수별 대회 이력과 시즌별 기록이 어떻게 달라졌는지 살펴볼 수 있어요.','Explore athletes’ competition history and how their times change from season to season.')],
@@ -30,7 +31,7 @@ function refreshHub(){
  [t('데이터 다운로드','Download results'),t('공식 출처를 확인하고 대회 성적을 CSV로 내려받아 나만의 분석에 활용할 수 있어요.','Check official sources and download competition results as CSV for your own analysis.')]
  ];
  hubList.replaceChildren(...items.map(([name,desc])=>{const li=make('li');li.append(make('strong',name),make('p',desc));return li;}));
- hubNote.textContent=t('아직 준비 중이에요. 조금만 기다려 주세요!','We’re still getting things ready. Stay tuned!');
+ hubNote.textContent=t('공식 대회 결과와 선수 기록 기능을 준비 중입니다.','Official results and athlete records are coming soon.');
 }
 refreshHub();
 // 모바일 프로필 메뉴: PC는 사이드바 More에서 동일 핸들러를 사용한다.

@@ -49,9 +49,16 @@ const opts = a => a.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).joi
 $('category').innerHTML = opts(categories);$('category').querySelector('option[value=Bouldering]').textContent='Bouldering & Endurance';
 $('searchCategory').innerHTML = '<option value="">All categories</option>' + opts(categories);$('searchCategory').querySelector('option[value=Bouldering]').textContent='Bouldering & Endurance';
 
-const pages=['home','statistics','entryPage','search','profile'];
-const labels=['Home','Summary','Add workout','Search','Profile'];
-const icons=['<path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/>','<path d="M4 20V4M4 20H21M8 16V12M13 16V7M18 16V3"/>','<path d="M12 5V19M5 12H19"/>','<circle cx="10" cy="10" r="6"/><path d="M15 15L21 21"/>','<circle cx="12" cy="8" r="4"/><path d="M4 21C4 12 20 12 20 21"/>'];
+const pages=['feed','home','entryPage','statistics','search','profile'];
+const labels=['Home','Calendar','Add workout','Summary','Search','Profile'];
+const icons=[
+ '<path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/>',
+ '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3V7M17 3V7M3 10H21"/>',
+ '<path d="M12 5V19M5 12H19"/>',
+ '<path d="M4 20V4M4 20H21M8 16V12M13 16V7M18 16V3"/>',
+ '<circle cx="10" cy="10" r="6"/><path d="M15 15L21 21"/>',
+ '<circle cx="12" cy="8" r="4"/><path d="M4 21C4 12 20 12 20 21"/>'
+];
 $('nav').innerHTML=pages.map((p,i)=>`<button type="button" class="nav-button ${i===0?'active':''}" data-page="${p}" aria-label="${labels[i]}" title="${labels[i]}" onclick="openPage('${p}')"><svg aria-hidden="true" viewBox="0 0 24 24">${icons[i]}</svg>${p==='profile'?'<img id="navAvatar" hidden alt="">':''}</button>`).join('');
 // 페이지 전환
 // 이전 화면의 검색 조건, 펼침 상태 및 스크롤 위치 보존

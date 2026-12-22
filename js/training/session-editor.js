@@ -48,7 +48,7 @@
    if(original.runType==='FLY')setNum('flyAccelDistance',{min:0.001,optional:true});
    if(original.runType==='TEMPO'&&has('runTempoPercent')){
     const n=parseNum(edits.runTempoPercent,{optional:true,integer:true});
-    if(n!=null&&![60,65,70,75,80].includes(n))throw Error(t('템포 강도를 확인해 주세요.','Check tempo intensity.'));
+    if(n!=null&&![...sprintTempoPercents340,65,75].includes(n))throw Error(t('템포 강도를 확인해 주세요.','Check tempo intensity.'));
     next.runTempoPercent=n;
    }
    if(has('result')||has('time')){
@@ -105,7 +105,16 @@
   $('timeFields'),$('weightFields'),...rows('queuedSpeed'),...rows('extraWeightRows'),...rows('supersetRows'),...rows('runRows'),...(window.deltaSprintExtra330?.nodes()||[]),...(window.deltaBoulder330?.nodes()||[]),...rows('plyoRows'),...$('partRows').querySelectorAll('[data-reps]> *'),...$('dlExercises').querySelectorAll('.dl-rows > *')
  ];}
  function readState(){return {form:window.deltaDraftFormState.snapshot(),tags:tagNodes().map(n=>n.dataset.sessionOriginalId||'')};}
- function restoreState(state){window.deltaDraftFormState.hydrate(state.form);tagNodes().forEach((n,i)=>n.dataset.sessionOriginalId=state.tags[i]||'');}
+ function restoreState(state){
+  window.deltaDraftFormState.hydrate(state.form);
+  const nodes=tagNodes(),tags=[...state.tags];
+  const first=nodes.indexOf($('plyoRows').firstElementChild),oldRows=state.form.training?.plyoRows||[];
+  if(first>=0&&oldRows.length){
+   const expanded=oldRows.flatMap((row,i)=>[tags[first+i]||'',...Array(plyoSetCount(row.data?.sets)-1).fill('')]);
+   tags.splice(first,oldRows.length,...expanded);
+  }
+  nodes.forEach((n,i)=>n.dataset.sessionOriginalId=tags[i]||'');
+ }
  function comparable(state){const d=clone(state);for(const id of sharedIds)delete d.form.common[id];return JSON.stringify(d);}
  function copyCommon(){if(!active)return;active.shared=Object.fromEntries(sharedIds.slice(0,5).map(id=>[id,$(id)?.value??'']));}
  function applyCommon(){
@@ -154,7 +163,7 @@
   }else if(isRunningCategory(w.category)){
    val('runType',w.runType||(w.category==='Sprint'?'SPRINT':'RUNNING'));$('runRows').replaceChildren();for(const x of ws){window.deltaSessionRowBuilders.runRow(x);tag($('runRows').lastElementChild,x);}
   }else if(w.category==='Bouldering'){window.deltaBoulder330?.load(ws);window.deltaBoulder330?.nodes().forEach((r,i)=>tag(r,ws[i]));}
-  else if(w.category==='Plyometrics'){$('plyoRows').replaceChildren();for(const x of ws){plyoRow(x);tag($('plyoRows').lastElementChild,x);}}
+  else if(w.category==='Plyometrics'){$('plyoRows').replaceChildren();for(const x of ws){const cards=plyoRecordRows(x);tag(cards[0],x);}}
   applyCommon();refreshThreeChoices();
  }
  function focusGroup(i){
@@ -189,7 +198,7 @@
    line._sessionExercise=b;
    const grip=window.deltaSpeedInline.attachReorderHandle(line,line,()=>[...editor.querySelectorAll('.session-edit-line316')],target=>{
     if(line.isConnected&&target.isConnected)moveSessionBlock(b,target._sessionExercise);
-   },'⠿',openButton,true);
+   },'=',openButton,true);
    grip.classList.add('session-drag-handle332');grip.setAttribute('aria-label',t('운동 순서 변경: ','Reorder exercise: ')+b.label);
    if(active.blocks.length<2){grip.tabIndex=-1;grip.setAttribute('aria-disabled','true');}
    line.append(button('×',()=>{if(!confirm(t('이 운동을 수정본에서 제거할까요? 원본은 수정 완료 전까지 유지됩니다.','Remove this exercise from the draft? Saved records are retained until final save.')))return;stash();const was=active.blocks[active.index];active.blocks.splice(i,1);if(!active.blocks.length){active.blocks.push({id:newWeightId(),label:t('새 운동','New exercise'),category:b.category,originals:[],state:null,initial:null});focusGroup(0);}else if(was===b)focusGroup(Math.min(i,active.blocks.length-1));else{active.index=active.blocks.indexOf(was);paint();}saveDraft();}));editor.append(line);});

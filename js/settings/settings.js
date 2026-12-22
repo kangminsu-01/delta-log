@@ -35,7 +35,7 @@ function closeAdmin(){adminScreen.hidden=true;p.classList.remove('admin-open');s
 $('deltaAdminBack').onclick=closeAdmin;new MutationObserver(()=>{if(adminPanel.hidden&&p.classList.contains('admin-open'))closeAdmin();}).observe(adminPanel,{attributes:true,attributeFilter:['hidden']});
 
 // 기존 설정 노드를 분류한다. 이벤트, 입력값, 동기화 기능을 그대로 유지한다.
-const groups=[['account','계정','Account'],['security','보안','Security'],['data','데이터 관리','Data Management'],['appearance','화면 설정','Appearance'],['language','언어','Language'],['guide','설명서','User guide'],['about','앱 정보','About']];
+const groups=[['account','계정','Account'],['security','보안','Security'],['data','데이터 관리','Data Management'],['appearance','화면 설정','Appearance'],['language','언어','Language'],['guide','설명서','User guide'],['shortcuts','단축키','Keyboard shortcuts'],['about','앱 정보','About']];
 const panels={},categoryButtons={};let selected='',lastLanguage='';
 const local=(a,b)=>document.documentElement.lang==='ko'?a:b;
 for(const [key] of groups){
@@ -95,6 +95,11 @@ new MutationObserver(segmentSettingsLabels).observe(document.documentElement,{at
 panels.appearance.append($('deltaAppearance').closest('.card'),viewCard);
 panels.language.append($('displayLanguage').closest('.card'));
 window.deltaUserGuide.mount(panels.guide);
+const shortcuts=document.createElement('div');shortcuts.className='card';shortcuts.setAttribute('translate','no');panels.shortcuts.append(shortcuts);
+function paintShortcuts340(){
+ const commands=[['Enter',local('캘린더에서 선택된 날짜 훈련 입력','Start training on the selected calendar date')],['⌘ / Ctrl + S',local('훈련 임시저장','Save workout draft')],['⌘ / Ctrl + Enter',local('훈련저장','Save workout')],['⌘ / Ctrl + Shift + Enter',local('저장 후 다음 세션 기록','Save and start next session')]];
+ shortcuts.replaceChildren(...commands.flatMap(([key,description])=>{const h=document.createElement('h3');h.textContent=key;const p=document.createElement('p');p.textContent=description;return [h,p];}));
+}paintShortcuts340();new MutationObserver(paintShortcuts340).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 const updateCard=document.createElement('div');updateCard.className='card';updateCard.append($('deltaCheckUpdate'));panels.about.append(updateCard,$('deltaChangelog'));
 const accountCard=document.createElement('div');accountCard.className='card';accountCard.innerHTML='<h2 id="settingsAccountTitle314"></h2><p id="settingsAccountEmail314"></p><p id="settingsAccountStatus314"></p><button type="button" class="secondary-button" id="settingsEditProfile314"></button>';panels.account.append(accountCard,adminEntry);
 const adminIssue=document.createElement('div');adminIssue.id='adminAccessIssue';adminIssue.hidden=true;adminIssue.className='card';
@@ -211,7 +216,7 @@ function mark(){for(const b of document.querySelectorAll('#workoutForm button'))
    버전은 실제 제어 중인 워커의 응답으로 확인하며 작성 중에는 새로고침하지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.13.32',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+const CURRENT='3.14.0',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
 let registration=null,registering=null,checking=false,availableVersion='',controllerVersion='',reloadPending=false,reloading=false,lastChecked=0,lastActivation=0,manualUntil=0,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
@@ -220,7 +225,7 @@ function safeToReload(){
  if(document.hidden||!navigator.onLine||dirty||syncBusy||conflict||(typeof authBusy!=='undefined'&&authBusy)||(typeof recovery!=='undefined'&&recovery)||document.body.classList.contains('auth-checking')||document.querySelector('dialog[open],#entryPage.active,#independentCompetition.active,#profile.record-subpage,#profile.admin-open')||document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]'))return false;
  if(!approved)return !(['authEmail','authPassword','authPasswordConfirm','memberName','memberTeam','signup-familyKo','signup-givenKo','signup-familyEn','signup-givenEn'].some(id=>$(id)?.value)||$('authAgeConfirm')?.checked||$('authPrivacyConsent')?.checked);
  // 자동 적용은 홈, 수동 적용은 사용자가 업데이트 확인을 누른 앱 정보 화면만 허용.
- return $('home').classList.contains('active')||Date.now()<manualUntil&&p.classList.contains('settings-open')&&selected==='about';
+ return ($('home').classList.contains('active')||$('feed')?.classList.contains('active'))||Date.now()<manualUntil&&p.classList.contains('settings-open')&&selected==='about';
 }
 function applyWhenSafe(){
  if(!reloadPending||reloading)return false;

@@ -254,3 +254,6 @@
 .sprint-distance-total331{display:block;margin:12px 0 4px;padding:11px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-weight:700;text-align:right;color:var(--text)}
 #sprintInputDistance331[hidden]{display:none!important}
 #workoutForm #sprintExercises330 .sprint-block330>.run-head strong{font-size:15px;letter-spacing:0;color:var(--text)}
+
+#sessionEditor316 .session-drag-handle332{font-size:0}#sessionEditor316 .session-drag-handle332::before{content:'';width:16px;height:7px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:1px;box-sizing:border-box}
+.run-card [data-n][hidden]{display:none!important}

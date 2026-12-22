@@ -11,6 +11,7 @@
  [['회원가입 (필수)','Registration (required)'],['이메일, 한글·영문 성·이름, 소속, 만 14세 이상 확인, 동의 정보, 인증 비밀번호','Email, Korean/English family and given names, affiliation, age declaration, consent and authentication password'],['회원 식별·인증','Identification and authentication']],
  [['프로필 (선택)','Profile (optional)'],['사진, 성별, 신장, 체중','Photo, gender, height, weight'],['프로필 및 기록 관리','Profile and records']],
  [['훈련 기록 (선택)','Training (optional)'],['운동·대회 기록, 장소, 시도 및 메모, 수면 시간·점수, 신체 기록','Workout and competition records, venue, attempts and notes, sleep duration/score, physical records'],['기록·통계·동기화','Logging, statistics and sync']],
+ [['현재 위치 날씨 (선택)','Local weather (optional)'],['기기 위치 권한으로 조회한 현재 좌표','Current coordinates obtained through device location permission'],['날씨와 지역명 조회','Weather and locality lookup']],
  [['이용 과정','Service use'],['인증 세션 및 서비스 접속 로그 등','Authentication session and service access logs'],['보안·장애 대응','Security and troubleshooting']]
  ]},after:[
  ['비밀번호는 인증 시스템에서 처리합니다. 건강 관련 정보가 법령상 민감정보에 해당하는 경우에는 별도 동의 등 적법한 처리 근거가 필요하며, 운영 전 수집 흐름을 확인합니다.','Passwords are handled by the authentication system. Where health-related information qualifies as sensitive information, a valid basis such as separate consent is needed. The collection flow will be reviewed before publication.']]},
@@ -25,7 +26,9 @@
  rows:[
  [['Supabase','Supabase'],['회원 인증, 데이터베이스·동기화','Authentication, database and synchronization']],
  [['Resend','Resend'],['회원 인증 및 계정 관련 메일 발송','Verification and account email delivery']],
- [['GitHub Pages','GitHub Pages'],['웹 앱 호스팅','Web app hosting']]
+ [['GitHub Pages','GitHub Pages'],['웹 앱 호스팅','Web app hosting']],
+ [['Open-Meteo','Open-Meteo'],['현재 위치 날씨 조회','Current weather lookup']],
+ [['BigDataCloud','BigDataCloud'],['현재 좌표의 지역명 조회','Locality lookup for current coordinates']]
  ]},after:[
  ['국외 이전이 있는 경우 이전 국가, 업체 및 연락처, 이전 항목·시기·방법, 목적 및 보유 기간, 이전 근거와 거부 방법 및 효과를 운영 전 확인하여 공개합니다. 현재는 세부 항목이 확정되지 않은 검토 초안입니다.','If international transfers occur, countries, recipients and contact details, items, timing/method, purpose and retention, legal basis and refusal procedures/effects will be verified and disclosed before publication. Those details remain pending in this draft.']]},
  {title:['개인정보의 파기 절차 및 방법','Deletion procedures and methods'],p:[

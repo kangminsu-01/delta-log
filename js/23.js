@@ -129,6 +129,8 @@ const raceLog=(()=>{
  window.deltaPerformanceRecords331=performanceRecords331;
  function renderPBStats331(){
    const box=$('pbStats');if(!box)return;
+   box.hidden=$('speedFilter').value!=='full'||!['','Speed'].includes($('summarySport').value);
+   if(box.hidden)return;
    const items=recordEntries331(),years=[...new Set([today().slice(0,4),...items.map(x=>x.date.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
    if(!years.includes(statisticsSeason331))statisticsSeason331=years[0];
    const best=performanceRecords331(items,statisticsSeason331);const signature=JSON.stringify([document.documentElement.lang,statisticsSeason331,years,best]);if(signature===lastStatisticsPB331)return;lastStatisticsPB331=signature;

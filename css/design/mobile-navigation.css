@@ -22,15 +22,15 @@ html body #calendarGrid .calendar-training-icon img,html[data-theme=dark] body #
 #speedLimitCard314 .primary{width:100%;margin-top:8px}
 #speedLimitCard314 p{font-size:13px}
 @media(max-width:499px),(hover:none),(pointer:coarse){
- body.authorized>nav{--dock-scale:1;border-radius:999px!important;transform:translateX(-50%) scale(var(--dock-scale))!important;transform-origin:50% 100%;background:rgba(250,250,255,.48)!important;border:1px solid rgba(255,255,255,.74)!important;backdrop-filter:blur(24px) saturate(175%)!important;-webkit-backdrop-filter:blur(24px) saturate(175%)!important;box-shadow:0 6px 24px #0002,inset 0 1px 1px #fff8!important;transition:transform .22s ease,background .22s ease}
- html[data-theme=dark] body.authorized>nav{background:rgba(29,29,35,.48)!important;border-color:rgba(255,255,255,.18)!important;box-shadow:0 6px 24px #0006,inset 0 1px 1px #fff2!important}
- body.authorized>nav.nav-compact314{--dock-scale:.85}
- body.authorized>nav .nav-button{border-radius:999px;min-height:52px}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav{--dock-scale:1;border-radius:999px!important;transform:translateX(-50%) scale(var(--dock-scale))!important;transform-origin:50% 100%;background:rgba(250,250,255,.48)!important;border:1px solid rgba(255,255,255,.74)!important;backdrop-filter:blur(24px) saturate(175%)!important;-webkit-backdrop-filter:blur(24px) saturate(175%)!important;box-shadow:0 6px 24px #0002,inset 0 1px 1px #fff8!important;transition:transform .22s ease,background .22s ease}
+ html[data-theme=dark] body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav{background:rgba(29,29,35,.48)!important;border-color:rgba(255,255,255,.18)!important;box-shadow:0 6px 24px #0006,inset 0 1px 1px #fff2!important}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav.nav-compact314{--dock-scale:.85}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav .nav-button{border-radius:999px;min-height:52px}
  #home .calendar-header-actions314 :is(#calendarPrev317,#calendarNext317),#home #homeRange :is(#homePrev,#homeNext),#dayOverview .day-heading button.home-nav-arrow317{display:none!important}
  #dayOverview .day-heading h2{text-align:left}
  #home #homeRange{justify-content:center}
 }
-@media(prefers-reduced-motion:reduce){body.authorized>nav{transition:none!important}}
+@media(prefers-reduced-motion:reduce){body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav{transition:none!important}}
 /* 기존 오늘의 훈련은 카드 안에 카드가 중첩되어 폭이 줄어들었다. 바깥은 영역만 유지. */
 #dayOverview.card{padding:0;background:transparent;margin-bottom:0;border:0;box-shadow:none}
 .speed-limit-history314{display:grid;gap:6px;margin-top:12px}
@@ -43,8 +43,8 @@ html body :is(#recentWorkouts,#dailyWorkouts,#dlMonths) .fitness-icon img,html[d
 
 /* 모바일 설정 목록/하위 페이지에서는 하단 Dock과 여백 제거. PC 사이드바 유지. */
 @media(max-width:499px),(hover:none),(pointer:coarse){
- body.authorized:has(#profile.delta-sheet.settings-open)>nav{display:none!important}
- body.authorized:has(#profile.delta-sheet.settings-open) main{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view)):has(#profile.delta-sheet.settings-open)>nav{display:none!important}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view)):has(#profile.delta-sheet.settings-open) main{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
 }
 .record-note-metrics318{font-size:12px;color:var(--secondary);font-variant-numeric:tabular-nums;margin:4px 0 6px}
 #deltaUpdateStatus318{font-size:13px;margin:8px 0 0;white-space:pre-wrap;line-height:1.5}

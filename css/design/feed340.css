@@ -1,0 +1,52 @@
+/* Home uses the existing DLDS tokens and leaves the calendar's IDs intact. */
+#feed{max-width:940px;margin:0 auto 32px}
+.feed-heading340{display:flex;align-items:center;justify-content:space-between;margin:0 0 24px}
+.feed-title340{display:flex;align-items:center;gap:9px}
+.feed-title340 img{width:42px;height:42px;object-fit:contain}
+[data-theme=dark] .feed-title340 img{filter:invert(1)}
+.feed-title340 h1{margin:0;font-size:25px;letter-spacing:-.06em}
+.feed-avatar340{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid var(--border);border-radius:50%;background:var(--icon-bg,var(--card));color:var(--blue-text,var(--accent));padding:0;font-weight:700;overflow:hidden}
+.feed-avatar340 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.feed-avatar340 img[hidden]{display:none}
+.feed-section340{margin-bottom:32px}
+.feed-section-head340{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.feed-section-head340 h2{margin:0;font-size:23px;letter-spacing:-.045em}
+.feed-link340{font:inherit;font-size:13px;font-weight:650;padding:6px 0;border:0;background:none;color:var(--accent);text-decoration:none;white-space:nowrap}
+.feed-news340{display:grid;grid-template-columns:1.12fr 1fr;gap:12px}
+.feed-feature340,.feed-story340,.feed-event340,.feed-today340{background:var(--card);border:1px solid var(--border);border-radius:19px;overflow:hidden;text-align:left;color:var(--text)}
+.feed-feature340{display:flex;flex-direction:column;justify-content:space-between;min-height:224px;padding:23px;color:var(--text);text-decoration:none}
+.feed-feature340 small,.feed-story340 small,.feed-event340 small{font-size:12px;font-weight:650;color:var(--secondary)}
+.feed-feature340 h3{font-size:clamp(25px,4.3vw,35px);line-height:1.18;letter-spacing:-.065em;margin:14px 0 7px}
+.feed-feature340 p,.feed-story340 p{font-size:13px;color:var(--secondary);margin:0 0 12px;line-height:1.5}
+.feed-feature340 b{font-size:14px;color:var(--accent)}
+.feed-story-stack340{display:grid;gap:12px}
+.feed-story340{display:flex;flex-direction:column;justify-content:center;min-height:105px;padding:16px;text-decoration:none}
+.feed-story340 h3{font-size:16px;margin:5px 0 0;line-height:1.35}
+.feed-event-track340{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:1px 0 8px}
+.feed-event-track340::-webkit-scrollbar{display:none}
+.feed-event340{flex:0 0 230px;min-height:154px;scroll-snap-align:start;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.feed-event340 h3{font-size:18px;line-height:1.35;margin:8px 0;overflow-wrap:anywhere}
+.feed-event340 p{font-size:13px;color:var(--secondary);margin:0}
+.feed-today340{padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.feed-today340 b{font-size:19px}.feed-today340 p{font-size:13px;color:var(--secondary);margin:4px 0 0}
+.feed-empty340{background:var(--card);border-radius:16px;color:var(--secondary);font-size:14px;padding:19px;flex:1}
+.profile-weather340{margin:12px 0 16px;padding:16px}
+.profile-weather340 h2{margin:0 0 8px;font-size:17px}.weather-body340{display:flex;align-items:center;gap:13px}.weather-temp340{font-size:29px;color:var(--text);font-weight:800;letter-spacing:-.06em}.weather-place340{font-size:14px;font-weight:650}.weather-status340{color:var(--secondary);font-size:12px;margin:3px 0 0}.weather-meta340{font-size:10px;color:var(--secondary);margin:9px 0 0}.weather-meta340 a{color:inherit}.weather-retry340{margin-left:auto;color:var(--accent);background:none;border:0;padding:8px;font-size:12px;min-height:35px}
+@media(max-width:599px){.feed-heading340{margin-bottom:23px}.feed-news340{grid-template-columns:1fr}.feed-feature340{min-height:190px}.feed-story-stack340{grid-template-columns:1fr 1fr}.feed-story340{padding:13px;min-height:100px}.feed-story340 h3{font-size:15px}.feed-section-head340 h2{font-size:21px}.feed-event340{flex-basis:76%}.feed-section340{margin-bottom:28px}}
+@media not all and (min-width:500px) and (hover:hover) and (pointer:fine){body:is(.authorized,.delta-guest:not(.delta-auth-view)) #nav .nav-button[data-page=profile]{display:none!important}}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){#nav .nav-button[data-page=entryPage]{order:1}#nav .nav-button[data-page=feed]{order:2}#nav .nav-button[data-page=home]{order:3}#nav .nav-button[data-page=statistics]{order:4}#nav .nav-button[data-page=search]{order:5}#nav .nav-button[data-page=profile]{order:6}#desktopSettings396{order:7}.feed-avatar340{display:none!important}}
+
+#profileBack340{width:auto;min-height:36px;margin:0 0 12px;padding:6px 11px}#profile:is(.record-subpage,.settings-open) #profileBack340{display:none!important}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){#profileBack340{display:none!important}}
+
+/* Public visitors see the normal navigation and content page. Private screens are gated. */
+body.delta-guest:not(.authorized):not(.delta-auth-view)>main,body.delta-guest:not(.authorized):not(.delta-auth-view)>nav{display:block!important}
+body.delta-guest:not(.authorized):not(.delta-auth-view) #authGate{display:none!important}
+body.delta-guest:not(.authorized) .page:not(#feed){display:none!important}
+body.delta-guest:not(.authorized):not(.delta-auth-view) #feed{display:block!important}
+body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{display:flex!important;width:auto;flex-basis:auto;padding:0 14px;border-radius:12px;min-width:72px;font-size:13px}
+body.delta-guest:not(.authorized) #feedAvatar340{display:none!important}
+.feed-event340 a{font-size:12px;color:var(--accent);text-decoration:none}
+.feed-schedule-list340{display:grid;gap:10px;margin-top:14px}
+.feed-schedule-row340{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text)}
+.feed-schedule-row340 small{display:block;color:var(--secondary);margin-top:4px;font-size:12px}
+.feed-schedule-dialog340{width:min(92vw,640px);max-height:85vh;overflow:auto;border:1px solid var(--border);border-radius:17px;background:var(--background);color:var(--text);padding:20px}

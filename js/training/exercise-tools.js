@@ -93,7 +93,7 @@ function addExerciseCard(saved){
     $('dlExercises').append(card);
     const name=card.querySelector('.dl-name'),role=card.querySelector('select'),rows=card.querySelector('.dl-rows');
     role.innerHTML=$('weightRole').innerHTML;
-    role.value=saved?.role||'';
+    role.value=saved?saved.role??'':'main';
     name.value=saved?.name||'';
     installExerciseSuggestions(name,true);
     function numberCards(){

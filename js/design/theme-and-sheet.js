@@ -5,13 +5,13 @@
 // delta-sheet 클래스는 기존 설정 및 More 메뉴의 호환용 상태명이다. 더 이상 시트/오버레이가 아니다.
 (function(){
  const p=$('profile'),handle=document.createElement('button');handle.id='deltaSheetHandle';handle.type='button';handle.setAttribute('aria-label','Back');handle.hidden=true;handle.tabIndex=-1;handle.setAttribute('aria-hidden','true');p.prepend(handle);
- const original=openPage;let shown=false;
+ const original=openPage;let shown=false,returnPage='feed';
  function cleanState(){const state={...history.state};for(const k of ['deltaProfile','deltaSettings','deltaSettingsCategory','record392','archiveMode317','archiveSport317'])delete state[k];return state;}
  function hide(){if(!shown)return;window.deltaSettingsClose?.(false);shown=false;p.classList.remove('shown','delta-sheet');}
- function close(){if(!shown)return;if(p.classList.contains('record-subpage')){window.deltaRecordBack?.();return;}if(p.classList.contains('settings-open')){window.deltaSettingsClose?.();return;}hide();if(history.state?.deltaProfile)history.replaceState(cleanState(),'');original('home');}
- function show(){if(shown)return;shown=true;p.classList.add('delta-sheet','shown');if(!history.state?.deltaProfile)history.pushState({...cleanState(),deltaProfile:true},'');original('profile');}
+ function close(){if(!shown)return;if(p.classList.contains('record-subpage')){window.deltaRecordBack?.();return;}if(p.classList.contains('settings-open')){window.deltaSettingsClose?.();return;}hide();if(history.state?.deltaProfile)history.replaceState(cleanState(),'');original(returnPage);}
+ function show(){if(shown)return;returnPage=document.querySelector('.page.active')?.id||'feed';if(returnPage==='profile')returnPage='feed';shown=true;p.classList.add('delta-sheet','shown');if(!history.state?.deltaProfile)history.pushState({...cleanState(),deltaProfile:true},'');original('profile');}
  openPage=function(page){if(page==='profile'){show();return;}if(shown){hide();if(history.state?.deltaProfile)history.replaceState(cleanState(),'');}return original(page);};
- window.addEventListener('popstate',()=>{if(!shown)return;if(!history.state?.deltaProfile){hide();original('home');return;}if(p.classList.contains('settings-open')&&!history.state?.deltaSettings)window.deltaSettingsClose?.(false);});
+ window.addEventListener('popstate',()=>{if(!shown)return;if(!history.state?.deltaProfile){hide();original(returnPage);return;}if(p.classList.contains('settings-open')&&!history.state?.deltaSettings)window.deltaSettingsClose?.(false);});
  window.deltaProfileBack=close;handle.onclick=close;
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shown&&!document.querySelector('dialog[open]'))close();});
 })();

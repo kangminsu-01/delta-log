@@ -1,0 +1,63 @@
+name: Update competition calendar
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-competitions.yml', 'scripts/update_competitions.py', 'data/competition-overrides.json']
+  schedule:
+    - cron: '23 20 * * *'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Refresh official sources or manage a competition'
+        type: choice
+        options: [refresh, upsert, cancel]
+        default: refresh
+      event_id:
+        description: 'Stable event ID (use an existing ID to update/cancel)'
+        type: string
+      title:
+        description: 'Competition name'
+        type: string
+      start:
+        description: 'Start date (YYYY-MM-DD)'
+        type: string
+      end:
+        description: 'End date (YYYY-MM-DD, optional)'
+        type: string
+      place:
+        description: 'Venue or city'
+        type: string
+      source_url:
+        description: 'Official source URL (HTTPS)'
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: competition-calendar
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update public event schedule
+        env:
+          MANUAL_OPERATION: ${{ inputs.operation }}
+          MANUAL_ID: ${{ inputs.event_id }}
+          MANUAL_TITLE: ${{ inputs.title }}
+          MANUAL_START: ${{ inputs.start }}
+          MANUAL_END: ${{ inputs.end }}
+          MANUAL_PLACE: ${{ inputs.place }}
+          MANUAL_URL: ${{ inputs.source_url }}
+        run: python3 scripts/update_competitions.py
+      - name: Save schedule changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/competitions.json data/competition-overrides.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Refresh public competition schedule'
+          git pull --rebase origin main
+          git push origin main

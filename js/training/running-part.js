@@ -9,7 +9,7 @@ function renumber(box,label){[...box.children].forEach((r,i)=>r.querySelector('s
 function runSeconds(r){return $('runType').value==='RUNNING'?Number(val(r,'hours'))*3600+Number(val(r,'minutes'))*60+Number(val(r,'seconds')):Number(val(r,'time'));}
 // 템포 강도와 플라이 구간은 기존 러닝 거리/기록 필드에 별개로 저장한다.
 // 기존 FLY의 distance가 전체인지 본구간인지 알 수 없으므로 가속거리를 추정하지 않는다.
-function runTempoChoices(){return tempoPercents331;}
+function runTempoChoices(){return sprintTempoPercents340;}
 function runAttemptData(type,input){
  const distance=Number(input.distance),accelText=String(input.accelDistance??'').trim(),intensityText=String(input.tempoPercent??'').trim();
  if(!Number.isFinite(distance)||distance<=0)throw Error(noteT('거리를 입력해 주세요.','Enter the distance.'));
@@ -22,7 +22,7 @@ function runAttemptData(type,input){
  if(!untimed){
   if(type==='RUNNING'&&(Number(input.minutes)>=60||Number(input.seconds)>=60))throw Error(noteT('분과 초는 60 미만으로 입력해 주세요.','Minutes and seconds must be below 60.'));
   time=type==='RUNNING'?Number(input.hours)*3600+Number(input.minutes)*60+Number(input.seconds):Number(timeText);
-  if(!Number.isFinite(time)||time<=0)throw Error(noteT('기록을 입력하거나 N을 선택해 주세요.','Enter a positive time or select N.'));
+  if(!Number.isFinite(time)||time<=0)throw Error(type==='RUNNING'?noteT('기록을 입력하거나 N을 선택해 주세요.','Enter a positive time or select N.'):noteT('기록을 확인해 주세요.','Check the time.'));
  }
  return {distance,time,runType:type,runTempoPercent,flyAccelDistance,attemptCode:untimed?'N':null,failed:false,...(type!=='RUNNING'?{memo:String(input.memo??''),memoKind:'attempt'}:{memo:''})};
 }
@@ -51,6 +51,7 @@ function runRow(w={},box=run,typeSelect=$('runType')){
   r.querySelector('[data-run-accel] span').textContent=noteT('가속구간 (m)','Acceleration (m)');
   r.querySelector('[data-run-distance-label]').textContent=fly?noteT('본구간 (m)','Main section (m)'):noteT('거리 (m)','Distance (m)');
   r.querySelector('[data-run-time-label]').textContent=fly?noteT('본구간 기록 (s, 선택)','Main time (s, optional)'):noteT('기록 (s, 선택)','Time (s, optional)');
+  r.querySelector('[data-n]').hidden=!long;
   r.querySelector('[data-n]').classList.toggle('active',r.dataset.code==='N');r.querySelector('[data-n]').setAttribute('aria-pressed',String(r.dataset.code==='N'));
   r.querySelector('[data-pace]').textContent=long?' AVG PACE '+(r.dataset.code==='N'?'--':paceText(runSeconds(r),Number(val(r,'distance')))):'';
  }

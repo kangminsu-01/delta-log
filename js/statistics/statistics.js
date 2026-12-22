@@ -106,6 +106,7 @@ function isHistorical(w){return w.category==='Speed' && (w.historical===true || 
 function historicalBadge(w){return isHistorical(w)?' <span class="historical-badge">HISTORICAL</span>':'';}
 function renderStatistics() {
     const data = filtered(), type = $('speedFilter').value;
+    $('pbStats').hidden=type!=='full'||!['','Speed'].includes($('summarySport').value);
     let a = data.filter(w => w.category === 'Speed' && !w.speedLoadMode && typeOf(w) === type);
     $('partialFilterWrap').hidden = type === 'full';
     if (type !== 'full') {

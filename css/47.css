@@ -3,8 +3,8 @@
 .delta-about-logo397{display:block;width:112px;height:112px;object-fit:contain;margin:12px auto;background:transparent;mix-blend-mode:multiply;}
 [data-theme=dark] .delta-about-logo397{filter:invert(1);mix-blend-mode:screen;}
 @media(min-width:500px) and (max-width:899px) and (hover:hover) and (pointer:fine){
- body.authorized{padding-left:56px;}
- body.authorized>nav{width:56px!important;padding:16px 4px!important;}
- body.authorized>nav:hover,body.authorized>nav:focus-within{width:242px!important;}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view)){padding-left:56px;}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav{width:56px!important;padding:16px 4px!important;}
+ body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav:hover,body:is(.authorized,.delta-guest:not(.delta-auth-view))>nav:focus-within{width:242px!important;}
  #nav .nav-button,#desktopBrand396,#desktopSettings396{padding:0 11px!important;}
 }

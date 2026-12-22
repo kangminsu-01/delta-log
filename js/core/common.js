@@ -25,12 +25,16 @@ function attachThreeChoices(select,choices,label){
  select.deltaChoicePaint=paint;select.addEventListener('change',paint);paint();return paint;
 }
 const tempoPercents331=[60,70,80];
+const sprintTempoPercents340=[...tempoPercents331,90];
 function setTempoChoices331(select,enabled,numeric=false){
  if(!select._tempoControl331){
-  attachThreeChoices(select,tempoPercents331.map(v=>[numeric?String(v):v+'%',v+'%',v+'%']),['강도','Intensity']);
-  const row=select.nextElementSibling,existing=document.createElement('small');existing.className='tempo-existing331';existing.hidden=true;row.after(existing);
+  const percents=numeric?sprintTempoPercents340:tempoPercents331;
+  attachThreeChoices(select,percents.map(v=>[numeric?String(v):v+'%',v+'%',v+'%']),['강도','Intensity']);
+  const row=select.nextElementSibling;
+  if(numeric)row.classList.add('sprint-tempo-choices340');
+  const existing=document.createElement('small');existing.className='tempo-existing331';existing.hidden=true;row.after(existing);
   const original=select.deltaChoicePaint;
-  select._tempoControl331={row,existing,active:false,values:tempoPercents331.map(v=>numeric?String(v):v+'%')};
+  select._tempoControl331={row,existing,active:false,values:percents.map(v=>numeric?String(v):v+'%')};
   select.deltaChoicePaint=function(){original();const c=select._tempoControl331,legacy=c.active&&select.value&&!c.values.includes(select.value);c.existing.hidden=!legacy;
    if(legacy)c.existing.textContent=(document.documentElement.lang==='ko'?'기존 기록: ':'Existing record: ')+select.value+(numeric?'%':'');};
   select.addEventListener('change',()=>select.deltaChoicePaint());

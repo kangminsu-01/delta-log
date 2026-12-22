@@ -52,6 +52,7 @@ function updateFields() {
 $('category').onchange = () => {
     if(speedQueue.length && $('category').value!=='Speed'){if(!confirm('Discard queued speed attempts?')){$('category').value='Speed';return;}speedQueue=[];renderSpeedQueue();}
     $('exercise').value = '';
+    if($('category').value==='Weights'&&!editingId)$('weightRole').value='main';
     updateFields();
     updateSpeedSub();
 };
@@ -65,13 +66,29 @@ function nextAvailableSession330(date, extraSession=null){
  if(highest<4)return String(highest+1);
  return ['1','2','3','4'].find(n=>!used.has(Number(n)))||null;
 }
+const sessionPeriods340=['Morning','Afternoon','Evening'];
+function sessionPeriodBounds340(date,session){
+ const number=Number(session),ordered=workouts.filter(w=>w.date===date&&!w.meetId&&sessionPeriods340.includes(w.sessionPeriod)).sort((a,b)=>Number(a.sessionNumber)-Number(b.sessionNumber));
+ const existing=ordered.find(w=>Number(w.sessionNumber)===number);
+ if(existing)return {value:existing.sessionPeriod,min:0,max:2};
+ const earlier=ordered.filter(w=>Number(w.sessionNumber)<number),later=ordered.filter(w=>Number(w.sessionNumber)>number);
+ const min=earlier.length?Math.max(...earlier.map(w=>sessionPeriods340.indexOf(w.sessionPeriod))):0;
+ const max=later.length?Math.min(...later.map(w=>sessionPeriods340.indexOf(w.sessionPeriod))):2;
+ return {value:sessionPeriods340[min],min,max:Math.max(min,max)};
+}
+function applySessionPeriod340(date,session){
+ const select=$('sessionPeriod'),bounds=sessionPeriodBounds340(date,session);
+ select.value=bounds.value;
+ for(const option of select.options){const index=sessionPeriods340.indexOf(option.value);option.disabled=index<bounds.min||index>bounds.max;}
+}
 function resetForm(date = today(), category = 'Speed', type = 'full', sub = '', session = null, daypart = 'Morning') {
     session=session==null?(nextAvailableSession330(date)||'4'):String(session);
     editingId = null;
     $('workoutForm').reset();
     clearWeightRows(); speedQueue=[]; renderSpeedQueue();
     $('date').value = date;
-    $('sessionNumber').value = session; $('sessionPeriod').value = workouts.find(w=>w.date===date&&String(w.sessionNumber)===session)?.sessionPeriod || daypart;
+    $('sessionNumber').value = session; applySessionPeriod340(date,session);
+    if(!workouts.some(w=>w.date===date&&!w.meetId)&&sessionPeriods340.includes(daypart))$('sessionPeriod').value=daypart;
     $('category').value = category;
     $('speedType').value = [
         'partial', 'tempo'
