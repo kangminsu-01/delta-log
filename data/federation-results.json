@@ -319,11 +319,11 @@
     },
     {
       "event": "central-2026-kolon-youth",
-      "athlete": "kaf-athlete-d482cb41ff72142a55",
+      "athlete": "clivo-71-291-166",
       "name": "이재효",
       "gender": "남자",
       "group": "U15",
-      "team": "원주치악중학교",
+      "team": "치악중학교",
       "region": "강원",
       "bib": "307",
       "overallRank": 9,
@@ -707,7 +707,7 @@
       "name": "안준서",
       "gender": "남자",
       "group": "U17",
-      "team": "인천대인고등학교",
+      "team": "대인고등학교",
       "region": "인천",
       "bib": "293",
       "overallRank": 15,
@@ -987,11 +987,11 @@
     },
     {
       "event": "central-2026-kolon-youth",
-      "athlete": "kaf-athlete-991c9fbe3109bf7c55",
+      "athlete": "clivo-49-189-194",
       "name": "이정형",
       "gender": "남자",
       "group": "U19",
-      "team": "원주대성고등학교",
+      "team": "대성고등학교",
       "region": "강원",
       "bib": "246",
       "overallRank": 10,
@@ -1526,11 +1526,11 @@
     },
     {
       "event": "central-2026-kolon-youth",
-      "athlete": "kaf-athlete-96786ef5dbcce56181",
+      "athlete": "clivo-53-207",
       "name": "함주연",
       "gender": "여자",
       "group": "U19",
-      "team": "원주상지여자고등학교",
+      "team": "상지여자고등학교",
       "region": "강원",
       "bib": "107",
       "overallRank": 2,
@@ -1549,11 +1549,11 @@
     },
     {
       "event": "central-2026-kolon-youth",
-      "athlete": "kaf-athlete-c8f7b050a0c74fe1f0",
+      "athlete": "clivo-53-208",
       "name": "이윤서",
       "gender": "여자",
       "group": "U19",
-      "team": "용인상현고등학교",
+      "team": "상현고등학교",
       "region": "경기",
       "bib": "109",
       "overallRank": 3,
@@ -4231,7 +4231,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-36ffdcbd4b246caaf9",
+      "athlete": "kaf-athlete-86e1825090e160aaa8",
       "name": "안준서",
       "gender": "남자",
       "group": "고등",
@@ -6899,7 +6899,12 @@
     "kaf-athlete-c5457e4b19ac11db7d": "clivo-47-174-608",
     "kaf-athlete-d83aec474c7e17dbde": "kaf-athlete-5778e9ac2d38c1c8e6",
     "kaf-athlete-73598d5404b1d78103": "kaf-athlete-7faa107ca5339d6efd",
-    "kaf-athlete-5e0feb39a95222a78c": "kaf-athlete-079c36e54ccccd3a78"
+    "kaf-athlete-5e0feb39a95222a78c": "kaf-athlete-079c36e54ccccd3a78",
+    "kaf-athlete-c8f7b050a0c74fe1f0": "clivo-53-208",
+    "kaf-athlete-991c9fbe3109bf7c55": "clivo-49-189-194",
+    "kaf-athlete-96786ef5dbcce56181": "clivo-53-207",
+    "kaf-athlete-d482cb41ff72142a55": "clivo-71-291-166",
+    "kaf-athlete-36ffdcbd4b246caaf9": "kaf-athlete-86e1825090e160aaa8"
   },
   "identityReview": [
     {
@@ -6930,110 +6935,6 @@
           "events": [
             "central-2026-kolon-youth",
             "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "이윤서",
-      "gender": "여자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-53-208",
-          "teams": [
-            "상현고등학교"
-          ],
-          "regions": [
-            "경기"
-          ],
-          "events": [
-            "clivo-46-speed",
-            "clivo-47-speed",
-            "clivo-53-speed",
-            "clivo-69-speed",
-            "gg-kaf-2026-sports-council"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-c8f7b050a0c74fe1f0",
-          "teams": [
-            "용인상현고등학교"
-          ],
-          "regions": [
-            "경기"
-          ],
-          "events": [
-            "central-2026-kolon-youth"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "이정형",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-49-189-194",
-          "teams": [
-            "대성고등학교",
-            "원주",
-            "차클라이밍"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "clivo-47-speed",
-            "clivo-53-speed",
-            "clivo-69-speed",
-            "gg-kaf-2026-sports-council",
-            "gw-kaf-2026-provincial"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-991c9fbe3109bf7c55",
-          "teams": [
-            "원주대성고등학교"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "central-2026-kolon-youth"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "함주연",
-      "gender": "여자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-53-207",
-          "teams": [
-            "상지여자고등학교"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "clivo-47-speed",
-            "clivo-53-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-96786ef5dbcce56181",
-          "teams": [
-            "원주상지여자고등학교"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "central-2026-kolon-youth"
           ]
         }
       ]
@@ -7125,39 +7026,6 @@
       ]
     },
     {
-      "name": "이재효",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-71-291-166",
-          "teams": [
-            "소속 미기재",
-            "치악중학교"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "clivo-71-speed",
-            "gg-kaf-2026-sports-council"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-d482cb41ff72142a55",
-          "teams": [
-            "원주치악중학교"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "central-2026-kolon-youth"
-          ]
-        }
-      ]
-    },
-    {
       "name": "윤정철",
       "gender": "남자",
       "year": "2026",
@@ -7243,37 +7111,6 @@
           ],
           "regions": [
             "광주"
-          ],
-          "events": [
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "안준서",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "kaf-athlete-86e1825090e160aaa8",
-          "teams": [
-            "인천대인고등학교"
-          ],
-          "regions": [
-            "인천"
-          ],
-          "events": [
-            "central-2026-kolon-youth"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-36ffdcbd4b246caaf9",
-          "teams": [
-            "대인고등학교"
-          ],
-          "regions": [
-            "인천"
           ],
           "events": [
             "gg-kaf-2026-sports-council"
