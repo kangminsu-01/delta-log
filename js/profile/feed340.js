@@ -5,7 +5,16 @@
  const locale=()=>document.documentElement.lang==='ko'?'ko-KR':'en-US';
  const monthName=()=>new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date());
  const dateLabel=date=>date?.replaceAll('-','.');
- let officialEvents=[];
+ let officialEvents=[],publicResults={events:[],results:[],matches:[]},pastYear='';
+ const newsVersion='3.14.3',newsKey='deltaHomeNewsDismissed343';
+ let newsHidden=false;try{newsHidden=deltaProdLocal.getItem(newsKey)===newsVersion;}catch{}
+ const competitionDialog=document.createElement('dialog');competitionDialog.id='feedCompetition343';competitionDialog.className='feed-schedule-dialog340 feed-competition-dialog343';competitionDialog.setAttribute('translate','no');document.body.append(competitionDialog);
+ let competitionId='',competitionDivision='',competitionTab='tournament';
+ async function loadPublicResults(){
+  try{const response=await fetch('/data/hub-results.json');if(!response.ok)return;const data=await response.json();if(!Array.isArray(data.events)||!Array.isArray(data.results)||!Array.isArray(data.matches))return;publicResults=data;if($('feed').classList.contains('active'))renderFeed();}catch{}
+ }
+ function hideNews(){newsHidden=true;try{deltaProdLocal.setItem(newsKey,newsVersion);}catch{}renderFeed();}
+
  const scheduleDialog=document.createElement('dialog');scheduleDialog.className='feed-schedule-dialog340';scheduleDialog.setAttribute('translate','no');document.body.append(scheduleDialog);
  const scheduleFields=['id','title','start','end','source'];
  function safeUrl(value){try{const url=new URL(value);return url.protocol==='https:'?url.href:'';}catch{return '';}}
@@ -27,27 +36,71 @@
   scheduleDialog.innerHTML=`<div class="feed-section-head340"><h2>${t('대회 일정','Competition calendar')}</h2><button type="button" class="secondary-button" data-close>${t('닫기','Close')}</button></div><div class="feed-schedule-list340">${rows.length?rows.map(e=>`<a class="feed-schedule-row340" href="${esc(safeUrl(e.url)||'#')}" ${safeUrl(e.url)?'target="_blank" rel="noopener"':''}><div><strong>${esc(e.title)}</strong><small>${esc(dateRange(e))} · ${esc(e.place||e.source)}</small><small>${esc(e.source)} · ${statusText(e)}</small></div><span>↗</span></a>`).join(''):`<div class="feed-empty340">${t('등록된 예정 대회가 없어요.','No upcoming competitions listed.')}</div>`}</div>`;
   scheduleDialog.querySelector('[data-close]').onclick=()=>scheduleDialog.close();scheduleDialog.showModal();
  }
+ const canonicalRound=round=>({'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','준결승':'Semifinal','3위결정':'Small Final','3·4위전':'Small Final','결승':'Final'})[round]||round;
+ const validTime=value=>typeof value==='number'&&Number.isFinite(value)&&value>0;
+ const timeText=value=>validTime(value)?value.toFixed(3)+' s':String(value??'—');
+ function publicEventMatches(event,division){return publicResults.matches.filter(m=>m.event===event.id&&`${m.gender}|${m.group}`===division);}
+ function drawCompetition(){
+  const event=publicResults.events.find(e=>e.id===competitionId);if(!event)return;
+  const eventRows=publicResults.results.filter(r=>r.event===event.id);
+  const divisions=[...new Set(eventRows.map(r=>`${r.gender}|${r.group}`))];
+  if(!divisions.includes(competitionDivision))competitionDivision=divisions[0]||'';
+  const rows=eventRows.filter(r=>`${r.gender}|${r.group}`===competitionDivision),matches=publicEventMatches(event,competitionDivision);
+  const terms={남자:t('남자','Men'),여자:t('여자','Women'),일반:t('일반','Senior'),고등:t('고등','High school'),중등:t('중등','Middle school')};
+  const formatDivision=value=>value.split('|').map(v=>terms[v]||v).join(' ');
+  const source=safeUrl(event.source),hubUrl='/hub/?event='+encodeURIComponent(event.id)+'&tab='+competitionTab;
+  competitionDialog.innerHTML=`<div class="feed-section-head340"><h2>${esc(event.title)}</h2><button type="button" class="secondary-button" data-close>${t('닫기','Close')}</button></div><p class="feed-competition-meta343">${esc(dateLabel(event.date)+(event.endDate&&event.endDate!==event.date?' – '+dateLabel(event.endDate):''))} · ${esc(event.place||'')}</p>${event.status==='preliminary'?`<p class="feed-competition-meta343">${t('CLIVO 제공 예비성적','CLIVO preliminary results')} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener">${t('원본 확인 ↗','View source ↗')}</a>`:''}</p>`:''}<div class="feed-competition-actions343"><select id="feedDivision343" aria-label="${t('성별 및 부문','Gender and division')}">${divisions.map(v=>`<option value="${esc(v)}" ${v===competitionDivision?'selected':''}>${esc(formatDivision(v))}</option>`).join('')}</select><a class="feed-link340" href="${esc(hubUrl)}">DELTA HUB ↗</a></div><div class="feed-competition-tabs343" role="tablist">${[['overall',t('종합','Overall')],['qualification',t('예선','Qualification')],['tournament',t('토너먼트','Tournament')]].map(([v,label])=>`<button type="button" role="tab" data-public-tab="${v}" aria-selected="${competitionTab===v}">${label}</button>`).join('')}</div><div id="feedCompetitionResults343" role="tabpanel"></div>`;
+  competitionDialog.querySelector('[data-close]').onclick=()=>competitionDialog.close();
+  competitionDialog.querySelector('#feedDivision343').onchange=e=>{competitionDivision=e.target.value;drawCompetition();};
+  for(const b of competitionDialog.querySelectorAll('[data-public-tab]'))b.onclick=()=>{competitionTab=b.dataset.publicTab;drawCompetition();};
+  const body=competitionDialog.querySelector('#feedCompetitionResults343');
+  if(competitionTab==='tournament'){
+   if(!matches.length){body.textContent=t('등록된 토너먼트 결과가 없어.','No tournament results are registered.');return;}
+   const byId=new Map(),athletes=new Map(rows.map(r=>[r.athlete,r]));
+   for(const m of matches){const key=m.round+'|'+m.match;if(!byId.has(key))byId.set(key,{id:m.match,round:canonicalRound(m.round),athletes:[]});const r=athletes.get(m.athlete);byId.get(key).athletes.push({name:m.name||r?.name||m.athlete,bib:r?.bib||m.athlete,lane:window.deltaCompetitionRoute.normalize(m.lane),place:m.place,time:validTime(m.time)?m.time.toFixed(3):String(m.time??'')});}
+   const podium=rows.map(r=>({name:r.name,bib:r.bib,rank:r.overallRank}));
+   window.dlAthletes.renderBracket(body,[...byId.values()],podium,r=>r.name);return;
+  }
+  const qualification=competitionTab==='qualification',rankKey=qualification?'qualificationRank':'overallRank';
+  const sorted=[...rows].sort((a,b)=>(a[rankKey]??Infinity)-(b[rankKey]??Infinity));
+  const best=r=>{const values=[r.q1,r.q2,...(!qualification?[r.time,...matches.filter(m=>m.athlete===r.athlete).map(m=>m.time)]:[])].filter(validTime);return values.length?Math.min(...values):r.q1;};
+  body.innerHTML=`<div class="feed-result-table343"><table><thead><tr><th>${t('순위','Rank')}</th><th>${t('선수','Athlete')}</th>${qualification?`<th>${window.deltaCompetitionRoute.label('A')}</th><th>${window.deltaCompetitionRoute.label('B')}</th>`:''}<th>${t('최고 기록','Best time')}</th></tr></thead><tbody>${sorted.map(r=>`<tr><td>${esc(r[rankKey]??'—')}</td><td>${esc(r.name)}</td>${qualification?`<td>${esc(timeText(r.q1))}</td><td>${esc(timeText(r.q2))}</td>`:''}<td>${esc(timeText(best(r)))}</td></tr>`).join('')}</tbody></table></div>`;
+ }
+ function openCompetition(id){if(!publicResults.events.some(e=>e.id===id))return;competitionId=id;competitionDivision='';competitionTab='tournament';drawCompetition();if(!competitionDialog.open)competitionDialog.showModal();}
  function calendarOn(date){
   if(date){selectedDate=date;currentMonth=new Date(date+'T12:00:00');}
   openPage('home');
  }
+ function allPastEvents(date){
+  const past=officialEvents.filter(e=>e.end<date).map(e=>({...e}));
+  for(const e of publicResults.events){const end=e.endDate||e.date;if(end>=date)continue;const match=past.find(x=>x.start===e.date&&x.title.replace(/\s/g,'')===e.title.replace(/\s/g,''));if(match)match.resultId=e.id;else past.push({id:'hub-'+e.id,title:e.title,start:e.date,end,place:e.place,source:'DELTA HUB',discipline:'speed',status:'scheduled',url:e.source,resultId:e.id});}
+  return past.sort((a,b)=>b.start.localeCompare(a.start)||a.title.localeCompare(b.title));
+ }
+ function eventCard(e){const info=`<small>${esc(dateRange(e))} · ${e.resultId?t('대회 결과','Results'):statusText(e)}</small><h3>${esc(e.title)}</h3><p>${esc(e.place||e.source)}${e.resultId?' · '+t('결과 보기 →','View results →'):''}</p>`;return e.resultId?`<button type="button" class="feed-event340" data-feed="public-result" data-event="${esc(e.resultId)}">${info}</button>`:`<a class="feed-event340" href="${esc(safeUrl(e.url)||'#')}" ${safeUrl(e.url)?'target="_blank" rel="noopener"':''}>${info}</a>`;}
+ function restoreTrack(id,left){const track=$(id);if(track)track.scrollLeft=left||0;}
  function renderFeed(){
   if(!content)return;
-  const trackScroll=content.querySelector('.feed-event-track340')?.scrollLeft||0;
+  const trackScroll=$('feedUpcoming343')?.scrollLeft||0,pastScroll=$('feedPast343')?.scrollLeft||0;
   const date=today(),month=date.slice(0,7),yearMonth=monthName();
   const monthStart=month+'-01',monthEnd=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).getDate(),last=month+'-'+String(monthEnd).padStart(2,'0');
   const current=officialEvents.filter(e=>e.start<=last&&e.end>=monthStart).sort((a,b)=>a.start.localeCompare(b.start));
   const future=officialEvents.filter(e=>e.start>date&&e.status==='scheduled').sort((a,b)=>a.start.localeCompare(b.start));
   const upcoming=!current.length;
   const selected=upcoming?future.slice(0,5):current;
+  const past=allPastEvents(date),years=[...new Set(past.map(e=>e.start.slice(0,4)))];
+  if(!years.includes(pastYear))pastYear=years[0]||String(new Date().getFullYear());
+  const pastSelected=past.filter(e=>e.start.startsWith(pastYear+'-')).sort((a,b)=>Number(Boolean(b.resultId))-Number(Boolean(a.resultId))||b.start.localeCompare(a.start));
   const todayWorkouts=workouts.filter(w=>w.date===date);
   const sessions=new Set(todayWorkouts.map(w=>w.sessionNumber||'1')).size;
   const categoriesToday=[...new Set(todayWorkouts.map(w=>w.category))];
   const catNames={Speed:t('스피드','Speed'),Weights:t('웨이트','Weights'),Running:t('러닝','Running'),Sprint:t('스프린트','Sprint'),Plyometrics:t('플라이오','Plyometrics'),Bouldering:t('볼더링','Bouldering'),Other:t('기타','Other')};
-  content.innerHTML=`<section class="feed-section340"><div class="feed-section-head340"><h2>${t('새로운 소식','Latest news')}</h2></div><div class="feed-news340"><button type="button" class="feed-feature340" data-feed="release"><div><small>DELTA LOG · V3.14.2</small><h3>${t('DELTA HUB<br>대회 결과','DELTA HUB<br>Results')}</h3><p>${t('첫 전국 스피드 대회 성적을 확인하세요.','Explore the first national speed competition results.')}</p></div><b>${t('업데이트 내역 보기','View release notes')} →</b></button><div class="feed-story-stack340"><button type="button" class="feed-story340" data-feed="schedule"><small>WORLD CLIMBING · KAF</small><h3>${t('공식 대회 일정','Official competition schedule')}</h3><p>${t('예정 대회 확인','View upcoming events')} →</p></button><a class="feed-story340" href="/hub/"><small>DELTA HUB</small><h3>${t('선수 기록과 시즌 랭킹','Athlete records and rankings')}</h3><p>${t('대회 결과 보기','View results')} →</p></a></div></div></section>
-   <section class="feed-section340"><div class="feed-section-head340"><h2>${upcoming?t('다음 예정 대회','Next competitions'):t('이달의 대회',yearMonth+' competitions')}</h2><button type="button" class="feed-link340" data-feed="schedule">${t('모두 보기','See all')} ↗</button></div><div class="feed-event-track340" tabindex="0" aria-label="${t('대회 일정','Competition schedule')}">${selected.length?selected.map(e=>`<a class="feed-event340" href="${esc(safeUrl(e.url)||'#')}" ${safeUrl(e.url)?'target="_blank" rel="noopener"':''} style="text-decoration:none"><small>${esc(dateRange(e))} · ${statusText(e)}</small><h3>${esc(e.title)}</h3><p>${esc(e.place||e.source)}</p></a>`).join(''):`<div class="feed-empty340">${t('등록된 예정 대회가 없어요.','No upcoming competitions listed.')}</div>`}</div></section>
+  content.innerHTML=`${newsHidden?'':`<section class="feed-section340" id="feedNews343"><div class="feed-section-head340"><h2>${t('새로운 소식','Latest news')}</h2><button type="button" class="feed-dismiss343" data-feed="dismiss-news" aria-label="${t('새로운 소식 닫기','Dismiss latest news')}">×</button></div><button type="button" class="feed-story340 feed-release343" data-feed="release"><div><small>DELTA LOG · V3.14.3</small><h3>${t('홈과 대회 조회 화면 개선','Home and competition navigation improved')}</h3></div><span>${t('업데이트 내역 보기 →','View release notes →')}</span></button></section>`}
+   <a class="feed-hub343" href="/hub/?view=events"><div><h2>DELTA HUB</h2><p>${t('대회 결과 · 선수 기록 · 시즌 랭킹','Competition results · athlete records · season rankings')}</p></div><span>${t('바로가기','Explore HUB')} →</span></a>
+   <section class="feed-section340"><div class="feed-section-head340"><h2>${upcoming?t('다음 예정 대회','Next competitions'):t('이달의 대회',yearMonth+' competitions')}</h2><div class="feed-section-actions343"><button type="button" class="feed-link340" data-feed="schedule">${t('모두 보기','See all')} ↗</button></div></div><div id="feedUpcoming343" class="feed-event-track340" tabindex="0" aria-label="${t('대회 일정','Competition schedule')}">${selected.length?selected.map(eventCard).join(''):`<div class="feed-empty340">${t('등록된 예정 대회가 없어.','No upcoming competitions listed.')}</div>`}</div></section>
+   <section class="feed-section340"><div class="feed-section-head340"><h2>${t('지난 대회','Past competitions')}</h2><div class="feed-section-actions343"><select id="feedPastYear343" aria-label="${t('지난 대회 연도','Past competitions year')}">${(years.length?years:[pastYear]).map(y=>`<option value="${y}" ${y===pastYear?'selected':''}>${y}${t('년','')}</option>`).join('')}</select></div></div><div id="feedPast343" class="feed-event-track340" tabindex="0" aria-label="${t('지난 대회 목록','Past competition list')}">${pastSelected.length?pastSelected.map(eventCard).join(''):`<div class="feed-empty340">${t('등록된 지난 대회 정보가 없어.','No past competition information available.')}</div>`}</div></section>
    ${deltaPreview&&approved?`<section class="feed-section340"><div class="feed-section-head340"><h2>${t('오늘의 훈련','Today’s training')}</h2><button type="button" class="feed-link340" data-feed="calendar">${t('캘린더 보기','Open calendar')} →</button></div><div class="feed-today340"><div><b>${sessions?t(sessions+'세션',sessions+' session'+(sessions===1?'':'s')):t('오늘 기록된 훈련 없음','No training logged today')}</b><p>${categoriesToday.length?categoriesToday.map(c=>esc(catNames[c]||c)).join(' · '):t('새 훈련을 기록해 보세요.','Start recording your training.')}</p></div><button type="button" class="secondary-button" data-feed="add">＋ ${t('훈련 추가','Add workout')}</button></div></section>`:''}`;
-  content.querySelector('.feed-event-track340').scrollLeft=trackScroll;
+  restoreTrack('feedUpcoming343',trackScroll);restoreTrack('feedPast343',pastScroll);
+  $('feedPastYear343').onchange=e=>{pastYear=e.target.value;const track=$('feedPast343');if(track)track.scrollLeft=0;renderFeed();};
   const calTitle=document.querySelector('[data-calendar-title340]');if(calTitle)calTitle.textContent=t('캘린더','Calendar');
   $('feedProfile340').setAttribute('aria-label',approved?t('프로필','Profile'):t('로그인','Sign in'));
   $('feedProfile340').title=approved?t('프로필','Profile'):t('로그인','Sign in');
@@ -59,9 +112,11 @@
    case 'calendar':calendarOn(today());break;
    case 'event':calendarOn(button.dataset.date);break;
    case 'schedule':scheduleView();break;
+   case 'public-result':openCompetition(button.dataset.event);break;
+   case 'dismiss-news':hideNews();break;
    case 'add':selectedDate=today();currentMonth=new Date();addSelectedDate();break;
    case 'release':{
-    const dialog=$('deltaUpdate');if(dialog&&!dialog.open)dialog.showModal();break;
+    const dialog=$('deltaUpdate');if(dialog&&!dialog.open){dialog.addEventListener('close',hideNews,{once:true});dialog.showModal();}break;
    }
   }
  });
@@ -107,5 +162,5 @@
  const adminTitle=document.createElement('h2'),adminLink=document.createElement('a'),adminNote=document.createElement('p');adminLink.href='https://github.com/kangminsu-01/delta-log/actions/workflows/update-competitions.yml';adminLink.target='_blank';adminLink.rel='noopener';adminLink.className='secondary-button';
  function adminLabels(){adminTitle.textContent=t('공식 대회 일정 관리','Competition calendar administration');adminLink.textContent=t('대회 추가·수정·취소 (GitHub 관리자) ↗','Add, update or cancel (GitHub administrator) ↗');adminNote.textContent=t('공식 일정은 자동 수집됩니다. 수동 변경은 GitHub 저장소 쓰기 권한으로 실행합니다.','Official schedules refresh automatically. Manual changes require GitHub repository write access.');}
  adminCard.append(adminTitle,adminNote,adminLink);$('adminPanel')?.append(adminCard);adminLabels();new MutationObserver(adminLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- renderFeed();paintWeather();loadSchedule();
+ renderFeed();paintWeather();loadSchedule();loadPublicResults();
 })();

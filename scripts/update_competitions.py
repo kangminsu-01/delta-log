@@ -47,6 +47,14 @@ def normalize_status(value):
     return 'scheduled'
 
 
+def official_event_url(value):
+    if isinstance(value, str):
+        parsed = urllib.parse.urlparse(value)
+        if parsed.scheme == 'https' and parsed.hostname in ('www.worldclimbing.com', 'worldclimbing.com', 'www.ifsc-climbing.org', 'ifsc-climbing.org', 'www1.ifsc-climbing.org'):
+            return value
+    return WORLD + '/calendar'
+
+
 def world_records(payload, year):
     items = payload['items']
     if not isinstance(items, list) or not items or len(items) >= 100:
@@ -64,7 +72,7 @@ def world_records(payload, year):
         records.append({'id': 'world-' + str(identifier), 'title': fields['headline'], 'start': start, 'end': end,
                         'place': fields.get('location') or fields.get('venue') or '', 'discipline': 'speed',
                         'status': normalize_status(fields.get('eventStatus') or fields['headline']), 'source': 'World Climbing',
-                        'url': WORLD + '/calendar'})
+                        'url': official_event_url(item.get('url'))})
     if not records:
         raise ValueError(f'World Climbing {year}: no speed events')
     return records
@@ -163,7 +171,10 @@ def main():
     records = previous.get('automatic', previous['events'])
     sources = dict(previous.get('sources', {}))
     success = 0
-    for year in (TODAY.year, TODAY.year + 1):
+    for year in range(TODAY.year - 1, TODAY.year + 2):
+        # Historical seasons are retained after a successful import; active seasons refresh daily.
+        if year < TODAY.year and sources.get(f'world-{year}'):
+            continue
         try:
             fresh = world_records(read_json(args.fixtures / f'delta-ifsc-api{year}.json', {}), year) if args.fixtures else world(year)
             records = merge(records, fresh, 'World Climbing', year)

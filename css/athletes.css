@@ -33,3 +33,8 @@
 #dlCompDetail .dl-comp-result-section .dl-comp-result-section{margin:8px 0}
 /* 대회 결과 전용 브래킷: 기존 테마 카드 및 색상 재사용 */
 .dl-bracket-scroll{overflow-x:auto;max-width:100%;padding:8px 0}.dl-bracket-grid{display:flex;gap:32px;position:relative;width:max-content;min-width:100%;align-items:stretch}.dl-bracket-col{display:flex;flex-direction:column;width:210px;flex:none;position:relative;z-index:1}.dl-bracket-col h3{font-size:14px;margin:8px 0;text-align:center;font-weight:700}.dl-bracket-stack{display:flex;flex:1;flex-direction:column;justify-content:space-around;gap:12px}.dl-bracket-match,.dl-bracket-podium{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;color:var(--dl-readable)}.dl-bracket-athlete{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px;font-size:13px}.dl-bracket-athlete span{overflow-wrap:anywhere;min-width:0}.dl-bracket-athlete b{white-space:nowrap;font-variant-numeric:tabular-nums}.dl-bracket-lines{position:absolute;inset:0;pointer-events:none;overflow:visible}.dl-bracket-lines path{stroke:var(--dl-muted);stroke-width:1;fill:none}.dl-bracket-podium{font-size:13px;margin-bottom:8px}
+
+/* Brackets are a distinct horizontally scrollable region on both touch and desktop. */
+#dlCompDetail,.dl-comp-result-section,.dl-history{min-width:0;max-width:100%;box-sizing:border-box}
+.dl-bracket-scroll{width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;box-sizing:border-box;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;scroll-padding-inline:8px}
+.dl-bracket-grid{min-width:max-content}

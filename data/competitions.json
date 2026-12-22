@@ -2,9 +2,274 @@
   "sources": {
     "world-2026": "2026-12-22",
     "world-2027": "2026-12-22",
-    "kaf": "2026-12-22"
+    "kaf": "2026-12-22",
+    "world-2025": "2026-12-22"
   },
   "automatic": [
+    {
+      "id": "world-1456",
+      "title": "IFSC Climbing Oceania Cup Mount Maunganui 2025",
+      "start": "2025-02-22",
+      "end": "2025-02-22",
+      "place": "Mount Maunganui, New Zealand",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-oceania-cup-mount-maunganui-2025/"
+    },
+    {
+      "id": "world-1406",
+      "title": "IFSC Climbing World Cup Wujiang 2025",
+      "start": "2025-04-25",
+      "end": "2025-04-27",
+      "place": "Wujiang, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-wujiang-2025/"
+    },
+    {
+      "id": "world-1407",
+      "title": "IFSC Climbing World Cup Bali 2025",
+      "start": "2025-05-02",
+      "end": "2025-05-04",
+      "place": "Bali, Indonesia",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-bali-2025/"
+    },
+    {
+      "id": "world-1455",
+      "title": "IFSC Climbing World Cup Denver 2025",
+      "start": "2025-05-31",
+      "end": "2025-06-01",
+      "place": "Denver, USA",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-denver-2025/"
+    },
+    {
+      "id": "world-1433",
+      "title": "IFSC Climbing Youth European Cup Mezzolombardo 2025",
+      "start": "2025-06-06",
+      "end": "2025-06-06",
+      "place": "Mezzolombardo, Italy",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-mezzolombardo-2025/"
+    },
+    {
+      "id": "world-1429",
+      "title": "IFSC Climbing European Cup Mezzolombardo 2025",
+      "start": "2025-06-07",
+      "end": "2025-06-07",
+      "place": "Mezzolombardo, Italy",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-mezzolombardo-2025/"
+    },
+    {
+      "id": "world-1430",
+      "title": "IFSC Climbing European Cup Zakopane 2025",
+      "start": "2025-06-14",
+      "end": "2025-06-14",
+      "place": "Zakopane, Poland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-zakopane-2025/"
+    },
+    {
+      "id": "world-1434",
+      "title": "IFSC Climbing Youth European Cup Zakopane 2025",
+      "start": "2025-06-15",
+      "end": "2025-06-15",
+      "place": "Zakopane, Poland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-zakopane-2025/"
+    },
+    {
+      "id": "world-1413",
+      "title": "IFSC Climbing World Cup Kraków 2025",
+      "start": "2025-07-05",
+      "end": "2025-07-06",
+      "place": "Kraków, Poland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-krakow-2025/"
+    },
+    {
+      "id": "world-1414",
+      "title": "IFSC Climbing World Cup Chamonix 2025",
+      "start": "2025-07-11",
+      "end": "2025-07-13",
+      "place": "Chamonix, France",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-chamonix-2025/"
+    },
+    {
+      "id": "world-1418",
+      "title": "IFSC Climbing Youth World Championships Helsinki 2025",
+      "start": "2025-07-28",
+      "end": "2025-08-03",
+      "place": "Helsinki, Finland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-world-championships-helsinki-2025/"
+    },
+    {
+      "id": "world-1419",
+      "title": "The World Games Chengdu 2025",
+      "start": "2025-08-07",
+      "end": "2025-08-17",
+      "place": "Chengdu, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/world-games-chengdu-2025/"
+    },
+    {
+      "id": "world-1444",
+      "title": "IFSC Climbing Youth European Cup St. Pölten 2025",
+      "start": "2025-08-16",
+      "end": "2025-08-16",
+      "place": "St. Pölten, Austria",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-st-polten-2025/"
+    },
+    {
+      "id": "world-1432",
+      "title": "IFSC Climbing European Cup St. Pölten 2025",
+      "start": "2025-08-17",
+      "end": "2025-08-17",
+      "place": "St. Pölten, Austria",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-st-polten-2025/"
+    },
+    {
+      "id": "world-1468",
+      "title": "IFSC Climbing Youth Asian Championships Guiyang 2025",
+      "start": "2025-08-20",
+      "end": "2025-08-24",
+      "place": "Guiyang, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-asian-championships-guiyang-2025/"
+    },
+    {
+      "id": "world-1442",
+      "title": "IFSC Climbing Youth European Championships Žilina 2025",
+      "start": "2025-08-28",
+      "end": "2025-08-31",
+      "place": "Žilina, Slovakia",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-championships-zilina-2025/"
+    },
+    {
+      "id": "world-1469",
+      "title": "IFSC Climbing Asian Cup Almaty 2025",
+      "start": "2025-08-29",
+      "end": "2025-08-31",
+      "place": "Almaty, Kazakhstan",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-asian-cup-almaty-2025/"
+    },
+    {
+      "id": "world-1467",
+      "title": "IFSC Climbing World Cup Guiyang 2025",
+      "start": "2025-09-12",
+      "end": "2025-09-13",
+      "place": "Guiyang, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-climbing-world-cup-guiyang-2025/"
+    },
+    {
+      "id": "world-1470",
+      "title": "IFSC Climbing European Cup Hamburg 2025",
+      "start": "2025-09-13",
+      "end": "2025-09-13",
+      "place": "Hamburg, Germany",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-climbing-european-cup-hamburg-2025/"
+    },
+    {
+      "id": "world-1417",
+      "title": "IFSC Climbing World Championships Seoul 2025",
+      "start": "2025-09-21",
+      "end": "2025-09-28",
+      "place": "Seoul, South Korea",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-climbing-world-championships-seoul-2025/"
+    },
+    {
+      "id": "world-1476",
+      "title": "International Speed Master Meishan 2025",
+      "start": "2025-10-23",
+      "end": "2025-10-25",
+      "place": "Meishan, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/international-speed-master-meishan-2025/"
+    },
+    {
+      "id": "world-1447",
+      "title": "IFSC Climbing European Cup Laval 2025",
+      "start": "2025-10-24",
+      "end": "2025-10-25",
+      "place": "Laval, France",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-laval-2025/"
+    },
+    {
+      "id": "world-1446",
+      "title": "IFSC Climbing Youth European Cup Laval 2025",
+      "start": "2025-10-25",
+      "end": "2025-10-26",
+      "place": "Laval, France",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-laval-2025/"
+    },
+    {
+      "id": "world-1465",
+      "title": "IFSC Climbing Pan American Cup Armenia 2025",
+      "start": "2025-11-22",
+      "end": "2025-11-27",
+      "place": "Armenia, Colombia",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-pan-american-cup-armenia-2025/"
+    },
     {
       "id": "world-1491",
       "title": "World Climbing Oceania Championship Mount Maunganui 2026",
@@ -14,7 +279,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-oceania-championship-mount-maunganui-2026/"
     },
     {
       "id": "world-1515",
@@ -25,7 +290,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-championship-meishan-2026/"
     },
     {
       "id": "world-1520",
@@ -36,7 +301,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/asian-beach-games-sanya-2026/"
     },
     {
       "id": "world-1525",
@@ -47,7 +312,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-wujiang-2026/"
     },
     {
       "id": "world-1479",
@@ -58,7 +323,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-comunidad-de-madrid-2026/"
     },
     {
       "id": "world-1499",
@@ -69,7 +334,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-championship-zakopane-2026/"
     },
     {
       "id": "world-1500",
@@ -80,7 +345,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zakopane-2026/"
     },
     {
       "id": "world-1483",
@@ -91,7 +356,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-krakow-2026/"
     },
     {
       "id": "world-1484",
@@ -102,7 +367,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chamonix-2026/"
     },
     {
       "id": "world-1504",
@@ -113,7 +378,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-barcelona-2026/"
     },
     {
       "id": "world-1522",
@@ -124,7 +389,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-youth-championship-arco-2026/"
     },
     {
       "id": "world-1531",
@@ -135,7 +400,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-pan-america-series-salt-lake-city-2026/"
     },
     {
       "id": "world-1505",
@@ -146,7 +411,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-st-polten-2026/"
     },
     {
       "id": "world-1506",
@@ -157,7 +422,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-st-polten-2026/"
     },
     {
       "id": "world-1507",
@@ -168,7 +433,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zilina-2026/"
     },
     {
       "id": "world-1518",
@@ -179,7 +444,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-youth-series-quannan-2026/"
     },
     {
       "id": "world-1517",
@@ -190,7 +455,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-youth-championship-guiyang-2026/"
     },
     {
       "id": "world-1530",
@@ -201,7 +466,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-pan-america-championship-curitiba-2026/"
     },
     {
       "id": "world-1509",
@@ -212,7 +477,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-championship-laval-2026/"
     },
     {
       "id": "world-1510",
@@ -223,7 +488,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-imst-2026/"
     },
     {
       "id": "world-1542",
@@ -234,7 +499,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-challenger-shanghai-2026/"
     },
     {
       "id": "world-1526",
@@ -245,7 +510,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-guiyang-2026/"
     },
     {
       "id": "world-1527",
@@ -256,7 +521,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chongqing-2026/"
     },
     {
       "id": "world-1490",
@@ -267,7 +532,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/asian-games-aichi-nagoya-2026/"
     },
     {
       "id": "world-1513",
@@ -278,7 +543,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-leipzig-2026/"
     },
     {
       "id": "world-1514",
@@ -289,7 +554,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-leipzig-2026/"
     },
     {
       "id": "world-1489",
@@ -300,7 +565,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-santiago-2026/"
     },
     {
       "id": "world-1529",
@@ -311,7 +576,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-series-gunsan-2026/"
     },
     {
       "id": "world-1546",
@@ -322,7 +587,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-shanghai-2027/"
     },
     {
       "id": "world-1574",
@@ -333,7 +598,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-mezzolombardo-2027/"
     },
     {
       "id": "world-1575",
@@ -344,7 +609,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-mezzolombardo-2027/"
     },
     {
       "id": "world-1547",
@@ -355,7 +620,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-wujiang-2027/"
     },
     {
       "id": "world-1548",
@@ -366,7 +631,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-gunsan-2027/"
     },
     {
       "id": "world-1581",
@@ -377,7 +642,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-duisburg-2027/"
     },
     {
       "id": "world-1582",
@@ -388,7 +653,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-duisburg-2027/"
     },
     {
       "id": "world-1550",
@@ -399,7 +664,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-manchester-2027/"
     },
     {
       "id": "world-1552",
@@ -410,7 +675,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chamonix-2027/"
     },
     {
       "id": "world-1585",
@@ -421,7 +686,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-bytom-2027/"
     },
     {
       "id": "world-1589",
@@ -432,7 +697,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zilina-2027/"
     },
     {
       "id": "world-1554",
@@ -443,7 +708,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-championship-brno-2027/"
     },
     {
       "id": "world-1556",
@@ -454,7 +719,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-los-angeles-2027/"
     },
     {
       "id": "world-1594",
@@ -465,7 +730,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-slovenska-bistrica-2027/"
     },
     {
       "id": "world-1595",
@@ -476,7 +741,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-championship-leipzig-2027/"
     },
     {
       "id": "world-1565",
@@ -487,7 +752,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-africa-qualifier-2027/"
     },
     {
       "id": "world-1567",
@@ -498,7 +763,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-oceania-qualifier-mount-maunganui-2027/"
     },
     {
       "id": "world-1596",
@@ -509,7 +774,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-toulouse-2027/"
     },
     {
       "id": "world-1597",
@@ -520,7 +785,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-toulouse-2027/"
     },
     {
       "id": "world-1568",
@@ -531,7 +796,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-qualifier-shanghai-2027/"
     },
     {
       "id": "world-1564",
@@ -542,11 +807,275 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-youth-championship-jamshedpur-2027/"
     }
   ],
   "events": [
     {
+      "id": "world-1456",
+      "title": "IFSC Climbing Oceania Cup Mount Maunganui 2025",
+      "start": "2025-02-22",
+      "end": "2025-02-22",
+      "place": "Mount Maunganui, New Zealand",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-oceania-cup-mount-maunganui-2025/"
+    },
+    {
+      "id": "world-1406",
+      "title": "IFSC Climbing World Cup Wujiang 2025",
+      "start": "2025-04-25",
+      "end": "2025-04-27",
+      "place": "Wujiang, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-wujiang-2025/"
+    },
+    {
+      "id": "world-1407",
+      "title": "IFSC Climbing World Cup Bali 2025",
+      "start": "2025-05-02",
+      "end": "2025-05-04",
+      "place": "Bali, Indonesia",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-bali-2025/"
+    },
+    {
+      "id": "world-1455",
+      "title": "IFSC Climbing World Cup Denver 2025",
+      "start": "2025-05-31",
+      "end": "2025-06-01",
+      "place": "Denver, USA",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-denver-2025/"
+    },
+    {
+      "id": "world-1433",
+      "title": "IFSC Climbing Youth European Cup Mezzolombardo 2025",
+      "start": "2025-06-06",
+      "end": "2025-06-06",
+      "place": "Mezzolombardo, Italy",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-mezzolombardo-2025/"
+    },
+    {
+      "id": "world-1429",
+      "title": "IFSC Climbing European Cup Mezzolombardo 2025",
+      "start": "2025-06-07",
+      "end": "2025-06-07",
+      "place": "Mezzolombardo, Italy",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-mezzolombardo-2025/"
+    },
+    {
+      "id": "world-1430",
+      "title": "IFSC Climbing European Cup Zakopane 2025",
+      "start": "2025-06-14",
+      "end": "2025-06-14",
+      "place": "Zakopane, Poland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-zakopane-2025/"
+    },
+    {
+      "id": "world-1434",
+      "title": "IFSC Climbing Youth European Cup Zakopane 2025",
+      "start": "2025-06-15",
+      "end": "2025-06-15",
+      "place": "Zakopane, Poland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-zakopane-2025/"
+    },
+    {
+      "id": "world-1413",
+      "title": "IFSC Climbing World Cup Kraków 2025",
+      "start": "2025-07-05",
+      "end": "2025-07-06",
+      "place": "Kraków, Poland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-krakow-2025/"
+    },
+    {
+      "id": "world-1414",
+      "title": "IFSC Climbing World Cup Chamonix 2025",
+      "start": "2025-07-11",
+      "end": "2025-07-13",
+      "place": "Chamonix, France",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-world-cup-chamonix-2025/"
+    },
+    {
+      "id": "world-1418",
+      "title": "IFSC Climbing Youth World Championships Helsinki 2025",
+      "start": "2025-07-28",
+      "end": "2025-08-03",
+      "place": "Helsinki, Finland",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-world-championships-helsinki-2025/"
+    },
+    {
+      "id": "world-1419",
+      "title": "The World Games Chengdu 2025",
+      "start": "2025-08-07",
+      "end": "2025-08-17",
+      "place": "Chengdu, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/world-games-chengdu-2025/"
+    },
+    {
+      "id": "world-1444",
+      "title": "IFSC Climbing Youth European Cup St. Pölten 2025",
+      "start": "2025-08-16",
+      "end": "2025-08-16",
+      "place": "St. Pölten, Austria",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-st-polten-2025/"
+    },
+    {
+      "id": "world-1432",
+      "title": "IFSC Climbing European Cup St. Pölten 2025",
+      "start": "2025-08-17",
+      "end": "2025-08-17",
+      "place": "St. Pölten, Austria",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-st-polten-2025/"
+    },
+    {
+      "id": "world-1468",
+      "title": "IFSC Climbing Youth Asian Championships Guiyang 2025",
+      "start": "2025-08-20",
+      "end": "2025-08-24",
+      "place": "Guiyang, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-asian-championships-guiyang-2025/"
+    },
+    {
+      "id": "world-1442",
+      "title": "IFSC Climbing Youth European Championships Žilina 2025",
+      "start": "2025-08-28",
+      "end": "2025-08-31",
+      "place": "Žilina, Slovakia",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-championships-zilina-2025/"
+    },
+    {
+      "id": "world-1469",
+      "title": "IFSC Climbing Asian Cup Almaty 2025",
+      "start": "2025-08-29",
+      "end": "2025-08-31",
+      "place": "Almaty, Kazakhstan",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-asian-cup-almaty-2025/"
+    },
+    {
+      "id": "world-1467",
+      "title": "IFSC Climbing World Cup Guiyang 2025",
+      "start": "2025-09-12",
+      "end": "2025-09-13",
+      "place": "Guiyang, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-climbing-world-cup-guiyang-2025/"
+    },
+    {
+      "id": "world-1470",
+      "title": "IFSC Climbing European Cup Hamburg 2025",
+      "start": "2025-09-13",
+      "end": "2025-09-13",
+      "place": "Hamburg, Germany",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-climbing-european-cup-hamburg-2025/"
+    },
+    {
+      "id": "world-1417",
+      "title": "IFSC Climbing World Championships Seoul 2025",
+      "start": "2025-09-21",
+      "end": "2025-09-28",
+      "place": "Seoul, South Korea",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-climbing-world-championships-seoul-2025/"
+    },
+    {
+      "id": "world-1476",
+      "title": "International Speed Master Meishan 2025",
+      "start": "2025-10-23",
+      "end": "2025-10-25",
+      "place": "Meishan, China",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/international-speed-master-meishan-2025/"
+    },
+    {
+      "id": "world-1447",
+      "title": "IFSC Climbing European Cup Laval 2025",
+      "start": "2025-10-24",
+      "end": "2025-10-25",
+      "place": "Laval, France",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-laval-2025/"
+    },
+    {
+      "id": "world-1446",
+      "title": "IFSC Climbing Youth European Cup Laval 2025",
+      "start": "2025-10-25",
+      "end": "2025-10-26",
+      "place": "Laval, France",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-youth-european-cup-laval-2025/"
+    },
+    {
+      "id": "world-1465",
+      "title": "IFSC Climbing Pan American Cup Armenia 2025",
+      "start": "2025-11-22",
+      "end": "2025-11-27",
+      "place": "Armenia, Colombia",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/ifsc-pan-american-cup-armenia-2025/"
+    },
+    {
       "id": "world-1491",
       "title": "World Climbing Oceania Championship Mount Maunganui 2026",
       "start": "2026-02-14",
@@ -555,7 +1084,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-oceania-championship-mount-maunganui-2026/"
     },
     {
       "id": "world-1515",
@@ -566,7 +1095,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-championship-meishan-2026/"
     },
     {
       "id": "world-1520",
@@ -577,7 +1106,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/asian-beach-games-sanya-2026/"
     },
     {
       "id": "world-1525",
@@ -588,7 +1117,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-wujiang-2026/"
     },
     {
       "id": "world-1479",
@@ -599,7 +1128,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-comunidad-de-madrid-2026/"
     },
     {
       "id": "world-1499",
@@ -610,7 +1139,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-championship-zakopane-2026/"
     },
     {
       "id": "world-1500",
@@ -621,7 +1150,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zakopane-2026/"
     },
     {
       "id": "world-1483",
@@ -632,7 +1161,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-krakow-2026/"
     },
     {
       "id": "world-1484",
@@ -643,7 +1172,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chamonix-2026/"
     },
     {
       "id": "world-1504",
@@ -654,7 +1183,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-barcelona-2026/"
     },
     {
       "id": "world-1522",
@@ -665,7 +1194,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-youth-championship-arco-2026/"
     },
     {
       "id": "world-1531",
@@ -676,7 +1205,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-pan-america-series-salt-lake-city-2026/"
     },
     {
       "id": "world-1505",
@@ -687,7 +1216,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-st-polten-2026/"
     },
     {
       "id": "world-1506",
@@ -698,7 +1227,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-st-polten-2026/"
     },
     {
       "id": "world-1507",
@@ -709,7 +1238,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zilina-2026/"
     },
     {
       "id": "world-1518",
@@ -720,7 +1249,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-youth-series-quannan-2026/"
     },
     {
       "id": "world-1517",
@@ -731,7 +1260,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-youth-championship-guiyang-2026/"
     },
     {
       "id": "world-1530",
@@ -742,7 +1271,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-pan-america-championship-curitiba-2026/"
     },
     {
       "id": "world-1509",
@@ -753,7 +1282,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-championship-laval-2026/"
     },
     {
       "id": "world-1510",
@@ -764,7 +1293,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-imst-2026/"
     },
     {
       "id": "world-1542",
@@ -775,7 +1304,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-challenger-shanghai-2026/"
     },
     {
       "id": "world-1526",
@@ -786,7 +1315,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-guiyang-2026/"
     },
     {
       "id": "world-1527",
@@ -797,7 +1326,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chongqing-2026/"
     },
     {
       "id": "world-1490",
@@ -808,7 +1337,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/asian-games-aichi-nagoya-2026/"
     },
     {
       "id": "world-1513",
@@ -819,7 +1348,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-leipzig-2026/"
     },
     {
       "id": "world-1514",
@@ -830,7 +1359,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-leipzig-2026/"
     },
     {
       "id": "world-1489",
@@ -841,7 +1370,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-santiago-2026/"
     },
     {
       "id": "world-1529",
@@ -852,7 +1381,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-series-gunsan-2026/"
     },
     {
       "id": "world-1546",
@@ -863,7 +1392,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-shanghai-2027/"
     },
     {
       "id": "world-1574",
@@ -874,7 +1403,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-mezzolombardo-2027/"
     },
     {
       "id": "world-1575",
@@ -885,7 +1414,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-mezzolombardo-2027/"
     },
     {
       "id": "world-1547",
@@ -896,7 +1425,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-wujiang-2027/"
     },
     {
       "id": "world-1548",
@@ -907,7 +1436,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-gunsan-2027/"
     },
     {
       "id": "world-1581",
@@ -918,7 +1447,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-duisburg-2027/"
     },
     {
       "id": "world-1582",
@@ -929,7 +1458,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-duisburg-2027/"
     },
     {
       "id": "world-1550",
@@ -940,7 +1469,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-manchester-2027/"
     },
     {
       "id": "world-1552",
@@ -951,7 +1480,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chamonix-2027/"
     },
     {
       "id": "world-1585",
@@ -962,7 +1491,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-bytom-2027/"
     },
     {
       "id": "world-1589",
@@ -973,7 +1502,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zilina-2027/"
     },
     {
       "id": "world-1554",
@@ -984,7 +1513,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-championship-brno-2027/"
     },
     {
       "id": "world-1556",
@@ -995,7 +1524,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-series-los-angeles-2027/"
     },
     {
       "id": "world-1594",
@@ -1006,7 +1535,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-slovenska-bistrica-2027/"
     },
     {
       "id": "world-1595",
@@ -1017,7 +1546,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-championship-leipzig-2027/"
     },
     {
       "id": "world-1565",
@@ -1028,7 +1557,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-africa-qualifier-2027/"
     },
     {
       "id": "world-1567",
@@ -1039,7 +1568,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-oceania-qualifier-mount-maunganui-2027/"
     },
     {
       "id": "world-1596",
@@ -1050,7 +1579,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-youth-series-toulouse-2027/"
     },
     {
       "id": "world-1597",
@@ -1061,7 +1590,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-toulouse-2027/"
     },
     {
       "id": "world-1568",
@@ -1072,7 +1601,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-qualifier-shanghai-2027/"
     },
     {
       "id": "world-1564",
@@ -1083,7 +1612,7 @@
       "discipline": "speed",
       "status": "scheduled",
       "source": "World Climbing",
-      "url": "https://www.worldclimbing.com/calendar"
+      "url": "https://www.ifsc-climbing.org/events/world-climbing-youth-championship-jamshedpur-2027/"
     }
   ]
 }
