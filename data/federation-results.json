@@ -45,6 +45,20 @@
       "resultFormat": "podium"
     },
     {
+      "id": "central-2026-kolon-youth",
+      "title": "제17회 코오롱스포츠컵 전국 청소년 스포츠클라이밍대회",
+      "date": "2026-05-09",
+      "endDate": "2026-05-10",
+      "place": "서울 강남스포츠클라이밍센터",
+      "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716",
+      "note": "공식 종합성적표에 남녀 U15·U17·U19 스피드 예선 및 라운드별 기록이 공개됨.",
+      "type": "전국대회",
+      "scope": "national",
+      "sourceName": "대한산악연맹",
+      "status": "published",
+      "resultFormat": "round-times"
+    },
+    {
       "id": "gn-kaf-2026-provincial",
       "title": "제65회 경상남도민체육대회 산악",
       "date": "2026-04-19",
@@ -119,6 +133,1466 @@
     }
   ],
   "results": [
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-515",
+      "name": "김근휘",
+      "gender": "남자",
+      "group": "U15",
+      "team": "김해서중학교",
+      "region": "경남",
+      "bib": "299",
+      "overallRank": 1,
+      "qualificationRank": 6,
+      "q1": 11.57,
+      "q2": 11.33,
+      "qualificationResult": 11.33,
+      "time": 10.55,
+      "roundRecords": {
+        "8강": 10.63,
+        "4강": 10.57,
+        "결승": 10.55
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "김해서중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-71-291-168",
+      "name": "이푸른솔",
+      "gender": "남자",
+      "group": "U15",
+      "team": "전주효문중학교",
+      "region": "전북",
+      "bib": "308",
+      "overallRank": 2,
+      "qualificationRank": 1,
+      "q1": 9.95,
+      "q2": 10.69,
+      "qualificationResult": 9.95,
+      "time": 10.14,
+      "roundRecords": {
+        "8강": 10.45,
+        "4강": 10.14,
+        "결승": 13.05
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "전주효문중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-102-479-327",
+      "name": "김지우",
+      "gender": "남자",
+      "group": "U15",
+      "team": "원평중학교",
+      "region": "충북",
+      "bib": "330",
+      "overallRank": 3,
+      "qualificationRank": 2,
+      "q1": 10.37,
+      "q2": 10.1,
+      "qualificationResult": 10.1,
+      "time": 9.6,
+      "roundRecords": {
+        "8강": 9.6,
+        "4강": "F",
+        "3위결정": 9.6
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "원평중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-527",
+      "name": "김원우",
+      "gender": "남자",
+      "group": "U15",
+      "team": "금호중학교",
+      "region": "광주",
+      "bib": "319",
+      "overallRank": 4,
+      "qualificationRank": 4,
+      "q1": 10.8,
+      "q2": 12.46,
+      "qualificationResult": 10.8,
+      "time": 11.08,
+      "roundRecords": {
+        "8강": 12.33,
+        "4강": 11.08,
+        "3위결정": 11.16
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "광주금호중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-102-479-303",
+      "name": "김윤규",
+      "gender": "남자",
+      "group": "U15",
+      "team": "아산갈산중학교",
+      "region": "충남",
+      "bib": "322",
+      "overallRank": 5,
+      "qualificationRank": 3,
+      "q1": 10.73,
+      "q2": 11.61,
+      "qualificationResult": 10.73,
+      "time": 10.82,
+      "roundRecords": {
+        "8강": 10.82
+      },
+      "publishedBest": 10.73,
+      "remark": "",
+      "teamRaw": "아산갈산중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-b92622fc0c93cde215",
+      "name": "김상욱",
+      "gender": "남자",
+      "group": "U15",
+      "team": "서울 강빛중학교",
+      "region": "서울",
+      "bib": "318",
+      "overallRank": 6,
+      "qualificationRank": 5,
+      "q1": 11.73,
+      "q2": 11.23,
+      "qualificationResult": 11.23,
+      "time": 12.9,
+      "roundRecords": {
+        "8강": 12.9
+      },
+      "publishedBest": 11.23,
+      "remark": "",
+      "teamRaw": "서울 강빛중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-529",
+      "name": "정채승",
+      "gender": "남자",
+      "group": "U15",
+      "team": "나주매성중학교",
+      "region": "전남",
+      "bib": "314",
+      "overallRank": 7,
+      "qualificationRank": 7,
+      "q1": 11.45,
+      "q2": 13.42,
+      "qualificationResult": 11.45,
+      "time": 11.32,
+      "roundRecords": {
+        "8강": 11.32
+      },
+      "publishedBest": 11.32,
+      "remark": "",
+      "teamRaw": "나주매성중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-532",
+      "name": "박수민",
+      "gender": "남자",
+      "group": "U15",
+      "team": "순천삼산중학교",
+      "region": "전남",
+      "bib": "315",
+      "overallRank": 8,
+      "qualificationRank": 8,
+      "q1": 12.33,
+      "q2": 13.35,
+      "qualificationResult": 12.33,
+      "time": 11.68,
+      "roundRecords": {
+        "8강": 11.68
+      },
+      "publishedBest": 11.68,
+      "remark": "",
+      "teamRaw": "순천삼산중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-d482cb41ff72142a55",
+      "name": "이재효",
+      "gender": "남자",
+      "group": "U15",
+      "team": "원주치악중학교",
+      "region": "강원",
+      "bib": "307",
+      "overallRank": 9,
+      "qualificationRank": 9,
+      "q1": 18.62,
+      "q2": 15.31,
+      "qualificationResult": 15.31,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "원주치악중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-530",
+      "name": "박수호",
+      "gender": "남자",
+      "group": "U15",
+      "team": "금호중학교",
+      "region": "광주",
+      "bib": "297",
+      "overallRank": 10,
+      "qualificationRank": 10,
+      "q1": 18.08,
+      "q2": 22.7,
+      "qualificationResult": 18.08,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "광주금호중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-e9f10ba67fab826f9d",
+      "name": "고준혁",
+      "gender": "남자",
+      "group": "U15",
+      "team": "상갈중학교",
+      "region": "경기",
+      "bib": "312",
+      "overallRank": 11,
+      "qualificationRank": 11,
+      "q1": "FS",
+      "q2": "IRM",
+      "qualificationResult": "FS",
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "상갈중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-3facb8729c0e51c726",
+      "name": "배정우",
+      "gender": "남자",
+      "group": "U15",
+      "team": "이천사동중학교",
+      "region": "경기",
+      "bib": "305",
+      "overallRank": null,
+      "qualificationRank": null,
+      "q1": "DNS",
+      "q2": "DNS",
+      "qualificationResult": "DNS",
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "이천사동중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-175-721",
+      "name": "이민준",
+      "gender": "남자",
+      "group": "U17",
+      "team": "레드원클라이밍",
+      "region": "광주",
+      "bib": "291",
+      "overallRank": 1,
+      "qualificationRank": 1,
+      "q1": 6.38,
+      "q2": 6.51,
+      "qualificationResult": 6.38,
+      "time": 6.21,
+      "roundRecords": {
+        "8강": 6.42,
+        "4강": 6.34,
+        "결승": 6.21
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "레드원클라이밍"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-b08b60d0c1e036392e",
+      "name": "유지한",
+      "gender": "남자",
+      "group": "U17",
+      "team": "경기호원고등학교",
+      "region": "경기",
+      "bib": "257",
+      "overallRank": 2,
+      "qualificationRank": 2,
+      "q1": 7.25,
+      "q2": 6.52,
+      "qualificationResult": 6.52,
+      "time": 6.33,
+      "roundRecords": {
+        "8강": 8.02,
+        "4강": 6.57,
+        "결승": 6.33
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "경기호원고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-175-714",
+      "name": "진민승",
+      "gender": "남자",
+      "group": "U17",
+      "team": "임호고등학교",
+      "region": "경남",
+      "bib": "287",
+      "overallRank": 3,
+      "qualificationRank": 5,
+      "q1": "F",
+      "q2": 8.34,
+      "qualificationResult": 8.34,
+      "time": 7.76,
+      "roundRecords": {
+        "8강": 7.83,
+        "4강": 8.45,
+        "3위결정": 7.76
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "김해임호고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-537",
+      "name": "강예준",
+      "gender": "남자",
+      "group": "U17",
+      "team": "언북중학교",
+      "region": "서울",
+      "bib": "288",
+      "overallRank": 4,
+      "qualificationRank": 6,
+      "q1": 8.39,
+      "q2": 13.5,
+      "qualificationResult": 8.39,
+      "time": 8.69,
+      "roundRecords": {
+        "8강": 14.72,
+        "4강": 8.69,
+        "3위결정": 9.56
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "언북중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-524",
+      "name": "이도근",
+      "gender": "남자",
+      "group": "U17",
+      "team": "상하중학교",
+      "region": "경기",
+      "bib": "254",
+      "overallRank": 5,
+      "qualificationRank": 4,
+      "q1": 8.29,
+      "q2": 8.86,
+      "qualificationResult": 8.29,
+      "time": 8.06,
+      "roundRecords": {
+        "8강": 8.06
+      },
+      "publishedBest": 8.06,
+      "remark": "",
+      "teamRaw": "상하중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-46-163-176",
+      "name": "손준혁",
+      "gender": "남자",
+      "group": "U17",
+      "team": "경산제일고등학교",
+      "region": "경북",
+      "bib": "294",
+      "overallRank": 6,
+      "qualificationRank": 3,
+      "q1": 8.49,
+      "q2": 8.22,
+      "qualificationResult": 8.22,
+      "time": null,
+      "roundRecords": {
+        "8강": "F"
+      },
+      "publishedBest": 8.22,
+      "remark": "",
+      "teamRaw": "경산제일고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-5778e9ac2d38c1c8e6",
+      "name": "황예성",
+      "gender": "남자",
+      "group": "U17",
+      "team": "서구스포츠클라이밍클럽",
+      "region": "광주",
+      "bib": "270",
+      "overallRank": 7,
+      "qualificationRank": 7,
+      "q1": 8.55,
+      "q2": 8.98,
+      "qualificationResult": 8.55,
+      "time": 9.22,
+      "roundRecords": {
+        "8강": 9.22
+      },
+      "publishedBest": 8.55,
+      "remark": "",
+      "teamRaw": "서구스포츠클라이밍클럽"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-175-717",
+      "name": "김혜성",
+      "gender": "남자",
+      "group": "U17",
+      "team": "진해고등학교",
+      "region": "경남",
+      "bib": "284",
+      "overallRank": 8,
+      "qualificationRank": 8,
+      "q1": 9.78,
+      "q2": 8.8,
+      "qualificationResult": 8.8,
+      "time": 8.88,
+      "roundRecords": {
+        "8강": 8.88
+      },
+      "publishedBest": 8.8,
+      "remark": "",
+      "teamRaw": "창원 진해고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-71-289-103",
+      "name": "김율",
+      "gender": "남자",
+      "group": "U17",
+      "team": "포항고등학교",
+      "region": "경북",
+      "bib": "251",
+      "overallRank": 9,
+      "qualificationRank": 9,
+      "q1": 9.63,
+      "q2": "F",
+      "qualificationResult": 9.63,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "포항고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-535",
+      "name": "김도윤",
+      "gender": "남자",
+      "group": "U17",
+      "team": "구산중학교",
+      "region": "경남",
+      "bib": "271",
+      "overallRank": 10,
+      "qualificationRank": 10,
+      "q1": 10.15,
+      "q2": 14.06,
+      "qualificationResult": 10.15,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "김해구산중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-46-163-160",
+      "name": "허은우",
+      "gender": "남자",
+      "group": "U17",
+      "team": "경산제일고등학교",
+      "region": "경북",
+      "bib": "292",
+      "overallRank": 11,
+      "qualificationRank": 11,
+      "q1": 10.28,
+      "q2": 10.91,
+      "qualificationResult": 10.28,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "경산제일고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-519",
+      "name": "이승현",
+      "gender": "남자",
+      "group": "U17",
+      "team": "창원 경원중학교",
+      "region": "경남",
+      "bib": "289",
+      "overallRank": 12,
+      "qualificationRank": 12,
+      "q1": 10.49,
+      "q2": 11.76,
+      "qualificationResult": 10.49,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "창원 경원중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-46-163-177",
+      "name": "김혜성",
+      "gender": "남자",
+      "group": "U17",
+      "team": "에스트로맨",
+      "region": "경기",
+      "bib": "262",
+      "overallRank": 13,
+      "qualificationRank": 13,
+      "q1": 10.55,
+      "q2": 11.92,
+      "qualificationResult": 10.55,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "애스트로맨"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-522",
+      "name": "윤성훈",
+      "gender": "남자",
+      "group": "U17",
+      "team": "대천리중학교",
+      "region": "부산",
+      "bib": "252",
+      "overallRank": 14,
+      "qualificationRank": 14,
+      "q1": 10.71,
+      "q2": 13.7,
+      "qualificationResult": 10.71,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "대천리중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-86e1825090e160aaa8",
+      "name": "안준서",
+      "gender": "남자",
+      "group": "U17",
+      "team": "인천대인고등학교",
+      "region": "인천",
+      "bib": "293",
+      "overallRank": 15,
+      "qualificationRank": 15,
+      "q1": 13.74,
+      "q2": 11.79,
+      "qualificationResult": 11.79,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "인천대인고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-523",
+      "name": "김지온",
+      "gender": "남자",
+      "group": "U17",
+      "team": "평내중학교",
+      "region": "경기",
+      "bib": "296",
+      "overallRank": 16,
+      "qualificationRank": 16,
+      "q1": "F",
+      "q2": "F",
+      "qualificationResult": "F",
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "평내중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-175-704",
+      "name": "강성현",
+      "gender": "남자",
+      "group": "U17",
+      "team": "한림항공우주고등학교",
+      "region": "제주",
+      "bib": "268",
+      "overallRank": 17,
+      "qualificationRank": 17,
+      "q1": "FS",
+      "q2": "IRM",
+      "qualificationResult": "FS",
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "한림항공우주고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-173-538",
+      "name": "이우준",
+      "gender": "남자",
+      "group": "U17",
+      "team": "금곡중학교",
+      "region": "경기",
+      "bib": "295",
+      "overallRank": null,
+      "qualificationRank": null,
+      "q1": "DNS",
+      "q2": "DNS",
+      "qualificationResult": "DNS",
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "금곡중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-53-120",
+      "name": "최상원",
+      "gender": "남자",
+      "group": "U19",
+      "team": "금정고등학교",
+      "region": "부산",
+      "bib": "242",
+      "overallRank": 1,
+      "qualificationRank": 1,
+      "q1": 6.27,
+      "q2": 5.88,
+      "qualificationResult": 5.88,
+      "time": 5.39,
+      "roundRecords": {
+        "8강": 5.42,
+        "4강": 5.7,
+        "결승": 5.39
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "금정고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-49-189-172",
+      "name": "서현우",
+      "gender": "남자",
+      "group": "U19",
+      "team": "한광고등학교",
+      "region": "서울",
+      "bib": "245",
+      "overallRank": 2,
+      "qualificationRank": 2,
+      "q1": 6.02,
+      "q2": 7.72,
+      "qualificationResult": 6.02,
+      "time": 6.11,
+      "roundRecords": {
+        "8강": 6.11,
+        "4강": 6.14,
+        "결승": 6.19
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "한광고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-53-129",
+      "name": "안상현",
+      "gender": "남자",
+      "group": "U19",
+      "team": "우석고등학교",
+      "region": "전북",
+      "bib": "240",
+      "overallRank": 3,
+      "qualificationRank": 3,
+      "q1": 6.08,
+      "q2": 6.88,
+      "qualificationResult": 6.08,
+      "time": 6.12,
+      "roundRecords": {
+        "8강": 6.12,
+        "4강": 7.67,
+        "3위결정": 6.2
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "우석고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-53-103",
+      "name": "최지민",
+      "gender": "남자",
+      "group": "U19",
+      "team": "백석고등학교",
+      "region": "인천",
+      "bib": "241",
+      "overallRank": 4,
+      "qualificationRank": 5,
+      "q1": "F",
+      "q2": 8.15,
+      "qualificationResult": 8.15,
+      "time": 7.06,
+      "roundRecords": {
+        "8강": 7.06,
+        "4강": 7.16,
+        "3위결정": 9.96
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "백석고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-53-122",
+      "name": "김동균",
+      "gender": "남자",
+      "group": "U19",
+      "team": "신평고등학교",
+      "region": "충남",
+      "bib": "244",
+      "overallRank": 5,
+      "qualificationRank": 4,
+      "q1": "F",
+      "q2": 7.64,
+      "qualificationResult": 7.64,
+      "time": 8.31,
+      "roundRecords": {
+        "8강": 8.31
+      },
+      "publishedBest": 7.64,
+      "remark": "",
+      "teamRaw": "신평고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-53-109",
+      "name": "김주한",
+      "gender": "남자",
+      "group": "U19",
+      "team": "순천공업고등학교",
+      "region": "전남",
+      "bib": "247",
+      "overallRank": 6,
+      "qualificationRank": 6,
+      "q1": "F",
+      "q2": 8.25,
+      "qualificationResult": 8.25,
+      "time": null,
+      "roundRecords": {
+        "8강": "F"
+      },
+      "publishedBest": 8.25,
+      "remark": "",
+      "teamRaw": "순천공업고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-175-710",
+      "name": "이동엽",
+      "gender": "남자",
+      "group": "U19",
+      "team": "금곡고등학교",
+      "region": "부산",
+      "bib": "239",
+      "overallRank": 7,
+      "qualificationRank": 7,
+      "q1": 8.35,
+      "q2": 9.07,
+      "qualificationResult": 8.35,
+      "time": 8.93,
+      "roundRecords": {
+        "8강": 8.93
+      },
+      "publishedBest": 8.35,
+      "remark": "",
+      "teamRaw": "금곡고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-71-289-191",
+      "name": "배시우",
+      "gender": "남자",
+      "group": "U19",
+      "team": "한광고등학교",
+      "region": "서울",
+      "bib": "238",
+      "overallRank": 8,
+      "qualificationRank": 8,
+      "q1": 9.41,
+      "q2": 8.66,
+      "qualificationResult": 8.66,
+      "time": 13.94,
+      "roundRecords": {
+        "8강": 13.94
+      },
+      "publishedBest": 8.66,
+      "remark": "",
+      "teamRaw": "서울 한광고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-46-163-171",
+      "name": "박현채",
+      "gender": "남자",
+      "group": "U19",
+      "team": "문곡고등학교",
+      "region": "인천",
+      "bib": "243",
+      "overallRank": 9,
+      "qualificationRank": 9,
+      "q1": 9.21,
+      "q2": 9.32,
+      "qualificationResult": 9.21,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "문곡고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-991c9fbe3109bf7c55",
+      "name": "이정형",
+      "gender": "남자",
+      "group": "U19",
+      "team": "원주대성고등학교",
+      "region": "강원",
+      "bib": "246",
+      "overallRank": 10,
+      "qualificationRank": 10,
+      "q1": "F",
+      "q2": 9.82,
+      "qualificationResult": 9.82,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "원주대성고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-175-712",
+      "name": "유재혁",
+      "gender": "남자",
+      "group": "U19",
+      "team": "한림항공우주고등학교",
+      "region": "제주",
+      "bib": "223",
+      "overallRank": 11,
+      "qualificationRank": 11,
+      "q1": 11.19,
+      "q2": "F",
+      "qualificationResult": 11.19,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "한림항공우주고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-53-135",
+      "name": "김세현",
+      "gender": "남자",
+      "group": "U19",
+      "team": "흥덕고등학교",
+      "region": "충북",
+      "bib": "232",
+      "overallRank": 12,
+      "qualificationRank": 12,
+      "q1": 11.45,
+      "q2": 11.85,
+      "qualificationResult": 11.45,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "흥덕고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-90f6c2ad87bc367291",
+      "name": "김지안",
+      "gender": "여자",
+      "group": "U15",
+      "team": "선정중학교",
+      "region": "서울",
+      "bib": "152",
+      "overallRank": 1,
+      "qualificationRank": 1,
+      "q1": 12.19,
+      "q2": 12.06,
+      "qualificationResult": 12.06,
+      "time": 11.83,
+      "roundRecords": {
+        "4강": 13.75,
+        "결승": 11.83
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "선정중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-f7db0f370f8d2034b2",
+      "name": "김도아",
+      "gender": "여자",
+      "group": "U15",
+      "team": "선정중학교",
+      "region": "서울",
+      "bib": "142",
+      "overallRank": 2,
+      "qualificationRank": 2,
+      "q1": 12.87,
+      "q2": 13.2,
+      "qualificationResult": 12.87,
+      "time": 12.06,
+      "roundRecords": {
+        "4강": 12.06,
+        "결승": "F"
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "선정중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-102-480-403",
+      "name": "김도연",
+      "gender": "여자",
+      "group": "U15",
+      "team": "평동중학교",
+      "region": "광주",
+      "bib": "150",
+      "overallRank": 3,
+      "qualificationRank": 3,
+      "q1": 13.8,
+      "q2": 16.43,
+      "qualificationResult": 13.8,
+      "time": 13.41,
+      "roundRecords": {
+        "4강": 13.41,
+        "3위결정": 14.41
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "광주평동중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-a30277be6a5a64f718",
+      "name": "최수안",
+      "gender": "여자",
+      "group": "U15",
+      "team": "고촌중학교",
+      "region": "경기",
+      "bib": "163",
+      "overallRank": 4,
+      "qualificationRank": 4,
+      "q1": 16.22,
+      "q2": 15.33,
+      "qualificationResult": 15.33,
+      "time": 15.33,
+      "roundRecords": {
+        "4강": 16.91,
+        "3위결정": 15.33
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "고촌중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-20a987e2e828a649c8",
+      "name": "이로아",
+      "gender": "여자",
+      "group": "U15",
+      "team": "서울 서운중학교",
+      "region": "서울",
+      "bib": "139",
+      "overallRank": 5,
+      "qualificationRank": 5,
+      "q1": 18.31,
+      "q2": 15.8,
+      "qualificationResult": 15.8,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "서울 서운중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-174-624",
+      "name": "황연재",
+      "gender": "여자",
+      "group": "U15",
+      "team": "광양골약중학교",
+      "region": "전남",
+      "bib": "167",
+      "overallRank": 6,
+      "qualificationRank": 6,
+      "q1": 23.47,
+      "q2": 27.78,
+      "qualificationResult": 23.47,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "광양골약중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-7faa107ca5339d6efd",
+      "name": "서시연",
+      "gender": "여자",
+      "group": "U15",
+      "team": "산들중학교",
+      "region": "경기",
+      "bib": "153",
+      "overallRank": 7,
+      "qualificationRank": 7,
+      "q1": 17.64,
+      "q2": "FS",
+      "qualificationResult": "FS",
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "산들중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-176-803",
+      "name": "박나은",
+      "gender": "여자",
+      "group": "U17",
+      "team": "영남공업고등학교",
+      "region": "대구",
+      "bib": "116",
+      "overallRank": 1,
+      "qualificationRank": 2,
+      "q1": 8.78,
+      "q2": 14.58,
+      "qualificationResult": 8.78,
+      "time": 8.52,
+      "roundRecords": {
+        "8강": 8.97,
+        "4강": 8.6,
+        "결승": 8.52
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "영남공업고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-176-809",
+      "name": "조윤서",
+      "gender": "여자",
+      "group": "U17",
+      "team": "저동고등학교",
+      "region": "경기",
+      "bib": "121",
+      "overallRank": 2,
+      "qualificationRank": 1,
+      "q1": 8.07,
+      "q2": 7.9,
+      "qualificationResult": 7.9,
+      "time": 9.78,
+      "roundRecords": {
+        "8강": 12.22,
+        "4강": 9.78,
+        "결승": 10.6
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "저동고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-174-608",
+      "name": "노윤서",
+      "gender": "여자",
+      "group": "U17",
+      "team": "여선중학교",
+      "region": "전남",
+      "bib": "112",
+      "overallRank": 3,
+      "qualificationRank": 3,
+      "q1": 9.3,
+      "q2": 9.68,
+      "qualificationResult": 9.3,
+      "time": 8.97,
+      "roundRecords": {
+        "8강": 9.92,
+        "4강": 8.97,
+        "3위결정": 9.48
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "여수여선중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-174-620",
+      "name": "이승현",
+      "gender": "여자",
+      "group": "U17",
+      "team": "임자중학교",
+      "region": "전남",
+      "bib": "134",
+      "overallRank": 4,
+      "qualificationRank": 5,
+      "q1": 9.92,
+      "q2": 10.15,
+      "qualificationResult": 9.92,
+      "time": 9.8,
+      "roundRecords": {
+        "8강": 9.8,
+        "4강": "F",
+        "3위결정": 10.02
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "신안임자중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-174-622",
+      "name": "김민주",
+      "gender": "여자",
+      "group": "U17",
+      "team": "평동중학교",
+      "region": "광주",
+      "bib": "124",
+      "overallRank": 5,
+      "qualificationRank": 4,
+      "q1": 14.26,
+      "q2": 9.87,
+      "qualificationResult": 9.87,
+      "time": 12.0,
+      "roundRecords": {
+        "8강": 12.0
+      },
+      "publishedBest": 9.87,
+      "remark": "",
+      "teamRaw": "광주평동중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-176-805",
+      "name": "김나영",
+      "gender": "여자",
+      "group": "U17",
+      "team": "비슬고등학교",
+      "region": "대구",
+      "bib": "111",
+      "overallRank": 6,
+      "qualificationRank": 7,
+      "q1": 12.2,
+      "q2": "F",
+      "qualificationResult": 12.2,
+      "time": 11.63,
+      "roundRecords": {
+        "8강": 11.63
+      },
+      "publishedBest": 11.63,
+      "remark": "",
+      "teamRaw": "비슬고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-174-601",
+      "name": "박은송",
+      "gender": "여자",
+      "group": "U17",
+      "team": "구미인덕중학교",
+      "region": "경북",
+      "bib": "125",
+      "overallRank": 7,
+      "qualificationRank": 6,
+      "q1": 11.98,
+      "q2": 12.03,
+      "qualificationResult": 11.98,
+      "time": 12.56,
+      "roundRecords": {
+        "8강": 12.56
+      },
+      "publishedBest": 11.98,
+      "remark": "",
+      "teamRaw": "구미인덕중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-aa7027ecb2f4a51c58",
+      "name": "하희제",
+      "gender": "여자",
+      "group": "U17",
+      "team": "인천단봉중학교",
+      "region": "인천",
+      "bib": "137",
+      "overallRank": 8,
+      "qualificationRank": 8,
+      "q1": 16.74,
+      "q2": 13.9,
+      "qualificationResult": 13.9,
+      "time": 17.95,
+      "roundRecords": {
+        "8강": 17.95
+      },
+      "publishedBest": 13.9,
+      "remark": "",
+      "teamRaw": "인천단봉중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-69-260-501",
+      "name": "박지우",
+      "gender": "여자",
+      "group": "U17",
+      "team": "인천비즈니스고등학교",
+      "region": "인천",
+      "bib": "138",
+      "overallRank": 9,
+      "qualificationRank": 9,
+      "q1": 14.08,
+      "q2": "F",
+      "qualificationResult": 14.08,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "인천비즈니스고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-1842248f0edc33e9cf",
+      "name": "김도연",
+      "gender": "여자",
+      "group": "U17",
+      "team": "인천계수중학교",
+      "region": "인천",
+      "bib": "126",
+      "overallRank": 10,
+      "qualificationRank": 10,
+      "q1": 14.66,
+      "q2": "F",
+      "qualificationResult": 14.66,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "인천계수중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-47-176-806",
+      "name": "장재원",
+      "gender": "여자",
+      "group": "U17",
+      "team": "창원남고등학교",
+      "region": "경남",
+      "bib": "130",
+      "overallRank": 11,
+      "qualificationRank": 11,
+      "q1": 14.87,
+      "q2": "F",
+      "qualificationResult": 14.87,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "창원남고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-69-260-512",
+      "name": "박연우",
+      "gender": "여자",
+      "group": "U17",
+      "team": "인천비즈니스고등학교",
+      "region": "인천",
+      "bib": "135",
+      "overallRank": 12,
+      "qualificationRank": 12,
+      "q1": 15.01,
+      "q2": "F",
+      "qualificationResult": 15.01,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "인천비즈니스고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-079c36e54ccccd3a78",
+      "name": "최시온",
+      "gender": "여자",
+      "group": "U17",
+      "team": "덕이고등학교",
+      "region": "경기",
+      "bib": "119",
+      "overallRank": 13,
+      "qualificationRank": 13,
+      "q1": 22.07,
+      "q2": 24.56,
+      "qualificationResult": 22.07,
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "덕이고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-d115abb5866ca36503",
+      "name": "박산하",
+      "gender": "여자",
+      "group": "U17",
+      "team": "동패중학교",
+      "region": "경기",
+      "bib": "110",
+      "overallRank": null,
+      "qualificationRank": null,
+      "q1": "DNS",
+      "q2": "DNS",
+      "qualificationResult": "DNS",
+      "time": null,
+      "roundRecords": {},
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "동패중학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-53-211",
+      "name": "황지민",
+      "gender": "여자",
+      "group": "U19",
+      "team": "현일고등학교",
+      "region": "경북",
+      "bib": "108",
+      "overallRank": 1,
+      "qualificationRank": 1,
+      "q1": 7.83,
+      "q2": 9.89,
+      "qualificationResult": 7.83,
+      "time": 7.65,
+      "roundRecords": {
+        "4강": 7.9,
+        "결승": 7.65
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "현일고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-96786ef5dbcce56181",
+      "name": "함주연",
+      "gender": "여자",
+      "group": "U19",
+      "team": "원주상지여자고등학교",
+      "region": "강원",
+      "bib": "107",
+      "overallRank": 2,
+      "qualificationRank": 3,
+      "q1": 10.17,
+      "q2": "F",
+      "qualificationResult": 10.17,
+      "time": 8.86,
+      "roundRecords": {
+        "4강": 8.86,
+        "결승": "F"
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "원주상지여자고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "kaf-athlete-c8f7b050a0c74fe1f0",
+      "name": "이윤서",
+      "gender": "여자",
+      "group": "U19",
+      "team": "용인상현고등학교",
+      "region": "경기",
+      "bib": "109",
+      "overallRank": 3,
+      "qualificationRank": 2,
+      "q1": 9.28,
+      "q2": 10.51,
+      "qualificationResult": 9.28,
+      "time": 9.02,
+      "roundRecords": {
+        "4강": 9.02,
+        "3위결정": 11.24
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "용인상현고등학교"
+    },
+    {
+      "event": "central-2026-kolon-youth",
+      "athlete": "clivo-49-190-301",
+      "name": "임지연",
+      "gender": "여자",
+      "group": "U19",
+      "team": "이천제일고등학교",
+      "region": "경기",
+      "bib": "101",
+      "overallRank": 4,
+      "qualificationRank": 4,
+      "q1": 13.42,
+      "q2": 14.18,
+      "qualificationResult": 13.42,
+      "time": 14.66,
+      "roundRecords": {
+        "4강": "F",
+        "3위결정": 14.66
+      },
+      "publishedBest": null,
+      "remark": "",
+      "teamRaw": "이천제일고등학교"
+    },
     {
       "event": "gb-kaf-2026-championship",
       "athlete": "clivo-49-189-207",
@@ -2329,7 +3803,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-d83aec474c7e17dbde",
+      "athlete": "kaf-athlete-5778e9ac2d38c1c8e6",
       "name": "황예성",
       "gender": "남자",
       "group": "중등",
@@ -2529,7 +4003,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-73598d5404b1d78103",
+      "athlete": "kaf-athlete-7faa107ca5339d6efd",
       "name": "서시연",
       "gender": "여자",
       "group": "중등",
@@ -2908,7 +4382,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-5e0feb39a95222a78c",
+      "athlete": "kaf-athlete-079c36e54ccccd3a78",
       "name": "최시온",
       "gender": "여자",
       "group": "고등",
@@ -5317,6 +6791,19 @@
       "resultUrl": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2236"
     },
     {
+      "id": "central-2026-kolon-youth",
+      "title": "제17회 코오롱스포츠컵 전국 청소년 스포츠클라이밍대회",
+      "start": "2026-05-09",
+      "end": "2026-05-10",
+      "place": "서울 강남스포츠클라이밍센터",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "대한산악연맹",
+      "url": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716",
+      "scope": "national",
+      "resultUrl": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716"
+    },
+    {
       "id": "gw-kaf-2026-provincial",
       "title": "제61회 강원특별자치도민체육대회 스포츠클라이밍",
       "start": "2026-06-13",
@@ -5397,7 +6884,21 @@
     "kaf-athlete-c6885d4643834fcb96": "clivo-53-216",
     "kaf-athlete-dac0292888a88b16a8": "clivo-53-204",
     "kaf-athlete-140323e88851503d9f": "clivo-53-105",
-    "kaf-athlete-d24d5410d676916138": "clivo-53-204"
+    "kaf-athlete-d24d5410d676916138": "clivo-53-204",
+    "kaf-athlete-b34b7061873d35d6d2": "clivo-47-175-717",
+    "kaf-athlete-fa65b058d8655c6b6a": "clivo-71-289-191",
+    "kaf-athlete-d6531f3c8fa05eff11": "clivo-46-163-177",
+    "kaf-athlete-5000f6a377fb538d48": "clivo-47-175-714",
+    "kaf-athlete-2be62906b7e234d29c": "clivo-47-173-527",
+    "kaf-athlete-1aefdc1ddcba2f6c3e": "clivo-47-173-530",
+    "kaf-athlete-1384457b515f27fe74": "clivo-47-174-620",
+    "kaf-athlete-82a3dab214e16c5c6b": "clivo-47-174-622",
+    "kaf-athlete-f4cf14244ebebacca1": "clivo-102-480-403",
+    "kaf-athlete-1ebe72f4c0908f8831": "clivo-47-173-535",
+    "kaf-athlete-c5457e4b19ac11db7d": "clivo-47-174-608",
+    "kaf-athlete-d83aec474c7e17dbde": "kaf-athlete-5778e9ac2d38c1c8e6",
+    "kaf-athlete-73598d5404b1d78103": "kaf-athlete-7faa107ca5339d6efd",
+    "kaf-athlete-5e0feb39a95222a78c": "kaf-athlete-079c36e54ccccd3a78"
   },
   "identityReview": [
     {
@@ -5418,7 +6919,7 @@
           ]
         },
         {
-          "athlete": "kaf-athlete-d83aec474c7e17dbde",
+          "athlete": "kaf-athlete-5778e9ac2d38c1c8e6",
           "teams": [
             "서구스포츠클라이밍클럽"
           ],
@@ -5426,7 +6927,112 @@
             "광주"
           ],
           "events": [
+            "central-2026-kolon-youth",
             "gg-kaf-2026-sports-council"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "이윤서",
+      "gender": "여자",
+      "year": "2026",
+      "candidates": [
+        {
+          "athlete": "clivo-53-208",
+          "teams": [
+            "상현고등학교"
+          ],
+          "regions": [
+            "경기"
+          ],
+          "events": [
+            "clivo-46-speed",
+            "clivo-47-speed",
+            "clivo-53-speed",
+            "clivo-69-speed",
+            "gg-kaf-2026-sports-council"
+          ]
+        },
+        {
+          "athlete": "kaf-athlete-c8f7b050a0c74fe1f0",
+          "teams": [
+            "용인상현고등학교"
+          ],
+          "regions": [
+            "경기"
+          ],
+          "events": [
+            "central-2026-kolon-youth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "이정형",
+      "gender": "남자",
+      "year": "2026",
+      "candidates": [
+        {
+          "athlete": "clivo-49-189-194",
+          "teams": [
+            "대성고등학교",
+            "원주",
+            "차클라이밍"
+          ],
+          "regions": [
+            "강원"
+          ],
+          "events": [
+            "clivo-47-speed",
+            "clivo-53-speed",
+            "clivo-69-speed",
+            "gg-kaf-2026-sports-council",
+            "gw-kaf-2026-provincial"
+          ]
+        },
+        {
+          "athlete": "kaf-athlete-991c9fbe3109bf7c55",
+          "teams": [
+            "원주대성고등학교"
+          ],
+          "regions": [
+            "강원"
+          ],
+          "events": [
+            "central-2026-kolon-youth"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "함주연",
+      "gender": "여자",
+      "year": "2026",
+      "candidates": [
+        {
+          "athlete": "clivo-53-207",
+          "teams": [
+            "상지여자고등학교"
+          ],
+          "regions": [
+            "강원"
+          ],
+          "events": [
+            "clivo-47-speed",
+            "clivo-53-speed"
+          ]
+        },
+        {
+          "athlete": "kaf-athlete-96786ef5dbcce56181",
+          "teams": [
+            "원주상지여자고등학교"
+          ],
+          "regions": [
+            "강원"
+          ],
+          "events": [
+            "central-2026-kolon-youth"
           ]
         }
       ]
@@ -5446,6 +7052,18 @@
           ],
           "events": [
             "clivo-69-speed"
+          ]
+        },
+        {
+          "athlete": "kaf-athlete-b08b60d0c1e036392e",
+          "teams": [
+            "경기호원고등학교"
+          ],
+          "regions": [
+            "경기"
+          ],
+          "events": [
+            "central-2026-kolon-youth"
           ]
         },
         {
@@ -5501,6 +7119,39 @@
           ],
           "events": [
             "gn-kaf-2026-provincial"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "이재효",
+      "gender": "남자",
+      "year": "2026",
+      "candidates": [
+        {
+          "athlete": "clivo-71-291-166",
+          "teams": [
+            "소속 미기재",
+            "치악중학교"
+          ],
+          "regions": [
+            "강원"
+          ],
+          "events": [
+            "clivo-71-speed",
+            "gg-kaf-2026-sports-council"
+          ]
+        },
+        {
+          "athlete": "kaf-athlete-d482cb41ff72142a55",
+          "teams": [
+            "원주치악중학교"
+          ],
+          "regions": [
+            "강원"
+          ],
+          "events": [
+            "central-2026-kolon-youth"
           ]
         }
       ]
@@ -5597,7 +7248,38 @@
           ]
         }
       ]
+    },
+    {
+      "name": "안준서",
+      "gender": "남자",
+      "year": "2026",
+      "candidates": [
+        {
+          "athlete": "kaf-athlete-86e1825090e160aaa8",
+          "teams": [
+            "인천대인고등학교"
+          ],
+          "regions": [
+            "인천"
+          ],
+          "events": [
+            "central-2026-kolon-youth"
+          ]
+        },
+        {
+          "athlete": "kaf-athlete-36ffdcbd4b246caaf9",
+          "teams": [
+            "대인고등학교"
+          ],
+          "regions": [
+            "인천"
+          ],
+          "events": [
+            "gg-kaf-2026-sports-council"
+          ]
+        }
+      ]
     }
   ],
-  "updatedAt": "2026-12-22T08:43:06+00:00"
+  "updatedAt": "2026-12-22T09:08:49+00:00"
 }

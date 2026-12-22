@@ -25,6 +25,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.17',['성인·청소년 시즌 포인트와 최고 기록 랭킹 분리','전국대회 1~50위 배점, 일반·청소년 대회 필터 및 코오롱스포츠컵 공식 기록 추가'],['Separate senior/youth season points and best-time rankings','National event points, senior/youth event filter and official Kolon Sports Cup results']],
  ['3.14.16',['설정 목록의 보조 문구 제거 및 카드·글자 크기 축소','설정 안내 및 사용 설명서 모서리 개선·파란 측면선 제거·모바일 뒤로가기 버튼 제거'],['Simplified setting rows and smaller cards and text','Rounder settings and guide cards without blue side accents; mobile edge-swipe navigation']],
  ['3.14.15',['설정 메뉴 그룹화 및 각 항목의 상세 설명','훈련장소 즐겨찾기 두 곳 · 훈련 입력 바로 선택'],['Grouped settings navigation with category descriptions','Two favorite training locations with quick selection during workout entry']],
  ['3.14.14',['템포런 세션 수정 저장 개선','체중·수면·피로도·스트레스 캘린더','스피드 저항 중량/밴드 및 파트 명칭','포항 전국 청소년대회 공식 성적 4개 부문'],['Tempo session edit fix','Daily weight, sleep, fatigue and stress calendar','Speed resistance weight/band and Part labels','Pohang youth competition official results in four divisions']],

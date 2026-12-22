@@ -93,5 +93,17 @@
     "source": "https://gw.kaf.or.kr/data_02/1149",
     "format": "podium-2026",
     "note": "공식 게시물에 공개된 속도부문 입상 순위만 등록. 개별 경기기록 미공개."
+  },
+  {
+    "id": "central-2026-kolon-youth",
+    "federation": "central",
+    "scope": "national",
+    "title": "제17회 코오롱스포츠컵 전국 청소년 스포츠클라이밍대회",
+    "date": "2026-05-09",
+    "endDate": "2026-05-10",
+    "place": "서울 강남스포츠클라이밍센터",
+    "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716",
+    "attachment": "종합성적_스피드.pdf",
+    "note": "공식 종합성적표에 남녀 U15·U17·U19 스피드 예선 및 라운드별 기록이 공개됨."
   }
 ]

@@ -205,6 +205,9 @@ def parse_speed_pdf(blob, event, base):
                 gender = '남자' if '남자' in label else '여자' if '여자' in label else None
                 group = next((value for term, value in [('초등부 고학년', '초등고'), ('초등부 저학년', '초등저'), ('일반', '일반'), ('고등', '고등'), ('중학', '중등'),
                     ('중등', '중등'), ('학생부', '학생'), ('초등부', '초등')] if term in label), None)
+                age = re.search(r'\bU[-\s]?(13|15|17|19|21)\b', label, re.I)
+                if not group and age:
+                    group = 'U' + age.group(1)
                 if not gender or not group or len(table) < 5:
                     raise ValueError(f'Unrecognized speed division {label}')
                 header = [clean(x) for x in table[1]]
@@ -461,7 +464,8 @@ def main():
     fixture_names={'gb-kaf-2026-championship':['results-championship.pdf'],'gb-kaf-2026-provincial':['results-provincial.pdf'],
                    'gn-kaf-2026-presidents':['gn-presidents-results.pdf'],'gn-kaf-2026-provincial':['gn-provincial-results.pdf'],
                    'gg-kaf-2026-sports-council':['gg-results.pdf'],'ic-kaf-2026-national-trials':['ic-results.pdf'],
-                   'gw-kaf-2025-provincial':['gw-1145.html'],'gw-kaf-2026-provincial':['gw-1149.html']}
+                   'gw-kaf-2025-provincial':['gw-1145.html'],'gw-kaf-2026-provincial':['gw-1149.html'],
+                   'central-2026-kolon-youth':['kolon-2026-speed.pdf']}
     for meta in confirmed:
         event=event_record(meta,source_map[meta['federation']])
         schedule[event['id']]=schedule_record(event)
