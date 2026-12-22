@@ -392,6 +392,19 @@
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-wujiang-2026/"
     },
     {
+      "id": "central-2026-kolon-youth",
+      "title": "제17회 코오롱스포츠컵 전국 청소년 스포츠클라이밍대회",
+      "start": "2026-05-09",
+      "end": "2026-05-10",
+      "place": "서울 강남스포츠클라이밍센터",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "대한산악연맹",
+      "url": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716",
+      "scope": "national",
+      "resultUrl": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716"
+    },
+    {
       "id": "world-1479",
       "title": "World Climbing Series Comunidad de Madrid 2026",
       "start": "2026-05-28",
@@ -1311,6 +1324,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-wujiang-2026/"
+    },
+    {
+      "id": "central-2026-kolon-youth",
+      "title": "제17회 코오롱스포츠컵 전국 청소년 스포츠클라이밍대회",
+      "start": "2026-05-09",
+      "end": "2026-05-10",
+      "place": "서울 강남스포츠클라이밍센터",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "대한산악연맹",
+      "url": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716",
+      "scope": "national",
+      "resultUrl": "https://www.kaf.or.kr/result/?bmode=view&idx=175672716"
     },
     {
       "id": "world-1479",
