@@ -25,6 +25,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.12',['DELTA HUB 선수 프로필 UI 및 시즌별 기록·대회 이력 조회 개선'],['DELTA HUB athlete profile layout, season records and competition history']],
  ['3.14.11',['확인된 선수 ID 및 소속 표기 정리'],['Confirmed athlete identity and affiliation spelling corrections']],
  ['3.14.10',['DELTA HUB의 대회 결과 및 선수 랭킹을 국내 지역·전국대회 범위로 운영'],['DELTA HUB competition results and rankings focus on domestic regional and national competitions']],
  ['3.14.9',['DELTA HUB 선수 식별 및 소속 명칭 정리, 대회별 소속 이력 및 이전 소속 검색'],['DELTA HUB athlete identity and affiliation normalization, event-specific affiliation history, and historical affiliation search']],
