@@ -267,11 +267,11 @@
     },
     {
       "event": "gb-kaf-2026-championship",
-      "athlete": "kaf-athlete-1b15623f030bbb6686",
+      "athlete": "clivo-46-163-160",
       "name": "허은우",
       "gender": "남자",
       "group": "일반",
-      "team": "제일고등학교",
+      "team": "경산제일고등학교",
       "region": "경산",
       "bib": "150",
       "overallRank": 7,
@@ -427,7 +427,7 @@
       "name": "김기만",
       "gender": "남자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "116",
       "overallRank": 14,
@@ -553,7 +553,7 @@
       "name": "유춘식",
       "gender": "남자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "107",
       "overallRank": 20,
@@ -569,11 +569,11 @@
     },
     {
       "event": "gb-kaf-2026-championship",
-      "athlete": "kaf-athlete-0ebe5fadb429b3fd4f",
+      "athlete": "clivo-46-163-176",
       "name": "손준혁",
       "gender": "남자",
       "group": "일반",
-      "team": "제일고등학교",
+      "team": "경산제일고등학교",
       "region": "경산",
       "bib": "148",
       "overallRank": 20,
@@ -612,11 +612,11 @@
     },
     {
       "event": "gb-kaf-2026-championship",
-      "athlete": "kaf-athlete-aa5a48f5394ea4d63a",
+      "athlete": "clivo-49-190-347",
       "name": "김영화",
       "gender": "여자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "205",
       "overallRank": 2,
@@ -685,7 +685,7 @@
       "name": "김주경",
       "gender": "여자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "216",
       "overallRank": 5,
@@ -974,7 +974,7 @@
       "name": "김기만",
       "gender": "남자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "116",
       "overallRank": 8,
@@ -1293,7 +1293,7 @@
       "name": "유춘식",
       "gender": "남자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "107",
       "overallRank": 23,
@@ -1373,11 +1373,11 @@
     },
     {
       "event": "gb-kaf-2026-provincial",
-      "athlete": "kaf-athlete-aa5a48f5394ea4d63a",
+      "athlete": "clivo-49-190-347",
       "name": "김영화",
       "gender": "여자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "205",
       "overallRank": 2,
@@ -1449,7 +1449,7 @@
       "name": "김주경",
       "gender": "여자",
       "group": "일반",
-      "team": "포시즌클라이밍",
+      "team": "구미포시즌클라이밍센터",
       "region": "구미",
       "bib": "216",
       "overallRank": 5,
@@ -2483,7 +2483,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-63a55052d9924c930d",
+      "athlete": "clivo-47-174-620",
       "name": "이승현",
       "gender": "여자",
       "group": "중등",
@@ -2595,11 +2595,11 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-843e94edff9c7c850f",
+      "athlete": "clivo-53-129",
       "name": "안상현",
       "gender": "남자",
       "group": "고등",
-      "team": "전주 우석고등학교",
+      "team": "우석고등학교",
       "region": "전북",
       "bib": "565",
       "overallRank": 1,
@@ -2643,7 +2643,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-3839ef01d4967823f7",
+      "athlete": "clivo-53-109",
       "name": "김주한",
       "gender": "남자",
       "group": "고등",
@@ -3006,11 +3006,11 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-843e94edff9c7c850f",
+      "athlete": "clivo-53-129",
       "name": "안상현",
       "gender": "남자",
       "group": "일반",
-      "team": "전주 우석고등학교",
+      "team": "우석고등학교",
       "region": "전북",
       "bib": "270",
       "overallRank": 4,
@@ -3054,7 +3054,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-04f53449c367e64d57",
+      "athlete": "clivo-53-113",
       "name": "최종빈",
       "gender": "남자",
       "group": "일반",
@@ -3167,7 +3167,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-140323e88851503d9f",
+      "athlete": "clivo-53-105",
       "name": "이종훈",
       "gender": "남자",
       "group": "일반",
@@ -3427,7 +3427,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-c6885d4643834fcb96",
+      "athlete": "clivo-53-216",
       "name": "양희수",
       "gender": "여자",
       "group": "일반",
@@ -3451,11 +3451,11 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-6d337331beac10653d",
+      "athlete": "clivo-53-201",
       "name": "피예나",
       "gender": "여자",
       "group": "일반",
-      "team": "타기클라이밍",
+      "team": "타기클라이밍센터",
       "region": "충북",
       "bib": "282",
       "overallRank": 4,
@@ -3475,7 +3475,7 @@
     },
     {
       "event": "gg-kaf-2026-sports-council",
-      "athlete": "kaf-athlete-dac0292888a88b16a8",
+      "athlete": "clivo-53-204",
       "name": "차유진",
       "gender": "여자",
       "group": "일반",
@@ -3653,7 +3653,7 @@
       "name": "박재현",
       "gender": "남자",
       "group": "일반",
-      "team": "퍼스트클라이밍짐",
+      "team": "퍼스트클라이밍",
       "region": "김해",
       "bib": "114",
       "overallRank": 3,
@@ -3715,11 +3715,11 @@
     },
     {
       "event": "gn-kaf-2026-presidents",
-      "athlete": "kaf-athlete-1807923e36b8a304e6",
+      "athlete": "clivo-49-189-209",
       "name": "권상혁",
       "gender": "남자",
       "group": "일반",
-      "team": "퍼스트클라이밍짐",
+      "team": "퍼스트클라이밍",
       "region": "김해",
       "bib": "109",
       "overallRank": 6,
@@ -3739,7 +3739,7 @@
       "name": "박재우",
       "gender": "남자",
       "group": "일반",
-      "team": "퍼스트클라이밍짐",
+      "team": "퍼스트클라이밍",
       "region": "김해",
       "bib": "111",
       "overallRank": 7,
@@ -3759,7 +3759,7 @@
       "name": "김민재",
       "gender": "남자",
       "group": "일반",
-      "team": "퍼스트클라이밍짐",
+      "team": "퍼스트클라이밍",
       "region": "김해",
       "bib": "102",
       "overallRank": null,
@@ -3841,11 +3841,11 @@
     },
     {
       "event": "gn-kaf-2026-presidents",
-      "athlete": "kaf-athlete-e1b1b84b40237c12ef",
+      "athlete": "clivo-71-290-211",
       "name": "안정윤",
       "gender": "여자",
       "group": "일반",
-      "team": "퍼스트클라이밍짐",
+      "team": "퍼스트클라이밍",
       "region": "김해",
       "bib": "205",
       "overallRank": 3,
@@ -3935,7 +3935,7 @@
     },
     {
       "event": "gn-kaf-2026-provincial",
-      "athlete": "kaf-athlete-c7f1cfe3c7ef60888b",
+      "athlete": "kaf-athlete-3d0eb5012a2f4b5fee",
       "name": "박재현",
       "gender": "남자",
       "group": "일반",
@@ -3959,7 +3959,7 @@
     },
     {
       "event": "gn-kaf-2026-provincial",
-      "athlete": "kaf-athlete-3e2b6c3705c3ed72d2",
+      "athlete": "kaf-athlete-225246f74e8f8f03a7",
       "name": "박재우",
       "gender": "남자",
       "group": "일반",
@@ -4858,7 +4858,7 @@
     },
     {
       "event": "gw-kaf-2025-provincial",
-      "athlete": "kaf-athlete-d24d5410d676916138",
+      "athlete": "clivo-53-204",
       "name": "차유진",
       "gender": "여자",
       "group": "1부",
@@ -5381,43 +5381,25 @@
     "kaf-athlete-74b2647055c5797a09": "clivo-47-175-717",
     "kaf-athlete-af5d977fd7a74f0f63": "clivo-47-175-714",
     "kaf-athlete-7bcd262e0bb6013508": "clivo-53-205",
-    "kaf-athlete-e0b03db0a87b46d331": "clivo-46-163-177"
+    "kaf-athlete-e0b03db0a87b46d331": "clivo-46-163-177",
+    "kaf-athlete-1807923e36b8a304e6": "clivo-49-189-209",
+    "kaf-athlete-843e94edff9c7c850f": "clivo-53-129",
+    "kaf-athlete-0ebe5fadb429b3fd4f": "clivo-46-163-176",
+    "kaf-athlete-1b15623f030bbb6686": "clivo-46-163-160",
+    "kaf-athlete-aa5a48f5394ea4d63a": "clivo-49-190-347",
+    "kaf-athlete-6d337331beac10653d": "clivo-53-201",
+    "kaf-athlete-e1b1b84b40237c12ef": "clivo-71-290-211",
+    "kaf-athlete-c7f1cfe3c7ef60888b": "kaf-athlete-3d0eb5012a2f4b5fee",
+    "kaf-athlete-3e2b6c3705c3ed72d2": "kaf-athlete-225246f74e8f8f03a7",
+    "kaf-athlete-04f53449c367e64d57": "clivo-53-113",
+    "kaf-athlete-3839ef01d4967823f7": "clivo-53-109",
+    "kaf-athlete-63a55052d9924c930d": "clivo-47-174-620",
+    "kaf-athlete-c6885d4643834fcb96": "clivo-53-216",
+    "kaf-athlete-dac0292888a88b16a8": "clivo-53-204",
+    "kaf-athlete-140323e88851503d9f": "clivo-53-105",
+    "kaf-athlete-d24d5410d676916138": "clivo-53-204"
   },
   "identityReview": [
-    {
-      "name": "권상혁",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-49-189-209",
-          "teams": [
-            "퍼스트클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "clivo-100-speed",
-            "clivo-46-speed",
-            "clivo-71-speed",
-            "gn-kaf-2026-provincial"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-1807923e36b8a304e6",
-          "teams": [
-            "퍼스트클라이밍짐"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-presidents"
-          ]
-        }
-      ]
-    },
     {
       "name": "황예성",
       "gender": "남자",
@@ -5445,198 +5427,6 @@
           ],
           "events": [
             "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "안상현",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-53-129",
-          "teams": [
-            "우석고등학교"
-          ],
-          "regions": [
-            "전북"
-          ],
-          "events": [
-            "clivo-46-speed",
-            "clivo-47-speed",
-            "clivo-53-speed",
-            "clivo-69-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-843e94edff9c7c850f",
-          "teams": [
-            "전주 우석고등학교"
-          ],
-          "regions": [
-            "전북"
-          ],
-          "events": [
-            "gg-kaf-2026-sports-council",
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "손준혁",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-46-163-176",
-          "teams": [
-            "경산제일고등학교"
-          ],
-          "regions": [
-            "경북"
-          ],
-          "events": [
-            "clivo-46-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-0ebe5fadb429b3fd4f",
-          "teams": [
-            "제일고등학교"
-          ],
-          "regions": [
-            "경북"
-          ],
-          "events": [
-            "gb-kaf-2026-championship"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "허은우",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-46-163-160",
-          "teams": [
-            "경산제일고등학교"
-          ],
-          "regions": [
-            "경북"
-          ],
-          "events": [
-            "clivo-46-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-1b15623f030bbb6686",
-          "teams": [
-            "제일고등학교"
-          ],
-          "regions": [
-            "경북"
-          ],
-          "events": [
-            "gb-kaf-2026-championship"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "피예나",
-      "gender": "여자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-53-201",
-          "teams": [
-            "타기클라이밍센터"
-          ],
-          "regions": [
-            "충북"
-          ],
-          "events": [
-            "clivo-53-speed",
-            "clivo-69-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-6d337331beac10653d",
-          "teams": [
-            "타기클라이밍"
-          ],
-          "regions": [
-            "충북"
-          ],
-          "events": [
-            "gg-kaf-2026-sports-council"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "차유진",
-      "gender": "여자",
-      "year": "2025",
-      "candidates": [
-        {
-          "athlete": "clivo-53-204",
-          "teams": [
-            "차클라이밍"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "clivo-49-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-d24d5410d676916138",
-          "teams": [
-            "원주"
-          ],
-          "regions": [
-            "강원"
-          ],
-          "events": [
-            "gw-kaf-2025-provincial"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "김영화",
-      "gender": "여자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-49-190-347",
-          "teams": [
-            "구미포시즌클라이밍센터"
-          ],
-          "regions": [
-            "경북"
-          ],
-          "events": [
-            "clivo-69-speed"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-aa5a48f5394ea4d63a",
-          "teams": [
-            "포시즌클라이밍"
-          ],
-          "regions": [
-            "경북"
-          ],
-          "events": [
-            "gb-kaf-2026-championship",
-            "gb-kaf-2026-provincial"
           ]
         }
       ]
@@ -5747,38 +5537,6 @@
       ]
     },
     {
-      "name": "안정윤",
-      "gender": "여자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "clivo-71-290-211",
-          "teams": [
-            "퍼스트클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "clivo-71-speed",
-            "gn-kaf-2026-provincial"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-e1b1b84b40237c12ef",
-          "teams": [
-            "퍼스트클라이밍짐"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-presidents"
-          ]
-        }
-      ]
-    },
-    {
       "name": "김은미",
       "gender": "여자",
       "year": "2026",
@@ -5839,69 +5597,7 @@
           ]
         }
       ]
-    },
-    {
-      "name": "박재현",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "kaf-athlete-3d0eb5012a2f4b5fee",
-          "teams": [
-            "퍼스트클라이밍짐"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-presidents"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-c7f1cfe3c7ef60888b",
-          "teams": [
-            "퍼스트클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-provincial"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "박재우",
-      "gender": "남자",
-      "year": "2026",
-      "candidates": [
-        {
-          "athlete": "kaf-athlete-225246f74e8f8f03a7",
-          "teams": [
-            "퍼스트클라이밍짐"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-presidents"
-          ]
-        },
-        {
-          "athlete": "kaf-athlete-3e2b6c3705c3ed72d2",
-          "teams": [
-            "퍼스트클라이밍"
-          ],
-          "regions": [
-            "경남"
-          ],
-          "events": [
-            "gn-kaf-2026-provincial"
-          ]
-        }
-      ]
     }
   ],
-  "updatedAt": "2026-12-22T05:58:06+00:00"
+  "updatedAt": "2026-12-22T08:43:06+00:00"
 }

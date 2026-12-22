@@ -28,6 +28,11 @@ ALIASES = {
     ('충남', '천안클라이머스'): '천안클라이머스클럽',
     ('충남', '서산클라이밍'): '서산클라이밍짐',
     ('대구', '대구클라이밍스쿨 OB'): '대구클라이밍스쿨',
+    ('경남', '퍼스트클라이밍짐'): '퍼스트클라이밍',
+    ('전북', '전주 우석고등학교'): '우석고등학교',
+    ('경산', '제일고등학교'): '경산제일고등학교',
+    ('충북', '타기클라이밍'): '타기클라이밍센터',
+    ('구미', '포시즌클라이밍'): '구미포시즌클라이밍센터',
     ('경기', '애스트로맨'): '에스트로맨',  # 사용자 확인 소속명
 }
 
@@ -47,6 +52,12 @@ CONFIRMED_IDS = (
     ('clivo-47-173-522', 'clivo-71-291-163'),  # 윤성훈: 대천리중학교 / 예천중학교
     ('clivo-47-174-620', 'clivo-71-316-241'),  # 이승현: 임자중학교 / 황평주등반교실
     ('clivo-47-174-601', 'clivo-71-316-238'),  # 박은송: 구미인덕중학교 / 학교밖청소년
+    ('clivo-53-113', 'kaf-athlete-04f53449c367e64d57'),  # 최종빈: 더쉴 (광주/제주, 사용자 확인)
+    ('clivo-53-109', 'kaf-athlete-3839ef01d4967823f7'),  # 김주한
+    ('clivo-47-174-620', 'kaf-athlete-63a55052d9924c930d'),  # 이승현 (여자)
+    ('clivo-53-216', 'kaf-athlete-c6885d4643834fcb96'),  # 양희수
+    ('clivo-53-204', 'kaf-athlete-dac0292888a88b16a8'),  # 차유진
+    ('clivo-53-105', 'kaf-athlete-140323e88851503d9f'),  # 이종훈
 )
 
 
@@ -132,7 +143,8 @@ def assign_aliases(data, pinned_ids=()):
             return
         selected = [r for r in results if resolve(r['athlete']) in ids]
         # Distinct entries at the same competition must remain separate.
-        if len({r['event'] for r in selected}) != len(selected):
+        if any(len({resolve(r['athlete']) for r in event_rows}) > 1
+               for event_rows in group_by(selected, lambda r: r['event']).values()):
             return
         # Keep the ID attached to the oldest result, unless an ID is already used by more records.
         canonical = next(iter(pinned)) if pinned else min(ids, key=lambda athlete: (
@@ -146,7 +158,8 @@ def assign_aliases(data, pinned_ids=()):
     for r in results:
         raw = r.setdefault('teamRaw', r.get('team', ''))
         entry = (r['event'], r['name'], r['gender'], r['group'], r['bib'])
-        r['team'] = ENTRY_TEAM_CORRECTIONS.get(entry, ALIASES.get((comparison_region(r), raw), raw))
+        canonical_team = ALIASES.get((r.get('region', ''), raw), ALIASES.get((comparison_region(r), raw), raw))
+        r['team'] = ENTRY_TEAM_CORRECTIONS.get(entry, canonical_team)
 
     # An exact canonical affiliation, name, gender and region links spelling variants.
     by_affiliation = group_by(
@@ -171,18 +184,25 @@ def assign_aliases(data, pinned_ids=()):
             if athlete in known:
                 continue
             candidates = []
+            direct_matches = []
             for target in known:
                 target_records = identities[target]
                 conflict = False
+                same_year_region = False
                 for year, year_records in group_by(records, lambda r: years[r['event']]).items():
                     candidate_regions = {comparison_region(r) for r in year_records if comparison_region(r)}
                     known_regions = {comparison_region(r) for r in target_records if years[r['event']] == year and comparison_region(r)}
                     if candidate_regions and known_regions and candidate_regions.isdisjoint(known_regions):
                         conflict = True
+                    if not candidate_regions.isdisjoint(known_regions):
+                        same_year_region = True
                 if not conflict:
                     candidates.append(target)
-            if len(candidates) == 1:
-                merge((athlete, candidates[0]))
+                    if same_year_region:
+                        direct_matches.append(target)
+            matches = direct_matches or candidates
+            if len(matches) == 1:
+                merge((athlete, matches[0]))
         if not known:
             # Two region-only entries with the same reported province may also be
             # linked, but different provinces or an event collision keep them separate.
@@ -209,13 +229,15 @@ def assign_aliases(data, pinned_ids=()):
             if len(ids) < 2:
                 continue
             regions = {athlete: {comparison_region(r) for r in records if comparison_region(r)} for athlete, records in ids.items()}
-            # Within a year, distinct known regions identify separate athletes.
-            # Review only candidates with an overlapping or unreported region.
+            affiliations = {athlete: {normalize(r['team']) for r in records if has_affiliation(r)} for athlete, records in ids.items()}
+            # Distinct regions remain separate unless confirmed, but a shared
+            # published club or school can reveal a regional registration error.
             reviewed_groups = [{resolve(athlete) for athlete in group} for group in SEPARATE_ID_GROUPS]
             relevant = {
                 athlete for athlete in ids
                 if any(other != athlete and not any({athlete, other} <= group for group in reviewed_groups)
-                       and (not regions[athlete] or not regions[other] or not regions[athlete].isdisjoint(regions[other]))
+                       and (not regions[athlete] or not regions[other] or not regions[athlete].isdisjoint(regions[other])
+                            or not affiliations[athlete].isdisjoint(affiliations[other]))
                        for other in ids)
             }
             if len(relevant) < 2:
