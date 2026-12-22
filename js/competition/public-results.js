@@ -56,7 +56,7 @@
     return {events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id))],
       results:sourceResults.map(remap),
       matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event))].map(remap),
-      athleteAliases:aliases,identityReview:federation.identityReview||[],schedule:federation.schedule||[]};
+      athleteAliases:aliases,athleteDisplayNames:{...(federation.athleteDisplayNames||{}),...(domesticBase.athleteDisplayNames||{})},identityReview:federation.identityReview||[],schedule:federation.schedule||[]};
   }
   const order=['32강','16강','8강','4강','3위결정','결승'];
   const en={'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final'};
@@ -81,5 +81,33 @@
     const sorted=[...rows].sort((a,b)=>(a.overallRank??Infinity)-(b.overallRank??Infinity));
     return '<p class="notice">'+t('원본 성적표는 라운드별 개별 기록을 제공합니다. 상대 선수와 레인은 공개되지 않았습니다.','Individual round results are available. Opponents and lanes were not published.')+'</p><div class="'+wrapClass+'"><table class="'+tableClass+'"><thead><tr><th>'+t('순위','Rank')+'</th><th>'+t('선수','Athlete')+'</th>'+cols.map(c=>'<th>'+esc(lang==='en'?en[c]||c:c)+'</th>').join('')+'<th>'+t('최고 기록','Best time')+'</th></tr></thead><tbody>'+sorted.map(r=>'<tr><td>'+esc(r.overallRank??'—')+'</td><td>'+esc(r.name)+'</td>'+cols.map(c=>'<td>'+time(r.roundRecords?.[c])+'</td>').join('')+'<td>'+time(r.publishedBest??bestFor(r))+'</td></tr>').join('')+'</tbody></table></div>';
   }
-  window.deltaPublicResults={load,attempts,qualificationSummary,roundRows,roundTable,bestFor};
+  // Count the published individual attempts, not the aggregate best/average fields.
+  // A tournament with actual pairings uses its match times; a round-only PDF uses its round records.
+  function attemptStats(rows,matches){
+    const timed=[];let failed=0,falseStarts=0;
+    for(const row of rows){
+      const paired=matches.filter(m=>m.event===row.event&&m.athlete===row.athlete&&m.gender===row.gender&&m.group===row.group);
+      const finals=paired.length?paired.map(m=>m.time):Object.values(row.roundRecords||{});
+      for(const value of [...attempts(row),...finals]){
+        if(valid(value)){timed.push(value);continue;}
+        const code=String(value??'').trim().toUpperCase();
+        if(code==='FS'||code==='FALSE START')falseStarts++;
+        else if(['F','FALL','DNF'].includes(code))failed++;
+      }
+    }
+    const total=timed.length+failed+falseStarts;
+    const rate=count=>total?100*count/total:null;
+    return {total,timed:timed.length,failed,falseStarts,average:timed.length?timed.reduce((sum,time)=>sum+time,0)/timed.length:null,
+      successRate:rate(timed.length),failureRate:rate(failed),fsRate:rate(falseStarts)};
+  }
+  function directMatches(first,second,scopeMatches){
+    const key=m=>JSON.stringify([m.event,m.gender,m.group,m.round,m.match]);
+    const opponents=new Map(scopeMatches.filter(m=>m.athlete===second).map(m=>[key(m),m]));
+    return scopeMatches.filter(m=>m.athlete===first&&opponents.has(key(m))).map(a=>{
+      const b=opponents.get(key(a));
+      const winner=a.place===1&&b.place===2?first:b.place===1&&a.place===2?second:null;
+      return {event:a.event,round:a.round,match:a.match,first:a,second:b,winner};
+    });
+  }
+  window.deltaPublicResults={load,attempts,qualificationSummary,roundRows,roundTable,bestFor,attemptStats,directMatches};
 })();
