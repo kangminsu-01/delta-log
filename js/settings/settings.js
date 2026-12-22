@@ -36,14 +36,14 @@ $('deltaAdminBack').onclick=closeAdmin;new MutationObserver(()=>{if(adminPanel.h
 
 // 기존 설정 노드를 분류한다. 이벤트, 입력값, 동기화 기능을 그대로 유지한다.
 const groups=[
- ['account','계정','Account','이메일과 프로필 정보를 확인하고 계정을 관리합니다. 회원탈퇴는 데이터를 백업한 뒤 진행할 수 있습니다.','Review your email and profile, manage your account and back up your data before deleting your account.','개인정보 · 프로필','Profile & account'],
- ['security','보안','Security','로그인 유지 여부와 비밀번호를 관리합니다. 비밀번호를 변경하거나 재설정 메일을 요청해 계정을 보호할 수 있습니다.','Manage sign-in persistence, change your password, or request a password reset email to secure your account.','로그인 · 비밀번호','Sign-in & password'],
- ['data','데이터 관리','Data management','훈련 기록의 동기화, 백업 및 가져오기를 관리합니다. 훈련장소 즐겨찾기, 스피드 구간과 기록 인정 기준, 기존 기록 이름도 설정할 수 있습니다.','Manage synchronization, backups, imports, favorite training locations, speed segments and time thresholds, and rename saved records.','동기화 · 훈련 설정','Sync & training settings'],
- ['appearance','화면 설정','Appearance','라이트·다크 등 화면 모드를 선택하고 웨이트 기록의 기본 보기 방식을 설정합니다. 기록 내용 자체는 변경되지 않습니다.','Choose your display theme and default weight-training view. These preferences do not change recorded workouts.','테마 · 기록 보기','Theme & record view'],
- ['language','언어','Language','DELTA LOG의 표시 언어를 한국어 또는 영어로 변경합니다. 저장된 운동명과 훈련 기록은 그대로 유지됩니다.','Switch the DELTA LOG interface between Korean and English. Saved exercise names and workout records are preserved.','한국어 · English','Korean & English'],
- ['guide','사용 설명서','User guide','훈련 입력, 세션 수정, 통계, 개인 기록과 데이터 백업 기능의 사용 방법을 확인합니다. 필요한 내용을 검색할 수 있습니다.','Find instructions for entering and editing sessions, statistics, personal records, and backups. Search for the topic you need.','기능별 사용 방법','Feature instructions'],
- ['shortcuts','단축키','Keyboard shortcuts','키보드로 캘린더에서 훈련을 시작하고, 작성 중인 기록을 임시저장하거나 저장할 수 있는 단축키를 확인합니다.','Review keyboard shortcuts for starting a workout from the calendar, saving drafts, and saving sessions.','빠른 입력 · 저장','Quick entry & save'],
- ['about','앱 정보','About','현재 DELTA LOG 버전과 업데이트 내역을 확인합니다. 새 버전을 확인하고 개인정보 처리 안내를 읽을 수 있습니다.','Check the current DELTA LOG version and release history, look for updates, and read the privacy information.','버전 · 업데이트','Version & updates']
+ ['account','계정','Account','이메일과 프로필 정보를 확인하고 계정을 관리합니다. 회원탈퇴는 데이터를 백업한 뒤 진행할 수 있습니다.','Review your email and profile, manage your account and back up your data before deleting your account.'],
+ ['security','보안','Security','로그인 유지 여부와 비밀번호를 관리합니다. 비밀번호를 변경하거나 재설정 메일을 요청해 계정을 보호할 수 있습니다.','Manage sign-in persistence, change your password, or request a password reset email to secure your account.'],
+ ['data','데이터 관리','Data management','훈련 기록의 동기화, 백업 및 가져오기를 관리합니다. 훈련장소 즐겨찾기, 스피드 구간과 기록 인정 기준, 기존 기록 이름도 설정할 수 있습니다.','Manage synchronization, backups, imports, favorite training locations, speed segments and time thresholds, and rename saved records.'],
+ ['appearance','화면 설정','Appearance','라이트·다크 등 화면 모드를 선택하고 웨이트 기록의 기본 보기 방식을 설정합니다. 기록 내용 자체는 변경되지 않습니다.','Choose your display theme and default weight-training view. These preferences do not change recorded workouts.'],
+ ['language','언어','Language','DELTA LOG의 표시 언어를 한국어 또는 영어로 변경합니다. 저장된 운동명과 훈련 기록은 그대로 유지됩니다.','Switch the DELTA LOG interface between Korean and English. Saved exercise names and workout records are preserved.'],
+ ['guide','사용 설명서','User guide','훈련 입력, 세션 수정, 통계, 개인 기록과 데이터 백업 기능의 사용 방법을 확인합니다. 필요한 내용을 검색할 수 있습니다.','Find instructions for entering and editing sessions, statistics, personal records, and backups. Search for the topic you need.'],
+ ['shortcuts','단축키','Keyboard shortcuts','키보드로 캘린더에서 훈련을 시작하고, 작성 중인 기록을 임시저장하거나 저장할 수 있는 단축키를 확인합니다.','Review keyboard shortcuts for starting a workout from the calendar, saving drafts, and saving sessions.'],
+ ['about','앱 정보','About','현재 DELTA LOG 버전과 업데이트 내역을 확인합니다. 새 버전을 확인하고 개인정보 처리 안내를 읽을 수 있습니다.','Check the current DELTA LOG version and release history, look for updates, and read the privacy information.']
 ];
 const panels={},categoryButtons={},categoryIntros={},categoryHeadings=[];
 let selected='',lastLanguage='';
@@ -74,15 +74,15 @@ for(const [ko,en,keys] of sections){
   const section=document.createElement('section');section.id='settingsPanel'+key[0].toUpperCase()+key.slice(1);section.hidden=true;section.className='settings-panel314';introParent.append(section);panels[key]=section;
   const info=document.createElement('section'),title=document.createElement('h2'),description=document.createElement('p');
   info.className='settings-intro315';info.setAttribute('translate','no');info.append(categoryIcon(key),title,description);section.append(info);categoryIntros[key]={title,description};
-  const b=document.createElement('button'),label=document.createElement('span'),name=document.createElement('strong'),summary=document.createElement('small'),arrow=document.createElement('span');
+  const b=document.createElement('button'),label=document.createElement('span'),name=document.createElement('strong'),arrow=document.createElement('span');
   b.type='button';b.className='settings-category314';b.setAttribute('aria-controls',section.id);b.onclick=()=>choose(key);
-  label.className='settings-category-label315';label.append(name,summary);arrow.className='settings-chevron314';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(categoryIcon(key),label,arrow);box.append(b);categoryButtons[key]=b;
+  label.className='settings-category-label315';label.append(name);arrow.className='settings-chevron314';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(categoryIcon(key),label,arrow);box.append(b);categoryButtons[key]=b;
  }
 }
 function paintCategoryLabels(){
  for(const [heading,ko,en] of categoryHeadings)heading.textContent=local(ko,en);
- for(const [key,ko,en,descriptionKo,descriptionEn,summaryKo,summaryEn] of groups){
-  const b=categoryButtons[key],intro=categoryIntros[key];b.querySelector('strong').textContent=local(ko,en);b.querySelector('small').textContent=local(summaryKo,summaryEn);intro.title.textContent=local(ko,en);intro.description.textContent=local(descriptionKo,descriptionEn);
+ for(const [key,ko,en,descriptionKo,descriptionEn] of groups){
+  const b=categoryButtons[key],intro=categoryIntros[key];b.querySelector('strong').textContent=local(ko,en);intro.title.textContent=local(ko,en);intro.description.textContent=local(descriptionKo,descriptionEn);
  }
 }
 paintCategoryLabels();
@@ -314,7 +314,7 @@ function mark(){for(const b of document.querySelectorAll('#workoutForm button'))
    버전은 실제 제어 중인 워커의 응답으로 확인하며 작성 중에는 새로고침하지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.14.15',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+const CURRENT='3.14.16',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
 let registration=null,registering=null,checking=false,availableVersion='',controllerVersion='',reloadPending=false,reloading=false,lastChecked=0,lastActivation=0,manualUntil=0,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);

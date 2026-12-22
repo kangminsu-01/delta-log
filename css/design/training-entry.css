@@ -36,12 +36,13 @@
 .speed-super-group .recent-meta{white-space:normal;overflow-wrap:anywhere}
 .speed-super-group .recent-info{min-width:0}
 .exercise-suggestions button:hover,.exercise-suggestions .suggest-active{background:var(--icon-bg,#dceaff)!important;color:var(--blue-text,#1768c7)!important}
-/* 모바일 설정: 화면 상단·뒤로가기와 제목·목록의 여백만 조절. PC에는 적용하지 않는다. */
+/* 모바일 설정: 뒤로가기 버튼 없이 제목과 목록의 여백을 줄인다. */
 @media (max-width:499px),(hover:none),(pointer:coarse){
- #deltaSettings .settings-header314{gap:16px;padding:10px 4px 4px;margin:0 0 24px;min-height:56px}
+ #deltaSettings .settings-header314{gap:8px;padding:4px 2px;margin:0 0 12px;min-height:40px}
+ #deltaSettings .settings-header314 h1{font-size:20px;line-height:1.3}
  #deltaSettings #settingsLayout314{padding:4px 8px 16px}
- #deltaSettings #settingsCategoryList314{gap:10px}
- #deltaSettings .settings-panel314 .card{margin-bottom:16px}
+ #deltaSettings #settingsCategoryList314{gap:14px}
+ #deltaSettings .settings-panel314 .card{margin-bottom:12px}
 }
 
 /* 스피드 슈퍼세트의 접기 상태는 모바일에서만 적용. 입력 값은 DOM에 유지한다. */
