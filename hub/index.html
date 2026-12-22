@@ -41,7 +41,7 @@ body.dark{color-scheme:dark;--bg:#0b0b0c;--paper:#151516;--ink:#f3f3f4;--muted:#
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="athletes">선수 기록</button><button data-page="rankings">랭킹</button></nav><div class="head-actions"><button class="icon" id="searchToggle" aria-label="통합 검색" aria-expanded="false">⌕</button><button class="icon" id="langToggle" aria-label="Language">EN</button><button class="icon" id="themeToggle" aria-label="테마 변경">◐</button><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a></div></div><div id="globalSearch"><form class="search" id="globalForm"><span>⌕</span><input id="globalInput" placeholder="대회명 또는 선수 이름 검색" aria-label="통합 검색어"><button type="submit">검색</button></form></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
-<script src="/js/competition/route-labels.js?delta-v=3.14.8"></script><script src="/js/competition/public-results.js?delta-v=3.14.8"></script>
+<script src="/js/competition/route-labels.js?delta-v=3.14.9"></script><script src="/js/competition/public-results.js?delta-v=3.14.9"></script>
 <script>
 let dataset={events:[],results:[],matches:[]};
 let language='ko';try{if(localStorage.getItem('kangplayerDisplayLanguage')==='en')language='en'}catch{}
@@ -53,7 +53,24 @@ const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const best=values=>{const times=values.filter(valid);return times.length?Math.min(...times):null};
 const fmt=n=>valid(n)?n.toFixed(3):(n||'—');
 const timeText=n=>valid(n)?`${fmt(n)} s`:esc(fmt(n));
-const ev=id=>events.find(e=>e.id===id),ath=id=>athletes.find(a=>a.id===id);
+const ev=id=>events.find(e=>e.id===id);
+function canonicalAthleteId(id){return dataset.athleteAliases?.[id]||id}
+const ath=id=>athletes.find(a=>a.id===canonicalAthleteId(id));
+function affiliationFor(id,year=null){
+  const history=results.filter(r=>r.athlete===id&&(!year||ev(r.event).date.startsWith(year)))
+    .sort((a,b)=>ev(b.event).date.localeCompare(ev(a.event).date));
+  if(!history.length)return '';
+  const latestYear=ev(history[0].event).date.slice(0,4);
+  const current=history.filter(r=>ev(r.event).date.startsWith(latestYear)&&r.team);
+  // Use the school or confirmed out-of-school status for this season only.
+  const education=current.find(r=>/(초등학교|중학교|고등학교|대학교|대학|High School)$/i.test(r.team)||r.team==='학교밖청소년');
+  const affiliated=current.find(r=>r.team!==r.region);
+  return education?.team||affiliated?.team||current[0]?.team||'';
+}
+function athleteQuery(a){
+  const affiliations=results.filter(r=>r.athlete===a.id).flatMap(r=>[r.team,r.teamRaw]);
+  return matchQuery([a.name,a.team,...affiliations].filter(Boolean).join(' '));
+}
 const btn=(action,label,cls='link-button',value='')=>`<button class="${cls}" data-action="${action}" data-value="${esc(value)}">${label}</button>`;
 const dateLabel=d=>d.replaceAll('-','.');
 const eventDates=e=>dateLabel(e.date)+(e.endDate&&e.endDate!==e.date?'–'+dateLabel(e.endDate):'');
@@ -65,7 +82,7 @@ function rebuild(){
   if(!years().includes(season))season=years()[0]||String(new Date().getFullYear());
   const ids=new Map();
   for(const r of [...results].sort((a,b)=>ev(a.event).date.localeCompare(ev(b.event).date))){ids.set(r.athlete,{id:r.athlete,name:r.name,gender:r.gender,group:r.group,team:r.team})}
-  athletes=[...ids.values()].map(a=>({...a,pb:best(results.filter(r=>r.athlete===a.id).map(recordBest))}));
+  athletes=[...ids.values()].map(a=>({...a,team:affiliationFor(a.id),pb:best(results.filter(r=>r.athlete===a.id).map(recordBest))}));
 }
 const divisionOrder=['일반','고등','중등','학생','초등고','초등저','초등','U19','U17','1부','2부'];
 function groupsFor(rows){const available=new Set(rows.map(r=>r.group));return [...divisionOrder.filter(g=>available.delete(g)),...available]}
@@ -79,7 +96,7 @@ function ranking(g,gr,y=null){
   const map=new Map();
   for(const r of results){if((g!=='전체'&&r.gender!==g)||(gr!=='전체'&&r.group!==gr)||(y&&!ev(r.event).date.startsWith(y)))continue;
     const t=recordBest(r);if(!valid(t))continue;const old=map.get(r.athlete);
-    if(!old||t<old.pb)map.set(r.athlete,{id:r.athlete,name:r.name,gender:r.gender,group:r.group,team:r.team,pb:t});
+    if(!old||t<old.pb)map.set(r.athlete,{id:r.athlete,name:r.name,gender:r.gender,group:r.group,team:affiliationFor(r.athlete,y),pb:t});
   }
   return [...map.values()].sort((a,b)=>a.pb-b.pb||a.name.localeCompare(b.name));
 }
@@ -96,7 +113,7 @@ function searchBox(hint){return `<div class="search"><span>⌕</span><input id="
 function matchQuery(s){return s.toLowerCase().includes(query.trim().toLowerCase())}
 function eventItems(){return events.filter(e=>(year==='전체'||e.date.startsWith(year))&&(scope==='전체'||e.type===scope)&&matchQuery(e.title+' '+e.place)).map(e=>cardEvent(e)).join('')||empty('검색 결과가 없어.')}
 function eventList(){return header('대회 결과','스피드 클라이밍 대회 성적 아카이브')+`<div class="card toolbar">${searchBox('대회명, 개최지 검색')}${select(['전체',...years()],year,'year','개최 연도')}${select(['전체','지역대회','전국대회','국제대회'],scope,'scope','대회 구분')}</div><div id="list" class="card-grid">${eventItems()}</div>`}
-function athleteItems(){return athletes.filter(a=>(gender==='전체'||results.some(r=>r.athlete===a.id&&r.gender===gender))&&(group==='전체'||results.some(r=>r.athlete===a.id&&(gender==='전체'||r.gender===gender)&&r.group===group))&&matchQuery(a.name+' '+a.team)).sort((a,b)=>(a.pb??Infinity)-(b.pb??Infinity)).map(a=>`<button class="card athlete-card" data-action="athlete" data-value="${esc(a.id)}"><div class="athlete-top"><span class="avatar">${esc(a.name.slice(0,2))}</span><span class="tag">${esc(a.gender)} ${esc(a.group)}</span></div><h3>${esc(a.name)}</h3><div class="details">${esc(a.team)}</div><span class="big">${timeText(a.pb)}</span><span class="details">등록 최고 기록 →</span></button>`).join('')||empty('검색 결과가 없어.')}
+function athleteItems(){return athletes.filter(a=>(gender==='전체'||results.some(r=>r.athlete===a.id&&r.gender===gender))&&(group==='전체'||results.some(r=>r.athlete===a.id&&(gender==='전체'||r.gender===gender)&&r.group===group))&&athleteQuery(a)).sort((a,b)=>(a.pb??Infinity)-(b.pb??Infinity)).map(a=>`<button class="card athlete-card" data-action="athlete" data-value="${esc(a.id)}"><div class="athlete-top"><span class="avatar">${esc(a.name.slice(0,2))}</span><span class="tag">${esc(a.gender)} ${esc(a.group)}</span></div><h3>${esc(a.name)}</h3><div class="details">${esc(a.team)}</div><span class="big">${timeText(a.pb)}</span><span class="details">등록 최고 기록 →</span></button>`).join('')||empty('검색 결과가 없어.')}
 function athleteList(){return header('선수 기록','선수별 최고 기록과 대회 이력')+`<div class="card toolbar">${searchBox('선수명, 소속 검색')}${select(['전체','남자','여자'],gender,'gender','성별')}${select(['전체',...groupsFor(results)],group,'group','부문')}</div><div id="list" class="card-grid">${athleteItems()}</div>`}
 function resultRows(){return results.filter(r=>r.event===eventId&&r.gender===gender&&r.group===group)}
 function selectedMatches(){return matches.filter(m=>m.event===eventId&&m.gender===gender&&m.group===group)}
@@ -120,10 +137,10 @@ function athleteDetail(){
   const a=ath(athleteId);if(!a)return header('선수 기록','선수를 찾을 수 없어.','athletes');
   const history=results.filter(r=>r.athlete===a.id).sort((a,b)=>ev(a.event).date.localeCompare(ev(b.event).date));
   const current=best(history.filter(r=>ev(r.event).date.startsWith(season)).map(recordBest)),validHistory=history.filter(r=>valid(recordBest(r)));
-  return header(a.name,`${a.team} · ${a.gender} ${a.group}`,'athletes')+`<div class="stats-grid"><section class="card stat"><small>Registered PB</small><strong>${timeText(a.pb)}</strong></section><section class="card stat"><small>${season} SB</small><strong>${timeText(current)}</strong></section><section class="card stat"><small>참가 대회</small><strong>${new Set(history.map(r=>r.event)).size}회</strong></section></div><section class="card"><div class="ranking-head"><h3>기록 추이</h3><span class="tag">빠를수록 높은 막대</span></div>${validHistory.length?`<div class="chart" aria-label="대회별 기록 차트">${validHistory.map(r=>`<div class="chart-col"><b>${timeText(recordBest(r))}</b><div class="chart-bar" style="height:${Math.max(25,135-(recordBest(r)-a.pb)*90)}px"></div><span>${dateLabel(ev(r.event).date).slice(5)}</span></div>`).join('')}</div>`:empty('유효한 기록이 없어.')}</section><section class="section card"><div class="ranking-head"><h3>대회 이력</h3></div><div class="table-scroll"><table class="rank-table"><thead><tr><th>대회</th><th>날짜</th><th>순위</th><th>최고 기록</th></tr></thead><tbody>${[...history].reverse().map(r=>`<tr><td>${btn('event',esc(ev(r.event).title),'row-button',r.event)}</td><td>${dateLabel(ev(r.event).date)}</td><td>${r.overallRank??'—'}</td><td><strong>${timeText(recordBest(r))}</strong></td></tr>`).join('')}</tbody></table></div></section>`;
+  return header(a.name,`${a.team} · ${a.gender} ${a.group}`,'athletes')+`<div class="stats-grid"><section class="card stat"><small>Registered PB</small><strong>${timeText(a.pb)}</strong></section><section class="card stat"><small>${season} SB</small><strong>${timeText(current)}</strong></section><section class="card stat"><small>참가 대회</small><strong>${new Set(history.map(r=>r.event)).size}회</strong></section></div><section class="card"><div class="ranking-head"><h3>기록 추이</h3><span class="tag">빠를수록 높은 막대</span></div>${validHistory.length?`<div class="chart" aria-label="대회별 기록 차트">${validHistory.map(r=>`<div class="chart-col"><b>${timeText(recordBest(r))}</b><div class="chart-bar" style="height:${Math.max(25,135-(recordBest(r)-a.pb)*90)}px"></div><span>${dateLabel(ev(r.event).date).slice(5)}</span></div>`).join('')}</div>`:empty('유효한 기록이 없어.')}</section><section class="section card"><div class="ranking-head"><h3>대회 이력</h3></div><div class="table-scroll"><table class="rank-table"><thead><tr><th>대회</th><th>날짜</th><th>소속</th><th>순위</th><th>최고 기록</th></tr></thead><tbody>${[...history].reverse().map(r=>`<tr><td>${btn('event',esc(ev(r.event).title),'row-button',r.event)}</td><td>${dateLabel(ev(r.event).date)}</td><td title="${esc(r.teamRaw??r.team)}">${esc(r.team||'—')}</td><td>${r.overallRank??'—'}</td><td><strong>${timeText(recordBest(r))}</strong></td></tr>`).join('')}</tbody></table></div></section>`;
 }
 function rankingPage(){const list=ranking(gender,group,season);return header('시즌 랭킹',`${season} 시즌 · 대회 최고 기록 기준`)+`<div class="card toolbar">${select(years(),season,'season','시즌')}${select(['남자','여자'],gender,'gender','성별')}${select(groupsFor(results),group,'group','부문')}<span class="details">${list.length}명</span></div><section class="card">${rankTable(list)}</section>`}
-function globalResults(){const ee=events.filter(e=>matchQuery(e.title+' '+e.place)),aa=athletes.filter(a=>matchQuery(a.name+' '+a.team));return header('통합 검색',`‘${query}’ 검색 결과`)+`<section class="section" style="margin-top:10px"><div class="section-head"><h2>대회 (${ee.length})</h2></div><div class="card-grid">${ee.map(e=>cardEvent(e)).join('')||empty('대회 검색 결과 없음')}</div></section><section class="section"><div class="section-head"><h2>선수 (${aa.length})</h2></div><div class="card quick">${aa.map(a=>btn('athlete',`<span><b>${esc(a.name)}</b><small>${esc(a.team)} · ${timeText(a.pb)}</small></span><i>→</i>`,'',a.id)).join('')||empty('선수 검색 결과 없음')}</div></section>`}
+function globalResults(){const ee=events.filter(e=>matchQuery(e.title+' '+e.place)),aa=athletes.filter(a=>athleteQuery(a));return header('통합 검색',`‘${query}’ 검색 결과`)+`<section class="section" style="margin-top:10px"><div class="section-head"><h2>대회 (${ee.length})</h2></div><div class="card-grid">${ee.map(e=>cardEvent(e)).join('')||empty('대회 검색 결과 없음')}</div></section><section class="section"><div class="section-head"><h2>선수 (${aa.length})</h2></div><div class="card quick">${aa.map(a=>btn('athlete',`<span><b>${esc(a.name)}</b><small>${esc(a.team)} · ${timeText(a.pb)}</small></span><i>→</i>`,'',a.id)).join('')||empty('선수 검색 결과 없음')}</div></section>`}
 function csvString(rows){return '\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
 function download(name,rows){const url=URL.createObjectURL(new Blob([csvString(rows)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function selectedCSV(){let rows;
@@ -138,7 +155,7 @@ function render(scroll=true){
   const active=page==='event'?'events':page==='athlete'?'athletes':page;document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(scroll)window.scrollTo({top:0,behavior:'instant'});
 }
-function go(p,v){query='';page=p;if(p==='events'){year='전체';scope='전체'}if(p==='athletes'){gender='전체';group='전체'}if(p==='rankings'){gender='남자';group='일반'}if(p==='event'){eventId=v;tab='overall';ensureEventDivision()}if(p==='athlete')athleteId=v;render()}
+function go(p,v){query='';page=p;if(p==='events'){year='전체';scope='전체'}if(p==='athletes'){gender='전체';group='전체'}if(p==='rankings'){gender='남자';group='일반'}if(p==='event'){eventId=v;tab='overall';ensureEventDivision()}if(p==='athlete')athleteId=canonicalAthleteId(v);render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;if(b.dataset.page){go(b.dataset.page);return}const {action,value}=b.dataset;
   if(['home','events','event','athletes','athlete','rankings'].includes(action)){go(action,value);return}

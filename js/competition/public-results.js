@@ -31,10 +31,26 @@
     const [base,federation]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation()]);
     const known=new Set(base.events.map(e=>e.id));
     // Federation and CLIVO source IDs remain stable; a repeated import replaces its own source event.
+    const aliases={...(federation.athleteAliases||{}),...(base.athleteAliases||{})};
+    function canonical(id){
+      const seen=new Set();
+      while(aliases[id]&&!seen.has(id)){seen.add(id);id=aliases[id];}
+      return id;
+    }
+    for(const id of Object.keys(aliases))aliases[id]=canonical(id);
+    const sourceResults=[...base.results,...federation.results.filter(r=>!known.has(r.event))];
+    const resultKey=r=>JSON.stringify([r.event,r.gender,r.group,canonical(r.athlete)]);
+    const counts=new Map();
+    for(const r of sourceResults){const key=resultKey(r);counts.set(key,(counts.get(key)||0)+1);}
+    // Older cached federation results can retain an alias ID. Preserve any source
+    // event with separate entries even if an obsolete alias would collide.
+    const blocked=new Set(sourceResults.filter(r=>counts.get(resultKey(r))>1&&canonical(r.athlete)!==r.athlete).map(r=>r.athlete));
+    for(const id of blocked)delete aliases[id];
+    const remap=r=>({...r,athlete:canonical(r.athlete)});
     return {events:[...base.events,...federation.events.filter(e=>!known.has(e.id))],
-      results:[...base.results,...federation.results.filter(r=>!known.has(r.event))],
-      matches:[...base.matches,...federation.matches.filter(r=>!known.has(r.event))],
-      schedule:federation.schedule||[]};
+      results:sourceResults.map(remap),
+      matches:[...base.matches,...federation.matches.filter(r=>!known.has(r.event))].map(remap),
+      athleteAliases:aliases,identityReview:federation.identityReview||[],schedule:federation.schedule||[]};
   }
   const order=['32강','16강','8강','4강','3위결정','결승'];
   const en={'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final'};

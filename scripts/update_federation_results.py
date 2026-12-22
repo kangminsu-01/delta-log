@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pdfplumber
 
+from athlete_identity import normalize_federation
+
 ROOT = Path(__file__).resolve().parent.parent
 TODAY = dt.date.today()
 DIRECTORY = 'https://www.kaf.or.kr/branches'
@@ -603,8 +605,10 @@ def main():
     report['review']=sorted(reviewed.values(),key=lambda r:r['url'])
     data={'events':sorted(events.values(),key=lambda e:(e['date'],e['id']),reverse=True),
           'results':[r for e in sorted(results) for r in results[e]],'matches':[],
-          'schedule':sorted(schedule.values(),key=lambda e:(e['start'],e['id']))}
-    if any(data.get(key)!=previous.get(key) for key in ('events','results','matches','schedule')):
+          'schedule':sorted(schedule.values(),key=lambda e:(e['start'],e['id'])),
+          'athleteAliases':previous.get('athleteAliases',{})}
+    data=normalize_federation(base,data)
+    if any(data.get(key)!=previous.get(key) for key in ('events','results','matches','schedule','athleteAliases','identityReview')):
         data['updatedAt']=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     else:
         data['updatedAt']=previous.get('updatedAt',dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'))

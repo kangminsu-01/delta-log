@@ -2,7 +2,7 @@ name: Update competition calendar
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/update-competitions.yml', 'scripts/update_competitions.py', 'scripts/update_federation_results.py', 'data/federation-sources.json', 'data/federation-confirmed-events.json', 'data/competition-overrides.json']
+    paths: ['.github/workflows/update-competitions.yml', 'scripts/update_competitions.py', 'scripts/update_federation_results.py', 'scripts/athlete_identity.py', 'data/federation-sources.json', 'data/federation-confirmed-events.json', 'data/competition-overrides.json']
   schedule:
     - cron: '23 20 * * *'
   workflow_dispatch:
