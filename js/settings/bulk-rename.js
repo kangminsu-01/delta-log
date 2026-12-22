@@ -5,12 +5,12 @@
  const segment=w=>w.speedSub||w.exercise||[w.partStart,w.partEnd].filter(Boolean).join('-');
  const partial=w=>w.category==='Speed'&&typeOf(w)==='partial';
  function unique(values){return [...new Map(values.filter(v=>String(v??'').trim()).map(v=>[norm(v),String(v).trim()])).values()].sort((a,b)=>a.localeCompare(b));}
- function names(kind){return kind==='venue'?unique([...workouts.map(w=>trainingVenue(w)),...(profile.speedMeets||[]).map(m=>m.venue||m.location)]):unique([...partSegments(),...workouts.filter(partial).map(segment)]);}
+ function names(kind){return kind==='venue'?unique([...workouts.map(w=>trainingVenue(w)),...(profile.speedMeets||[]).map(m=>m.venue||m.location),...(Array.isArray(profile.favoriteTrainingLocations)?profile.favoriteTrainingLocations:[])]):unique([...partSegments(),...workouts.filter(partial).map(segment)]);}
  function planned(kind,old,next){
   const same=v=>norm(v)===norm(old),match=w=>kind==='venue'?same(trainingVenue(w)):partial(w)&&same(segment(w));
   const ws=workouts.map(w=>{if(!match(w))return w;if(kind==='venue')return {...w,location:next};const [partStart,partEnd]=next.split('-');return {...w,speedSub:next,exercise:same(w.exercise)?next:w.exercise,partStart,partEnd};});
   let p={...profile},settings=0;
-  if(kind==='venue'){if(Array.isArray(profile.speedMeets))p.speedMeets=profile.speedMeets.map(m=>{if(!same(m.venue||m.location))return m;settings++;return {...m,venue:next,location:next};});}
+  if(kind==='venue'){if(Array.isArray(profile.speedMeets))p.speedMeets=profile.speedMeets.map(m=>{if(!same(m.venue||m.location))return m;settings++;return {...m,venue:next,location:next};});if(Array.isArray(profile.favoriteTrainingLocations)){const seen=new Set();p.favoriteTrainingLocations=profile.favoriteTrainingLocations.map(v=>{if(!same(v))return v;settings++;return next;}).filter(v=>{const key=norm(v);if(!key||seen.has(key))return false;seen.add(key);return true;}).slice(0,2);}}
   else{const parts=partSegments();settings=parts.filter(same).length;p.partSegments=normalizePartSegments([...parts.map(v=>same(v)?next:v),next]);}
   return {ws,p,count:workouts.filter(match).length,settings};
  }

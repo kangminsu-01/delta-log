@@ -35,13 +35,57 @@ function closeAdmin(){adminScreen.hidden=true;p.classList.remove('admin-open');s
 $('deltaAdminBack').onclick=closeAdmin;new MutationObserver(()=>{if(adminPanel.hidden&&p.classList.contains('admin-open'))closeAdmin();}).observe(adminPanel,{attributes:true,attributeFilter:['hidden']});
 
 // 기존 설정 노드를 분류한다. 이벤트, 입력값, 동기화 기능을 그대로 유지한다.
-const groups=[['account','계정','Account'],['security','보안','Security'],['data','데이터 관리','Data Management'],['appearance','화면 설정','Appearance'],['language','언어','Language'],['guide','설명서','User guide'],['shortcuts','단축키','Keyboard shortcuts'],['about','앱 정보','About']];
-const panels={},categoryButtons={};let selected='',lastLanguage='';
+const groups=[
+ ['account','계정','Account','이메일과 프로필 정보를 확인하고 계정을 관리합니다. 회원탈퇴는 데이터를 백업한 뒤 진행할 수 있습니다.','Review your email and profile, manage your account and back up your data before deleting your account.','개인정보 · 프로필','Profile & account'],
+ ['security','보안','Security','로그인 유지 여부와 비밀번호를 관리합니다. 비밀번호를 변경하거나 재설정 메일을 요청해 계정을 보호할 수 있습니다.','Manage sign-in persistence, change your password, or request a password reset email to secure your account.','로그인 · 비밀번호','Sign-in & password'],
+ ['data','데이터 관리','Data management','훈련 기록의 동기화, 백업 및 가져오기를 관리합니다. 훈련장소 즐겨찾기, 스피드 구간과 기록 인정 기준, 기존 기록 이름도 설정할 수 있습니다.','Manage synchronization, backups, imports, favorite training locations, speed segments and time thresholds, and rename saved records.','동기화 · 훈련 설정','Sync & training settings'],
+ ['appearance','화면 설정','Appearance','라이트·다크 등 화면 모드를 선택하고 웨이트 기록의 기본 보기 방식을 설정합니다. 기록 내용 자체는 변경되지 않습니다.','Choose your display theme and default weight-training view. These preferences do not change recorded workouts.','테마 · 기록 보기','Theme & record view'],
+ ['language','언어','Language','DELTA LOG의 표시 언어를 한국어 또는 영어로 변경합니다. 저장된 운동명과 훈련 기록은 그대로 유지됩니다.','Switch the DELTA LOG interface between Korean and English. Saved exercise names and workout records are preserved.','한국어 · English','Korean & English'],
+ ['guide','사용 설명서','User guide','훈련 입력, 세션 수정, 통계, 개인 기록과 데이터 백업 기능의 사용 방법을 확인합니다. 필요한 내용을 검색할 수 있습니다.','Find instructions for entering and editing sessions, statistics, personal records, and backups. Search for the topic you need.','기능별 사용 방법','Feature instructions'],
+ ['shortcuts','단축키','Keyboard shortcuts','키보드로 캘린더에서 훈련을 시작하고, 작성 중인 기록을 임시저장하거나 저장할 수 있는 단축키를 확인합니다.','Review keyboard shortcuts for starting a workout from the calendar, saving drafts, and saving sessions.','빠른 입력 · 저장','Quick entry & save'],
+ ['about','앱 정보','About','현재 DELTA LOG 버전과 업데이트 내역을 확인합니다. 새 버전을 확인하고 개인정보 처리 안내를 읽을 수 있습니다.','Check the current DELTA LOG version and release history, look for updates, and read the privacy information.','버전 · 업데이트','Version & updates']
+];
+const panels={},categoryButtons={},categoryIntros={},categoryHeadings=[];
+let selected='',lastLanguage='';
 const local=(a,b)=>document.documentElement.lang==='ko'?a:b;
-for(const [key] of groups){
- const section=document.createElement('section');section.id='settingsPanel'+key[0].toUpperCase()+key.slice(1);section.hidden=true;section.className='settings-panel314';$('settingsDetail314').append(section);panels[key]=section;
- const b=document.createElement('button');b.type='button';b.className='settings-category314';b.setAttribute('aria-controls',section.id);b.onclick=()=>choose(key);$('settingsCategoryList314').append(b);categoryButtons[key]=b;
+// Original DELTA-style line icons; category color comes from the application's theme.
+const categoryPaths={
+ account:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',
+ security:'<path d="M12 3 20 6v6c0 4-3.2 7-8 9-4.8-2-8-5-8-9V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-5"/>',
+ data:'<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ appearance:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/><path d="M12 7a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/>',
+ language:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+ guide:'<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/><path d="M6 8h3m6 0h3"/>',
+ shortcuts:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 16h8"/>',
+ about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>'
+};
+function categoryIcon(key){const icon=document.createElement('span');icon.className='settings-category-icon315';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+categoryPaths[key]+'</svg>';return icon;}
+const sections=[
+ ['계정','Account',['account','security']],
+ ['앱 및 기록','App & records',['data','appearance','language']],
+ ['지원 및 정보','Support & information',['guide','shortcuts','about']]
+];
+const list=$('settingsCategoryList314');list.setAttribute('translate','no');
+const introParent=$('settingsDetail314');
+for(const [ko,en,keys] of sections){
+ const group=document.createElement('section'),heading=document.createElement('h2'),box=document.createElement('div');
+ group.className='settings-group315';heading.className='settings-group-heading315';box.className='settings-group-box315';group.append(heading,box);list.append(group);categoryHeadings.push([heading,ko,en]);
+ for(const key of keys){
+  const section=document.createElement('section');section.id='settingsPanel'+key[0].toUpperCase()+key.slice(1);section.hidden=true;section.className='settings-panel314';introParent.append(section);panels[key]=section;
+  const info=document.createElement('section'),title=document.createElement('h2'),description=document.createElement('p');
+  info.className='settings-intro315';info.setAttribute('translate','no');info.append(categoryIcon(key),title,description);section.append(info);categoryIntros[key]={title,description};
+  const b=document.createElement('button'),label=document.createElement('span'),name=document.createElement('strong'),summary=document.createElement('small'),arrow=document.createElement('span');
+  b.type='button';b.className='settings-category314';b.setAttribute('aria-controls',section.id);b.onclick=()=>choose(key);
+  label.className='settings-category-label315';label.append(name,summary);arrow.className='settings-chevron314';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(categoryIcon(key),label,arrow);box.append(b);categoryButtons[key]=b;
+ }
 }
+function paintCategoryLabels(){
+ for(const [heading,ko,en] of categoryHeadings)heading.textContent=local(ko,en);
+ for(const [key,ko,en,descriptionKo,descriptionEn,summaryKo,summaryEn] of groups){
+  const b=categoryButtons[key],intro=categoryIntros[key];b.querySelector('strong').textContent=local(ko,en);b.querySelector('small').textContent=local(summaryKo,summaryEn);intro.title.textContent=local(ko,en);intro.description.textContent=local(descriptionKo,descriptionEn);
+ }
+}
+paintCategoryLabels();
 panels.data.append(syncCard,$('renameExercise').closest('.card'),$('importFile').closest('.card'));
 // 사용자별 스피드 구간 설정은 데이터 관리에서 접근한다.
 const segmentSettings=document.createElement('div');segmentSettings.className='card';segmentSettings.setAttribute('translate','no');
@@ -56,7 +100,61 @@ const limitTitle=document.createElement('h2'),limitLabel=document.createElement(
 limitInput.type='number';limitInput.min='0.001';limitInput.step='0.001';limitInput.inputMode='decimal';limitInput.id='speedTimeLimit314';limitLabel.htmlFor=limitInput.id;
 limitDate.type='date';limitDate.id='speedTimeLimitDate314';limitDateLabel.htmlFor=limitDate.id;limitDate.value=today();limitSave.type='button';limitSave.className='primary';limitStatus.setAttribute('role','status');limitHistory.className='speed-limit-history314';
 speedLimitCard.append(limitTitle,limitSummary,limitDateLabel,limitDate,limitLabel,limitInput,limitHint,limitSave,limitStatus,limitHistory);panels.data.append(speedLimitCard);
-const dataGroups=[['동기화 및 백업','Sync & backup',[syncCard,$('importFile').closest('.card')]],['훈련 설정','Training settings',[segmentSettings,speedLimitCard]],['기록 관리','Record management',Array.from(panels.data.children).filter(x=>![syncCard,$('importFile').closest('.card'),segmentSettings,speedLimitCard].includes(x))]];
+// Two explicitly selected locations, stored in the signed-in profile (not shared across accounts).
+function normalizeFavoriteVenues(values){
+ if(!Array.isArray(values))return [];
+ const seen=new Set(),out=[];
+ for(const item of values){
+  if(typeof item!=='string')continue;
+  const value=upperPlace(item.normalize('NFC').trim().replace(/\s+/g,' ')),key=value.toUpperCase();
+  if(!value||value.length>100||seen.has(key))continue;
+  seen.add(key);out.push(value);if(out.length===2)break;
+ }
+ return out;
+}
+const favoriteCard=document.createElement('div');favoriteCard.className='card';favoriteCard.id='favoriteTrainingLocations315';favoriteCard.setAttribute('translate','no');
+const favoriteTitle=document.createElement('h2'),favoriteHint=document.createElement('p'),favoriteFields=document.createElement('div'),favoriteSave=document.createElement('button'),favoriteStatus=document.createElement('p');
+favoriteFields.className='favorite-location-fields315';favoriteSave.type='button';favoriteSave.className='primary';favoriteStatus.setAttribute('role','status');
+const favoriteInputs=[],favoriteLabels=[];
+for(let i=0;i<2;i++){
+ const label=document.createElement('label'),span=document.createElement('span'),input=document.createElement('input');
+ input.type='text';input.maxLength=100;input.autocomplete='off';input.setAttribute('list','locationOptions');input.id='favoriteVenue315-'+i;label.append(span,input);favoriteFields.append(label);favoriteInputs.push(input);favoriteLabels.push(span);
+}
+favoriteCard.append(favoriteTitle,favoriteHint,favoriteFields,favoriteSave,favoriteStatus);panels.data.append(favoriteCard);
+const favoriteBar=document.createElement('div');favoriteBar.id='favoriteVenueQuick315';favoriteBar.hidden=true;favoriteBar.setAttribute('translate','no');
+const locationInput=$('trainingLocation');locationInput.closest('label').after(favoriteBar);
+let favoriteSignature='',favoriteOwner=null;
+function refreshFavorites(){
+ const owner=approved&&activeUser?activeUser.id:null,stored=owner?normalizeFavoriteVenues(profile.favoriteTrainingLocations):[];
+ const signature=JSON.stringify([owner,stored,document.documentElement.lang]);
+ if(signature!==favoriteSignature){
+  const changedOwner=owner!==favoriteOwner;favoriteOwner=owner;favoriteSignature=signature;
+  favoriteTitle.textContent=local('훈련장소 즐겨찾기','Favorite training locations');
+  favoriteHint.textContent=local('자주 사용하는 장소를 최대 두 곳 등록하세요. 훈련 입력 화면에서 한 번 눌러 바로 선택할 수 있습니다. 비워 두고 저장하면 해당 즐겨찾기가 삭제됩니다.','Save up to two places you train regularly. Tap a favorite beneath the workout location field to select it. Leave a slot blank and save to remove it.');
+  for(let i=0;i<2;i++){favoriteLabels[i].textContent=local('즐겨찾기 '+(i+1),'Favorite '+(i+1));favoriteInputs[i].placeholder=local('장소 이름 입력 또는 선택','Enter or select a location');if(changedOwner||document.activeElement!==favoriteInputs[i])favoriteInputs[i].value=stored[i]||'';}
+  favoriteSave.textContent=local('즐겨찾기 저장','Save favorites');favoriteSave.disabled=!owner;
+  if(changedOwner)favoriteStatus.textContent='';
+  favoriteBar.replaceChildren();
+  for(const value of stored){
+   const b=document.createElement('button');b.type='button';b.className='favorite-location-chip315';b.textContent=value;b.setAttribute('aria-label',local('훈련장소 선택: ','Select training location: ')+value);
+   b.onclick=()=>{if(locationInput.disabled||locationInput.readOnly||!approved||activeUser?.id!==owner)return;locationInput.value=value;locationInput.dispatchEvent(new Event('change',{bubbles:true}));paintFavoriteSelection();};favoriteBar.append(b);
+  }
+ }
+ favoriteBar.hidden=!favoriteBar.children.length||locationInput.disabled||locationInput.readOnly||!!$('meetChoice')?.value;
+ paintFavoriteSelection();
+}
+function paintFavoriteSelection(){for(const b of favoriteBar.children)b.setAttribute('aria-pressed',String(b.textContent===upperPlace(locationInput.value.trim())));}
+locationInput.addEventListener('input',paintFavoriteSelection);locationInput.addEventListener('change',paintFavoriteSelection);$('meetChoice')?.addEventListener('change',refreshFavorites);
+favoriteSave.onclick=()=>{
+ if(!approved||!activeUser||activeUser.id!==favoriteOwner)return;
+ const raw=favoriteInputs.map(x=>x.value.trim()),values=normalizeFavoriteVenues(raw);
+ if(raw.filter(Boolean).length!==values.length){favoriteStatus.textContent=local('장소 두 곳은 서로 다르게 입력하세요.','Enter two different locations.');return;}
+ const next={...profile,favoriteTrainingLocations:values};
+ try{accountStore.setItem('trainingProfile',JSON.stringify(next));profile=next;favoriteSignature='';refreshFavorites();favoriteStatus.textContent=local('즐겨찾기를 저장했어요.','Favorites saved.');}
+ catch{favoriteStatus.textContent=local('저장하지 못했습니다. 다시 시도하세요.','Could not save. Try again.');}
+};
+refreshFavorites();
+const dataGroups=[['동기화 및 백업','Sync & backup',[syncCard,$('importFile').closest('.card')]],['훈련 설정','Training settings',[favoriteCard,segmentSettings,speedLimitCard]],['기록 관리','Record management',Array.from(panels.data.children).filter(x=>!x.classList.contains('settings-intro315')&&![syncCard,$('importFile').closest('.card'),segmentSettings,speedLimitCard,favoriteCard].includes(x))]];
 for(const [ko,en,cards] of dataGroups){const group=document.createElement('section'),title=document.createElement('h3');group.className='data-settings-group330';title.textContent=local(ko,en);group.append(title,...cards);panels.data.append(group);new MutationObserver(()=>title.textContent=local(ko,en)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
 let lastLimitState='',editDate=null;
 function limitDraft(date){limitDate.value=date;limitInput.value=String(date?speedTimeLimit(date):baseSpeedTimeLimit());editDate=null;limitStatus.textContent='';}
@@ -140,12 +238,12 @@ $('settingsPassword314').onclick=async()=>{
 function display(key){
  selected=panels[key]?key:'';
  if(desktop.matches&&!selected)selected='account';
- for(const [k,section] of Object.entries(panels)){section.hidden=k!==selected;categoryButtons[k].setAttribute('aria-pressed',String(k===selected));}
+ for(const [k,section] of Object.entries(panels)){section.hidden=k!==selected;categoryButtons[k].setAttribute('aria-pressed',String(k===selected));categoryButtons[k].setAttribute('aria-expanded',String(k===selected));}
  const group=groups.find(g=>g[0]===selected);
  $('settingsDetailTitle314').textContent=group?local(group[1],group[2]):'';
  settings.classList.toggle('settings-detail-open314',!!selected);
  if(selected==='account')window.deltaRefreshAdminAccess?.(false);
- window.scrollTo(0,0);
+ p.scrollTop=0;window.scrollTo(0,0);
 }
 function choose(key){
  if(!panels[key]||selected===key)return;
@@ -183,14 +281,14 @@ $('settingsEditProfile314').onclick=()=>{
  window.deltaSettingsClose(false);window.addEventListener('popstate',next,{once:true});history.go(-steps);
 };
 const badge=document.createElement('button');badge.id='deltaSyncBadge';badge.type='button';$('home').prepend(badge);badge.onclick=()=>{openPage('profile');show('data');};
-let ready=false;function refresh(){refreshSpeedLimit();const ko=document.documentElement.lang==='ko';
+let ready=false;function refresh(){refreshSpeedLimit();refreshFavorites();const ko=document.documentElement.lang==='ko';
  if(lastLanguage!==document.documentElement.lang){
  lastLanguage=document.documentElement.lang;
  $('deltaSettingsTitle').textContent=local('설정','Settings');$('deltaGearLabel').textContent=local('설정','Settings');
  adminEntry.textContent=local('관리자 패널','Admin Panel')+'  ›';$('deltaAdminTitle').textContent=local('관리자 패널','Admin Panel');
  for(const id of ['deltaSettingsBack','settingsDetailBack314','deltaAdminBack'])window.deltaBackButton($(id),local('뒤로','Back'));
  window.deltaBackButton($('deltaSheetHandle'),local('뒤로','Back'));const legacyBack=adminPage?.querySelector('button');if(legacyBack)window.deltaBackButton(legacyBack,local('뒤로','Back'));
- for(const [key,k,e] of groups){const b=categoryButtons[key];b.replaceChildren();const label=document.createElement('span');label.textContent=local(k,e);const arrow=document.createElement('span');arrow.className='settings-chevron314';arrow.textContent='›';arrow.setAttribute('aria-hidden','true');b.append(label,arrow);}
+ paintCategoryLabels();
  const group=groups.find(g=>g[0]===selected);$('settingsDetailTitle314').textContent=group?local(group[1],group[2]):'';
  $('settingsAccountTitle314').textContent=local('로그인 계정','Signed-in account');$('settingsEditProfile314').textContent=local('프로필 수정','Edit Profile');
  $('settingsSessionTitle314').textContent=local('로그인 유지','Stay signed in');$('settingsSessionHint314').textContent=local('끄면 현재 브라우저 세션에서만 로그인을 유지합니다.','When off, sign-in is retained only for the current browser session.');
@@ -216,7 +314,7 @@ function mark(){for(const b of document.querySelectorAll('#workoutForm button'))
    버전은 실제 제어 중인 워커의 응답으로 확인하며 작성 중에는 새로고침하지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.14.14',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+const CURRENT='3.14.15',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
 let registration=null,registering=null,checking=false,availableVersion='',controllerVersion='',reloadPending=false,reloading=false,lastChecked=0,lastActivation=0,manualUntil=0,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);
