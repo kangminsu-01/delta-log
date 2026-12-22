@@ -73,6 +73,19 @@
       "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-mezzolombardo-2025/"
     },
     {
+      "id": "gw-kaf-2025-provincial",
+      "title": "제60회 강원특별자치도민체육대회 스포츠클라이밍",
+      "start": "2025-06-14",
+      "end": "2025-06-15",
+      "place": "춘천시 송암동 인공암벽장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "강원특별자치도산악연맹",
+      "url": "https://gw.kaf.or.kr/data_02/1145",
+      "scope": "regional",
+      "resultUrl": "https://gw.kaf.or.kr/data_02/1145"
+    },
+    {
       "id": "world-1430",
       "title": "IFSC Climbing European Cup Zakopane 2025",
       "start": "2025-06-14",
@@ -282,6 +295,57 @@
       "url": "https://www.ifsc-climbing.org/events/world-climbing-oceania-championship-mount-maunganui-2026/"
     },
     {
+      "id": "gn-kaf-2026-presidents",
+      "title": "제38회 경남산악연맹 회장배 스포츠클라이밍대회",
+      "start": "2026-03-28",
+      "end": "2026-03-28",
+      "place": "진주 모덕체육공원 스포츠클라이밍장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상남도산악연맹",
+      "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2229",
+      "scope": "regional",
+      "resultUrl": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2233"
+    },
+    {
+      "id": "gb-kaf-2026-championship",
+      "title": "제22회 경상북도 스포츠클라이밍 선수권대회",
+      "start": "2026-04-04",
+      "end": "2026-04-04",
+      "place": "안동 스포츠클라이밍 경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상북도산악연맹",
+      "url": "https://gb.kaf.or.kr/forum_01/2314",
+      "scope": "regional",
+      "resultUrl": "https://gb.kaf.or.kr/forum_01/2318"
+    },
+    {
+      "id": "gb-kaf-2026-provincial",
+      "title": "제64회 경상북도민체육대회 산악",
+      "start": "2026-04-04",
+      "end": "2026-04-04",
+      "place": "안동 스포츠클라이밍 경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상북도산악연맹",
+      "url": "https://gb.kaf.or.kr/forum_01/2314",
+      "scope": "regional",
+      "resultUrl": "https://gb.kaf.or.kr/forum_01/2318"
+    },
+    {
+      "id": "kaf-incheon-presidents-2026",
+      "title": "제33회 회장배 전국 청소년 스포츠클라이밍대회",
+      "start": "2026-04-04",
+      "end": "2026-04-04",
+      "place": "대구광역시 남구 국제클라이밍센터 ( 대구 남구 앞산순환로 666) 라 .",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "인천광역시산악연맹",
+      "url": "https://ic.kaf.or.kr/forum_01/2644",
+      "scope": "regional"
+    },
+    {
       "id": "world-1515",
       "title": "World Climbing Asia Championship Meishan 2026",
       "start": "2026-04-08",
@@ -291,6 +355,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-championship-meishan-2026/"
+    },
+    {
+      "id": "gn-kaf-2026-provincial",
+      "title": "제65회 경상남도민체육대회 산악",
+      "start": "2026-04-19",
+      "end": "2026-04-19",
+      "place": "창원 만남공원 인공암벽장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상남도산악연맹",
+      "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2235",
+      "scope": "regional",
+      "resultUrl": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2236"
     },
     {
       "id": "world-1520",
@@ -326,6 +403,19 @@
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-comunidad-de-madrid-2026/"
     },
     {
+      "id": "gw-kaf-2026-provincial",
+      "title": "제61회 강원특별자치도민체육대회 스포츠클라이밍",
+      "start": "2026-06-13",
+      "end": "2026-06-13",
+      "place": "원주시 스포츠클라이밍 경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "강원특별자치도산악연맹",
+      "url": "https://gw.kaf.or.kr/forum_01/1345",
+      "scope": "regional",
+      "resultUrl": "https://gw.kaf.or.kr/data_02/1149"
+    },
+    {
       "id": "world-1499",
       "title": "World Climbing Europe Youth Championship Zakopane 2026",
       "start": "2026-06-13",
@@ -346,6 +436,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zakopane-2026/"
+    },
+    {
+      "id": "ic-kaf-2026-national-trials",
+      "title": "2026 전국체육대회 인천시 대표선발전",
+      "start": "2026-06-27",
+      "end": "2026-06-27",
+      "place": "클라임스퀘어ICN",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "인천광역시산악연맹",
+      "url": "https://ic.kaf.or.kr/forum_01/2652",
+      "scope": "regional",
+      "resultUrl": "https://ic.kaf.or.kr/forum_01/2659"
     },
     {
       "id": "world-1483",
@@ -522,6 +625,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chongqing-2026/"
+    },
+    {
+      "id": "gg-kaf-2026-sports-council",
+      "title": "2026 경기도체육회장배 스포츠클라이밍대회",
+      "start": "2026-09-19",
+      "end": "2026-09-20",
+      "place": "파주국제스포츠클라이밍경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경기도산악연맹",
+      "url": "https://gg.kaf.or.kr/board/forum_01/read/2608",
+      "scope": "national",
+      "resultUrl": "https://gg.kaf.or.kr/board/forum_01/view/2637"
     },
     {
       "id": "world-1490",
@@ -878,6 +994,19 @@
       "url": "https://www.ifsc-climbing.org/events/ifsc-european-cup-mezzolombardo-2025/"
     },
     {
+      "id": "gw-kaf-2025-provincial",
+      "title": "제60회 강원특별자치도민체육대회 스포츠클라이밍",
+      "start": "2025-06-14",
+      "end": "2025-06-15",
+      "place": "춘천시 송암동 인공암벽장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "강원특별자치도산악연맹",
+      "url": "https://gw.kaf.or.kr/data_02/1145",
+      "scope": "regional",
+      "resultUrl": "https://gw.kaf.or.kr/data_02/1145"
+    },
+    {
       "id": "world-1430",
       "title": "IFSC Climbing European Cup Zakopane 2025",
       "start": "2025-06-14",
@@ -1087,6 +1216,57 @@
       "url": "https://www.ifsc-climbing.org/events/world-climbing-oceania-championship-mount-maunganui-2026/"
     },
     {
+      "id": "gn-kaf-2026-presidents",
+      "title": "제38회 경남산악연맹 회장배 스포츠클라이밍대회",
+      "start": "2026-03-28",
+      "end": "2026-03-28",
+      "place": "진주 모덕체육공원 스포츠클라이밍장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상남도산악연맹",
+      "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2229",
+      "scope": "regional",
+      "resultUrl": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2233"
+    },
+    {
+      "id": "gb-kaf-2026-championship",
+      "title": "제22회 경상북도 스포츠클라이밍 선수권대회",
+      "start": "2026-04-04",
+      "end": "2026-04-04",
+      "place": "안동 스포츠클라이밍 경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상북도산악연맹",
+      "url": "https://gb.kaf.or.kr/forum_01/2314",
+      "scope": "regional",
+      "resultUrl": "https://gb.kaf.or.kr/forum_01/2318"
+    },
+    {
+      "id": "gb-kaf-2026-provincial",
+      "title": "제64회 경상북도민체육대회 산악",
+      "start": "2026-04-04",
+      "end": "2026-04-04",
+      "place": "안동 스포츠클라이밍 경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상북도산악연맹",
+      "url": "https://gb.kaf.or.kr/forum_01/2314",
+      "scope": "regional",
+      "resultUrl": "https://gb.kaf.or.kr/forum_01/2318"
+    },
+    {
+      "id": "kaf-incheon-presidents-2026",
+      "title": "제33회 회장배 전국 청소년 스포츠클라이밍대회",
+      "start": "2026-04-04",
+      "end": "2026-04-04",
+      "place": "대구광역시 남구 국제클라이밍센터 ( 대구 남구 앞산순환로 666) 라 .",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "인천광역시산악연맹",
+      "url": "https://ic.kaf.or.kr/forum_01/2644",
+      "scope": "regional"
+    },
+    {
       "id": "world-1515",
       "title": "World Climbing Asia Championship Meishan 2026",
       "start": "2026-04-08",
@@ -1096,6 +1276,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-asia-championship-meishan-2026/"
+    },
+    {
+      "id": "gn-kaf-2026-provincial",
+      "title": "제65회 경상남도민체육대회 산악",
+      "start": "2026-04-19",
+      "end": "2026-04-19",
+      "place": "창원 만남공원 인공암벽장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경상남도산악연맹",
+      "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2235",
+      "scope": "regional",
+      "resultUrl": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2236"
     },
     {
       "id": "world-1520",
@@ -1131,6 +1324,19 @@
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-comunidad-de-madrid-2026/"
     },
     {
+      "id": "gw-kaf-2026-provincial",
+      "title": "제61회 강원특별자치도민체육대회 스포츠클라이밍",
+      "start": "2026-06-13",
+      "end": "2026-06-13",
+      "place": "원주시 스포츠클라이밍 경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "강원특별자치도산악연맹",
+      "url": "https://gw.kaf.or.kr/forum_01/1345",
+      "scope": "regional",
+      "resultUrl": "https://gw.kaf.or.kr/data_02/1149"
+    },
+    {
       "id": "world-1499",
       "title": "World Climbing Europe Youth Championship Zakopane 2026",
       "start": "2026-06-13",
@@ -1151,6 +1357,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-europe-series-zakopane-2026/"
+    },
+    {
+      "id": "ic-kaf-2026-national-trials",
+      "title": "2026 전국체육대회 인천시 대표선발전",
+      "start": "2026-06-27",
+      "end": "2026-06-27",
+      "place": "클라임스퀘어ICN",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "인천광역시산악연맹",
+      "url": "https://ic.kaf.or.kr/forum_01/2652",
+      "scope": "regional",
+      "resultUrl": "https://ic.kaf.or.kr/forum_01/2659"
     },
     {
       "id": "world-1483",
@@ -1327,6 +1546,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-chongqing-2026/"
+    },
+    {
+      "id": "gg-kaf-2026-sports-council",
+      "title": "2026 경기도체육회장배 스포츠클라이밍대회",
+      "start": "2026-09-19",
+      "end": "2026-09-20",
+      "place": "파주국제스포츠클라이밍경기장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "경기도산악연맹",
+      "url": "https://gg.kaf.or.kr/board/forum_01/read/2608",
+      "scope": "national",
+      "resultUrl": "https://gg.kaf.or.kr/board/forum_01/view/2637"
     },
     {
       "id": "world-1490",

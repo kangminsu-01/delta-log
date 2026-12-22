@@ -1,0 +1,63 @@
+(function(){
+  'use strict';
+  const filename='/data/federation-results.json';
+  const raw='https://raw.githubusercontent.com/kangminsu-01/delta-log/main/data/federation-results.json';
+  const cacheKey='deltaFederationPublicResults1';
+  const empty={events:[],results:[],matches:[],schedule:[]};
+  const safe=data=>data&&['events','results','matches'].every(k=>Array.isArray(data[k]));
+  async function get(url){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(url,{signal:controller.signal,cache:'no-store'});
+      if(!response.ok)throw Error('Results unavailable');
+      const data=await response.json();if(!safe(data))throw Error('Invalid results');
+      return data;
+    }finally{clearTimeout(timer);}
+  }
+  function cached(){
+    try{const data=JSON.parse(localStorage.getItem(cacheKey)||'null');return safe(data)?data:null;}catch{return null;}
+  }
+  function save(data){try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch{}}
+  async function loadFederation(){
+    const localPromise=get(filename).catch(()=>null);
+    const remotePromise=location.hostname==='delta-log.org'?get(raw).catch(()=>null):Promise.resolve(null);
+    const [local,remote]=await Promise.all([localPromise,remotePromise]);
+    const candidates=[remote,local,cached()].filter(Boolean);
+    const data=candidates.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0]||empty;
+    if(remote||local)save(data);
+    return data;
+  }
+  async function load(){
+    const [base,federation]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation()]);
+    const known=new Set(base.events.map(e=>e.id));
+    // Federation and CLIVO source IDs remain stable; a repeated import replaces its own source event.
+    return {events:[...base.events,...federation.events.filter(e=>!known.has(e.id))],
+      results:[...base.results,...federation.results.filter(r=>!known.has(r.event))],
+      matches:[...base.matches,...federation.matches.filter(r=>!known.has(r.event))],
+      schedule:federation.schedule||[]};
+  }
+  const order=['32강','16강','8강','4강','3위결정','결승'];
+  const en={'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final'};
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+  const best=values=>{const times=values.filter(valid);return times.length?Math.min(...times):null};
+  const attempts=r=>Array.isArray(r.qualificationAttempts)?r.qualificationAttempts:[r.q1,r.q2];
+  const bestFor=r=>best([...attempts(r),r.time,...Object.values(r.roundRecords||{})]);
+  function qualificationSummary(rows){
+    const count=Math.max(2,...rows.map(r=>attempts(r).length));
+    return {count,individual:rows.some(r=>Array.isArray(r.qualificationAttempts)),result:rows.some(r=>r.qualificationResult!==undefined)};
+  }
+  function columns(rows){return order.filter(r=>rows.some(x=>Object.prototype.hasOwnProperty.call(x.roundRecords||{},r)));}
+  function roundRows(rows){
+    const cols=columns(rows);
+    return {cols,rows:rows.map(r=>[r.overallRank,r.name,...cols.map(c=>r.roundRecords?.[c]),r.publishedBest??bestFor(r)])};
+  }
+  function roundTable(rows,lang,tableClass='rank-table',wrapClass='table-scroll'){
+    const {cols}=roundRows(rows),t=(ko,english)=>lang==='en'?english:ko;
+    if(!cols.length)return '<p class="notice">'+t('공개 성적표에 경기별 대진·라운드 기록이 없습니다. 종합성적에서 확인하세요.','The published results do not include individual matches or round times. See overall results.')+'</p>';
+    const time=v=>valid(v)?v.toFixed(3)+' s':esc(v??'—');
+    const sorted=[...rows].sort((a,b)=>(a.overallRank??Infinity)-(b.overallRank??Infinity));
+    return '<p class="notice">'+t('원본 성적표는 라운드별 개별 기록을 제공합니다. 상대 선수와 레인은 공개되지 않았습니다.','Individual round results are available. Opponents and lanes were not published.')+'</p><div class="'+wrapClass+'"><table class="'+tableClass+'"><thead><tr><th>'+t('순위','Rank')+'</th><th>'+t('선수','Athlete')+'</th>'+cols.map(c=>'<th>'+esc(lang==='en'?en[c]||c:c)+'</th>').join('')+'<th>'+t('최고 기록','Best time')+'</th></tr></thead><tbody>'+sorted.map(r=>'<tr><td>'+esc(r.overallRank??'—')+'</td><td>'+esc(r.name)+'</td>'+cols.map(c=>'<td>'+time(r.roundRecords?.[c])+'</td>').join('')+'<td>'+time(r.publishedBest??bestFor(r))+'</td></tr>').join('')+'</tbody></table></div>';
+  }
+  window.deltaPublicResults={load,attempts,qualificationSummary,roundRows,roundTable,bestFor};
+})();

@@ -193,6 +193,14 @@ def main():
         print(f'KAF: {exc}', file=sys.stderr)
     if not success and not records:
         raise RuntimeError('No source available and no prior schedule')
+    federation = read_json(ROOT / 'data/federation-results.json', {'schedule': []})
+    listed = federation.get('schedule', [])
+    if isinstance(listed, list):
+        existing = {event['id']: event for event in records}
+        for event in listed:
+            if all(k in event for k in ('id','title','start','end','source','discipline')) and event['discipline'] == 'speed' and event.get('scope')!='international':
+                existing[event['id']] = event
+        records = list(existing.values())
     records = sorted(records, key=lambda e: (e['start'], e['id']))
     all_events = {x['id']: x for x in records}
     for identifier, override in read_json(MANUAL, {}).items():

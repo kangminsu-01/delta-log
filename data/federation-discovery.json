@@ -1,0 +1,383 @@
+{
+  "sources": {
+    "central": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://www.kaf.or.kr/notice/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175752232&t=board",
+          "title": "2026 청소년스포츠한마당 스포츠클라이밍대회 개최 안내",
+          "kind": "notice"
+        },
+        {
+          "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672700&t=board",
+          "title": "[경기결과] 2026 군산 월드클라이밍 파라시리즈",
+          "kind": "result"
+        },
+        {
+          "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672701&t=board",
+          "title": "[경기결과] 2026 아이치-나고야 아시안게임(볼더, 리드, 스피드) 경기결과",
+          "kind": "result"
+        },
+        {
+          "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672702&t=board",
+          "title": "[경기결과] 제107회 전국체육대회",
+          "kind": "result"
+        },
+        {
+          "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672703&t=board",
+          "title": "[경기결과] 2026 구이양 월드 클라이밍 시리즈(스피드)",
+          "kind": "result"
+        },
+        {
+          "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672704&t=board",
+          "title": "[경기결과] 2026 코페르 월드 클라이밍 시리즈(리드)",
+          "kind": "result"
+        },
+        {
+          "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672705&t=board",
+          "title": "[경기결과] 2026 아시아유스선수권대회(리드, 볼더, 스피드, 스피드 릴레이) 경기결과",
+          "kind": "result"
+        },
+        {
+          "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=176126947&t=board",
+          "title": "[경기결과] 2026 청소년스포츠한마당 스포츠클라이밍대회",
+          "kind": "result"
+        }
+      ],
+      "errors": []
+    },
+    "seoul": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://saf.or.kr/forum_01/11229",
+          "title": "2026 서울특별시체육회와 함께하는 서울특별시 교육감배 산악대회 (스포츠클라이밍 볼더 종목) 개최 안내",
+          "kind": "notice"
+        },
+        {
+          "url": "https://saf.or.kr/forum_01/11238",
+          "title": "2026 청소년스포츠한마당 스포츠클라이밍대회 개최 안내",
+          "kind": "notice"
+        }
+      ],
+      "errors": []
+    },
+    "busan": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://kafbusan.or.kr/board/forum_01/view/5872",
+          "title": "부산광역시장배 BIG5 생활체육 전국 스포츠클라이밍대회 일정표 및 출전순서",
+          "kind": "notice"
+        },
+        {
+          "url": "https://kafbusan.or.kr/board/forum_01/view/5875",
+          "title": "부산광역시장배 BIG5 생활체육 전국 스포츠클라이밍대회 경기결과",
+          "kind": "result"
+        },
+        {
+          "url": "https://kafbusan.or.kr/board/forum_01/view/5940",
+          "title": "제37회 부산광역시장배 전국 금정스포츠클라이밍대회 개최 안내",
+          "kind": "notice"
+        },
+        {
+          "url": "https://kafbusan.or.kr/board/forum_01/view/7124",
+          "title": "제37회 부산광역시장배 전국 금정스포츠클라이밍대회 일정표 및 출전순서",
+          "kind": "notice"
+        },
+        {
+          "url": "https://kafbusan.or.kr/board/forum_01/view/7132",
+          "title": "2026 청소년스포츠한마당 스포츠클라이밍대회 개최 안내",
+          "kind": "notice"
+        }
+      ],
+      "errors": []
+    },
+    "daegu": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://dg.kaf.or.kr/board/forum_01/view/4126",
+          "title": "제1회 대구광역시교육감배 스포츠클라이밍대회결과 안내",
+          "kind": "result"
+        }
+      ],
+      "errors": []
+    },
+    "incheon": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://ic.kaf.or.kr/forum_01/2644",
+          "title": "제33회 회장배 전국 청소년 스포츠클라이밍대회 개최 안내",
+          "kind": "notice"
+        },
+        {
+          "url": "https://ic.kaf.or.kr/forum_01/2652",
+          "title": "2026 전국체육대회 인천시 대표선발전 (볼더/스피드) 공고",
+          "kind": "notice"
+        },
+        {
+          "url": "https://ic.kaf.or.kr/forum_01/2657",
+          "title": "제8회 회장배 스포츠클라이밍대회 결과 공고",
+          "kind": "result"
+        },
+        {
+          "url": "https://ic.kaf.or.kr/forum_01/2659",
+          "title": "인천광역시 전국체전 스피드/볼더 대표선발전 결과",
+          "kind": "notice"
+        }
+      ],
+      "errors": []
+    },
+    "gwangju": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://gj.kaf.or.kr/forum_01/1097",
+          "title": "(최종)대한민국 스포츠영웅 김홍빈 컵, 제35회 광주광역시 전국스포츠클라이밍 대회 출전순서 및 일정표",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gj.kaf.or.kr/forum_01/1099",
+          "title": "대한민국 스포츠영웅 김홍빈컵 제34회 광주광역시 전국 스포츠 클라이밍대회 종합성적",
+          "kind": "result"
+        },
+        {
+          "url": "https://gj.kaf.or.kr/forum_01/1104",
+          "title": "제33회 회장배 전국 청소년 스포츠클라이밍대회 참가신청현황",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gj.kaf.or.kr/forum_01/1105",
+          "title": "제 36회 광주광역시 전국스포츠클라이밍 대회 개최",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gj.kaf.or.kr/forum_01/1110",
+          "title": "대한민국 스포츠영웅 김홍빈컵 제34회 광주광역시 전국 스포츠 클라이밍대회 일정표",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gj.kaf.or.kr/forum_01/1113",
+          "title": "대한민국 스포츠영웅 김홍빈컵 제36회 광주광역시 전국 스포츠 클라이밍대회 종합성적",
+          "kind": "result"
+        }
+      ],
+      "errors": []
+    },
+    "daejeon": {
+      "status": "directory_only",
+      "directory": "https://www.kaf.or.kr/branches",
+      "posts": []
+    },
+    "ulsan": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://uaf.or.kr/forum_01/4080",
+          "title": "2026 울산광역시산악연맹 회장배 전국 스포츠클라이밍대회 종합성적표",
+          "kind": "result"
+        }
+      ],
+      "errors": []
+    },
+    "sejong": {
+      "status": "directory_only",
+      "directory": "https://www.kaf.or.kr/branches",
+      "posts": []
+    },
+    "gyeonggi": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://gg.kaf.or.kr/board/forum_01/view/2637",
+          "title": "경기도체육회장배 스포츠클라이밍대회 스피드 종합성적표",
+          "kind": "result"
+        },
+        {
+          "url": "https://gg.kaf.or.kr/board/forum_01/view/2660",
+          "title": "2026 청소년스포츠한마당 스포츠클라이밍대회 참가신청 안내",
+          "kind": "notice"
+        }
+      ],
+      "errors": []
+    },
+    "gangwon": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://gw.kaf.or.kr/data_02/1145",
+          "title": "2025 제60회 강원특별자치도민체육대회 스포츠클라이밍대회 경기결과",
+          "kind": "result"
+        },
+        {
+          "url": "https://gw.kaf.or.kr/data_02/1149",
+          "title": "제61회 강원특별자치도민체육대회 스포츠클라이밍대회 경기결과",
+          "kind": "result"
+        },
+        {
+          "url": "https://gw.kaf.or.kr/forum_01/1345",
+          "title": "제61회 강원특별자치도 도민체육대회 - 스포츠클라이밍대회 일정표",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gw.kaf.or.kr/forum_01/1350",
+          "title": "2026 제26회 강원특별자치도지사배 스포츠/파라클라이밍대회 개최안내",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gw.kaf.or.kr/forum_01/1351",
+          "title": "2026 강원특별자치도지사배 스포츠-파라클라이밍대회 요강",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gw.kaf.or.kr/forum_01/1355",
+          "title": "2026 강원특별자치도지사배 스포츠-파라클라이밍대회 일정표",
+          "kind": "notice"
+        }
+      ],
+      "errors": []
+    },
+    "chungbuk": {
+      "status": "ok",
+      "posts": [],
+      "errors": []
+    },
+    "chungnam": {
+      "status": "directory_only",
+      "directory": "https://www.kaf.or.kr/branches",
+      "posts": []
+    },
+    "jeonbuk": {
+      "status": "directory_only",
+      "directory": "https://www.kaf.or.kr/branches",
+      "posts": []
+    },
+    "jeonnam": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://jn.kaf.or.kr/forum_01/1209",
+          "title": "제4회 전남광주통합특별시교육감배 전국 학생 스포츠클라이밍 대회 종합 성적표",
+          "kind": "result"
+        }
+      ],
+      "errors": []
+    },
+    "gyeongbuk": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://gb.kaf.or.kr/forum_01/2305",
+          "title": "2025 제21회 경상북도 스포츠클라이밍 선수권대회 개최안내",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gb.kaf.or.kr/forum_01/2314",
+          "title": "제22회 경상북도 스포츠클라이밍 선수권대회 개최안내",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gb.kaf.or.kr/forum_01/2318",
+          "title": "2026 경북도민체전 및 경북 스포츠클라이밍 선수권대회 종합성적",
+          "kind": "result"
+        }
+      ],
+      "errors": []
+    },
+    "gyeongnam": {
+      "status": "ok",
+      "posts": [
+        {
+          "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2229",
+          "title": "제38회 경남산악연맹 회장배 스포츠클라이밍 대회 / 제107회 전국체전 선수선발전 / 제55회 전국 소년 체…",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2232",
+          "title": "제 38회 회장배 클라이밍대회 출전 순서 및 일정표",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2233",
+          "title": "2026년도 경남산악연맹회장배 클라이밍/107회 전국체전 선수선발전/55회 전국소년체전 선수선발전 종합성적표",
+          "kind": "result"
+        },
+        {
+          "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2235",
+          "title": "제 65회 경남도민체전 일정표 및 출전순서 게시",
+          "kind": "notice"
+        },
+        {
+          "url": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2236",
+          "title": "제 65회 경남도민체전 성적표 개시",
+          "kind": "result"
+        }
+      ],
+      "errors": []
+    },
+    "jeju": {
+      "status": "ok",
+      "posts": [],
+      "errors": []
+    }
+  },
+  "review": [
+    {
+      "url": "https://dg.kaf.or.kr/board/forum_01/view/4126",
+      "title": "제1회 대구광역시교육감배 스포츠클라이밍대회결과 안내",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://gj.kaf.or.kr/forum_01/1099",
+      "title": "대한민국 스포츠영웅 김홍빈컵 제34회 광주광역시 전국 스포츠 클라이밍대회 종합성적",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://gj.kaf.or.kr/forum_01/1113",
+      "title": "대한민국 스포츠영웅 김홍빈컵 제36회 광주광역시 전국 스포츠 클라이밍대회 종합성적",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://ic.kaf.or.kr/forum_01/2657",
+      "title": "제8회 회장배 스포츠클라이밍대회 결과 공고",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://jn.kaf.or.kr/forum_01/1209",
+      "title": "제4회 전남광주통합특별시교육감배 전국 학생 스포츠클라이밍 대회 종합 성적표",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://kafbusan.or.kr/board/forum_01/view/5875",
+      "title": "부산광역시장배 BIG5 생활체육 전국 스포츠클라이밍대회 경기결과",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://uaf.or.kr/forum_01/4080",
+      "title": "2026 울산광역시산악연맹 회장배 전국 스포츠클라이밍대회 종합성적표",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672700&t=board",
+      "title": "[경기결과] 2026 군산 월드클라이밍 파라시리즈",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672702&t=board",
+      "title": "[경기결과] 제107회 전국체육대회",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=175672704&t=board",
+      "title": "[경기결과] 2026 코페르 월드 클라이밍 시리즈(리드)",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    },
+    {
+      "url": "https://www.kaf.or.kr/result/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=176126947&t=board",
+      "title": "[경기결과] 2026 청소년스포츠한마당 스포츠클라이밍대회",
+      "reason": "대회요강 연결 또는 성적표 형식 확인 필요"
+    }
+  ]
+}

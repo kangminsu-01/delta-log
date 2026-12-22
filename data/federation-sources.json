@@ -1,0 +1,20 @@
+[
+  {"id":"central","name":"대한산악연맹","scope":"national","boards":["https://www.kaf.or.kr/result","https://www.kaf.or.kr/notice"]},
+  {"id":"seoul","name":"서울특별시산악연맹","scope":"regional","boards":["https://saf.or.kr/forum_01"]},
+  {"id":"busan","name":"부산광역시산악연맹","scope":"regional","boards":["https://kafbusan.or.kr/board/forum_01","https://kafbusan.or.kr/board/festival_33"]},
+  {"id":"daegu","name":"대구광역시산악연맹","scope":"regional","boards":["https://dg.kaf.or.kr/board/forum_01"]},
+  {"id":"incheon","name":"인천광역시산악연맹","scope":"regional","boards":["https://ic.kaf.or.kr/forum_01"]},
+  {"id":"gwangju","name":"광주광역시산악연맹","scope":"regional","boards":["https://gj.kaf.or.kr/forum_01"]},
+  {"id":"daejeon","name":"대전광역시산악연맹","scope":"regional","boards":[]},
+  {"id":"ulsan","name":"울산광역시산악연맹","scope":"regional","boards":["https://uaf.or.kr/forum_01","https://uaf.or.kr/data_03"]},
+  {"id":"sejong","name":"세종특별자치시산악연맹","scope":"regional","boards":[]},
+  {"id":"gyeonggi","name":"경기도산악연맹","scope":"regional","boards":["https://gg.kaf.or.kr/board/forum_01","https://gg.kaf.or.kr/board/data_02"]},
+  {"id":"gangwon","name":"강원특별자치도산악연맹","scope":"regional","boards":["https://gw.kaf.or.kr/forum_01","https://gw.kaf.or.kr/data_02"]},
+  {"id":"chungbuk","name":"충청북도산악연맹","scope":"regional","boards":["https://www.cbkaf.or.kr/94"]},
+  {"id":"chungnam","name":"충청남도산악연맹","scope":"regional","boards":[]},
+  {"id":"jeonbuk","name":"전북특별자치도산악연맹","scope":"regional","boards":[]},
+  {"id":"jeonnam","name":"전라남도산악연맹","scope":"regional","boards":["https://jn.kaf.or.kr/forum_01"]},
+  {"id":"gyeongbuk","name":"경상북도산악연맹","scope":"regional","boards":["https://gb.kaf.or.kr/forum_01"]},
+  {"id":"gyeongnam","name":"경상남도산악연맹","scope":"regional","boards":["https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01"]},
+  {"id":"jeju","name":"제주특별자치도산악연맹","scope":"regional","boards":["https://jeju.kaf.or.kr/forum_01"]}
+]

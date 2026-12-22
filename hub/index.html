@@ -40,13 +40,13 @@ body.dark{color-scheme:dark;--bg:#0b0b0c;--paper:#151516;--ink:#f3f3f4;--muted:#
 <body>
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="athletes">선수 기록</button><button data-page="rankings">랭킹</button></nav><div class="head-actions"><button class="icon" id="searchToggle" aria-label="통합 검색" aria-expanded="false">⌕</button><button class="icon" id="langToggle" aria-label="Language">EN</button><button class="icon" id="themeToggle" aria-label="테마 변경">◐</button><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a></div></div><div id="globalSearch"><form class="search" id="globalForm"><span>⌕</span><input id="globalInput" placeholder="대회명 또는 선수 이름 검색" aria-label="통합 검색어"><button type="submit">검색</button></form></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
-<footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">CLIVO 제공 예비성적 · 공식 결과 확인 전</div></footer>
-<script src="/js/competition/route-labels.js?delta-v=3.14.7"></script>
+<footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
+<script src="/js/competition/route-labels.js?delta-v=3.14.8"></script><script src="/js/competition/public-results.js?delta-v=3.14.8"></script>
 <script>
 let dataset={events:[],results:[],matches:[]};
 let language='ko';try{if(localStorage.getItem('kangplayerDisplayLanguage')==='en')language='en'}catch{}
 let events=[], results=[], matches=[], athletes=[];
-let page='home',eventId='',athleteId='',gender='남자',group='일반',year='전체',season='',tab='overall',query='',homeGender='남자';
+let page='home',eventId='',athleteId='',gender='남자',group='일반',year='전체',scope='전체',season='',tab='overall',query='',homeGender='남자';
 const $=s=>document.querySelector(s),main=$('#main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
@@ -57,7 +57,7 @@ const ev=id=>events.find(e=>e.id===id),ath=id=>athletes.find(a=>a.id===id);
 const btn=(action,label,cls='link-button',value='')=>`<button class="${cls}" data-action="${action}" data-value="${esc(value)}">${label}</button>`;
 const dateLabel=d=>d.replaceAll('-','.');
 const eventDates=e=>dateLabel(e.date)+(e.endDate&&e.endDate!==e.date?'–'+dateLabel(e.endDate):'');
-function recordBest(r){return best([r.q1,r.q2,r.time,...matches.filter(m=>m.event===r.event&&m.athlete===r.athlete&&m.gender===r.gender&&m.group===r.group).map(m=>m.time)])}
+function recordBest(r){return best([...window.deltaPublicResults.attempts(r),r.time,...matches.filter(m=>m.event===r.event&&m.athlete===r.athlete&&m.gender===r.gender&&m.group===r.group).map(m=>m.time)])}
 function years(){return [...new Set(events.map(e=>e.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a))}
 function rebuild(){
   const data=dataset;
@@ -67,7 +67,7 @@ function rebuild(){
   for(const r of [...results].sort((a,b)=>ev(a.event).date.localeCompare(ev(b.event).date))){ids.set(r.athlete,{id:r.athlete,name:r.name,gender:r.gender,group:r.group,team:r.team})}
   athletes=[...ids.values()].map(a=>({...a,pb:best(results.filter(r=>r.athlete===a.id).map(recordBest))}));
 }
-const divisionOrder=['일반','고등','중등','학생'];
+const divisionOrder=['일반','고등','중등','학생','초등고','초등저','초등','U19','U17','1부','2부'];
 function groupsFor(rows){const available=new Set(rows.map(r=>r.group));return [...divisionOrder.filter(g=>available.delete(g)),...available]}
 function eventDivisions(){return results.filter(r=>r.event===eventId)}
 function ensureEventDivision(){const rows=eventDivisions();if(!rows.some(r=>r.gender===gender))gender=rows[0]?.gender||'남자';const groups=groupsFor(rows.filter(r=>r.gender===gender));if(!groups.includes(group))group=groups[0]||'일반'}
@@ -91,11 +91,11 @@ function cardEvent(e,story=false){
   const men=best(summaryRows.filter(r=>r.gender==='남자').map(recordBest)),women=best(summaryRows.filter(r=>r.gender==='여자').map(recordBest));
   return `<button class="story-card" data-action="event" data-value="${esc(e.id)}"><div class="story-copy"><div class="event-top"><span class="story-label">${esc(e.type)}</span><span class="story-arrow">↗</span></div><h3>${esc(e.title)}</h3><p>${eventDates(e)} · ${esc(e.place)}</p><span class="story-meta">${rs.length}명 · 경기 결과</span></div><div class="story-records"><div><small>${senior?'남자 일반':'남자 전체'}</small><strong>${fmt(men)}${valid(men)?'<em>s</em>':''}</strong></div><div><small>${senior?'여자 일반':'여자 전체'}</small><strong>${fmt(women)}${valid(women)?'<em>s</em>':''}</strong></div></div></button>`;
 }
-function home(){return `<section class="intro"><div><h1>DELTA HUB</h1><p>국내 스피드 클라이밍 대회와 선수들의 기록을 한곳에서.</p></div><span class="preview">CLIVO · 예비성적</span></section><section class="section latest-section"><div class="section-head"><h2>최근 대회 결과</h2>${btn('events','전체 보기 →')}</div><div class="story-track" id="storyTrack" tabindex="0" aria-label="최근 대회 목록">${events.map(e=>cardEvent(e,true)).join('')||empty('등록된 대회가 없습니다.')}</div></section><section class="section"><div class="section-head"><div><h2>시즌 랭킹</h2><p>${season} 시즌 · 일반부 최고 기록</p></div>${btn('rankings','전체 보기 →')}</div><div class="split"><section class="card"><div class="ranking-head"><h3>최고 기록</h3>${picks(['남자','여자'],homeGender,'homegender')}</div>${rankTable(ranking(homeGender,'일반',season),3)}</section><section class="card quick"><h3>기록 찾아보기</h3>${btn('athletes','<span><b>선수 기록</b><small>개인 최고 기록 · 대회 이력</small></span><i>→</i>','')}${btn('rankings','<span><b>부문별 랭킹</b><small>성별 · 일반 / 고등 / 중등 / 학생</small></span><i>→</i>','')}${btn('events','<span><b>대회 기록 아카이브</b><small>과거 대회 결과 · CSV 다운로드</small></span><i>→</i>','')}</section></div></section>`}
+function home(){return `<section class="intro"><div><h1>DELTA HUB</h1><p>스피드 클라이밍 대회와 선수들의 기록을 한곳에서.</p></div><span class="preview">공식 연맹 · CLIVO</span></section><section class="section latest-section"><div class="section-head"><h2>최근 대회 결과</h2>${btn('events','전체 보기 →')}</div><div class="story-track" id="storyTrack" tabindex="0" aria-label="최근 대회 목록">${events.map(e=>cardEvent(e,true)).join('')||empty('등록된 대회가 없습니다.')}</div></section><section class="section"><div class="section-head"><div><h2>시즌 랭킹</h2><p>${season} 시즌 · 일반부 최고 기록</p></div>${btn('rankings','전체 보기 →')}</div><div class="split"><section class="card"><div class="ranking-head"><h3>최고 기록</h3>${picks(['남자','여자'],homeGender,'homegender')}</div>${rankTable(ranking(homeGender,'일반',season),3)}</section><section class="card quick"><h3>기록 찾아보기</h3>${btn('athletes','<span><b>선수 기록</b><small>개인 최고 기록 · 대회 이력</small></span><i>→</i>','')}${btn('rankings','<span><b>부문별 랭킹</b><small>성별 · 일반 / 고등 / 중등 / 학생</small></span><i>→</i>','')}${btn('events','<span><b>대회 기록 아카이브</b><small>과거 대회 결과 · CSV 다운로드</small></span><i>→</i>','')}</section></div></section>`}
 function searchBox(hint){return `<div class="search"><span>⌕</span><input id="filterInput" placeholder="${hint}" value="${esc(query)}" aria-label="${hint}"><button data-action="clear" aria-label="검색어 지우기">×</button></div>`}
 function matchQuery(s){return s.toLowerCase().includes(query.trim().toLowerCase())}
-function eventItems(){return events.filter(e=>(year==='전체'||e.date.startsWith(year))&&matchQuery(e.title+' '+e.place)).map(e=>cardEvent(e)).join('')||empty('검색 결과가 없어.')}
-function eventList(){return header('대회 결과','국내 스피드 클라이밍 대회 성적 아카이브')+`<div class="card toolbar">${searchBox('대회명, 개최지 검색')}${select(['전체',...years()],year,'year','개최 연도')}</div><div id="list" class="card-grid">${eventItems()}</div>`}
+function eventItems(){return events.filter(e=>(year==='전체'||e.date.startsWith(year))&&(scope==='전체'||e.type===scope)&&matchQuery(e.title+' '+e.place)).map(e=>cardEvent(e)).join('')||empty('검색 결과가 없어.')}
+function eventList(){return header('대회 결과','스피드 클라이밍 대회 성적 아카이브')+`<div class="card toolbar">${searchBox('대회명, 개최지 검색')}${select(['전체',...years()],year,'year','개최 연도')}${select(['전체','지역대회','전국대회','국제대회'],scope,'scope','대회 구분')}</div><div id="list" class="card-grid">${eventItems()}</div>`}
 function athleteItems(){return athletes.filter(a=>(gender==='전체'||results.some(r=>r.athlete===a.id&&r.gender===gender))&&(group==='전체'||results.some(r=>r.athlete===a.id&&(gender==='전체'||r.gender===gender)&&r.group===group))&&matchQuery(a.name+' '+a.team)).sort((a,b)=>(a.pb??Infinity)-(b.pb??Infinity)).map(a=>`<button class="card athlete-card" data-action="athlete" data-value="${esc(a.id)}"><div class="athlete-top"><span class="avatar">${esc(a.name.slice(0,2))}</span><span class="tag">${esc(a.gender)} ${esc(a.group)}</span></div><h3>${esc(a.name)}</h3><div class="details">${esc(a.team)}</div><span class="big">${timeText(a.pb)}</span><span class="details">등록 최고 기록 →</span></button>`).join('')||empty('검색 결과가 없어.')}
 function athleteList(){return header('선수 기록','선수별 최고 기록과 대회 이력')+`<div class="card toolbar">${searchBox('선수명, 소속 검색')}${select(['전체','남자','여자'],gender,'gender','성별')}${select(['전체',...groupsFor(results)],group,'group','부문')}</div><div id="list" class="card-grid">${athleteItems()}</div>`}
 function resultRows(){return results.filter(r=>r.event===eventId&&r.gender===gender&&r.group===group)}
@@ -103,13 +103,19 @@ function selectedMatches(){return matches.filter(m=>m.event===eventId&&m.gender=
 function sortedResults(){const key=tab==='qualification'?'qualificationRank':'overallRank';return [...resultRows()].sort((a,b)=>(a[key]??Infinity)-(b[key]??Infinity))}
 function resultTable(){
   if(tab==='tournament'){
-    const rows=selectedMatches();if(!rows.length)return empty('등록된 토너먼트 기록이 없어.');
+    const rows=selectedMatches();if(!rows.length&&ev(eventId)?.resultFormat)return window.deltaPublicResults.roundTable(sortedResults(),language);if(!rows.length)return empty('등록된 토너먼트 기록이 없어.');
     const rounds=[...new Set(rows.map(r=>r.round))];return `<div class="bracket" tabindex="0" role="region" aria-label="Tournament bracket">${rounds.map(round=>`<div><b>${esc(round)}</b>${[...new Set(rows.filter(r=>r.round===round).map(r=>r.match))].map(id=>`<div class="match"><div class="details">${esc(id)}</div>${rows.filter(r=>r.round===round&&r.match===id).sort((a,b)=>(a.place??Infinity)-(b.place??Infinity)).map(r=>`<div><span>${esc(ath(r.athlete)?.name||r.athlete)} · ${esc(window.deltaCompetitionRoute.label(r.lane,language))}${r.place===1?' · 승':''}</span><strong>${timeText(r.time)}</strong></div>`).join('')}</div>`).join('')}</div>`).join('')}</div>`;
   }
   const rows=sortedResults();if(!rows.length)return empty('해당 부문에 등록된 결과가 없어.');
-  return `<div class="table-scroll"><table class="rank-table"><thead><tr><th>순위</th><th>선수</th><th>소속 · 지역</th><th>배번</th>${tab==='qualification'?'<th>A루트</th><th>B루트</th>':''}<th>${tab==='qualification'?'예선 최고':'대회 최고'}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${(tab==='qualification'?r.qualificationRank:r.overallRank)??'—'}</td><td>${btn('athlete',esc(r.name),'row-button',r.athlete)}</td><td>${esc(r.team)} · ${esc(r.region||"")}</td><td>${esc(r.bib||"")}</td>${tab==='qualification'?`<td>${timeText(r.q1)}</td><td>${timeText(r.q2)}</td>`:''}<td><strong>${timeText(tab==='qualification'?(best([r.q1,r.q2])??r.q1):recordBest(r)??r.q1)}</strong></td></tr>`).join('')}</tbody></table></div>`;
+  const qual=tab==='qualification',meta=window.deltaPublicResults.qualificationSummary(rows);
+  const headers=qual?Array.from({length:meta.count},(_,i)=>meta.individual?(i+1)+'차':window.deltaCompetitionRoute.label(i===0?'A':'B',language)):[];
+  return '<div class="table-scroll"><table class="rank-table"><thead><tr><th>순위</th><th>선수</th><th>소속 · 지역</th><th>배번</th>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'<th>'+(qual?meta.result?'예선 결과':'예선 최고':'대회 최고')+'</th></tr></thead><tbody>'+rows.map(r=>{
+    const values=window.deltaPublicResults.attempts(r);
+    const record=qual?(r.qualificationResult??best(values)??values[0]):recordBest(r)??r.q1;
+    return '<tr><td>'+esc((qual?r.qualificationRank:r.overallRank)??'—')+'</td><td>'+btn('athlete',esc(r.name),'row-button',r.athlete)+'</td><td>'+esc([r.team,r.region].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · '))+'</td><td>'+esc(r.bib||'')+'</td>'+headers.map((_,i)=>'<td>'+timeText(values[i])+'</td>').join('')+'<td><strong>'+timeText(record)+'</strong></td></tr>';
+  }).join('')+'</tbody></table></div>';
 }
-function eventDetail(){const e=ev(eventId);if(!e)return header('대회 결과','대회를 찾을 수 없어.','events');return header(e.title,`${eventDates(e)} · ${e.place}`,'events')+`<p class="notice">CLIVO 제공 예비성적 · 공식 결과 확인 전 <a href="${esc(e.source)}" target="_blank" rel="noopener">원본 성적 확인 ↗</a></p><section class="card"><div class="result-head"><div class="pills">${select([...new Set(eventDivisions().map(r=>r.gender))],gender,'gender','성별')}${select(groupsFor(eventDivisions().filter(r=>r.gender===gender)),group,'group','부문')}</div>${btn('csv','↓ CSV 다운로드','download')}</div><div class="tabbar" role="tablist">${[['overall','종합'],['qualification','예선'],['tournament','토너먼트']].map(([v,l])=>`<button role="tab" class="tab" data-action="tab" data-value="${v}" aria-selected="${tab===v}">${l}</button>`).join('')}</div>${resultTable()}<div class="notice">선택한 부문 · ${resultRows().length}명 참가</div></section>`}
+function eventDetail(){const e=ev(eventId);if(!e)return header('대회 결과','대회를 찾을 수 없어.','events');return header(e.title,`${eventDates(e)} · ${e.place}`,'events')+`<p class="notice">${e.status==='preliminary'?'CLIVO 제공 예비성적 · 공식 결과 확인 전':esc(e.sourceName||'공식 연맹 공개 성적')} <a href="${esc(e.source)}" target="_blank" rel="noopener">원본 성적 확인 ↗</a> ${e.notice?`<a href="${esc(e.notice)}" target="_blank" rel="noopener">대회요강 ↗</a>`: ''}</p><section class="card"><div class="result-head"><div class="pills">${select([...new Set(eventDivisions().map(r=>r.gender))],gender,'gender','성별')}${select(groupsFor(eventDivisions().filter(r=>r.gender===gender)),group,'group','부문')}</div>${btn('csv','↓ CSV 다운로드','download')}</div><div class="tabbar" role="tablist">${[['overall','종합'],['qualification','예선'],['tournament','토너먼트']].map(([v,l])=>`<button role="tab" class="tab" data-action="tab" data-value="${v}" aria-selected="${tab===v}">${l}</button>`).join('')}</div>${resultTable()}<div class="notice">선택한 부문 · ${resultRows().length}명 참가</div></section>`}
 function athleteDetail(){
   const a=ath(athleteId);if(!a)return header('선수 기록','선수를 찾을 수 없어.','athletes');
   const history=results.filter(r=>r.athlete===a.id).sort((a,b)=>ev(a.event).date.localeCompare(ev(b.event).date));
@@ -121,8 +127,9 @@ function globalResults(){const ee=events.filter(e=>matchQuery(e.title+' '+e.plac
 function csvString(rows){return '\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
 function download(name,rows){const url=URL.createObjectURL(new Blob([csvString(rows)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function selectedCSV(){let rows;
-  if(tab==='tournament')rows=[['라운드','경기 ID','선수','루트','승패 순위','기록'],...selectedMatches().map(m=>[m.round,m.match,ath(m.athlete)?.name,window.deltaCompetitionRoute.normalize(m.lane),m.place,m.time])];
-  else if(tab==='qualification')rows=[['순위','선수','소속','A루트','B루트','최고 기록'],...sortedResults().map(r=>[r.qualificationRank,r.name,r.team,r.q1,r.q2,(best([r.q1,r.q2])??r.q1)])];
+  if(tab==='tournament'&&ev(eventId)?.resultFormat){const d=window.deltaPublicResults.roundRows(sortedResults());rows=[['순위','선수',...d.cols,'최고 기록'],...d.rows]}
+  else if(tab==='tournament')rows=[['라운드','경기 ID','선수','루트','승패 순위','기록'],...selectedMatches().map(m=>[m.round,m.match,ath(m.athlete)?.name,window.deltaCompetitionRoute.normalize(m.lane),m.place,m.time])];
+  else if(tab==='qualification'){const list=sortedResults(),meta=window.deltaPublicResults.qualificationSummary(list);rows=[['순위','선수','소속',...Array.from({length:meta.count},(_,i)=>meta.individual?(i+1)+'차':i===0?'A루트':'B루트'),'예선 결과'],...list.map(r=>{const a=window.deltaPublicResults.attempts(r);return [r.qualificationRank,r.name,r.team,...Array.from({length:meta.count},(_,i)=>a[i]),r.qualificationResult??best(a)??a[0]]})]}
   else rows=[['순위','선수','소속','대회 최고'],...sortedResults().map(r=>[r.overallRank,r.name,r.team,recordBest(r)??r.q1])];
   download(`DELTA_HUB_${eventId}_${gender}_${group}_${tab}.csv`,rows);
 }
@@ -131,7 +138,7 @@ function render(scroll=true){
   const active=page==='event'?'events':page==='athlete'?'athletes':page;document.querySelectorAll('[data-page]').forEach(b=>{if(b.dataset.page===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(scroll)window.scrollTo({top:0,behavior:'instant'});
 }
-function go(p,v){query='';page=p;if(p==='events')year='전체';if(p==='athletes'){gender='전체';group='전체'}if(p==='rankings'){gender='남자';group='일반'}if(p==='event'){eventId=v;tab='overall';ensureEventDivision()}if(p==='athlete')athleteId=v;render()}
+function go(p,v){query='';page=p;if(p==='events'){year='전체';scope='전체'}if(p==='athletes'){gender='전체';group='전체'}if(p==='rankings'){gender='남자';group='일반'}if(p==='event'){eventId=v;tab='overall';ensureEventDivision()}if(p==='athlete')athleteId=v;render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;if(b.dataset.page){go(b.dataset.page);return}const {action,value}=b.dataset;
   if(['home','events','event','athletes','athlete','rankings'].includes(action)){go(action,value);return}
@@ -140,7 +147,7 @@ document.addEventListener('click',e=>{
 
 });
 document.addEventListener('change',async e=>{
-  const key=e.target.dataset.select;if(key==='gender')gender=e.target.value;if(key==='group')group=e.target.value;if(key==='year')year=e.target.value;if(key==='season')season=e.target.value;if(page==='event'&&key==='gender')ensureEventDivision();if(key)render(false)
+  const key=e.target.dataset.select;if(key==='gender')gender=e.target.value;if(key==='group')group=e.target.value;if(key==='year')year=e.target.value;if(key==='scope')scope=e.target.value;if(key==='season')season=e.target.value;if(page==='event'&&key==='gender')ensureEventDivision();if(key)render(false)
 });
 document.addEventListener('input',e=>{if(e.target.id==='filterInput'){query=e.target.value;$('#list').innerHTML=page==='events'?eventItems():athleteItems()}});
 $('#searchToggle').onclick=()=>{const open=$('#globalSearch').classList.toggle('open');$('#searchToggle').setAttribute('aria-expanded',open);if(open)$('#globalInput').focus()};
@@ -148,7 +155,7 @@ $('#globalForm').onsubmit=e=>{e.preventDefault();query=$('#globalInput').value.t
 $('#themeToggle').onclick=()=>{document.body.classList.toggle('dark');$('#themeToggle').setAttribute('aria-pressed',document.body.classList.contains('dark'));try{localStorage.setItem('delta-hub-theme-v02',document.body.classList.contains('dark')?'dark':'light')}catch{}};
 try{if((localStorage.getItem('delta-hub-theme-v02')||localStorage.getItem('deltaAppearance'))==='dark'){document.body.classList.add('dark');$('#themeToggle').setAttribute('aria-pressed','true')}}catch{}
 const labels={
-'홈':'Home','대회 결과':'Results','선수 기록':'Athletes','랭킹':'Rankings','시즌 랭킹':'Season rankings','최근 대회 결과':'Recent results','최고 기록':'Best time','등록 최고 기록 →':'Registered best →','기록 찾아보기':'Explore records','개인 최고 기록 · 대회 이력':'Personal best · competition history','부문별 랭킹':'Division rankings','성별 · 일반 / 고등 / 중등 / 학생':'Gender · Senior / High school / Middle school / Student','대회 기록 아카이브':'Competition archive','과거 대회 결과 · CSV 다운로드':'Past results · CSV download','전체 보기 →':'View all →','순위':'Rank','선수':'Athlete','소속':'Team','소속 · 지역':'Team · Region','배번':'Bib','종합':'Overall','예선':'Qualification','토너먼트':'Tournament','A루트':'Route A','B루트':'Route B','예선 최고':'Qualifying best','대회 최고':'Event best','남자':'Men','여자':'Women','일반':'Senior','고등':'High school','중등':'Middle school','학생':'Student','남자 전체':'Men · All divisions','여자 전체':'Women · All divisions','전체':'All','남자 일반':'Men · Senior','여자 일반':'Women · Senior','↓ CSV 다운로드':'↓ Download CSV','← 목록으로':'← Back','대회 이력':'Competition history','날짜':'Date','대회':'Competition','대회별 기록 차트':'Competition times','기록 추이':'Time history','검색':'Search','통합 검색':'Search','전국대회':'National championship','CLIVO · 예비성적':'CLIVO · Preliminary results','CLIVO 제공 예비성적 · 공식 결과 확인 전':'CLIVO preliminary results · official confirmation pending','원본 성적 확인 ↗':'Source results ↗','국내 스피드 클라이밍 대회와 선수들의 기록을 한곳에서.':'Korean speed climbing results and athlete records.','스피드 클라이밍 기록 아카이브':'Speed climbing results archive','국내 스피드 클라이밍 대회 성적 아카이브':'Korean speed climbing competition archive','선수별 최고 기록과 대회 이력':'Athlete best times and event history','대회명, 개최지 검색':'Search competitions or venues','선수명, 소속 검색':'Search athlete or team','대회명 또는 선수 이름 검색':'Search competitions or athletes','검색 결과가 없어.':'No search results.','해당 부문에 기록이 없어.':'No records for this division.','해당 부문에 등록된 결과가 없어.':'No results for this division.','등록된 토너먼트 기록이 없어.':'No tournament results.','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final','빠를수록 높은 막대':'Faster times have taller bars'
+'홈':'Home','대회 결과':'Results','선수 기록':'Athletes','랭킹':'Rankings','시즌 랭킹':'Season rankings','최근 대회 결과':'Recent results','최고 기록':'Best time','등록 최고 기록 →':'Registered best →','기록 찾아보기':'Explore records','개인 최고 기록 · 대회 이력':'Personal best · competition history','부문별 랭킹':'Division rankings','성별 · 일반 / 고등 / 중등 / 학생':'Gender · Senior / High school / Middle school / Student','대회 기록 아카이브':'Competition archive','과거 대회 결과 · CSV 다운로드':'Past results · CSV download','전체 보기 →':'View all →','순위':'Rank','선수':'Athlete','소속':'Team','소속 · 지역':'Team · Region','배번':'Bib','종합':'Overall','예선':'Qualification','토너먼트':'Tournament','A루트':'Route A','B루트':'Route B','예선 최고':'Qualifying best','대회 최고':'Event best','남자':'Men','여자':'Women','일반':'Senior','고등':'High school','중등':'Middle school','학생':'Student','남자 전체':'Men · All divisions','여자 전체':'Women · All divisions','전체':'All','남자 일반':'Men · Senior','여자 일반':'Women · Senior','↓ CSV 다운로드':'↓ Download CSV','← 목록으로':'← Back','대회 이력':'Competition history','날짜':'Date','대회':'Competition','대회별 기록 차트':'Competition times','기록 추이':'Time history','검색':'Search','통합 검색':'Search','전국대회':'National event','지역대회':'Regional event','국제대회':'International event','초등고':'Upper elementary','초등저':'Lower elementary','초등':'Elementary','1부':'Division 1','2부':'Division 2','대회요강 ↗':'Competition notice ↗','예선 결과':'Qualification result','공식 연맹 · CLIVO':'Federations · CLIVO','공식 연맹 공개 성적 · CLIVO 예비성적':'Federation results · CLIVO preliminary results','3차':'Attempt 3','4차':'Attempt 4','CLIVO · 예비성적':'CLIVO · Preliminary results','CLIVO 제공 예비성적 · 공식 결과 확인 전':'CLIVO preliminary results · official confirmation pending','원본 성적 확인 ↗':'Source results ↗','스피드 클라이밍 대회와 선수들의 기록을 한곳에서.':'Speed climbing results and athlete records.','스피드 클라이밍 기록 아카이브':'Speed climbing results archive','스피드 클라이밍 대회 성적 아카이브':'Speed climbing competition archive','선수별 최고 기록과 대회 이력':'Athlete best times and event history','대회명, 개최지 검색':'Search competitions or venues','선수명, 소속 검색':'Search athlete or team','대회명 또는 선수 이름 검색':'Search competitions or athletes','검색 결과가 없어.':'No search results.','해당 부문에 기록이 없어.':'No records for this division.','해당 부문에 등록된 결과가 없어.':'No results for this division.','등록된 토너먼트 기록이 없어.':'No tournament results.','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final','빠를수록 높은 막대':'Faster times have taller bars'
 };
 function translate(){
  document.documentElement.lang=language;
@@ -184,9 +191,7 @@ document.querySelector('#langToggle').onclick=()=>{
 };
 (async()=>{
  try{
-  const response=await fetch('/data/hub-results.json');
-  if(!response.ok)throw Error('Results unavailable');
-  dataset=await response.json();
+  dataset=await window.deltaPublicResults.load();
   rebuild();
   const params=new URLSearchParams(location.search),requested=params.get('event');
   if(requested&&ev(requested)){go('event',requested);if(['overall','qualification','tournament'].includes(params.get('tab'))){tab=params.get('tab');render(false);}}

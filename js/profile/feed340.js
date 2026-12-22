@@ -11,7 +11,7 @@
  const competitionDialog=document.createElement('dialog');competitionDialog.id='feedCompetition343';competitionDialog.className='feed-schedule-dialog340 feed-competition-dialog343';competitionDialog.setAttribute('translate','no');document.body.append(competitionDialog);
  let competitionId='',competitionDivision='',competitionTab='tournament';
  async function loadPublicResults(){
-  try{const response=await fetch('/data/hub-results.json');if(!response.ok)return;const data=await response.json();if(!Array.isArray(data.events)||!Array.isArray(data.results)||!Array.isArray(data.matches))return;publicResults=data;if($('feed').classList.contains('active'))renderFeed();}catch{}
+  try{const data=await window.deltaPublicResults.load();if(!Array.isArray(data.events)||!Array.isArray(data.results)||!Array.isArray(data.matches))return;publicResults=data;if($('feed').classList.contains('active'))renderFeed();}catch{}
  }
  function hideNews(){newsHidden=true;try{deltaProdLocal.setItem(newsKey,newsVersion);}catch{}renderFeed();}
 
@@ -46,15 +46,16 @@
   const divisions=[...new Set(eventRows.map(r=>`${r.gender}|${r.group}`))];
   if(!divisions.includes(competitionDivision))competitionDivision=divisions[0]||'';
   const rows=eventRows.filter(r=>`${r.gender}|${r.group}`===competitionDivision),matches=publicEventMatches(event,competitionDivision);
-  const terms={남자:t('남자','Men'),여자:t('여자','Women'),일반:t('일반','Senior'),고등:t('고등','High school'),중등:t('중등','Middle school'),학생:t('학생','Student')};
+  const terms={남자:t('남자','Men'),여자:t('여자','Women'),일반:t('일반','Senior'),고등:t('고등','High school'),중등:t('중등','Middle school'),학생:t('학생','Student'),초등고:t('초등고','Upper elementary'),초등저:t('초등저','Lower elementary'),'1부':t('1부','Division 1'),'2부':t('2부','Division 2')};
   const formatDivision=value=>value.split('|').map(v=>terms[v]||v).join(' ');
   const source=safeUrl(event.source),hubUrl='/hub/?event='+encodeURIComponent(event.id)+'&tab='+competitionTab;
-  competitionDialog.innerHTML=`<div class="feed-section-head340"><h2>${esc(event.title)}</h2><button type="button" class="secondary-button" data-close>${t('닫기','Close')}</button></div><p class="feed-competition-meta343">${esc(dateLabel(event.date)+(event.endDate&&event.endDate!==event.date?' – '+dateLabel(event.endDate):''))} · ${esc(event.place||'')}</p>${event.status==='preliminary'?`<p class="feed-competition-meta343">${t('CLIVO 제공 예비성적','CLIVO preliminary results')} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener">${t('원본 확인 ↗','View source ↗')}</a>`:''}</p>`:''}<div class="feed-competition-actions343"><select id="feedDivision343" aria-label="${t('성별 및 부문','Gender and division')}">${divisions.map(v=>`<option value="${esc(v)}" ${v===competitionDivision?'selected':''}>${esc(formatDivision(v))}</option>`).join('')}</select><a class="feed-link340" href="${esc(hubUrl)}">DELTA HUB ↗</a></div><div class="feed-competition-tabs343" role="tablist">${[['overall',t('종합','Overall')],['qualification',t('예선','Qualification')],['tournament',t('토너먼트','Tournament')]].map(([v,label])=>`<button type="button" role="tab" data-public-tab="${v}" aria-selected="${competitionTab===v}">${label}</button>`).join('')}</div><div id="feedCompetitionResults343" role="tabpanel"></div>`;
+  competitionDialog.innerHTML=`<div class="feed-section-head340"><h2>${esc(event.title)}</h2><button type="button" class="secondary-button" data-close>${t('닫기','Close')}</button></div><p class="feed-competition-meta343">${esc(dateLabel(event.date)+(event.endDate&&event.endDate!==event.date?' – '+dateLabel(event.endDate):''))} · ${esc(event.place||'')}</p>${(event.status==='preliminary'||event.sourceName)?`<p class="feed-competition-meta343">${event.status==='preliminary'?t('CLIVO 제공 예비성적','CLIVO preliminary results'):esc(event.sourceName||'')} ${source?`<a href="${esc(source)}" target="_blank" rel="noopener">${t('원본 확인 ↗','View source ↗')}</a>`:''}</p>`:''}<div class="feed-competition-actions343"><select id="feedDivision343" aria-label="${t('성별 및 부문','Gender and division')}">${divisions.map(v=>`<option value="${esc(v)}" ${v===competitionDivision?'selected':''}>${esc(formatDivision(v))}</option>`).join('')}</select><a class="feed-link340" href="${esc(hubUrl)}">DELTA HUB ↗</a></div><div class="feed-competition-tabs343" role="tablist">${[['overall',t('종합','Overall')],['qualification',t('예선','Qualification')],['tournament',t('토너먼트','Tournament')]].map(([v,label])=>`<button type="button" role="tab" data-public-tab="${v}" aria-selected="${competitionTab===v}">${label}</button>`).join('')}</div><div id="feedCompetitionResults343" role="tabpanel"></div>`;
   competitionDialog.querySelector('[data-close]').onclick=()=>competitionDialog.close();
   competitionDialog.querySelector('#feedDivision343').onchange=e=>{competitionDivision=e.target.value;drawCompetition();};
   for(const b of competitionDialog.querySelectorAll('[data-public-tab]'))b.onclick=()=>{competitionTab=b.dataset.publicTab;drawCompetition();};
   const body=competitionDialog.querySelector('#feedCompetitionResults343');
   if(competitionTab==='tournament'){
+   if(!matches.length&&event.resultFormat){body.innerHTML=window.deltaPublicResults.roundTable(rows,document.documentElement.lang,'rank-table','feed-result-table343');return;}
    if(!matches.length){body.textContent=t('등록된 토너먼트 결과가 없어.','No tournament results are registered.');return;}
    const byId=new Map(),athletes=new Map(rows.map(r=>[r.athlete,r]));
    for(const m of matches){const key=m.round+'|'+m.match;if(!byId.has(key))byId.set(key,{id:m.match,round:canonicalRound(m.round),athletes:[]});const r=athletes.get(m.athlete);byId.get(key).athletes.push({name:m.name||r?.name||m.athlete,bib:r?.bib||m.athlete,lane:window.deltaCompetitionRoute.normalize(m.lane),place:m.place,time:validTime(m.time)?m.time.toFixed(3):String(m.time??'')});}
@@ -63,8 +64,10 @@
   }
   const qualification=competitionTab==='qualification',rankKey=qualification?'qualificationRank':'overallRank';
   const sorted=[...rows].sort((a,b)=>(a[rankKey]??Infinity)-(b[rankKey]??Infinity));
-  const best=r=>{const values=[r.q1,r.q2,...(!qualification?[r.time,...matches.filter(m=>m.athlete===r.athlete).map(m=>m.time)]:[])].filter(validTime);return values.length?Math.min(...values):r.q1;};
-  body.innerHTML=`<div class="feed-result-table343"><table><thead><tr><th>${t('순위','Rank')}</th><th>${t('선수','Athlete')}</th>${qualification?`<th>${window.deltaCompetitionRoute.label('A')}</th><th>${window.deltaCompetitionRoute.label('B')}</th>`:''}<th>${t('최고 기록','Best time')}</th></tr></thead><tbody>${sorted.map(r=>`<tr><td>${esc(r[rankKey]??'—')}</td><td>${esc(r.name)}</td>${qualification?`<td>${esc(timeText(r.q1))}</td><td>${esc(timeText(r.q2))}</td>`:''}<td>${esc(timeText(best(r)))}</td></tr>`).join('')}</tbody></table></div>`;
+  const best=r=>{const values=[...window.deltaPublicResults.attempts(r),...(!qualification?[r.time,...matches.filter(m=>m.athlete===r.athlete).map(m=>m.time)]:[])].filter(validTime);return qualification&&r.qualificationResult!=null?r.qualificationResult:values.length?Math.min(...values):r.q1;};
+  const meta=window.deltaPublicResults.qualificationSummary(sorted);
+  const headers=qualification?Array.from({length:meta.count},(_,i)=>meta.individual?t((i+1)+'차','Attempt '+(i+1)):window.deltaCompetitionRoute.label(i===0?'A':'B')):[];
+  body.innerHTML=`<div class="feed-result-table343"><table><thead><tr><th>${t('순위','Rank')}</th><th>${t('선수','Athlete')}</th>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}<th>${qualification&&meta.result?t('예선 결과','Qualification result'):t('최고 기록','Best time')}</th></tr></thead><tbody>${sorted.map(r=>`<tr><td>${esc(r[rankKey]??'—')}</td><td>${esc(r.name)}</td>${headers.map((_,i)=>`<td>${esc(timeText(window.deltaPublicResults.attempts(r)[i]))}</td>`).join('')}<td>${esc(timeText(best(r)))}</td></tr>`).join('')}</tbody></table></div>`;
  }
  function openCompetition(id){if(!publicResults.events.some(e=>e.id===id))return;competitionId=id;competitionDivision='';competitionTab='tournament';drawCompetition();if(!competitionDialog.open)competitionDialog.showModal();}
  function calendarOn(date){
@@ -73,7 +76,7 @@
  }
  function allPastEvents(date){
   const past=officialEvents.filter(e=>e.end<date).map(e=>({...e}));
-  for(const e of publicResults.events){const end=e.endDate||e.date;if(end>=date)continue;const match=past.find(x=>x.start===e.date&&x.title.replace(/\s/g,'')===e.title.replace(/\s/g,''));if(match)match.resultId=e.id;else past.push({id:'hub-'+e.id,title:e.title,start:e.date,end,place:e.place,source:'DELTA HUB',discipline:'speed',status:'scheduled',url:e.source,resultId:e.id});}
+  for(const e of publicResults.events){const end=e.endDate||e.date;if(end>=date)continue;const match=past.find(x=>x.start<=e.date&&x.end>=e.date&&x.title.replace(/\s/g,'')===e.title.replace(/\s/g,''));if(match)match.resultId=e.id;else past.push({id:'hub-'+e.id,title:e.title,start:e.date,end,place:e.place,source:'DELTA HUB',discipline:'speed',status:'scheduled',url:e.source,resultId:e.id});}
   return past.sort((a,b)=>b.start.localeCompare(a.start)||a.title.localeCompare(b.title));
  }
  function eventCard(e){const info=`<small>${esc(dateRange(e))} · ${e.resultId?t('대회 결과','Results'):statusText(e)}</small><h3>${esc(e.title)}</h3><p>${esc(e.place||e.source)}${e.resultId?' · '+t('결과 보기 →','View results →'):''}</p>`;return e.resultId?`<button type="button" class="feed-event340" data-feed="public-result" data-event="${esc(e.resultId)}">${info}</button>`:`<a class="feed-event340" href="${esc(safeUrl(e.url)||'#')}" ${safeUrl(e.url)?'target="_blank" rel="noopener"':''}>${info}</a>`;}

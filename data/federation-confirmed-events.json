@@ -1,0 +1,145 @@
+[
+  {
+    "id": "gb-kaf-2026-championship",
+    "federation": "gyeongbuk",
+    "title": "제22회 경상북도 스포츠클라이밍 선수권대회",
+    "date": "2026-04-04",
+    "endDate": "2026-04-04",
+    "place": "안동 스포츠클라이밍 경기장",
+    "notice": "https://gb.kaf.or.kr/forum_01/2314",
+    "source": "https://gb.kaf.or.kr/forum_01/2318",
+    "attachment": "선수권-종합성적표.pdf",
+    "note": "요강의 스피드 일정 4월 4일. 성적표 대회 표제는 4월 4~5일."
+  },
+  {
+    "id": "gb-kaf-2026-provincial",
+    "federation": "gyeongbuk",
+    "title": "제64회 경상북도민체육대회 산악",
+    "date": "2026-04-04",
+    "endDate": "2026-04-04",
+    "place": "안동 스포츠클라이밍 경기장",
+    "notice": "https://gb.kaf.or.kr/forum_01/2314",
+    "source": "https://gb.kaf.or.kr/forum_01/2318",
+    "attachment": "도민-종합성적표.pdf",
+    "note": "요강의 스피드 일정 4월 4일. 성적표 대회 표제는 4월 4~5일."
+  },
+  {
+    "id": "gn-kaf-2026-presidents",
+    "federation": "gyeongnam",
+    "title": "제38회 경남산악연맹 회장배 스포츠클라이밍대회",
+    "date": "2026-03-28",
+    "endDate": "2026-03-28",
+    "place": "진주 모덕체육공원 스포츠클라이밍장",
+    "notice": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2229",
+    "source": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2233",
+    "attachment": "종합성적표.pdf",
+    "note": "제107회 전국체전 경남 대표 선발전."
+  },
+  {
+    "id": "gn-kaf-2026-provincial",
+    "federation": "gyeongnam",
+    "title": "제65회 경상남도민체육대회 산악",
+    "date": "2026-04-19",
+    "endDate": "2026-04-19",
+    "place": "창원 만남공원 인공암벽장",
+    "notice": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2235",
+    "source": "https://gn.kaf.or.kr/bbs/board.php?bo_table=forum_01&wr_id=2236",
+    "attachment": "스피드종합성적표.pdf"
+  },
+  {
+    "id": "gg-kaf-2026-sports-council",
+    "federation": "gyeonggi",
+    "scope": "national",
+    "title": "2026 경기도체육회장배 스포츠클라이밍대회",
+    "date": "2026-09-19",
+    "endDate": "2026-09-20",
+    "place": "파주국제스포츠클라이밍경기장",
+    "notice": "https://gg.kaf.or.kr/board/forum_01/read/2608",
+    "source": "https://gg.kaf.or.kr/board/forum_01/view/2637",
+    "attachment": "스피드 종합성적표v1.0.pdf"
+  },
+  {
+    "id": "ic-kaf-2026-national-trials",
+    "federation": "incheon",
+    "title": "2026 전국체육대회 인천시 대표선발전",
+    "date": "2026-06-27",
+    "endDate": "2026-06-27",
+    "place": "클라임스퀘어ICN",
+    "notice": "https://ic.kaf.or.kr/forum_01/2652",
+    "source": "https://ic.kaf.or.kr/forum_01/2659",
+    "attachment": "107인천시대표선발전_스피드.pdf",
+    "format": "four-attempts",
+    "note": "성적표의 1~4차 시도와 평균기록 순위를 그대로 표기."
+  },
+  {
+    "id": "central-2026-guiyang",
+    "federation": "central",
+    "scope": "international",
+    "title": "World Climbing Series Guiyang 2026",
+    "date": "2026-09-11",
+    "endDate": "2026-09-13",
+    "place": "Guiyang, China",
+    "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672703",
+    "attachments": [
+      "스피드남.pdf",
+      "스피드여.pdf"
+    ],
+    "format": "world"
+  },
+  {
+    "id": "central-2026-guiyang-youth",
+    "federation": "central",
+    "scope": "international",
+    "title": "World Climbing Asia Youth Championship Guiyang 2026",
+    "date": "2026-08-21",
+    "endDate": "2026-08-25",
+    "place": "Guiyang, China",
+    "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672705",
+    "attachments": [
+      "U17 스피드_남.pdf",
+      "U17 스피드_여.pdf",
+      "U19 스피드_남.pdf",
+      "U19 스피드_여.pdf"
+    ],
+    "format": "world"
+  },
+  {
+    "id": "central-2026-asian-games-speed",
+    "federation": "central",
+    "scope": "international",
+    "title": "Asian Games Aichi-Nagoya 2026",
+    "date": "2026-10-01",
+    "endDate": "2026-10-01",
+    "place": "Portmesse Nagoya Exhibition Hall 1",
+    "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672701",
+    "attachments": [
+      "남자 스피드.pdf",
+      "여자 스피드.pdf"
+    ],
+    "format": "asian-games",
+    "note": "스피드 개인 종합성적표의 최종 순위와 대회 최고기록. 예선별 시도 및 상대 정보 미제공."
+  },
+  {
+    "id": "gw-kaf-2025-provincial",
+    "federation": "gangwon",
+    "title": "제60회 강원특별자치도민체육대회 스포츠클라이밍",
+    "date": "2025-06-14",
+    "endDate": "2025-06-15",
+    "place": "춘천시 송암동 인공암벽장",
+    "source": "https://gw.kaf.or.kr/data_02/1145",
+    "format": "podium-2025",
+    "note": "공식 게시물에 공개된 속도부문 입상 순위만 등록. 개별 경기기록 미공개."
+  },
+  {
+    "id": "gw-kaf-2026-provincial",
+    "federation": "gangwon",
+    "title": "제61회 강원특별자치도민체육대회 스포츠클라이밍",
+    "date": "2026-06-13",
+    "endDate": "2026-06-13",
+    "place": "원주시 스포츠클라이밍 경기장",
+    "notice": "https://gw.kaf.or.kr/forum_01/1345",
+    "source": "https://gw.kaf.or.kr/data_02/1149",
+    "format": "podium-2026",
+    "note": "공식 게시물에 공개된 속도부문 입상 순위만 등록. 개별 경기기록 미공개."
+  }
+]
