@@ -429,6 +429,19 @@
       "resultUrl": "https://gw.kaf.or.kr/data_02/1149"
     },
     {
+      "id": "jb-kaf-2026-hanok",
+      "title": "제7회 전주 한옥마을배 전국 스포츠클라이밍 동호인 대회",
+      "start": "2026-06-13",
+      "end": "2026-06-14",
+      "place": "전주시 완산생활체육공원 인공암벽장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "전북특별자치도산악연맹",
+      "url": "https://results.kr/uploads/attachments/37_20260610220148_3355.pdf",
+      "scope": "national",
+      "resultUrl": "https://results.kr/uploads/attachments/37_20260614161850_2905.pdf"
+    },
+    {
       "id": "world-1499",
       "title": "World Climbing Europe Youth Championship Zakopane 2026",
       "start": "2026-06-13",
@@ -627,6 +640,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-guiyang-2026/"
+    },
+    {
+      "id": "jeju-kaf-2026-governor",
+      "title": "제5회 제주특별자치도지사배 전국 스포츠클라이밍대회",
+      "start": "2026-09-12",
+      "end": "2026-09-13",
+      "place": "제주종합경기장 오름마당",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "제주특별자치도산악연맹",
+      "url": "https://jeju.kaf.or.kr/forum_01/1755",
+      "scope": "national",
+      "resultUrl": "https://jeju.kaf.or.kr/forum_01/1755"
     },
     {
       "id": "world-1527",
@@ -1363,6 +1389,19 @@
       "resultUrl": "https://gw.kaf.or.kr/data_02/1149"
     },
     {
+      "id": "jb-kaf-2026-hanok",
+      "title": "제7회 전주 한옥마을배 전국 스포츠클라이밍 동호인 대회",
+      "start": "2026-06-13",
+      "end": "2026-06-14",
+      "place": "전주시 완산생활체육공원 인공암벽장",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "전북특별자치도산악연맹",
+      "url": "https://results.kr/uploads/attachments/37_20260610220148_3355.pdf",
+      "scope": "national",
+      "resultUrl": "https://results.kr/uploads/attachments/37_20260614161850_2905.pdf"
+    },
+    {
       "id": "world-1499",
       "title": "World Climbing Europe Youth Championship Zakopane 2026",
       "start": "2026-06-13",
@@ -1561,6 +1600,19 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-series-guiyang-2026/"
+    },
+    {
+      "id": "jeju-kaf-2026-governor",
+      "title": "제5회 제주특별자치도지사배 전국 스포츠클라이밍대회",
+      "start": "2026-09-12",
+      "end": "2026-09-13",
+      "place": "제주종합경기장 오름마당",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "제주특별자치도산악연맹",
+      "url": "https://jeju.kaf.or.kr/forum_01/1755",
+      "scope": "national",
+      "resultUrl": "https://jeju.kaf.or.kr/forum_01/1755"
     },
     {
       "id": "world-1527",
