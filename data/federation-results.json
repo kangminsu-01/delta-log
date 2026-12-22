@@ -10867,7 +10867,6 @@
       "resultUrl": "https://www.kaf.or.kr/result/?bmode=view&idx=175672701"
     }
   ],
-  "updatedAt": "2026-12-22T05:34:39+00:00",
   "athleteAliases": {
     "kaf-athlete-0c4ead938d71129c7e": "clivo-71-289-191",
     "kaf-athlete-76556e72dd8fdbeb13": "clivo-49-189-208",
@@ -10889,7 +10888,10 @@
     "kaf-athlete-964f8efbed898b2ded": "kaf-athlete-3a03d25096e7e737de",
     "kaf-athlete-933f10db92b2804bb5": "kaf-athlete-63005c1d4d5da11ff9",
     "kaf-athlete-e9abfdc4a1edbbf74d": "kaf-athlete-928407a67bf9989db4",
-    "kaf-athlete-9d76b30eb3967e6f76": "clivo-49-189-132"
+    "kaf-athlete-9d76b30eb3967e6f76": "clivo-49-189-132",
+    "kaf-athlete-74b2647055c5797a09": "clivo-47-175-717",
+    "kaf-athlete-af5d977fd7a74f0f63": "clivo-47-175-714",
+    "kaf-athlete-7bcd262e0bb6013508": "clivo-53-205"
   },
   "identityReview": [
     {
@@ -11443,5 +11445,6 @@
         }
       ]
     }
-  ]
+  ],
+  "updatedAt": "2026-12-22T05:46:41+00:00"
 }
