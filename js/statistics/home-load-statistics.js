@@ -25,6 +25,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.25',['DELTA HUB 2022~2026 국제 스피드 성적과 시즌별 포인트·최고 기록','국내 소속팀 지역별 조회 및 관리자 표기·지역 수정','홈에서 언제든 업데이트 내역을 확인할 수 있어요.'],['DELTA HUB international speed results, season points and best times for 2022–2026','Browse teams by region and preview admin corrections','Release notes stay on Home and open on request.']],
  ['3.14.23',['스프린트 거리·세트 입력 및 인터벌 추가','DELTA HUB 이전 화면 이동 복원'],['Sprint distance and sets, interval mode','DELTA HUB browser back navigation restored']],
  ['3.14.22',['수면 점수·피로도·스트레스를 한 줄에 정렬'],['Sleep score, fatigue, and stress aligned in one row']],
  ['3.14.21',['델타 허브 토너먼트 라운드별 결과 화면 통일'],['Unified DELTA HUB tournament round results']],
@@ -167,7 +168,6 @@ const [currentVersion,currentKo,currentEn]=releaseNotes[0];
 const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V'+currentVersion+'</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
 function renderReleaseNotes(){const ko=document.documentElement.lang==='ko';const notes=releaseNotes.map(([v,k,e])=>'<details class=release-version><summary>V'+v+'</summary><ul>'+ (ko?k:e).map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('');card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V'+currentVersion;card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>2026.12.13 이전 / Before rebrand · 상세 이력 미확인 / Unverified history</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · 상세 이력 미확인 / Unverified history</p></details>';/* 공지는 최신 버전만, 설정의 히스토리는 전체 유지 */dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
 renderReleaseNotes();new MutationObserver(renderReleaseNotes).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-dialog.querySelector('button').onclick=()=>{deltaProdLocal.setItem('deltaSeenVersion',currentVersion);dialog.close();};function showRelease340(){try{if(approved&&!dialog.open&&deltaProdLocal.getItem('deltaSeenVersion')!==currentVersion)dialog.showModal();}catch(e){}}
-new MutationObserver(showRelease340).observe(document.body,{attributes:true,attributeFilter:['class']});showRelease340();
+dialog.querySelector('button').onclick=()=>dialog.close();
 sync();homeStats();loadStats();
 })();

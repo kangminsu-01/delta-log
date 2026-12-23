@@ -34,19 +34,22 @@
     return filtered;
   }
   async function load(){
-    const [base,fed,manual]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation(),get('/data/manual-results.json').catch(()=>empty)]);
+    const [base,fed,manual,world]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation(),get('/data/manual-results.json').catch(()=>empty),get('/data/world-speed.json').catch(()=>empty)]);
     const fedIds=new Set(fed.events.map(e=>e.id));
     const federation={...fed,events:[...fed.events,...manual.events.filter(e=>!fedIds.has(e.id))],results:[...fed.results,...manual.results.filter(r=>!fedIds.has(r.event))],matches:[...fed.matches,...manual.matches.filter(r=>!fedIds.has(r.event))],schedule:[...(fed.schedule||[]),...(manual.schedule||[])]};
     const domesticBase=domesticResults(base),known=new Set(domesticBase.events.map(e=>e.id));
     // Federation and CLIVO source IDs remain stable; a repeated import replaces its own source event.
-    const aliases={...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{})};
+    const internationalEvents=world.events.filter(e=>e.scope==='international'&&/^202[2-6]-/.test(e.date));
+    const internationalIds=new Set(internationalEvents.map(e=>e.id));
+    const internationalResults=world.results.filter(r=>internationalIds.has(r.event));
+    const aliases={...(world.athleteAliases||{}),...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{})};
     function canonical(id){
       const seen=new Set();
       while(aliases[id]&&!seen.has(id)){seen.add(id);id=aliases[id];}
       return id;
     }
     for(const id of Object.keys(aliases))aliases[id]=canonical(id);
-    const sourceResults=[...domesticBase.results,...federation.results.filter(r=>!known.has(r.event))];
+    const sourceResults=[...domesticBase.results,...federation.results.filter(r=>!known.has(r.event)),...internationalResults];
     const resultKey=r=>JSON.stringify([r.event,r.gender,r.group,canonical(r.athlete)]);
     const counts=new Map();
     for(const r of sourceResults){const key=resultKey(r);counts.set(key,(counts.get(key)||0)+1);}
@@ -55,18 +58,18 @@
     const blocked=new Set(sourceResults.filter(r=>counts.get(resultKey(r))>1&&canonical(r.athlete)!==r.athlete).map(r=>r.athlete));
     for(const id of blocked)delete aliases[id];
     const remap=r=>({...r,athlete:canonical(r.athlete)});
-    return {events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id))],
+    return {missingEvents:world.missingEvents||[],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
       results:sourceResults.map(remap),
-      matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event))].map(remap),
-      athleteAliases:aliases,athleteDisplayNames:{...(federation.athleteDisplayNames||{}),...(domesticBase.athleteDisplayNames||{})},identityReview:federation.identityReview||[],schedule:federation.schedule||[]};
+      matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))].map(remap),
+      athleteAliases:aliases,athleteDisplayNames:{...(world.athleteDisplayNames||{}),...(federation.athleteDisplayNames||{}),...(domesticBase.athleteDisplayNames||{})},identityReview:[...(federation.identityReview||[]),...(world.identityReview||[])],schedule:federation.schedule||[]};
   }
-  const order=['32강','16강','8강','4강','3위결정','결승'];
+  const order=['예선 대결','32강','16강','8강','4강','3위결정','결승'];
   const en={'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final'};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
   const best=values=>{const times=values.filter(valid);return times.length?Math.min(...times):null};
   const attempts=r=>Array.isArray(r.qualificationAttempts)?r.qualificationAttempts:[r.q1,r.q2];
-  const bestFor=r=>best([...attempts(r),r.time,...Object.values(r.roundRecords||{})]);
+  const bestFor=r=>best([...attempts(r),r.time,r.qualificationResult,r.publishedBest,...Object.values(r.roundRecords||{})]);
   function qualificationSummary(rows){
     const count=Math.max(2,...rows.map(r=>attempts(r).length));
     return {count,individual:rows.some(r=>Array.isArray(r.qualificationAttempts)),result:rows.some(r=>r.qualificationResult!==undefined)};

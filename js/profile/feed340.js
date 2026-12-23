@@ -6,14 +6,12 @@
  const monthName=()=>new Intl.DateTimeFormat(locale(),{month:'long'}).format(new Date());
  const dateLabel=date=>date?.replaceAll('-','.');
  let officialEvents=[],publicResults={events:[],results:[],matches:[]},pastYear='';
- const newsVersion='3.14.23',newsKey='deltaHomeNewsDismissed343';
- let newsHidden=false;try{newsHidden=deltaProdLocal.getItem(newsKey)===newsVersion;}catch{}
+ const newsVersion='3.14.25';
  const competitionDialog=document.createElement('dialog');competitionDialog.id='feedCompetition343';competitionDialog.className='feed-schedule-dialog340 feed-competition-dialog343';competitionDialog.setAttribute('translate','no');document.body.append(competitionDialog);
  let competitionId='',competitionDivision='',competitionTab='tournament';
  async function loadPublicResults(){
   try{const data=await window.deltaPublicResults.load();if(!Array.isArray(data.events)||!Array.isArray(data.results)||!Array.isArray(data.matches))return;publicResults=data;if($('feed').classList.contains('active'))renderFeed();}catch{}
  }
- function hideNews(){newsHidden=true;try{deltaProdLocal.setItem(newsKey,newsVersion);}catch{}renderFeed();}
 
  const scheduleDialog=document.createElement('dialog');scheduleDialog.className='feed-schedule-dialog340';scheduleDialog.setAttribute('translate','no');document.body.append(scheduleDialog);
  const scheduleFields=['id','title','start','end','source'];
@@ -97,7 +95,7 @@
   const sessions=new Set(todayWorkouts.map(w=>w.sessionNumber||'1')).size;
   const categoriesToday=[...new Set(todayWorkouts.map(w=>w.category))];
   const catNames={Speed:t('스피드','Speed'),Weights:t('웨이트','Weights'),Running:t('러닝','Running'),Sprint:t('스프린트','Sprint'),Plyometrics:t('플라이오','Plyometrics'),Bouldering:t('볼더링','Bouldering'),Other:t('기타','Other')};
-  content.innerHTML=`${newsHidden?'':`<section class="feed-section340" id="feedNews343"><div class="feed-section-head340"><h2>${t('새로운 소식','Latest news')}</h2><button type="button" class="feed-dismiss343" data-feed="dismiss-news" aria-label="${t('새로운 소식 닫기','Dismiss latest news')}">×</button></div><button type="button" class="feed-story340 feed-release343" data-feed="release"><div><small>DELTA LOG · V${newsVersion}</small><h3>${t('스프린트 세트 입력 및 인터벌 추가','Sprint set entry and intervals')}</h3></div><span>${t('업데이트 내역 보기 →','View release notes →')}</span></button></section>`}
+  content.innerHTML=`<section class="feed-section340" id="feedNews343"><div class="feed-section-head340"><h2>${t('새로운 소식','Latest news')}</h2></div><button type="button" class="feed-story340 feed-release343" data-feed="release"><div><small>DELTA LOG · V${newsVersion}</small><h3>${t('국제대회 기록 · 시즌 랭킹 · 소속팀','International results, rankings and teams')}</h3></div><span>${t('업데이트 내역 보기 →','View release notes →')}</span></button></section>
    <a class="feed-hub343" href="/hub/?view=events"><div><h2><img class="hub-logo-light" src="/assets/hub-wordmark.png" alt="DELTA HUB"><img class="hub-logo-dark" src="/assets/hub-wordmark-dark.png" alt="DELTA HUB"></h2><p>${t('대회 결과 · 선수 기록 · 시즌 랭킹','Competition results · athlete records · season rankings')}</p></div><span>${t('바로가기','Explore HUB')} →</span></a>
    <section class="feed-section340"><div class="feed-section-head340"><h2>${upcoming?t('다음 예정 대회','Next competitions'):t('이달의 대회',yearMonth+' competitions')}</h2><div class="feed-section-actions343"><button type="button" class="feed-link340" data-feed="schedule">${t('모두 보기','See all')} ↗</button></div></div><div id="feedUpcoming343" class="feed-event-track340" tabindex="0" aria-label="${t('대회 일정','Competition schedule')}">${selected.length?selected.map(eventCard).join(''):`<div class="feed-empty340">${t('등록된 예정 대회가 없어.','No upcoming competitions listed.')}</div>`}</div></section>
    <section class="feed-section340"><div class="feed-section-head340"><h2>${t('지난 대회','Past competitions')}</h2><div class="feed-section-actions343"><select id="feedPastYear343" aria-label="${t('지난 대회 연도','Past competitions year')}">${(years.length?years:[pastYear]).map(y=>`<option value="${y}" ${y===pastYear?'selected':''}>${y}${t('년','')}</option>`).join('')}</select></div></div><div id="feedPast343" class="feed-event-track340" tabindex="0" aria-label="${t('지난 대회 목록','Past competition list')}">${pastSelected.length?pastSelected.map(eventCard).join(''):`<div class="feed-empty340">${t('등록된 지난 대회 정보가 없어.','No past competition information available.')}</div>`}</div></section>
@@ -116,10 +114,9 @@
    case 'event':calendarOn(button.dataset.date);break;
    case 'schedule':scheduleView();break;
    case 'public-result':openCompetition(button.dataset.event);break;
-   case 'dismiss-news':hideNews();break;
    case 'add':selectedDate=today();currentMonth=new Date();addSelectedDate();break;
    case 'release':{
-    const dialog=$('deltaUpdate');if(dialog&&!dialog.open){dialog.addEventListener('close',hideNews,{once:true});dialog.showModal();}break;
+    const dialog=$('deltaUpdate');if(dialog&&!dialog.open){dialog.showModal();}break;
    }
   }
  });

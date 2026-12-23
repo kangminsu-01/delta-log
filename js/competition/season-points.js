@@ -1,63 +1,79 @@
 (function(root){
   'use strict';
-  const youthGroups=new Set(['초등저','초등고','초등','중등','고등','중고등','학생','유소년','청소년','U15','U17','U19','U21']);
-  const firstEight=[100,80,70,65,60,55,50,45];
-  // The published competition definitions equate U19, U15 and U13 with
-  // high school, middle school and elementary respectively. U17 mixes ages.
-  function rankingDivision(division){
-    return ({U19:'고등',U15:'중등',U13:'초등'})[division]||division;
-  }
-  function eligibleDivision(division){
-    return division==='일반'||youthGroups.has(division);
-  }
-  function isNational(event){
-    if(!event)return false;
-    return event.scope ? event.scope==='national' : event.type==='전국대회';
-  }
+  const youthGroups=new Set(['초등저','초등고','초등','중등','고등','중고등','학생','유소년','청소년','U13','U15','U17','U19','U21']);
+  // World Ranking regulation, Table 1; 2026 Asia Speed strength = 1.5 (men and women).
+  const world=[1000,805,690,610,545,495,455,415,380,350,325,300,280,260,240,220,205,185,170,155,145,130,120,105,95,84,73,63,56,48,42,37,33,30,27,24,21,19,17,15,14,13,12,11,11,10,9,9,8,8,7,7,7,6,6,6,5,5,5,4,4,4,4,3,3,3,3,3,2,2,2,2,2,2,1,1,1,1,1,1];
+  const asia=[150,109,83,65,50,38,28,19,12,6];
+  const championship=[300,230,187,156,131,112,96,81,69,58,49,41,34,28,22,17,13,9,6,3];
+  const challenger=[150,115,94,78,66,56,48,41,35,29,25,21,17,14,11,9,7,5,3,2];
+  // DELTA HUB compares calendar seasons using the same 2026 speed factors.
+  const scale={A:world,B:asia,world,asia,championship,challenger,
+    europe:[138,100,76,59,45,35,26,18,11,5],
+    americas:[125,91,69,54,41,31,23,16,10,5],
+    oceania:[113,82,63,49,37,28,21,15,9,4],
+    euroChamp:[275,211,171,143,120,103,88,75,63,53,45,38,31,26,20,16,12,8,5,3],
+    americaChamp:[250,192,156,130,109,93,80,68,57,49,41,34,28,23,18,14,11,7,5,2],
+    oceanChamp:[225,173,140,117,99,84,72,61,52,44,37,31,26,21,17,13,10,7,4,2]};
+  const cups=['asia','europe','americas','oceania'];
+  const continentals=[...cups,'championship','euroChamp','americaChamp','oceanChamp'];
+  const rankingDivision=d=>({U19:'고등',U15:'중등',U13:'초등'})[d]||d;
+  const eligibleDivision=d=>d==='일반'||youthGroups.has(d);
+  const isInternational=e=>!!e&&(e.scope==='international'||e.type==='국제대회');
+  const isNational=e=>!!e&&!isInternational(e)&&(e.scope?e.scope==='national':e.type==='전국대회');
   function eventGrade(event,division){
     if(!isNational(event)||!eligibleDivision(division))return null;
     const title=String(event.title||'').replace(/\s+/g,'');
-    if(division==='일반'){
-      return /전국(?:스포츠클라이밍)?선수권대회|전국체육대회/.test(title)&&!/대표선발|선발전/.test(title)?'A':'B';
-    }
-    const youthChampionship=/코오롱(?:스포츠)?컵|고미영컵/.test(title)||(/회장배/.test(title)&&/전국/.test(title)&&/청소년/.test(title));
-    return youthChampionship?'A':'B';
+    return /전국(?:스포츠클라이밍)?선수권대회|전국체육대회/.test(title)&&!/대표선발|선발전/.test(title)?'A':'B';
+  }
+  function internationalGrade(event,division){
+    if(!isInternational(event)||division!=='일반')return null;
+    if(['world','asia','championship','challenger'].includes(event.rankingType))return event.rankingType;
+    const title=event.title||'';
+    if(/Youth|University|Juniors/i.test(title))return null;
+    if(/World Cup|World Championships?\b/i.test(title))return 'world';
+    const region=/Europe/i.test(title)?'europe':/America/i.test(title)?'americas':/Oceania/i.test(title)?'oceania':/Asia/i.test(title)?'asia':null;
+    if(!region)return null;
+    if(/Championship/i.test(title))return {asia:'championship',europe:'euroChamp',americas:'americaChamp',oceania:'oceanChamp'}[region];
+    return /Cup|Series/i.test(title)?region:null;
   }
   function pointsFor(rank,grade){
-    if(!Number.isInteger(rank)||rank<1||rank>50||!['A','B'].includes(grade))return 0;
-    const base=rank<=firstEight.length?firstEight[rank-1]:51-rank;
-    return grade==='A'?base*10:base;
+    if(!Number.isInteger(rank)||rank<1)return 0;
+    return scale[grade]?.[rank-1]||0;
   }
-  function calculate(events,results,{year,gender,division}){
-    if(!eligibleDivision(division))return [];
-    const eventMap=new Map(events.map(event=>[event.id,event]));
-    const standings=new Map();
-    const counted=new Set();
-    for(const row of results){
-      if(row.gender!==gender||rankingDivision(row.group)!==rankingDivision(division))continue;
-      const event=eventMap.get(row.event);
-      if(!event||!event.date.startsWith(String(year)))continue;
-      const grade=eventGrade(event,row.group);
-      const points=pointsFor(row.overallRank,grade);
-      if(!points)continue;
-      const key=JSON.stringify([row.athlete,row.event]);
-      if(counted.has(key))continue;
-      counted.add(key);
-      if(!standings.has(row.athlete))standings.set(row.athlete,{id:row.athlete,name:row.name,aPoints:0,bPoints:0,points:0,events:[]});
-      const athlete=standings.get(row.athlete);
-      if(grade==='A')athlete.aPoints+=points;
-      else athlete.bPoints+=points;
-      athlete.points+=points;
-      athlete.events.push({event:row.event,title:event.title,date:event.date,grade,rank:row.overallRank,points});
+  function awardedPoints(row,event,rows){
+    const grade=isInternational(event)?internationalGrade(event,row.group):eventGrade(event,row.group);
+    if(!grade||row.rankDisputed||!Number.isInteger(row.overallRank))return 0;
+    if(isInternational(event)){
+      const peers=rows.filter(r=>r.event===row.event&&r.group===row.group&&r.gender===row.gender);
+      if(continentals.includes(grade)&&(peers.filter(r=>r.overallRank!=null).length<10||new Set(peers.filter(r=>r.overallRank!=null).map(r=>r.country||r.region)).size<2))return 0;
+      const ties=peers.filter(r=>r.overallRank===row.overallRank).length||1;
+      return Math.floor(Array.from({length:ties},(_,i)=>pointsFor(row.overallRank+i,grade)).reduce((a,b)=>a+b,0)*100/ties)/100;
     }
-    const rows=[...standings.values()].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
-    let rank=0;
-    return rows.map((row,index)=>{
-      if(index===0||row.points!==rows[index-1].points)rank=index+1;
-      return {...row,rank};
-    });
+    return pointsFor(row.overallRank,grade);
   }
-  const api={eligibleDivision,rankingDivision,isNational,eventGrade,pointsFor,calculate};
-  if(typeof module!=='undefined'&&module.exports)module.exports=api;
-  else root.deltaSeasonPoints=api;
+  function calculate(events,results,{year,gender,division,scope='domestic'}){
+    if(!eligibleDivision(division))return [];
+    const international=scope==='international',eventMap=new Map(events.map(e=>[e.id,e])),standings=new Map();
+    for(const row of results){
+      if(row.gender!==gender||(international?row.group!==division:rankingDivision(row.group)!==rankingDivision(division)))continue;
+      const event=eventMap.get(row.event);
+      if(!event||!event.date.startsWith(String(year))||isInternational(event)!==international)continue;
+      const grade=international?internationalGrade(event,row.group):eventGrade(event,row.group),points=awardedPoints(row,event,results);
+      if(!points)continue;
+      if(!standings.has(row.athlete))standings.set(row.athlete,{id:row.athlete,name:row.name,aPoints:0,bPoints:0,points:0,events:[]});
+      const athlete=standings.get(row.athlete),prior=athlete.events.find(e=>e.event===row.event);
+      const entry={event:row.event,title:event.title,date:event.date,grade,rank:row.overallRank,points};
+      if(!prior)athlete.events.push(entry);
+      else if(prior.points<points)athlete.events[athlete.events.indexOf(prior)]=entry;
+    }
+    const rows=[...standings.values()].map(a=>{
+      a.events.sort((x,y)=>y.points-x.points||y.date.localeCompare(x.date)||x.event.localeCompare(y.event));
+      let lower=0;
+      const selected=a.events.filter(e=>!international||!(cups.includes(e.grade)||e.grade==='challenger')||++lower<=3).slice(0,international?6:5);
+      return {...a,allEvents:a.events,events:selected,aPoints:selected.filter(e=>e.grade==='A').reduce((n,e)=>n+e.points,0),bPoints:selected.filter(e=>e.grade==='B').reduce((n,e)=>n+e.points,0),points:Math.round(selected.reduce((n,e)=>n+e.points,0)*100)/100};
+    }).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+    let rank=0;return rows.map((r,i)=>{if(i===0||r.points!==rows[i-1].points)rank=i+1;return {...r,rank}});
+  }
+  const api={eligibleDivision,rankingDivision,isNational,isInternational,eventGrade,internationalGrade,pointsFor,awardedPoints,calculate};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.deltaSeasonPoints=api;
 })(typeof window!=='undefined'?window:globalThis);
