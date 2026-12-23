@@ -68,18 +68,13 @@ body.dark{color-scheme:dark;--bg:#0b0b0c;--paper:#151516;--ink:#f3f3f4;--muted:#
 .profile-metric strong{font-size:clamp(19px,2.8vw,29px);font-weight:800;line-height:1.15;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .profile-metric-primary{background:#eaf2ff}.profile-metric-primary strong{color:#176bce}.profile-metric-primary small{color:#345c91}
 .profile-source-note{font-size:12px;color:var(--muted);margin:10px 1px 0;line-height:1.45}
-.profile-trend-filters{margin-bottom:14px}.profile-trend-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.profile-trend-summary .profile-metric{background:transparent;padding:6px 5px;min-height:0}.profile-trend-summary .profile-metric strong{font-size:clamp(18px,2.7vw,25px)}
-.profile-trend-chart{display:block;width:100%;height:auto;overflow:visible;margin:18px 0 6px;min-width:0}
-.profile-gridline{stroke:#d7dce4;stroke-width:1;vector-effect:non-scaling-stroke}
-.profile-chart-text{fill:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
-.profile-chart-pb{stroke:#1678e8;stroke-width:1.6;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}
-.profile-chart-avg{stroke:#89909b;stroke-width:1.4;stroke-dasharray:2 5;vector-effect:non-scaling-stroke}
-.profile-chart-path{fill:none;stroke:#1678e8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.profile-chart-point{cursor:pointer;outline:none}.profile-point-dot{fill:#1678e8;stroke:var(--paper);stroke-width:1.5;vector-effect:non-scaling-stroke}.profile-chart-point.selected .profile-point-dot,.profile-chart-point:focus-visible .profile-point-dot{stroke:#6bb7ff;stroke-width:3}
-.profile-chart-legend{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:12px;margin:5px 0 15px}.profile-chart-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.profile-chart-legend i{display:inline-block;width:17px;height:0;flex:none;border-top:2px solid #1678e8}.profile-chart-legend .profile-legend-pb{border-top-style:dashed}.profile-chart-legend .profile-legend-avg{border-color:#89909b;border-top-style:dotted}
-.profile-chart-selected{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;min-width:0;border-radius:13px;padding:12px 14px;background:#f4f4f6;color:var(--ink)}
-.profile-chart-selected span{display:flex;flex-direction:column;min-width:0;gap:3px}.profile-chart-selected strong{font-size:13px;overflow-wrap:anywhere;line-height:1.4}.profile-chart-selected small{font-size:12px;color:var(--muted)}.profile-chart-selected b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .profile-sb-bars{display:grid;gap:10px;margin-top:8px}
+.profile-sb-row{display:grid;grid-template-columns:46px minmax(0,1fr) 78px;align-items:center;gap:12px;background:none;border:0;padding:5px 0;width:100%;text-align:left;color:var(--ink);font:inherit;min-height:34px}
+button.profile-sb-row{cursor:pointer;border-radius:8px}button.profile-sb-row:hover{background:var(--soft)}button.profile-sb-row:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.profile-sb-year{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}.profile-sb-track{height:12px;border-radius:5px;background:var(--line);overflow:hidden;display:block}
+.profile-sb-fill{display:block;background:#1678e8;height:100%;border-radius:5px}.profile-sb-value{text-align:right;display:flex;flex-direction:column;gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums}.profile-sb-time{font-size:14px}.profile-sb-delta{font-size:11px;font-weight:600;line-height:1.2;color:var(--muted)}.profile-sb-delta.improved{color:#087e52}.profile-sb-delta.slower{color:#b34d3c}.profile-sb-empty .profile-sb-time{color:var(--muted);font-weight:500}
+body.dark .profile-sb-fill{background:#79afff}body.dark .profile-sb-delta.improved{color:#6bdaa4}body.dark .profile-sb-delta.slower{color:#ff9b8b}
+@media(max-width:360px){.profile-sb-row{grid-template-columns:39px minmax(0,1fr) 70px;gap:8px}.profile-sb-time{font-size:13px}}
 .profile-h2h-players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:center;margin:0 0 10px}.profile-h2h-current{display:flex;flex-direction:column;gap:2px;padding:10px 13px;border-radius:12px;background:#f4f4f6;min-width:0}.profile-h2h-current small{font-size:11px;color:var(--muted)}.profile-h2h-current strong{font-size:16px;overflow-wrap:anywhere}.profile-h2h-current span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .profile-empty-note{color:var(--muted);font-size:13px;line-height:1.5;margin:18px 0 0}
 .profile-h2h-compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,.8fr) minmax(0,1fr);align-items:center;text-align:center;gap:12px 8px;padding:18px 8px;margin-top:18px;border-top:1px solid var(--line)}
@@ -115,7 +110,7 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="athletes">선수 기록</button><button data-page="rankings">랭킹</button><button data-page="teams">소속팀</button></nav><div class="head-actions"><button class="icon" id="searchToggle" aria-label="통합 검색" aria-expanded="false">⌕</button><button class="icon" id="langToggle" aria-label="Language">EN</button><button class="icon" id="themeToggle" aria-label="테마 변경">◐</button><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a></div></div><div id="globalSearch"><form class="search" id="globalForm"><span>⌕</span><input id="globalInput" placeholder="대회명 또는 선수 이름 검색" aria-label="통합 검색어"><button type="submit">검색</button></form></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
-<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.14.25"></script><script src="/js/competition/teams.js?delta-v=3.14.25"></script><script src="/js/competition/route-labels.js?delta-v=3.14.25"></script><script src="/js/competition/public-results.js?delta-v=3.14.25"></script><script src="/js/competition/season-points.js?delta-v=3.14.25"></script>
+<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.14.26"></script><script src="/js/competition/teams.js?delta-v=3.14.26"></script><script src="/js/competition/route-labels.js?delta-v=3.14.26"></script><script src="/js/competition/public-results.js?delta-v=3.14.26"></script><script src="/js/competition/season-points.js?delta-v=3.14.26"></script>
 <script>
 let dataset={events:[],results:[],matches:[]};
 let language='ko';try{if(localStorage.getItem('kangplayerDisplayLanguage')==='en')language='en'}catch{}
@@ -338,38 +333,24 @@ function profileMetricGroup(history,scopedHistory){
     ${profileMetric(t('참가 대회','Events'),String(new Set(history.map(r=>r.event)).size))}${profileMetric(t('집계 시도','Counted attempts'),String(stats.total))}
   </div><p class="profile-source-note">${t('공개된 개별 시도 기준 · DNS, IRM, 미기록 및 부전승 제외','Based on published individual attempts. DNS, IRM, missing times and byes are excluded.')}</p></section>`;
 }
-function profileTrend(history,scopeHistory,availableYears,scopes){
-  const t=profileText,points=history.map(r=>({row:r,date:ev(r.event).date,time:recordBest(r)})).filter(p=>valid(p.time));
-  const controls=`<div class="profile-filter-pair profile-trend-filters">${profileSelect('athlete-profile-year',['전체',...availableYears],athleteProfileYear,t('전체 기간','All periods'),t('기록 추이 기간','Trend period'))}${profileSelect('athlete-profile-scope',scopes,athleteProfileScope,t('전체 대회','All events'),t('기록 추이 대회 구분','Trend event type'))}</div>`;
-  const stats=window.deltaPublicResults.attemptStats(history,matches),pb=profileBest(scopeHistory),latest=points.at(-1);
-  if(!points.length)return `<section class="card profile-panel"><div class="profile-section-head"><h2>${t('기록 추이','Time history')}</h2></div>${controls}${empty(t('유효한 기록이 없어.','No valid times.'))}</section>`;
-  if(!points.some(p=>p.row.event===athleteProfilePoint))athleteProfilePoint=latest.row.event;
-  const selected=points.find(p=>p.row.event===athleteProfilePoint)||latest;
-  const values=[...points.map(p=>p.time),pb,stats.average].filter(valid);
-  const lower=Math.min(...values),upper=Math.max(...values),range=Math.max(.05,upper-lower);
-  const target=range/4,scale=10**Math.floor(Math.log10(target));
-  const step=([1,2,2.5,5,10].find(n=>n*scale>=target)||10)*scale;
-  let low=Math.floor(lower/step)*step,high=Math.ceil(upper/step)*step;
-  if(high-low<step*3){low-=step;high+=step;}
-  const narrow=window.innerWidth<=600,width=narrow?356:760,height=narrow?232:292;
-  const left=narrow?43:57,right=narrow?14:20,top=16,bottom=34;
-  const plotWidth=width-left-right,plotHeight=height-top-bottom;
-  const firstDate=Date.parse(points[0].date),lastDate=Date.parse(latest.date);
-  const x=date=>firstDate===lastDate?left+plotWidth/2:left+(Date.parse(date)-firstDate)/(lastDate-firstDate)*plotWidth;
-  const y=value=>top+(value-low)/(high-low)*plotHeight;
-  const ticks=Array.from({length:Math.round((high-low)/step)+1},(_,i)=>low+i*step);
-  const tickMarkup=ticks.map(value=>`<g><line x1="${left}" x2="${width-right}" y1="${y(value)}" y2="${y(value)}" class="profile-gridline"/><text x="${left-8}" y="${y(value)+4}" text-anchor="end" class="profile-chart-text">${value.toFixed(step<.1?3:2)}</text></g>`).join('');
-  const pbLine=valid(pb)?`<line x1="${left}" x2="${width-right}" y1="${y(pb)}" y2="${y(pb)}" class="profile-chart-pb"/>`:'';
-  const avgLine=valid(stats.average)?`<line x1="${left}" x2="${width-right}" y1="${y(stats.average)}" y2="${y(stats.average)}" class="profile-chart-avg"/>`:'';
-  const path=points.map(p=>`${x(p.date)},${y(p.time)}`).join(' ');
-  const pointMarkup=points.map(p=>`<g role="button" tabindex="0" aria-label="${esc(ev(p.row.event).title+' '+p.date+' '+profileTime(p.time))}" data-profile-point="${esc(p.row.event)}" class="profile-chart-point${p.row.event===athleteProfilePoint?' selected':''}"><circle cx="${x(p.date)}" cy="${y(p.time)}" r="15" fill="transparent"/><circle cx="${x(p.date)}" cy="${y(p.time)}" r="${p.row.event===athleteProfilePoint?6:4.5}" class="profile-point-dot"/></g>`).join('');
-  const dateFormat=date=>narrow?date.slice(2).replaceAll('-','.') : date.replaceAll('-','.');
-  const dateLabels=firstDate===lastDate?`<text x="${x(latest.date)}" y="${height-10}" text-anchor="middle" class="profile-chart-text">${dateFormat(latest.date)}</text>`:`<text x="${left}" y="${height-10}" text-anchor="start" class="profile-chart-text">${dateFormat(points[0].date)}</text><text x="${width-right}" y="${height-10}" text-anchor="end" class="profile-chart-text">${dateFormat(latest.date)}</text>`;
-  const change=points.length>1?latest.time-points[0].time:null;
-  return `<section class="card profile-panel profile-trend"><div class="profile-section-head"><h2>${t('기록 추이','Time history')}</h2></div>${controls}<div class="profile-trend-summary">${profileMetric('Official PB',profileTime(pb))}${profileMetric(t('평균 기록','Average time'),profileTime(stats.average))}${profileMetric(t('최근 최고','Latest event best'),profileTime(latest.time))}${profileMetric(t('기록 변화','Time change'),profileTime(change,true))}</div>
-  <svg class="profile-trend-chart" viewBox="0 0 ${width} ${height}" role="group" aria-label="${t('날짜별 대회 최고 기록 선 그래프','Line chart of best competition times by date')}">${tickMarkup}${pbLine}${avgLine}<polyline points="${path}" class="profile-chart-path"/>${pointMarkup}${dateLabels}</svg>
-  <div class="profile-chart-legend"><span><i class="profile-legend-best"></i>${t('대회 최고','Event best')}</span><span><i class="profile-legend-pb"></i>PB</span><span><i class="profile-legend-avg"></i>${t('평균','Average')}</span></div>
-  <button class="profile-chart-selected" type="button" data-action="event" data-value="${esc(selected.row.event)}"><span><strong>${esc(ev(selected.row.event).title)}</strong><small>${esc(selected.date.replaceAll('-','.'))} · ${selected.row.overallRank!=null?'#'+selected.row.overallRank:'—'}</small></span><b>${profileTime(selected.time)}</b></button></section>`;
+function profileTrend(scopeHistory){
+  const t=profileText,latestYear=new Date().getFullYear();
+  const seasons=Array.from({length:5},(_,i)=>({year:String(latestYear-4+i),row:null,time:null}));
+  for(const r of scopeHistory){
+    const season=seasons.find(s=>ev(r.event).date.startsWith(s.year)),time=recordBest(r);
+    if(season&&valid(time)&&(!valid(season.time)||time<season.time)){season.time=time;season.row=r;}
+  }
+  const max=Math.max(1,...seasons.map(s=>s.time).filter(valid));
+  const bars=seasons.map((s,i)=>{
+    const value=valid(s.time)?profileTime(s.time):'—';
+    const prior=seasons[i-1],delta=prior&&valid(prior.time)&&valid(s.time)?Math.round((s.time-prior.time)*1000)/1000:null;
+    const change=delta===null?'':(delta>0?'+':delta<0?'−':'')+Math.abs(delta).toFixed(3)+' s';
+    const deltaMarkup=change?`<small class="profile-sb-delta ${delta<0?'improved':delta>0?'slower':''}" title="${t('전년 대비','Year over year')}">${change}</small>`:'';
+    const inner=`<span class="profile-sb-year">${s.year}</span><span class="profile-sb-track" aria-hidden="true">${valid(s.time)?`<span class="profile-sb-fill" style="width:${s.time/max*100}%"></span>`:''}</span><span class="profile-sb-value"><strong class="profile-sb-time">${value}</strong>${deltaMarkup}</span>`;
+    const label=esc(s.year+' · '+(valid(s.time)?value+(change?' · '+t('전년 대비','Year over year')+' '+change:'')+' · '+ev(s.row.event).title:t('기록 없음','No record')));
+    return s.row?`<button type="button" class="profile-sb-row" data-action="event" data-value="${esc(s.row.event)}" aria-label="${label}" title="${label}">${inner}</button>`:`<div class="profile-sb-row profile-sb-empty" aria-label="${label}">${inner}</div>`;
+  }).join('');
+  return `<section class="card profile-panel profile-season-best"><div class="profile-section-head"><h2>${t('시즌 베스트','Season Best')}</h2><span class="profile-panel-count">${seasons[0].year}–${seasons[4].year}</span></div><div class="profile-sb-bars">${bars}</div><p class="profile-source-note">${t('막대가 짧을수록 빠른 기록 · ± 전년 대비 변화','Shorter bars are faster · ± Year-over-year change')}</p></section>`;
 }
 function profileHeadToHead(athlete){
   const t=profileText;
@@ -402,7 +383,7 @@ function athleteDetail(){
     const e=ev(r.event),detail=[dateLabel(e.date),profileLocalized(e.type),r.team||'—',profileLocalized(r.group)].join(' · ');
     return `<button class="athlete-history-row" type="button" data-action="event" data-value="${esc(r.event)}"><span class="athlete-history-info"><strong>${esc(e.title)}</strong><small title="${esc(r.teamRaw??r.team)}">${esc(detail)}</small></span><span class="athlete-history-value"><small>${r.overallRank!=null?'#'+esc(r.overallRank)+(r.rankDisputed?'*':''):'—'}</small><strong>${timeText(recordBest(r))}</strong></span></button>`;
   }).join(''):empty(t('해당 범위에 기록이 없어.','No results in this selection.'))}</div></section>`;
-  return `<div class="athlete-profile-page"><div class="athlete-profile-top">${btn('athletes',t('← 목록으로','← Back'),'athlete-profile-back')}<div class="athlete-profile-heading"><h1>${esc(a.name)}${englishName&&englishName!==a.name?`<span> | ${esc(englishName)}</span>`:''}</h1><p>${esc(identity)}</p></div></div>${affiliationPanel}<div class="profile-filter-pair profile-main-filters">${profileSelect('athlete-profile-year',['전체',...availableYears],athleteProfileYear,t('전체 기간','All periods'),t('조회 기간','Record period'))}${profileSelect('athlete-profile-scope',scopes,athleteProfileScope,t('전체 대회','All events'),t('대회 구분','Event type'))}</div>${profileMetricGroup(visible,scoped)}${profileTrend(visible,scoped,availableYears,scopes)}${profileHeadToHead(a)}${historyPanel}</div>`;
+  return `<div class="athlete-profile-page"><div class="athlete-profile-top">${btn('athletes',t('← 목록으로','← Back'),'athlete-profile-back')}<div class="athlete-profile-heading"><h1>${esc(a.name)}${englishName&&englishName!==a.name?`<span> | ${esc(englishName)}</span>`:''}</h1><p>${esc(identity)}</p></div></div>${affiliationPanel}<div class="profile-filter-pair profile-main-filters">${profileSelect('athlete-profile-year',['전체',...availableYears],athleteProfileYear,t('전체 기간','All periods'),t('조회 기간','Record period'))}${profileSelect('athlete-profile-scope',scopes,athleteProfileScope,t('전체 대회','All events'),t('대회 구분','Event type'))}</div>${profileMetricGroup(visible,scoped)}${profileTrend(scoped)}${profileHeadToHead(a)}${historyPanel}</div>`;
 }
 function rankingPage(){
   const t=profileText,pointMode=rankingMode==='points',intl=hubScope==='국제';

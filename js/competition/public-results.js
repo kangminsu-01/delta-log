@@ -10,12 +10,12 @@
     const events=data.events.filter(domestic),ids=new Set(events.map(e=>e.id));
     return {...data,events,results:data.results.filter(r=>ids.has(r.event)),matches:data.matches.filter(r=>ids.has(r.event)),schedule:(data.schedule||[]).filter(domestic)};
   }
-  async function get(url){
+  async function get(url,validate=safe){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
     try{
       const response=await fetch(url,{signal:controller.signal,cache:'no-store'});
       if(!response.ok)throw Error('Results unavailable');
-      const data=await response.json();if(!safe(data))throw Error('Invalid results');
+      const data=await response.json();if(!validate(data))throw Error('Invalid results');
       return data;
     }finally{clearTimeout(timer);}
   }
@@ -34,7 +34,8 @@
     return filtered;
   }
   async function load(){
-    const [base,fed,manual,world]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation(),get('/data/manual-results.json').catch(()=>empty),get('/data/world-speed.json').catch(()=>empty)]);
+    const reviewedPromise=get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null).catch(()=>({}));
+    const [base,fed,manual,world,reviewed]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation(),get('/data/manual-results.json').catch(()=>empty),get('/data/world-speed.json').catch(()=>empty),reviewedPromise]);
     const fedIds=new Set(fed.events.map(e=>e.id));
     const federation={...fed,events:[...fed.events,...manual.events.filter(e=>!fedIds.has(e.id))],results:[...fed.results,...manual.results.filter(r=>!fedIds.has(r.event))],matches:[...fed.matches,...manual.matches.filter(r=>!fedIds.has(r.event))],schedule:[...(fed.schedule||[]),...(manual.schedule||[])]};
     const domesticBase=domesticResults(base),known=new Set(domesticBase.events.map(e=>e.id));
@@ -42,7 +43,7 @@
     const internationalEvents=world.events.filter(e=>e.scope==='international'&&/^202[2-6]-/.test(e.date));
     const internationalIds=new Set(internationalEvents.map(e=>e.id));
     const internationalResults=world.results.filter(r=>internationalIds.has(r.event));
-    const aliases={...(world.athleteAliases||{}),...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{})};
+    const aliases={...(world.athleteAliases||{}),...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{}),...(reviewed.athleteAliases||{})};
     function canonical(id){
       const seen=new Set();
       while(aliases[id]&&!seen.has(id)){seen.add(id);id=aliases[id];}
@@ -57,11 +58,17 @@
     // event with separate entries even if an obsolete alias would collide.
     const blocked=new Set(sourceResults.filter(r=>counts.get(resultKey(r))>1&&canonical(r.athlete)!==r.athlete).map(r=>r.athlete));
     for(const id of blocked)delete aliases[id];
-    const remap=r=>({...r,athlete:canonical(r.athlete)});
+    const displayNames={...(world.athleteDisplayNames||{}),...(federation.athleteDisplayNames||{}),...(domesticBase.athleteDisplayNames||{}),...(reviewed.athleteDisplayNames||{})};
+    const remap=r=>{
+      const athlete=canonical(r.athlete),label=displayNames[athlete];
+      return {...r,athlete,...(label?.ko?{name:label.ko,englishName:r.englishName||label.en}: {})};
+    };
+    // A reviewed official ID no longer needs an identity-review warning after linking.
+    const identityReview=[...(federation.identityReview||[]),...(world.identityReview||[])].filter(r=>!r.officialId||canonical('wc-athlete-'+r.officialId)==='wc-athlete-'+r.officialId);
     return {missingEvents:world.missingEvents||[],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
       results:sourceResults.map(remap),
       matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))].map(remap),
-      athleteAliases:aliases,athleteDisplayNames:{...(world.athleteDisplayNames||{}),...(federation.athleteDisplayNames||{}),...(domesticBase.athleteDisplayNames||{})},identityReview:[...(federation.identityReview||[]),...(world.identityReview||[])],schedule:federation.schedule||[]};
+      athleteAliases:aliases,athleteDisplayNames:displayNames,identityReview,schedule:federation.schedule||[]};
   }
   const order=['예선 대결','32강','16강','8강','4강','3위결정','결승'];
   const en={'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final'};

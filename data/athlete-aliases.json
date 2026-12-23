@@ -1,0 +1,171 @@
+{
+  "athleteAliases": {
+    "wc-athlete-2069": "clivo-53-127",
+    "wc-athlete-13153": "clivo-53-118",
+    "wc-athlete-13155": "clivo-53-101",
+    "wc-athlete-2099": "clivo-53-124",
+    "wc-athlete-13555": "clivo-49-189-185",
+    "wc-athlete-2124": "clivo-49-189-207",
+    "wc-athlete-2125": "clivo-49-189-205",
+    "wc-athlete-11360": "clivo-53-215",
+    "wc-athlete-2114": "clivo-53-204",
+    "wc-athlete-2082": "clivo-53-206",
+    "wc-athlete-11805": "clivo-53-203",
+    "wc-athlete-14027": "clivo-69-259-234",
+    "wc-athlete-14026": "clivo-49-190-370",
+    "wc-athlete-11981": "clivo-49-189-182",
+    "wc-athlete-2064": "clivo-49-189-203",
+    "wc-athlete-2122": "clivo-53-113",
+    "wc-athlete-2095": "clivo-53-121",
+    "wc-athlete-15021": "clivo-46-163-166",
+    "wc-athlete-15156": "clivo-49-189-193",
+    "wc-athlete-16208": "clivo-49-189-197",
+    "wc-athlete-16211": "clivo-53-125",
+    "wc-athlete-16213": "clivo-49-190-367",
+    "wc-athlete-16217": "clivo-53-207",
+    "wc-athlete-15027": "clivo-102-482-203",
+    "wc-athlete-16497": "clivo-53-114",
+    "wc-athlete-16499": "clivo-53-122",
+    "wc-athlete-17238": "clivo-53-109",
+    "wc-athlete-17240": "clivo-69-260-512",
+    "wc-athlete-17316": "clivo-49-189-132",
+    "wc-athlete-17317": "clivo-49-190-322",
+    "wc-athlete-17314": "clivo-69-260-501",
+    "wc-athlete-16214": "clivo-47-175-721",
+    "wc-athlete-14029": "clivo-53-212"
+  },
+  "athleteDisplayNames": {
+    "clivo-53-127": {
+      "ko": "이승범",
+      "en": "Seung Beom LEE"
+    },
+    "clivo-53-118": {
+      "ko": "정용준",
+      "en": "Yongjun JUNG"
+    },
+    "clivo-53-101": {
+      "ko": "문태웅",
+      "en": "Taeung MOON"
+    },
+    "clivo-53-124": {
+      "ko": "신은철",
+      "en": "Euncheol SHIN"
+    },
+    "clivo-49-189-185": {
+      "ko": "박민수",
+      "en": "Minsoo PARK"
+    },
+    "clivo-49-189-207": {
+      "ko": "전하람",
+      "en": "Haram JEON"
+    },
+    "clivo-49-189-205": {
+      "ko": "주지환",
+      "en": "Jihwan JU"
+    },
+    "clivo-53-215": {
+      "ko": "노희주",
+      "en": "Heeju NOH"
+    },
+    "clivo-53-204": {
+      "ko": "차유진",
+      "en": "Youjin CHA"
+    },
+    "clivo-53-206": {
+      "ko": "최나우",
+      "en": "Nawoo CHOI"
+    },
+    "clivo-53-203": {
+      "ko": "윤다솜",
+      "en": "Dasom YUN"
+    },
+    "clivo-69-259-234": {
+      "ko": "현명진",
+      "en": "Myoungjin HYEON"
+    },
+    "clivo-49-190-370": {
+      "ko": "현연주",
+      "en": "Yeonju HYEON"
+    },
+    "clivo-49-189-182": {
+      "ko": "김대성",
+      "en": "Daeseong KIM"
+    },
+    "clivo-49-189-203": {
+      "ko": "김영현",
+      "en": "Young Hyun KIM"
+    },
+    "clivo-53-113": {
+      "ko": "최종빈",
+      "en": "Jongbin CHOI"
+    },
+    "clivo-53-121": {
+      "ko": "김상민",
+      "en": "Sangmin KIM"
+    },
+    "clivo-46-163-166": {
+      "ko": "이환",
+      "en": "Hwan LEE"
+    },
+    "clivo-49-189-193": {
+      "ko": "김우주",
+      "en": "Woojoo KIM"
+    },
+    "clivo-49-189-197": {
+      "ko": "박정제",
+      "en": "Jeongje PARK"
+    },
+    "clivo-53-125": {
+      "ko": "박석민",
+      "en": "Seokmin PARK"
+    },
+    "clivo-49-190-367": {
+      "ko": "이가람",
+      "en": "Garam LEE"
+    },
+    "clivo-53-207": {
+      "ko": "함주연",
+      "en": "Juyeon HAM"
+    },
+    "clivo-102-482-203": {
+      "ko": "정연주",
+      "en": "Yeonjoo JUNG"
+    },
+    "clivo-53-114": {
+      "ko": "이준우",
+      "en": "Junwoo LEE"
+    },
+    "clivo-53-122": {
+      "ko": "김동균",
+      "en": "Donggyun KIM"
+    },
+    "clivo-53-109": {
+      "ko": "김주한",
+      "en": "Juhan KIM"
+    },
+    "clivo-69-260-512": {
+      "ko": "박연우",
+      "en": "Yeonwoo PARK"
+    },
+    "clivo-49-189-132": {
+      "ko": "이승찬",
+      "en": "Seungchan LEE"
+    },
+    "clivo-49-190-322": {
+      "ko": "김해리",
+      "en": "Haeri KIM"
+    },
+    "clivo-69-260-501": {
+      "ko": "박지우",
+      "en": "Jiwoo PARK"
+    },
+    "clivo-47-175-721": {
+      "ko": "이민준",
+      "en": "Minjun LEE"
+    },
+    "clivo-53-212": {
+      "ko": "정의연",
+      "en": "Uiyeon JEUNG"
+    }
+  }
+}
