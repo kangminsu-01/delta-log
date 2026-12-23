@@ -87,7 +87,7 @@ function renderRecentActivity(rows,group,search=false){
         const running=workout.category==='Running';const subtype=title;
         const meters=rows.reduce((total,w)=>total+(Number(w.distance)||0),0);
         count=title==='RUNNING'?Number((meters/1000).toFixed(2))+' km':meters+' m';
-        notes.push(rows.length+(running?' RUNS':' REPS'));
+        notes.push(rows.length+(running?' RUNS':' SETS'));
         if(title==='FLY'){
             const known=rows.filter(w=>w.flyAccelDistance!=null);
             const accel=known.reduce((total,w)=>total+(Number(w.flyAccelDistance)||0),0);
@@ -97,7 +97,7 @@ function renderRecentActivity(rows,group,search=false){
             const intensities=[...new Set(rows.map(w=>w.runTempoPercent).filter(v=>v!=null))].sort((a,b)=>a-b);
             if(intensities.length)notes.push(intensities.map(v=>v+'%').join(' / '));
         }
-        if(!running)title=noteT('스프린트','Sprint')+' · '+({SPRINT:noteT('스프린트','Sprint'),TEMPO:noteT('템포','Tempo'),FLY:noteT('플라이','Fly')}[subtype]||subtype);
+        if(!running)title=noteT('스프린트','Sprint')+' · '+({SPRINT:noteT('스프린트','Sprint'),TEMPO:noteT('템포','Tempo'),FLY:noteT('플라이','Fly'),INTERVAL:noteT('인터벌','Interval')}[subtype]||subtype);
     }else if(workout.category==='Bouldering'){
         const endurance=workout.boulderType==='endurance';title=endurance?noteT('지구력','Endurance'):noteT('볼더링','Bouldering');
         count=endurance?new Set(rows.map(w=>w.boulderSet||1)).size+' SETS · '+rows.length+' REPS':rows.length+' ATTEMPTS';

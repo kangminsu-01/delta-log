@@ -25,6 +25,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.23',['스프린트 거리·세트 입력 및 인터벌 추가','DELTA HUB 이전 화면 이동 복원'],['Sprint distance and sets, interval mode','DELTA HUB browser back navigation restored']],
  ['3.14.22',['수면 점수·피로도·스트레스를 한 줄에 정렬'],['Sleep score, fatigue, and stress aligned in one row']],
  ['3.14.21',['델타 허브 토너먼트 라운드별 결과 화면 통일'],['Unified DELTA HUB tournament round results']],
  ['3.14.20',['시즌 랭킹과 대회 결과의 지역·소속 열 정리','전주 한옥마을배·제주도지사배·상주곶감배 스피드 성적 추가'],['Separated region and team columns in rankings and event results','Added Hanok, Jeju Governor Cup, and Sangju Gotgam Cup speed results']],

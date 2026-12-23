@@ -258,3 +258,12 @@
 
 #sessionEditor316 .session-drag-handle332{font-size:0}#sessionEditor316 .session-drag-handle332::before{content:'';width:16px;height:7px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:1px;box-sizing:border-box}
 .run-card [data-n][hidden]{display:none!important}
+
+/* 스프린트 운동별 공통 거리·세트 수와 세트 기록 */
+#workoutForm #runFields :is(.run-config,[data-set-label],[data-run-rest],#addRun,[data-add-rep],.run-footer)[hidden]{display:none!important}
+#workoutForm #runFields :is(#runType,[data-sprint-type])+.delta-three-choice{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#workoutForm #runFields .sprint-set-card .run-distance-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#workoutForm #runFields .sprint-set-card .run-distance-fields.run-fly-distances{grid-template-columns:repeat(3,minmax(0,1fr))}
+#workoutForm #runFields .sprint-set-card .run-config:not([hidden]){padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+#workoutForm #runFields .sprint-set-card .run-footer{display:none}
+#workoutForm #runFields .sprint-set-card .run-head{margin-bottom:8px}

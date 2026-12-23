@@ -46,6 +46,7 @@
   }else if(isRunningCategory(original.category)){
    setNum('distance',{min:0.001});
    if(original.runType==='FLY')setNum('flyAccelDistance',{min:0.001,optional:true});
+   if(original.runType==='INTERVAL')setNum('restSeconds',{optional:true});
    if(original.runType==='TEMPO'&&has('runTempoPercent')){
     const n=parseNum(edits.runTempoPercent,{optional:true,integer:true});
     if(n!=null&&![...sprintTempoPercents340,65,75].includes(n))throw Error(t('템포 강도를 확인해 주세요.','Check tempo intensity.'));
@@ -95,7 +96,7 @@
   // speedBlocks에서 지원하지 않는 오래된 스피드 기록 역시 빠짐없이 포함한다.
   const seen=new Set(ordered.map(w=>String(w.id)));for(const w of originals)if(!seen.has(String(w.id)))ordered.push(w);
   for(const w of ordered){
-   const type=w.category==='Speed'?typeOf(w):'',k=w.category==='Speed'?(w.speedSupersetId?'ss:'+w.speedSupersetId:JSON.stringify(['Speed',w.speedBlockId||blockKeys.get(String(w.id))||'',type,...speedLoadSignature(w),type==='partial'?'':w.speedSub,type==='partial'?'':w.exercise])):w.category==='Weights'&&w.supersetId?JSON.stringify(['pair',w.supersetOrder===2?w.supersetPartner:w.exercise,w.supersetOrder===2?w.exercise:w.supersetPartner,w.exerciseOrder||0]):JSON.stringify([w.category,w.exercise,w.weightRole,w.runType,w.runGroup||'',w.category==='Bouldering'?(w.boulderGroup||w.id):w.category==='Other'?w.id:'']);
+   const type=w.category==='Speed'?typeOf(w):'',k=w.category==='Speed'?(w.speedSupersetId?'ss:'+w.speedSupersetId:JSON.stringify(['Speed',w.speedBlockId||blockKeys.get(String(w.id))||'',type,...speedLoadSignature(w),type==='partial'?'':w.speedSub,type==='partial'?'':w.exercise])):w.category==='Weights'&&w.supersetId?JSON.stringify(['pair',w.supersetOrder===2?w.supersetPartner:w.exercise,w.supersetOrder===2?w.exercise:w.supersetPartner,w.exerciseOrder||0]):JSON.stringify([w.category,w.exercise,w.weightRole,w.runType,w.runGroup||'',w.category==='Sprint'?[w.distance??null,w.runType==='FLY'?w.flyAccelDistance??null:null,w.runType==='TEMPO'?w.runTempoPercent??null:null,w.runType==='INTERVAL'?w.restSeconds??null:null]:null,w.category==='Bouldering'?(w.boulderGroup||w.id):w.category==='Other'?w.id:'']);
    if(!by.has(k)){const b={id:newWeightId(),label:name(w),category:w.category,originals:[],state:null,initial:null};by.set(k,b);output.push(b);}by.get(k).originals.push(w);
   }
   const order=b=>Math.min(Infinity,...b.originals.map(w=>Number(w.sessionExerciseOrder)).filter(n=>Number.isFinite(n)&&n>0));

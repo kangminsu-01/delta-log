@@ -56,7 +56,8 @@ function renderWorkouts(list, el) {
              +(fly?metric(noteT('가속구간 (m)','Acceleration (m)'),hasAccel?esc(w.flyAccelDistance):'--'):'')
              +metric(fly&&hasAccel?noteT('본구간 (m)','Main section (m)'):noteT('거리 (m)','Distance (m)'),esc(w.distance??'--'))
              +metric(fly&&hasAccel?noteT('본구간 기록 (s)','Main time (s)'):noteT('기록 (s)','Time (s)'),w.attemptCode==='N'||w.time==null?'N':fmt(w.time))
-             +(w.runType==='RUNNING'?metric('Avg pace / km',paceText(w.time,w.distance)):'');
+             +(w.runType==='RUNNING'?metric('Avg pace / km',paceText(w.time,w.distance)):'')
+             +(w.runType==='INTERVAL'&&w.restSeconds!=null?metric(noteT('휴식시간 (s)','Rest (s)'),esc(w.restSeconds)):'');
         }
         if(w.partSet) d=metric('Set',w.partSet)+metric('Rep',w.partRep)+metric('Section',esc(w.partStart+' → '+w.partEnd))+d;
         return `<div class="workout" data-home-record-id="${esc(w.id)}">${(el.id==='searchResults'||el.dataset.searchChild==='1')&&bulkMode?`<label style="display:flex;align-items:center;gap:8px"><input style="width:22px;height:22px;margin:0" type="checkbox" data-pick="${esc(w.id)}" ${selectedRecords.has(String(w.id))?'checked':''}> Select record</label>`:''}<div class="badge" style="color:${colors[w.category] || '#aaa'}">${esc(w.date)} · ${w.sessionNumber ? `Session ${esc(w.sessionNumber)} · ${esc(w.sessionPeriod||'')}` : 'Unassigned session'} · ${esc(w.category)} ${w.category === 'Speed' ? '· ' + ({

@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id), categories = [
 ]));
 // 러닝은 장거리, 스프린트는 단거리·템포·플라이를 별도 분류한다.
 const isRunningCategory=c=>c==='Running'||c==='Sprint';
-const isSprintType=v=>['SPRINT','TEMPO','FLY'].includes(String(v??'').trim().toUpperCase());
+const isSprintType=v=>['SPRINT','TEMPO','FLY','INTERVAL'].includes(String(v??'').trim().toUpperCase());
 function sprintDistance331(records){
  const meters=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?n:0;};
  return records.reduce((sum,w)=>sum+meters(w.distance)+(String(w.runType||'').toUpperCase()==='FLY'?meters(w.flyAccelDistance):0),0);
