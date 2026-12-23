@@ -31,3 +31,11 @@
 /* 날짜와 일일 컨디션 입력/수정 영역을 분리한다. PC·모바일 공통. */
 #workoutForm #sleepEdit{margin-top:14px!important;margin-bottom:14px!important;min-height:44px}
 #workoutForm #sleepGate{margin-top:14px}
+
+/* 일일 컨디션 점수는 세 항목을 같은 행에서 비교·입력한다. */
+.daily-condition-row{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.daily-condition-row>label{display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow-wrap:anywhere}
+.daily-condition-row>label>input{min-width:0;width:100%;box-sizing:border-box}
+#dailyWorkouts>.daily-condition-metrics{grid-template-columns:repeat(6,minmax(0,1fr))}
+#dailyWorkouts>.daily-condition-metrics>.metric{grid-column:span 2}
+#dailyWorkouts>.daily-condition-metrics>.metric:nth-child(n+4){grid-column:span 3}

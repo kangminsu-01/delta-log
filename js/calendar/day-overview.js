@@ -112,7 +112,7 @@ renderCalendar=function(){
     window.race44?.calendar();
     if(typeof monthSummary==='function')monthSummary();
     const rows=workouts.filter(w=>w.date===selectedDate), r=sleepRecords[selectedDate];
-    el.innerHTML='<div class="metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Body weight',r?sleepBadge(r,'weight'):'--')+metric('Fatigue',r?sleepBadge(r,'fatigue'):'--')+metric('Stress',r?sleepBadge(r,'stress'):'--')+'</div>';
+    el.innerHTML='<div class="metrics daily-condition-metrics">'+metric('Sleep score',r?sleepBadge(r,'score'):'--')+metric('Fatigue',r?sleepBadge(r,'fatigue'):'--')+metric('Stress',r?sleepBadge(r,'stress'):'--')+metric('Sleep duration',r?sleepBadge(r,'sleep'):'--')+metric('Body weight',r?sleepBadge(r,'weight'):'--')+'</div>';
     window.deltaDailyBodyButton?.(el,selectedDate);
     for(const session of ['1','2','3','4','unassigned']){
         const items=rows.filter(w=>String(w.sessionNumber||'unassigned')===session);

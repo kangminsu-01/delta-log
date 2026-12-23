@@ -7,9 +7,9 @@
    const owner=activeUser?.id;if(!approved||!owner)return;
    const previous=sleepRecords[date]||{},dlg=document.createElement('dialog'),form=document.createElement('form');dlg.append(form);document.body.append(dlg);
    const heading=document.createElement('h3');heading.textContent=date;form.append(heading);
-   const fields={};
+   const fields={},conditionRow=document.createElement('div');conditionRow.className='row daily-condition-row';form.append(conditionRow);
    for(const [key,ko,en,value,min,max,step] of [['score','수면 점수','Sleep score',previous.score,0,100,1],['hours','수면 시간 (시)','Sleep hours',previous.minutes==null?null:Math.floor(previous.minutes/60),0,24,1],['minutes','수면 시간 (분)','Sleep minutes',previous.minutes==null?null:previous.minutes%60,0,59,1],['weight','체중 (kg)','Weight (kg)',previous.weight,0.01,1000,'any'],['fatigue','피로도 (1–10)','Fatigue (1–10)',previous.fatigue,1,10,1],['stress','스트레스 (1–10)','Stress (1–10)',previous.stress,1,10,1]]){
-    const label=document.createElement('label'),input=document.createElement('input');label.textContent=t(ko,en);input.type=key==='weight'?'text':'number';if(key==='weight'){input.inputMode='decimal';input.pattern='[0-9]+([.,][0-9]+)?';}input.min=min;input.max=max;input.step=step;input.value=value??'';label.append(input);form.append(label);fields[key]=input;
+    const label=document.createElement('label'),input=document.createElement('input');label.textContent=t(ko,en);input.type=key==='weight'?'text':'number';if(key==='weight'){input.inputMode='decimal';input.pattern='[0-9]+([.,][0-9]+)?';}input.min=min;input.max=max;input.step=step;input.value=value??'';label.append(input);(['score','fatigue','stress'].includes(key)?conditionRow:form).append(label);fields[key]=input;
    }
    const buttons=document.createElement('div');buttons.className='row';const cancel=document.createElement('button'),save=document.createElement('button');cancel.type='button';cancel.className='secondary-button';cancel.textContent=t('취소','Cancel');save.type='submit';save.className='primary';save.textContent=t('저장','Save');buttons.append(cancel,save);form.append(buttons);cancel.onclick=()=>dlg.close();
    dlg.addEventListener('close',()=>dlg.remove(),{once:true});
