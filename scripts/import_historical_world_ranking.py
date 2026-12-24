@@ -61,7 +61,7 @@ def scrape(page, year, gender):
     def valid_state(s):
         return (s.get("date")==date and s.get("discipline")=="Speed" and s.get("gender")==gender.title()
             and f"RANKING · SPEED {gender.upper()}" in (s.get("heading") or "").upper()
-            and f"12/31/{year-1} → 12/31/{year}" in s.get("summary","")
+            and re.search(rf"(?:12/31/{year-1}|01/01/{year}) → 12/31/{year}",s.get("summary","")) is not None
             and re.search(r"Showing 1[–-]\d+ of [\d,]+",s.get("heading","") or "") is not None
             and len(s["rows"])>=10
             and re.search(rf'\b{year}\b',s['rows'][0].get('contribution') or '') is not None)
@@ -71,6 +71,8 @@ def scrape(page, year, gender):
     summary_match = re.search(r"([\d,]+) events · ([\d,]+) athletes",state["summary"])
     if not summary_match or int(summary_match.group(2).replace(",",""))!=count: raise ValueError("Source count mismatch")
     event_count = int(summary_match.group(1).replace(",",""))
+    window_match=re.search(r"(\d{2}/\d{2}/\d{4}) → (\d{2}/\d{2}/\d{4})",state["summary"])
+    window_start=dt.datetime.strptime(window_match.group(1),"%m/%d/%Y").date().isoformat()
     if len(state["rows"]) != count:
         clicked = page.execute(r"""const button=[...document.querySelectorAll('main button')].find(b=>/show all \d[\d,]* ranked athletes/i.test(b.innerText));if(button){button.click();return true}return false;""")
         if not clicked: raise RuntimeError("Source did not expose complete ranking")
@@ -83,7 +85,7 @@ def scrape(page, year, gender):
         points=float(row["points"].replace(",",""))
         rows.append(dict(id=m.group(1) if m else None,rank=int(row["rank"]),name=row["name"].strip(),country=row["country"].strip(),points=int(points) if points.is_integer() else points))
     print(f"{date} {gender}: {len(rows)} athletes, {event_count} events; #1 {rows[0]['name']} {rows[0]['points']}",flush=True)
-    return rows,event_count
+    return rows,event_count,window_start
 
 def validate(data):
     assert data["schema"]==1 and data["discipline"]=="speed" and data["kind"]=="reconstructed" and data["source"]==SOURCE
@@ -91,6 +93,7 @@ def validate(data):
     for y in YEARS:
         snapshot=data["history"][str(y)]
         assert snapshot["asOf"]==f"{y}-12-31"
+        assert (dt.date.fromisoformat(snapshot["asOf"])-dt.date.fromisoformat(snapshot["windowStart"])).days in (365,366)
         ids=set()
         for gender in ("men","women"):
             rows=snapshot[gender]
@@ -113,7 +116,9 @@ def main():
         for year in YEARS:
             snapshot=dict(asOf=f"{year}-12-31",eventCounts={})
             for gender in ("men","women"):
-                snapshot[gender],snapshot["eventCounts"][gender]=scrape(page,year,gender)
+                snapshot[gender],snapshot["eventCounts"][gender],window_start=scrape(page,year,gender)
+                if "windowStart" in snapshot and snapshot["windowStart"]!=window_start: raise ValueError("Source rolling window differs by gender")
+                snapshot["windowStart"]=window_start
             history[str(year)]=snapshot
     finally:
         page.close()
