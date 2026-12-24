@@ -33,7 +33,6 @@ body .weight-set-row>summary{display:flex!important;align-items:center!important
 #workoutForm.full44 #speedTypeFields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 #workoutForm.full44 #speedTypeFields label{margin:0;min-width:0}
 #workoutForm.full44 #speedTypeFields select{padding:8px;font-size:15px;min-width:0}
-#workoutForm.full44 #fullLoadLabel{grid-column:1/-1;grid-row:2}
 #workoutForm.full44 .speed-code-buttons button:not(.active){color:#22252b!important;-webkit-text-fill-color:#22252b!important}
 #workoutForm.full44 .race-round select{min-height:42px;height:42px;padding:0 8px!important;line-height:normal!important}
 #workoutForm.full44 .race-grid input{font-size:clamp(14px,4.2vw,16px)!important}
