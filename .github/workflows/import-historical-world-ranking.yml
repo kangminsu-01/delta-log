@@ -1,8 +1,5 @@
 name: Import historical speed rankings from Out of ISO
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/import-historical-world-ranking.yml', 'scripts/import_historical_world_ranking.py']
   workflow_dispatch:
 permissions:
   contents: write

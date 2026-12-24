@@ -42,6 +42,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.32',['DELTA HUB 2022~2025년 연말 남녀 스피드 세계랭킹 참고 자료 추가','프로필 및 국제 세계랭킹에서 연도 선택, 공식 원본과 출처 구분'],['Added 2022–2025 year-end speed ranking references for men and women','Select years on profiles and world rankings; distinguish source reconstructions from official snapshots']],
  ['3.14.31',['DELTA LOG 저항·엑셀 Part 세트별 중량/밴드 입력 표시 및 복원 수정'],['DELTA LOG per-set resistance and assisted load controls for Part training fixed']],
  ['3.14.30',['DELTA HUB 국제 랭킹 국가 필터 및 선수 즐겨찾기','공식 세계랭킹 이전 날짜 대비 변동 표시','랭킹·대회 표 한 줄 표시 및 포인트 배점 예시'],['Country filters and athlete favorites in DELTA HUB','Official world ranking movement vs. prior validated day','Single-line result tables and points examples']],
  ['3.14.29',['DELTA HUB 국제대회 성적 국가 표기로 통일','선수 프로필 연도별 공식 세계랭킹 보관·조회','메뉴 홈 · 대회 결과 · 랭킹 · 소속팀 · 검색, 햄버거 설정에 언어/다크 모드','국내 최고 기록 표의 순위·선수·지역·소속·기록을 한 화면에 표시'],['International competition results show country only','Year-by-year verified official ranking snapshots on athlete profiles','Navigation: Home, Results, Rankings, Teams, Search; language and dark mode under settings','Compact domestic best-time ranking table']],

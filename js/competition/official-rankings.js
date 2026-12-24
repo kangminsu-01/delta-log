@@ -33,9 +33,9 @@
     return year==='current'||String(year)===snapshotYear(data)?data:data.history?.[year]||null;
   }
   function archiveYears(data){return [...new Set([snapshotYear(data),...Object.keys(data?.history||{})].filter(Boolean))].sort().reverse();}
-  async function read(url){
+  async function read(url,validator=valid){
     const c=new AbortController(),timer=setTimeout(()=>c.abort(),7000);
-    try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)return null;const data=await r.json();return valid(data)?data:null;}
+    try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)return null;const data=await r.json();return validator(data)?data:null;}
     catch{return null;}finally{clearTimeout(timer);}
   }
   function cached(){try{const data=JSON.parse(localStorage.getItem(key)||'null');return valid(data)?data:null;}catch{return null;}}
@@ -51,7 +51,7 @@
   function rows(data,gender){return data?.[gender==='여자'?'women':'men']||[];}
   const officialId=r=>'wc-athlete-'+r.id;
   function profile(data,id,gender,aliases={}){
-    const matches=rows(data,gender).filter(r=>canonical(officialId(r),aliases)===id);
+    const matches=rows(data,gender).filter(r=>r.id!=null&&canonical(officialId(r),aliases)===id);
     const linked=/^wc-athlete-\d+$/.test(id)||Object.keys(aliases).some(k=>/^wc-athlete-\d+$/.test(k)&&canonical(k,aliases)===id);
     return {row:matches.length===1?matches[0]:null,linked,ambiguous:matches.length>1};
   }
@@ -63,6 +63,35 @@
     return {kind:value>0?'up':value<0?'down':'same',value,previousRank:prior.rank};
   }
   const stale=data=>!!data&&Date.now()-Date.parse(data.checkedAt)>48*60*60*1000;
-  const api={valid,load,rows,profile,officialId,source,stale,snapshotYear,snapshotDay,forYear,archiveYears,movement};
+  const referenceYears=['2025','2024','2023','2022'];
+  const referenceSource='https://outofiso.com/rankings/';
+  function referenceValid(data){
+    if(data?.schema!==1||data.discipline!=='speed'||data.kind!=='reconstructed'||data.source!==referenceSource||!Number.isFinite(Date.parse(data.checkedAt))||Object.keys(data.history||{}).length!==referenceYears.length)return false;
+    return referenceYears.every(year=>{
+      const snap=data.history?.[year];if(snap?.asOf!==year+'-12-31'||![(Number(year)-1)+'-12-31',year+'-01-01'].includes(snap.windowStart))return false;
+      const ids=new Set();
+      return ['men','women'].every(g=>{
+        const list=snap[g];if(!Number.isInteger(snap.eventCounts?.[g])||snap.eventCounts[g]<1||!Array.isArray(list)||list.length<10||list.length>10000||list[0]?.rank!==1)return false;
+        return list.every((r,i)=>{
+          const prior=list[i-1];
+          if(!r||(r.id!==null&&(typeof r.id!=='string'||!/^\d+$/.test(r.id)||ids.has(r.id)))||typeof r.name!=='string'||!r.name.trim()||!(/^[A-Z]{3}$/).test(r.country)||!Number.isInteger(r.rank)||r.rank<1||r.rank>i+1||!Number.isFinite(r.points)||r.points<0||(prior&&(r.rank<prior.rank||r.points>prior.points)))return false;
+          if(r.id!==null)ids.add(r.id);return true;
+        });
+      });
+    });
+  }
+  async function loadReference(){
+    const key='deltaHistoricalSpeedRanking1';
+    let cached=null;try{const d=JSON.parse(localStorage.getItem(key)||'null');if(referenceValid(d))cached=d;}catch{}
+    const data=await read('/data/historical-world-ranking.json',referenceValid)||await read('https://raw.githubusercontent.com/kangminsu-01/delta-log/main/data/historical-world-ranking.json',referenceValid)||cached;
+    if(data)try{localStorage.setItem(key,JSON.stringify(data));}catch{}
+    return data;
+  }
+  function referenceForYear(data,year){
+    const snapshot=data?.history?.[year];
+    return snapshot?{...snapshot,kind:'reconstructed',source:referenceSource}:null;
+  }
+  const api={referenceYears,referenceSource,referenceValid,loadReference,referenceForYear,valid,load,rows,profile,officialId,source,stale,snapshotYear,snapshotDay,forYear,archiveYears,movement};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.deltaOfficialRanking=api;
 })(typeof window!=='undefined'?window:globalThis);
+
