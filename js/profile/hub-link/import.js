@@ -40,18 +40,18 @@
 
   function resultArchive(event, result, dataset) {
     const same = row=>row.event===event.id && row.gender===result.gender && row.group===result.group;
-    const record = value=>time(value)!==null?String(value):typeof value==='string'&&['FS','F','N','DNS','DNF','IRM','DSQ'].includes(value)?value:'';
+    const record = value=>time(value)!==null?String(value):typeof value==='string'&&['FS','F','N','DNS','DNF','IRM','DSQ','WILDCARD'].includes(value)?value:'';
     const translatedRounds = {r32:'Round of 32',r16:'Round of 16',qf:'Quarterfinal',sf:'Semifinal',bronze:'Small Final',final:'Final'};
     const rows = dataset.results.filter(same).map(row=>{
       const qualification = row.qualificationAttempts || [row.q1,row.q2];
       const attempts = Object.fromEntries(qualification.slice(0,4).map((reading,i)=>['ABCD'[i],record(reading)]));
       for(const [name,reading] of Object.entries(row.roundRecords||{})) if(rounds[name])attempts[rounds[name]]=record(reading);
-      return {name:row.name,bib:String(row.bib||''),team:row.team||'',rank:row.overallRank??null,
+      return {name:row.name,athleteId:row.athlete,country:row.country||'',bib:String(row.bib||''),team:row.team||'',rank:row.overallRank??null,
         qualificationRank:row.qualificationRank??null,attempts};
     });
     const byMatch = groupBy(dataset.matches.filter(row=>same(row)&&row.match&&rounds[row.round]),row=>row.round+'|'+row.match);
     const matches = [...byMatch].map(([id, athletes])=>({id,round:translatedRounds[rounds[athletes[0].round]],
-      athletes:athletes.map(row=>({name:row.name,bib:String(row.bib||''),lane:lane(row.lane),time:record(row.time??row.status)}))}));
+      partial:athletes.length<2||athletes.some(row=>row.place==null),athletes:athletes.map(row=>({name:row.name,athleteId:row.athlete,bib:String(row.bib||''),country:row.country||'',team:row.team||'',lane:lane(row.lane),place:rank(row.place),time:record(row.time??row.status),advanced:row.advanced??null}))}));
     return {rows,matches};
   }
 
@@ -61,7 +61,7 @@
   function summaryFor(row, matches) {
     const readings = {};
     const put = (stage, value) => {
-      if (stage && (time(value) || ['F','FS','N','DNS','DNF','IRM','DSQ'].includes(value))) readings[stage]=value;
+      if (stage && (time(value) || ['F','FS','N','DNS','DNF','IRM','DSQ','WILDCARD'].includes(value))) readings[stage]=value;
     };
     window.deltaPublicResults.attempts(row).slice(0,4).forEach((v,i)=>put('q'+(i+1),v));
     for (const [name,v] of Object.entries(row.roundRecords||{})) put(rounds[name],v);
@@ -86,6 +86,11 @@
   const summaries = new WeakMap();
   function resultFor(meet) {
     if (!meet.hubEventId || !meet.hubAthleteId) return null;
+    if (meet.hubLocallyEdited) {
+      const local=workouts.filter(w=>w.meetId===meet.id&&!w.attemptCode&&w.time>0&&/^(q[1-4]|r32|r16|qf|sf|bronze|final)$/.test(w.round));
+      const best=rows=>rows.length?Math.min(...rows.map(w=>w.time)):null;
+      return {rank:rank(meet.rank),qualificationRank:rank(meet.qualificationRank),best:best(local),qualificationBest:best(local.filter(w=>/^q[1-4]$/.test(w.round)))};
+    }
     const data = window.deltaHubResultsForLog?.();
     if (!data) return meet.hubResult || null;
     if (source!==data) {
@@ -123,14 +128,14 @@
         name: row.name, time: time(row.time), attemptCode: status(row.time) || status(row.status)
       })) : [];
       list.push({round: rounds[match.round], date, reading: time(match.time) ?? status(match.time) ?? status(match.status),
-        lane: lane(match.lane), opponents});
+        lane: lane(match.lane), opponents, outcome:opponents.length===1&&match.place===1?'W':opponents.length===1&&match.place===2?'L':''});
     }
     if (finalsDate) {
       for (const [name, reading] of Object.entries(result.roundRecords || {})) {
         if (rounds[name] && !ownMatches.some(match => match.round === name)) list.push({round: rounds[name], date: finalsDate, reading});
       }
     }
-    return list.filter(row => time(row.reading) !== null || status(row.reading) !== null);
+    const order=['q1','q2','q3','q4','r32','r16','qf','sf','bronze','final'];return list.filter(row => time(row.reading) !== null || status(row.reading) !== null).sort((a,b)=>a.date.localeCompare(b.date)||order.indexOf(a.round)-order.indexOf(b.round));
   }
 
   function readRecords() {
@@ -154,9 +159,9 @@
       const meta = {hubResult: summaryFor(result,dataset.matches), name: event.title, start: event.date, end: event.endDate, participated: true,
         type: event.type === '국제대회' ? 'International' : 'Domestic', country: event.country || '',
         region: event.region || '', venue: event.place || '', location: event.place || '',
-        rank: result.overallRank, qualificationRank: result.qualificationRank,
+        rank: result.overallRank, qualificationRank: result.qualificationRank, participants:source.rows.length||null,
         results: source.rows, matches: source.matches,
-        qualificationDate: knownDate(event.qualificationDate, event), finalsDate: knownDate(event.finalsDate, event),
+        qualificationDate: knownDate(event.qualificationDate||(event.date===event.endDate?event.date:null), event), finalsDate: knownDate(event.finalsDate||(event.date===event.endDate?event.date:null), event),
         laneCount: event.laneCount === 4 || attempts.some(row => ['q3','q4'].includes(row.round) || ['C','D'].includes(row.lane)) ? 4 : 2};
       const merged = {...existing, id, hubEventId: event.id, hubAthleteId: athleteId};
       for (const [key, value] of Object.entries(meta)) if ((!hasValue(merged[key]) || Array.isArray(merged[key]) && !merged[key].length) && hasValue(value)) merged[key] = value;
@@ -168,7 +173,7 @@
         nextWorkouts.push({id: [id, attempt.date, attempt.round].join(':'), date: attempt.date,
           category: 'Speed', exercise: 'FULL ROUTE', speedType: 'full', speedSub: '', sessionNumber: '1',
           sessionPeriod: 'Morning', location: merged.venue, meetId: id, round: attempt.round, lane: attempt.lane || '',
-          opponents: attempt.opponents || [], time: code === 'F' ? 0 : time(attempt.reading), attemptCode: code,
+          opponents: attempt.opponents || [], outcome:attempt.outcome||'', time: code === 'F' ? 0 : time(attempt.reading), attemptCode: code,
           failed: code === 'F', reaction: null, netTime: null, errors: [], errorStatus: 'unknown', memo: '',
           weight: 0, reps: 0, sets: 0, hubEventId: event.id});
       }
@@ -189,7 +194,20 @@
     return chosen;
   }
 
+  function reviewFor(meet) {
+    const dataset=window.deltaHubResultsForLog?.();
+    if(!dataset||!meet?.hubEventId||!meet.hubAthleteId)return null;
+    const athleteId=dataset.athleteAliases?.[meet.hubAthleteId]||meet.hubAthleteId;
+    const event=dataset.events.find(e=>e.id===meet.hubEventId);
+    const own=dataset.results.filter(r=>r.event===meet.hubEventId&&r.athlete===athleteId);
+    if(!event||own.length!==1)return null;
+    const archive=resultArchive(event,own[0],dataset);
+    const self=archive.rows.find(r=>r.athleteId===athleteId);
+    return self?{...archive,self}:null;
+  }
+
   window.deltaAthleteLinkImport = {
+    reviewFor,
     pending: imports, resultFor,
     baseline(dataset,athleteId) { return [...new Set(entrants(dataset,athleteId).map(row=>row.event))]; },
     async add(items, athleteId, dataset) {

@@ -115,6 +115,52 @@ def log_local_ui_checks(browser,base,mobile):
         p.locator('#nav [data-page="feed"]').tap()
         log_active(p,'feed')
         p.wait_for_function("deltaLogPager.current==='feed'")
+        # Disposable linked-event and CSV import fixture; no Supabase access or real account.
+        p.on('dialog',lambda dialog:dialog.accept())
+        p.evaluate("""() => {
+          applying=true;activeUser={id:'qa-local-csv',user_metadata:{name:'QA Athlete'}};profile={name:'QA Athlete',speedMeets:[]};workouts=[];sleepRecords={};
+          document.getElementById('addCompetitionDate').click();
+        }""")
+        form=p.locator('#compIndependentForm')
+        expect(form).to_be_visible()
+        expect(form.locator('[data-date-display=qualificationDate]')).to_have_value('')
+        expect(form.locator('[data-date-display=finalsDate]')).to_have_value('')
+        p.evaluate("""() => {const f=document.getElementById('compIndependentForm');const date=f.querySelector('[name=date]');date.value='2026-10-31';date.dispatchEvent(new Event('change',{bubbles:true}));}""")
+        expect(form.locator('[data-date-display=date]')).to_have_value('2026/10/31')
+        form.locator('[data-date-display=qualificationDate]').fill('2026/10/30')
+        form.locator('[data-date-display=qualificationDate]').press('Tab')
+        expect(form.locator('[name=qualificationDate]')).to_have_value('2026-10-30')
+        expect(form.locator('[name=start]')).to_have_value('2026-10-30')
+        form.locator('[data-date-display=finalsDate]').fill('2026/10/31')
+        form.locator('[data-date-display=finalsDate]').press('Tab')
+        expect(form.locator('[name=finalsDate]')).to_have_value('2026-10-31')
+        assert form.evaluate('(f)=>f.checkValidity()')
+        # First real round is R16, even when a blank R32 placeholder was added.
+        form.locator('[data-add=finals]').click()
+        bracket=form.locator('#compTournamentImport')
+        bracket.locator('summary').first.click()
+        tournament='라운드,경기 ID,선수,루트,승패 순위,기록\n16강,M1,QA Athlete,A,1,5.25\n16강,M1,Opponent One,B,2,5.50\n8강,M2,QA Athlete,B,2,5.42\n8강,M2,Opponent Two,A,1,5.20'
+        bracket.locator('input[type=file]').set_input_files({'name':'hub-tournament.csv','mimeType':'text/csv','buffer':tournament.encode()})
+        expect(bracket.locator('[data-tournament-self] option')).to_have_count(4)
+        bracket.locator('[data-tournament-self]').select_option(label='QA Athlete')
+        bracket.locator('button').filter(has_text=re.compile('토너먼트 결과 적용|Apply tournament results')).click()
+        rows=form.locator('[data-phase=finals] .compAttempt')
+        expect(rows).to_have_count(2)
+        expect(rows.nth(0).locator('[data-k=round]')).to_have_value('r16')
+        expect(rows.nth(0).locator('[data-k=oppName0]')).to_have_value('Opponent One')
+        expect(rows.nth(0).locator('[data-k=oppTime0]')).to_have_value('5.50')
+        expect(rows.nth(1).locator('[data-k=round]')).to_have_value('qf')
+        expect(rows.nth(1).locator('[data-k=oppTime0]')).to_have_value('5.20')
+        # Verify linked deletion only touches the chosen local competition and keeps a re-import tombstone.
+        p.evaluate("""() => {
+          profile={name:'QA Athlete',speedMeets:[{id:'qa-link',hubEventId:'qa-event',hubAthleteId:'qa-athlete',name:'QA Competition',start:'2026-10-31',end:'2026-10-31',type:'Domestic',participated:true},{id:'qa-other',name:'Other',start:'2026-10-31',end:'2026-10-31',type:'Domestic',participated:false}]};
+          workouts=[{id:'qa-run',meetId:'qa-link',date:'2026-10-31',category:'Speed',exercise:'FULL ROUTE',speedType:'full',round:'r16',time:5.25},{id:'qa-ordinary',date:'2026-10-31',category:'Speed',exercise:'FULL ROUTE',speedType:'full',time:5.5}];
+          window.dlEditCompetition('qa-link');
+        }""")
+        expect(p.locator('#compDelete')).to_be_visible()
+        p.locator('#compDelete').click()
+        p.wait_for_function("profile.speedMeets.length===1 && profile.speedMeets[0].id==='qa-other' && workouts.length===1 && workouts[0].id==='qa-ordinary' && profile.hubImportedEventIds.includes('qa-event')")
+        print('Competition CSV/date/linked deletion checks passed',flush=True)
     finally:ctx.close()
 def flow_pager_checks(browser,base,mobile):
     ctx=browser.new_context(**mobile);p=ctx.new_page()

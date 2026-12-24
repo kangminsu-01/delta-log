@@ -32,6 +32,10 @@ function client(overrides={}){
  for(const link of json('data/historical-world-ranking-links.json').links)assert(historical.history[link.year][link.gender].some(r=>r.id===link.id&&r.name===link.name&&r.country===link.country));
  const body=read('hub/index.html').split('<script>').at(-1).split('</script>')[0];new Function(body);
  const definitions=body.slice(0,body.indexOf('function fitCompactTables'))+body.slice(body.indexOf('function dataHealthNotice'),body.indexOf('function render(scroll'))+body.slice(body.indexOf('function hubState'),body.indexOf('let hubReady=false'))+body.slice(body.lastIndexOf('const labels={'),body.indexOf('function translate('));
+ // Exercise the same parsers used by the personal competition entry UI, not a parallel implementation.
+ const log=read('js/competition/athletes.js');
+ const parserSource=log.slice(log.indexOf('const t=dlText'),log.indexOf('// 한글 이름의 영문 표기'))+log.slice(log.indexOf('const stageOrder='),log.indexOf('function deriveRanks'))+log.slice(log.indexOf('function parseMatches('),log.indexOf('function resolveMatchAthlete'));
+ const parser=new Function('window','dlText','esc',parserSource+';return {parse,parseMatches,roundCode,sameAthlete}')(W,(ko,en)=>ko,String);
  const suite=`
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
@@ -42,12 +46,16 @@ function client(overrides={}){
  dataset.loadHealth={world:'failed'};assert(dataHealthNotice().includes('국제대회 성적'));dataset.loadHealth={};
  page='event';eventId=gg.id;gender='여자';group=groupsFor(byEvent.get(gg.id).filter(r=>r.gender===gender))[0];const shared=new URL(hubUrl(),location.href);assert.equal(shared.searchParams.get('gender'),'women');assert.equal(shared.searchParams.get('division'),group);const expected=group;gender='남자';group='일반';applySharedFilters(shared.searchParams);assert.equal(gender,'여자');assert.equal(group,expected);
  page='rankings';rankingMode='record';gender='여자';group='고등';const rankingLink=new URL(hubUrl(),location.href);assert.equal(rankingLink.searchParams.get('gender'),'women');assert.equal(rankingLink.searchParams.get('division'),'고등');
- for(const e of events){eventId=e.id;for(const div of new Set(byEvent.get(e.id).map(r=>r.gender+'|'+r.group))){[gender,group]=div.split('|');for(tab of ['overall','qualification','tournament','points']){eventDetail();summary.screens++;if(!isPartialDivision()||['overall','points'].includes(tab)){selectedCSV();assert(exported.every(r=>r.length===exported[0].length));summary.csv++;}}}}
+ for(const e of events){eventId=e.id;for(const div of new Set(byEvent.get(e.id).map(r=>r.gender+'|'+r.group))){[gender,group]=div.split('|');for(tab of ['overall','qualification','tournament','points']){eventDetail();summary.screens++;if(!isPartialDivision()||['overall','points'].includes(tab)){selectedCSV();assert(exported.every(r=>r.length===exported[0].length));summary.csv++;if(!isPartialDivision()&&exported.length>1){try{if(tab==='tournament'){const matches=parser.parseMatches(csvString(exported));for(const match of matches)assert(match.athletes.length>=1&&parser.roundCode(match.round));}else if(tab==='qualification'||tab==='overall'){const rows=parser.parse(csvString(exported));assert.equal(rows.length,exported.length-1);if(tab==='qualification')assert(rows.every(r=>r.rank===''));} }catch(e){throw Error(eventId+' / '+gender+' / '+group+' / '+tab+': '+e.message);}}}}}}
  for(const a of athletes){athleteId=a.id;athleteProfileYear='전체';athleteProfileScope='전체';athleteOpponent='';officialProfileYear='current';athleteDetail();summary.profiles++;}
  for(const mode of ['points','record','official'])for(const sc of ['국내','국제'])for(const g of ['남자','여자'])for(const y of [...years(),'current']){if(sc==='국내'&&mode==='official')continue;hubScope=sc;rankingMode=mode;gender=g;group='일반';season=y;worldRankingYear=y;rankingCountry='전체';rankingPage();summary.rankings++;}
  language='en';eventId=gg.id;gender='남자';group='일반';tab='overall';selectedCSV();assert.equal(exported[0][0],'Rank');assert(cardEvent(gg).includes('athletes'));
  return summary;
  `;
- const result=new Function('window','document','localStorage','location','input','official','historical','assert',definitions+suite)(W,document,storage,{href:'https://fixture.local/hub/',protocol:'https:'},data,official,historical,assert);
+ const legacy=parser.parseMatches('라운드,경기 ID,선수,루트,승패 순위,기록\n16강,H1,Test Athlete,A,1,5.25\n16강,H1,Opponent,B,2,5.50\n8강,,Test Athlete,,,5.30');
+ assert.equal(legacy[0].round,'Round of 16');assert.equal(legacy[0].athletes[1].time,'5.50');assert.equal(legacy[1].athletes.length,1);assert.equal(legacy[1].athletes[0].place,null);
+ assert(parser.sameAthlete({name:'Test Athlete',bib:'12'},legacy[0].athletes[0]));assert(!parser.sameAthlete({name:'Test Athlete',athleteId:'a'},{name:'Test Athlete',athleteId:'b'}));
+ const en=parser.parseMatches('Round,Match ID,Athlete,Route,Match position,Time,Bib,Athlete ID\n16강,H1,Test Athlete,A,1,5.25,12,a\n16강,H1,Opponent,B,2,5.50,13,b');assert.equal(en[0].athletes[0].athleteId,'a');
+ const result=new Function('window','document','localStorage','location','input','official','historical','assert','parser',definitions+suite)(W,document,storage,{href:'https://fixture.local/hub/',protocol:'https:'},data,official,historical,assert,parser);
  console.log('DELTA HUB regression checks passed:',result);
 })().catch(e=>{console.error(e);process.exitCode=1});
