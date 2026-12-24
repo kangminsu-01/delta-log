@@ -267,3 +267,8 @@
 #workoutForm #runFields .sprint-set-card .run-config:not([hidden]){padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--border)}
 #workoutForm #runFields .sprint-set-card .run-footer{display:none}
 #workoutForm #runFields .sprint-set-card .run-head{margin-bottom:8px}
+
+/* Part resistance controls belong with the set configuration, above all repetitions. */
+#workoutForm #partRows > .weight-extra > :is([data-load-label],[data-band-label])[hidden]{display:none!important}
+#workoutForm #partRows > .weight-extra > :is([data-load-label],[data-band-label]):not([hidden]){display:block;min-width:0;width:100%;grid-column:1/-1;margin:6px 0 10px}
+#workoutForm #partRows > .weight-extra > :is([data-load-label],[data-band-label]) :is(input,select){display:block;width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box}
