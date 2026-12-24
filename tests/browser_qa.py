@@ -80,6 +80,43 @@ def hub_checks(browser,base,mobile):
         p.locator('#menuToggle').click()
         expect(p.locator('header nav [data-page="search"]')).to_have_text('Search',ignore_case=True)
     finally:ctx.close()
+def pager_preview_checks(browser,base,mobile):
+    ctx=browser.new_context(**mobile);p=ctx.new_page()
+    try:
+        p.goto(base+'/pager-preview/',wait_until='domcontentloaded')
+        expect(p.locator('[data-mode="new"]')).to_have_attribute('aria-pressed','true')
+        stage=p.locator('[data-stage="hub-new"]');expect(stage).to_be_visible()
+        # A real horizontal gesture moves an already mounted neighboring panel.
+        p.locator('[data-stage="hub-new"] [data-panel="1"]').evaluate("(e)=>e.dataset.qaIdentity='persistent'")
+        swipe(ctx,p,'left','[data-stage="hub-new"]',short=True)
+        expect(p.locator('#tabs [data-tab="1"]')).to_have_attribute('aria-current','page')
+        expect(p.locator('[data-stage="hub-new"] [data-panel="1"]')).to_have_attribute('data-qa-identity','persistent')
+        p.wait_for_function("Math.abs(document.querySelector('[data-stage=hub-new] .track').getBoundingClientRect().left+document.querySelector('[data-stage=hub-new]').clientWidth)<2")
+        swipe(ctx,p,'left','[data-stage="hub-new"]',short=True)
+        expect(p.locator('#tabs [data-tab="2"]')).to_have_attribute('aria-current','page')
+        p.locator('#tabs [data-tab="0"]').tap()
+        expect(p.locator('#tabs [data-tab="0"]')).to_have_attribute('aria-current','page')
+        assert p.locator('[data-stage="hub-new"] .track').evaluate("(e)=>e.style.transform==='translate3d(0px, 0px, 0px)'"), 'Icon tap must not interpolate'
+        swipe(ctx,p,'left','[data-stage="hub-new"]',vertical=True)
+        expect(p.locator('#tabs [data-tab="0"]')).to_have_attribute('aria-current','page')
+        p.locator('[data-mode="old"]').tap()
+        swipe(ctx,p,'left','[data-stage="hub-old"]',short=True)
+        expect(p.locator('#tabs [data-tab="1"]')).to_have_attribute('aria-current','page')
+        p.locator('[data-mode="new"]').tap()
+        expect(p.locator('#tabs [data-tab="1"]')).to_have_attribute('aria-current','page')
+        p.locator('[data-app="log"]').tap()
+        for i in [1,2,3]:
+            swipe(ctx,p,'left','[data-stage="log-new"]',short=True)
+            expect(p.locator(f'#tabs [data-tab="{i}"]')).to_have_attribute('aria-current','page')
+        swipe(ctx,p,'left','[data-stage="log-new"]',short=True)
+        expect(p.locator('#tabs [data-tab="3"]')).to_have_attribute('aria-current','page')
+        p.locator('#tabs [data-add]').tap()
+        expect(p.locator('#add-dialog')).to_be_visible()
+        p.locator('#close-dialog').tap()
+        expect(p.locator('#add-dialog')).not_to_be_visible()
+        swipe(ctx,p,'right','[data-stage="log-new"]',short=True)
+        expect(p.locator('#tabs [data-tab="2"]')).to_have_attribute('aria-current','page')
+    finally:ctx.close()
 def login(ctx,base,email,user_id):
     p=ctx.new_page();p.goto(base+'/login/',wait_until='domcontentloaded')
     assert urlparse(p.url).scheme=='https' and urlparse(p.url).netloc=='delta-log.org', 'Unexpected login origin'
@@ -183,6 +220,8 @@ def main():
         except Exception as e:
             record_failure('public',None,'HUB','navigation/search',e);failed+=1;public_error=e
             if not args.authenticated:raise
+        if not args.authenticated:
+            pager_preview_checks(browser,base,mobile);print('Persistent pager preview old/new, gestures and taps passed',flush=True)
         if args.authenticated:
             if not PASSWORD:
                 print('Authenticated QA NOT CONFIGURED: DELTA_QA_PASSWORD secret missing.',flush=True)
