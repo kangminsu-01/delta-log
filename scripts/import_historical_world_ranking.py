@@ -20,7 +20,7 @@ STATE = """return {
  summary: document.querySelector('main').innerText.slice(0,600),
  rows: [...document.querySelectorAll('main .om-rankrow.om-row')].map(r=>({
  rank:r.querySelector('.om-rankrow-rank')?.innerText,
- name:r.querySelector('.om-rankrow-name a')?.innerText,
+ name:r.querySelector('.om-rankrow-name > span:first-child')?.innerText,
  href:r.querySelector('.om-rankrow-name a')?.getAttribute('href'),
  country:r.querySelector('.om-rankrow-nat')?.innerText,
  points:r.querySelector('.om-rankrow-points')?.innerText,
@@ -78,9 +78,10 @@ def scrape(page, year, gender):
     rows=[]
     for row in state["rows"]:
         m=re.fullmatch(r"/athletes/(\d+)(?:/[^?#]*)?",row["href"] or "")
-        if not m: raise ValueError(f"Missing source athlete ID: {row}")
+        if not m and row["href"]: raise ValueError(f"Invalid source athlete link: {row}")
+        if not m: print(f"Unlinked source entry: {year} {gender} {row['rank']} {row['name']}",flush=True)
         points=float(row["points"].replace(",",""))
-        rows.append(dict(id=m.group(1),rank=int(row["rank"]),name=row["name"].strip(),country=row["country"].strip(),points=int(points) if points.is_integer() else points))
+        rows.append(dict(id=m.group(1) if m else None,rank=int(row["rank"]),name=row["name"].strip(),country=row["country"].strip(),points=int(points) if points.is_integer() else points))
     print(f"{date} {gender}: {len(rows)} athletes, {event_count} events; #1 {rows[0]['name']} {rows[0]['points']}",flush=True)
     return rows,event_count
 
@@ -95,10 +96,10 @@ def validate(data):
             rows=snapshot[gender]
             assert len(rows)>=10 and snapshot["eventCounts"][gender]>0 and rows[0]["rank"]==1
             for i,r in enumerate(rows,1):
-                assert re.fullmatch(r"\d+",r["id"]) and r["id"] not in ids and r["name"].strip()
+                assert r["name"].strip() and (r["id"] is None or (re.fullmatch(r"\d+",r["id"]) and r["id"] not in ids))
                 assert re.fullmatch(r"[A-Z]{3}",r["country"]) and 1<=r["rank"]<=i and 0<=r["points"]<100000
                 if i>1: assert r["rank"]>=rows[i-2]["rank"] and r["points"]<=rows[i-2]["points"]
-                ids.add(r["id"])
+                if r["id"] is not None: ids.add(r["id"])
     return data
 
 def main():
