@@ -25,6 +25,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.27',['DELTA HUB 국내 중복 선수 3명 통합 및 소속 이력 정리'],['Merged three duplicate domestic athlete profiles and corrected affiliation history']],
  ['3.14.26',['DELTA HUB 국내·국제 중복 선수 33명 통합','선수 기록 최근 5개 시즌 베스트 막대 및 전년 대비 변화'],['Unified 33 duplicate domestic and international athlete profiles','Five latest season best bars and year-over-year change on athlete profiles']],
  ['3.14.25',['DELTA HUB 2022~2026 국제 스피드 성적과 시즌별 포인트·최고 기록','국내 소속팀 지역별 조회 및 관리자 표기·지역 수정','홈에서 언제든 업데이트 내역을 확인할 수 있어요.'],['DELTA HUB international speed results, season points and best times for 2022–2026','Browse teams by region and preview admin corrections','Release notes stay on Home and open on request.']],
  ['3.14.23',['스프린트 거리·세트 입력 및 인터벌 추가','DELTA HUB 이전 화면 이동 복원'],['Sprint distance and sets, interval mode','DELTA HUB browser back navigation restored']],

@@ -59,9 +59,12 @@
     const blocked=new Set(sourceResults.filter(r=>counts.get(resultKey(r))>1&&canonical(r.athlete)!==r.athlete).map(r=>r.athlete));
     for(const id of blocked)delete aliases[id];
     const displayNames={...(world.athleteDisplayNames||{}),...(federation.athleteDisplayNames||{}),...(domesticBase.athleteDisplayNames||{}),...(reviewed.athleteDisplayNames||{})};
+    // Apply reviewed affiliation corrections to a single athlete/event while preserving source labels.
+    const affiliationOverrides=Array.isArray(reviewed.athleteAffiliationOverrides)?reviewed.athleteAffiliationOverrides:[];
     const remap=r=>{
       const athlete=canonical(r.athlete),label=displayNames[athlete];
-      return {...r,athlete,...(label?.ko?{name:label.ko,englishName:r.englishName||label.en}: {})};
+      const correction=affiliationOverrides.find(x=>x.athlete===athlete&&x.event===r.event&&x.from===r.team&&typeof x.team==='string');
+      return {...r,athlete,...(label?.ko?{name:label.ko,englishName:r.englishName||label.en}: {}),...(correction?{team:correction.team,teamRaw:r.teamRaw??r.team}:{})};
     };
     // A reviewed official ID no longer needs an identity-review warning after linking.
     const identityReview=[...(federation.identityReview||[]),...(world.identityReview||[])].filter(r=>!r.officialId||canonical('wc-athlete-'+r.officialId)==='wc-athlete-'+r.officialId);

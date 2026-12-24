@@ -32,7 +32,11 @@
     "wc-athlete-17317": "clivo-49-190-322",
     "wc-athlete-17314": "clivo-69-260-501",
     "wc-athlete-16214": "clivo-47-175-721",
-    "wc-athlete-14029": "clivo-53-212"
+    "wc-athlete-14029": "clivo-53-212",
+    "kaf-athlete-54d58b529e5c536279": "clivo-49-189-191",
+    "kaf-athlete-87e3bff7a88b430630": "clivo-53-130",
+    "kaf-athlete-cbeabf1cd285b35277": "clivo-53-130",
+    "kaf-athlete-4f359069d7cfbd238f": "kaf-athlete-469174f7792259c448"
   },
   "athleteDisplayNames": {
     "clivo-53-127": {
@@ -167,5 +171,13 @@
       "ko": "정의연",
       "en": "Uiyeon JEUNG"
     }
-  }
+  },
+  "athleteAffiliationOverrides": [
+    {
+      "athlete": "clivo-53-118",
+      "event": "jeju-kaf-2026-governor",
+      "from": "무소속",
+      "team": ""
+    }
+  ]
 }
