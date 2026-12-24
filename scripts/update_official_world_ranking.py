@@ -39,7 +39,7 @@ def parse_rows(raw):
         result.append(dict(id=match[1], rank=int(rank), name=f"{given} {family}", country=country, points=value))
     return result
 
-def validate(data, previous=None):
+def validate(data, previous=None, check_history=True):
     if data.get("schema") != 1 or data.get("discipline") != "speed":
         raise ValueError("Wrong snapshot type")
     dt.datetime.fromisoformat(data["checkedAt"].replace("Z", "+00:00"))
@@ -60,6 +60,36 @@ def validate(data, previous=None):
                 raise ValueError(f"Invalid ranking position: {gender} {i}")
             ids.add(row["id"])
             prior = row
+    if check_history:
+        history = data.get("history", {})
+        if not isinstance(history, dict):
+            raise ValueError("Invalid annual ranking history")
+        current_year = snapshot_year(data)
+        for year, snapshot in history.items():
+            if (not re.fullmatch(r"\d{4}", year) or year >= current_year or
+                    not isinstance(snapshot, dict) or snapshot_year(snapshot) != year or "history" in snapshot):
+                raise ValueError("Invalid archived year")
+            validate(snapshot, check_history=False)
+    return data
+
+def snapshot_year(data):
+    return str(dt.datetime.fromisoformat(data["checkedAt"].replace("Z", "+00:00")).astimezone(dt.timezone.utc).year)
+
+def with_history(data, previous):
+    # Each completed calendar year retains its last actually observed official ranking.
+    # Past years with no snapshot are not estimated from season points.
+    history = dict(previous.get("history", {})) if previous else {}
+    if previous:
+        validate(previous)
+        old_year, new_year = snapshot_year(previous), snapshot_year(data)
+        if new_year < old_year:
+            raise ValueError("New snapshot predates the last verified data")
+        if old_year < new_year:
+            candidate = {k: v for k, v in previous.items() if k != "history"}
+            saved = history.get(old_year)
+            if not saved or dt.datetime.fromisoformat(candidate["checkedAt"].replace("Z", "+00:00")) > dt.datetime.fromisoformat(saved["checkedAt"].replace("Z", "+00:00")):
+                history[old_year] = candidate
+    data["history"] = history
     return data
 
 class ChromeReader:
@@ -167,6 +197,7 @@ def main():
         page.close()
     data = dict(schema=1, source="World Climbing (IFSC) official World Rankings", discipline="speed",
                 checkedAt=dt.datetime.now(dt.timezone.utc).isoformat(), men=men, women=women)
+    data = with_history(data, previous)
     validate(data, previous)
     temp = DEST.with_suffix(".tmp")
     temp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")

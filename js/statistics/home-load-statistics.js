@@ -25,6 +25,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.29',['DELTA HUB 국제대회 성적 국가 표기로 통일','선수 프로필 연도별 공식 세계랭킹 보관·조회','메뉴 홈 · 대회 결과 · 랭킹 · 소속팀 · 검색, 햄버거 설정에 언어/다크 모드','국내 최고 기록 표의 순위·선수·지역·소속·기록을 한 화면에 표시'],['International competition results show country only','Year-by-year verified official ranking snapshots on athlete profiles','Navigation: Home, Results, Rankings, Teams, Search; language and dark mode under settings','Compact domestic best-time ranking table']],
  ['3.14.28',['DELTA HUB IFSC 공식 세계랭킹 자동 동기화','시즌 포인트·최고 기록 랭킹 유지 및 선수 프로필 공식 순위 표시','S(완전 성공)를 성공 통계에 포함, N(미측정) 별도 집계'],['Official IFSC World Ranking sync','Season points and best-time rankings retained; official rank on athlete profiles','Count S (complete success) within successful attempts; keep N separate']],
  ['3.14.27',['DELTA HUB 국내 중복 선수 3명 통합 및 소속 이력 정리'],['Merged three duplicate domestic athlete profiles and corrected affiliation history']],
  ['3.14.26',['DELTA HUB 국내·국제 중복 선수 33명 통합','선수 기록 최근 5개 시즌 베스트 막대 및 전년 대비 변화'],['Unified 33 duplicate domestic and international athlete profiles','Five latest season best bars and year-over-year change on athlete profiles']],
