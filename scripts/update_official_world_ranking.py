@@ -5,6 +5,12 @@ import datetime as dt
 import json
 import re
 import sys
+import os
+import shutil
+import socket
+import subprocess
+import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,32 +62,95 @@ def validate(data, previous=None):
             prior = row
     return data
 
+class ChromeReader:
+    """Use the Chrome and matching ChromeDriver preinstalled on GitHub's Ubuntu runner."""
+    def __init__(self):
+        chrome = shutil.which("google-chrome") or shutil.which("chromium")
+        driver = shutil.which("chromedriver")
+        if not driver and os.environ.get("CHROMEWEBDRIVER"):
+            candidate = Path(os.environ["CHROMEWEBDRIVER"]) / "chromedriver"
+            if candidate.is_file():
+                driver = str(candidate)
+        if not chrome or not driver:
+            raise RuntimeError("Preinstalled Chrome or ChromeDriver not found")
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        self.base = f"http://127.0.0.1:{port}"
+        self.process = subprocess.Popen([driver, f"--port={port}", "--allowed-ips=127.0.0.1"],
+                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.session = None
+        try:
+            for _ in range(50):
+                if self.process.poll() is not None:
+                    raise RuntimeError("ChromeDriver exited")
+                try:
+                    if self.request("GET", "/status").get("ready"):
+                        break
+                except OSError:
+                    time.sleep(.2)
+            else:
+                raise RuntimeError("ChromeDriver not ready")
+            result = self.request("POST", "/session", {"capabilities": {"alwaysMatch": {
+                "browserName": "chrome", "goog:chromeOptions": {
+                    "binary": chrome, "args": ["--headless=new", "--disable-dev-shm-usage", "--window-size=1440,900"]
+                }, "timeouts": {"pageLoad": 60000, "script": 60000}}}})
+            self.session = result["sessionId"]
+        except BaseException:
+            self.close()
+            raise
+
+    def request(self, method, path, payload=None):
+        body = None if payload is None else json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(self.base + path, data=body, method=method,
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=75) as response:
+            return json.load(response)["value"]
+
+    def execute(self, script):
+        return self.request("POST", f"/session/{self.session}/execute/sync", {"script": script, "args": []})
+
+    def close(self):
+        if self.session:
+            try:
+                self.request("DELETE", f"/session/{self.session}")
+            except Exception:
+                pass
+            self.session = None
+        if self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+
 def scrape(page, gender):
-    page.goto(source(gender), wait_until="domcontentloaded", timeout=60000)
-    page.locator(f"{SELECTOR} {LINK}").first.wait_for(state="visible", timeout=60000)
-    # The official table is rendered client-side; wait until the complete row count is stable.
-    before = -1
-    stable = 0
-    for _ in range(20):
-        count = page.locator(SELECTOR).count()
-        if count == before and count >= 10:
+    page.request("POST", f"/session/{page.session}/url", {"url": source(gender)})
+    before, stable, rows = -1, 0, []
+    for _ in range(60):
+        payload = page.execute("""return {
+          url: location.href,
+          rows: Array.from(document.querySelectorAll('table tbody tr')).map(r => [
+            Array.from(r.cells,c=>c.innerText.trim()),
+            r.querySelector('a[href^="/athlete/"]')?.getAttribute('href')
+          ])
+        }""")
+        rows = payload["rows"]
+        count = len(rows)
+        if count == before and count >= 10 and all(len(cells) == 5 and href for cells, href in rows):
             stable += 1
-            if stable >= 2:
+            if stable >= 3:
                 break
         else:
             stable = 0
         before = count
-        page.wait_for_timeout(1000)
+        time.sleep(1)
     else:
-        raise RuntimeError(f"{gender} ranking table did not stabilize")
-    if f"category={gender}" not in page.url or "discipline=speed" not in page.url:
+        raise RuntimeError(f"{gender} official ranking table unavailable or incomplete")
+    if f"category={gender}" not in payload["url"] or "discipline=speed" not in payload["url"]:
         raise RuntimeError("Official table selected an unexpected category")
-    raw = page.locator(SELECTOR).evaluate_all("""rows => rows.map(r => [
-      Array.from(r.cells, c => c.innerText.trim()), r.querySelector('a[href^="/athlete/"]')?.getAttribute('href')
-    ])""")
-    if len(raw) != count:
-        raise RuntimeError("Ranking table changed during capture")
-    return parse_rows(raw)
+    return parse_rows(rows)
 
 def main():
     previous = json.loads(DEST.read_text(encoding="utf-8")) if DEST.exists() else None
@@ -91,14 +160,11 @@ def main():
         validate(previous)
         print(f"Verified {len(previous['men'])} men and {len(previous['women'])} women")
         return
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        try:
-            men, women = scrape(page, "men"), scrape(page, "women")
-        finally:
-            browser.close()
+    page = ChromeReader()
+    try:
+        men, women = scrape(page, "men"), scrape(page, "women")
+    finally:
+        page.close()
     data = dict(schema=1, source="World Climbing (IFSC) official World Rankings", discipline="speed",
                 checkedAt=dt.datetime.now(dt.timezone.utc).isoformat(), men=men, women=women)
     validate(data, previous)

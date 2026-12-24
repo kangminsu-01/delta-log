@@ -13,19 +13,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - name: Install public-page reader
+      - name: Check built-in browser
         run: |
-          python3 -m venv .ranking-venv
-          .ranking-venv/bin/pip install playwright==1.56.0
-          .ranking-venv/bin/python -m playwright install --with-deps chromium
+          python3 --version
+          google-chrome --version
+          chromedriver --version
       - name: Fetch and validate both official ranking tables
-        run: .ranking-venv/bin/python scripts/update_official_world_ranking.py
+        run: python3 scripts/update_official_world_ranking.py
       - name: Save verified snapshot
         run: |
           git config user.name 'github-actions[bot]'
