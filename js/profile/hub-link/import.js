@@ -55,6 +55,53 @@
     return {rows,matches};
   }
 
+  // Keep the athlete's result separate from dated workouts. A multi-day meet
+  // often has a complete result sheet but no published date for each round.
+  const rank = n => Number.isInteger(Number(n)) && Number(n)>0 ? Number(n) : null;
+  function summaryFor(row, matches) {
+    const readings = {};
+    const put = (stage, value) => {
+      if (stage && (time(value) || ['F','FS','N','DNS','DNF','IRM','DSQ'].includes(value))) readings[stage]=value;
+    };
+    window.deltaPublicResults.attempts(row).slice(0,4).forEach((v,i)=>put('q'+(i+1),v));
+    for (const [name,v] of Object.entries(row.roundRecords||{})) put(rounds[name],v);
+    const times = [window.deltaPublicResults.bestFor(row)];
+    for (const match of matches) {
+      if (match.athlete!==row.athlete || match.event!==row.event || match.gender!==row.gender || match.group!==row.group) continue;
+      if (time(match.time)) times.push(match.time);
+      put(rounds[match.round], match.time ?? match.status);
+    }
+    const best = values => {
+      const valid = values.filter(time);
+      return valid.length ? Math.min(...valid) : null;
+    };
+    return {rank:rank(row.overallRank), qualificationRank:rank(row.qualificationRank),
+      best:best(times), qualificationBest:best([...window.deltaPublicResults.attempts(row),row.qualificationResult]),
+      readings};
+  }
+
+  // Resolve v3.14.35 imports from the public results already fetched by Home.
+  // Never match by profile name, which can be a nickname or shared by others.
+  let source, eventResults, eventMatches;
+  const summaries = new WeakMap();
+  function resultFor(meet) {
+    if (!meet.hubEventId || !meet.hubAthleteId) return null;
+    const data = window.deltaHubResultsForLog?.();
+    if (!data) return meet.hubResult || null;
+    if (source!==data) {
+      source=data;
+      eventResults=groupBy(data.results,r=>r.event);
+      eventMatches=groupBy(data.matches,r=>r.event);
+    }
+    const cached=summaries.get(meet);
+    if (cached?.source===data) return cached.result;
+    const id=data.athleteAliases?.[meet.hubAthleteId] || meet.hubAthleteId;
+    const rows=(eventResults.get(meet.hubEventId)||[]).filter(r=>r.athlete===id);
+    const result=rows.length===1 ? summaryFor(rows[0],eventMatches.get(meet.hubEventId)||[]) : meet.hubResult || null;
+    summaries.set(meet,{source:data,result});
+    return result;
+  }
+
   function knownDate(date, event) {
     return validDate(date) && date >= event.date && date <= event.endDate ? date : null;
   }
@@ -104,7 +151,7 @@
       const id = existing?.id || 'hub-' + event.id;
       const attempts = knownAttempts(event, result, dataset.matches);
       const source = resultArchive(event,result,dataset);
-      const meta = {name: event.title, start: event.date, end: event.endDate, participated: true,
+      const meta = {hubResult: summaryFor(result,dataset.matches), name: event.title, start: event.date, end: event.endDate, participated: true,
         type: event.type === '국제대회' ? 'International' : 'Domestic', country: event.country || '',
         region: event.region || '', venue: event.place || '', location: event.place || '',
         rank: result.overallRank, qualificationRank: result.qualificationRank,
@@ -143,7 +190,7 @@
   }
 
   window.deltaAthleteLinkImport = {
-    pending: imports,
+    pending: imports, resultFor,
     baseline(dataset,athleteId) { return [...new Set(entrants(dataset,athleteId).map(row=>row.event))]; },
     async add(items, athleteId, dataset) {
       const owner = activeUser?.id;

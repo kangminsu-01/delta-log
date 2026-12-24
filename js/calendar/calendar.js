@@ -16,20 +16,28 @@ function addSelectedDate() {
 function goToday(){setCalendarAnchor(today());}
 
 // 대회 날짜별 순위 표기. 기록되지 않은 순위를 추측하지 않는다.
-function competitionCalendarRank(event,date,rows){
+function competitionCalendarResult(event,date,rows,hub){
  const attempts=rows.filter(w=>w.meetId===event.id);
  const latest=matches=>attempts.filter(w=>matches.test(String(w.round||''))).map(w=>w.date).filter(d=>d>=event.start&&d<=event.end).sort().at(-1);
  const q=event.qualificationDate||latest(/^q[1-4]$/i),f=event.finalsDate||latest(/^(r32|r16|qf|sf|bronze|final)$/i);
  const rank=v=>Number.isInteger(Number(v))&&Number(v)>0?Number(v):null;
- const overall=rank(event.rank);
+ const overall=rank(event.rank)||hub?.rank;
+ if(event.hubEventId){
+  const qual=rank(event.qualificationRank)||hub?.qualificationRank;
+  if(date===(f||event.end)){
+   const label=overall?'#'+overall:qual&&(!q||q===date)?'Q#'+qual:'';
+   return {label,best:hub?.best};
+  }
+  if(date===q)return {label:qual?'Q#'+qual:'',best:hub?.qualificationBest};
+  return {};
+ }
  const nameKey=v=>String(v||'').normalize('NFC').trim().replace(/\s+/g,' ').toUpperCase();
  const ownNames=[profile.name,profile.englishName].map(nameKey).filter(Boolean);
  const own=(event.results||[]).filter(r=>[r.name,r.englishName].map(nameKey).some(n=>n&&ownNames.includes(n)));
  const qual=rank(event.qualificationRank)||(own.length===1?rank(own[0].qualificationRank):null);
- if(event.start===event.end&&date===event.start)return overall?'#'+overall:'';
- if(f===date)return overall?'#'+overall:'';
- if(q===date)return qual?'Q#'+qual:'';
- return '';
+ if((event.start===event.end&&date===event.start)||f===date)return {label:overall?'#'+overall:''};
+ if(q===date)return {label:qual?'Q#'+qual:''};
+ return {};
 }
 // 캘린더 날짜별 기록 표시
 function renderCalendar() {
@@ -52,7 +60,13 @@ function renderCalendar() {
  const marks=d=>{
   if(calendarMode!=='training')return sleepRecords[d]?sleepBadge(sleepRecords[d],calendarMode):'';
   const competitions=events.filter(e=>e.start<=d&&d<=e.end);
-  return competitions.map(e=>{const rank=competitionCalendarRank(e,d,workouts);return '<span class="calendar-comp-name">'+esc(e.shortName||e.name||'Comp')+'</span>'+(rank?'<span class="calendar-comp-rank">'+esc(rank)+'</span>':'');}).join('')+
+  return competitions.map(e=>{
+   const hub=window.deltaAthleteLinkImport?.resultFor(e);
+   const {label:rank,best}=competitionCalendarResult(e,d,workouts,hub);
+   return '<span class="calendar-comp-name">'+esc(e.shortName||e.name||'Comp')+'</span>'+
+    (rank?'<span class="calendar-comp-rank">'+esc(rank)+'</span>':'')+
+    (best>0?'<span class="calendar-comp-rank calendar-comp-time">'+Number(best).toFixed(2)+'</span>':'');
+  }).join('')+
   categoryMarks(d);
  };
  const individual=(date,label)=>`<button type="button" class="day ${date===today()?'today ':''}${date===selectedDate?'selected':''}" aria-label="${date}" onclick="selectDate('${date}')"><span class="calendar-day-number">${esc(String(label))}</span><small>${marks(date)}</small></button>`;

@@ -156,10 +156,10 @@ const raceLog=(()=>{
    const list=meets().filter(m=>(!year.value||m.start.startsWith(year.value))&&(!type.value||type.value===m.type));
    const ids=new Set(list.map(m=>m.id));
    const races=workouts.filter(w=>ids.has(w.meetId)&&knockout(w.round)&&['W','L'].includes(w.outcome));
-   const ranked=list.filter(m=>m.rank>0);
+   const ranked=list.map(m=>Number(m.rank)||window.deltaAthleteLinkImport?.resultFor(m)?.rank).filter(n=>n>0);
    const wins=races.filter(w=>w.outcome==='W').length;
-   const average=ranked.length?(ranked.reduce((n,m)=>n+Number(m.rank),0)/ranked.length).toFixed(1):'—';
-   const medals=[1,2,3].map(n=>ranked.filter(m=>m.rank===n).length);
+   const average=ranked.length?(ranked.reduce((n,r)=>n+r,0)/ranked.length).toFixed(1):'—';
+   const medals=[1,2,3].map(n=>ranked.filter(r=>r===n).length);
    $('raceNumbers').textContent=t('평균 순위 ','Avg rank ')+average+' · '+t('승률 ','Win rate ')+(races.length?(wins*100/races.length).toFixed(1)+'%':'—')+' ('+wins+'/'+races.length+')';
    $('medals').textContent=t('금 · 은 · 동  ','Gold · Silver · Bronze  ')+medals.join(' / ');
    $('raceResults').replaceChildren();
@@ -168,15 +168,35 @@ const raceLog=(()=>{
  function meetDetail(m,parent){
    const d=document.createElement('details'),h=document.createElement('summary');
    const attempts=workouts.filter(w=>w.meetId===m.id).sort((a,b)=>a.date.localeCompare(b.date)||Object.keys(stages()).indexOf(a.round)-Object.keys(stages()).indexOf(b.round));
-   h.textContent=m.name+(m.rank?' · #'+m.rank:'');
+   const hub=window.deltaAthleteLinkImport?.resultFor(m);
+   const rank=Number(m.rank)||hub?.rank, qual=Number(m.qualificationRank)||hub?.qualificationRank;
+   const best=hub?.best;
+   h.textContent=[m.name,rank?'#'+rank:m.hubEventId&&qual?'Q#'+qual:'',best?seconds(best):''].filter(Boolean).join(' · ');
    const info=document.createElement('p');
    info.textContent=[m.start+(m.start===m.end?'':' – '+m.end),m.type,place(m)].filter(Boolean).join(' · ');
    d.append(h,info);
    const official=attempts.filter(w=>kind(w)==='official');
    const valid=official.filter(w=>measured(w,'time')!==null);
    const summary=document.createElement('p');summary.className='competition-result-summary';
-   summary.textContent=t('연습 ','Practice ')+(attempts.length-official.length)+' · '+t('공식 ','Official ')+official.length+' · '+t('공식 최고 ','Official best ')+(valid.length?seconds(Math.min(...valid.map(w=>w.time))):'—');
+   const personalBest=valid.length?Math.min(...valid.map(w=>w.time)):null;
+   if(m.hubEventId){
+     summary.textContent=[t('종합 순위 ','Overall ')+(rank?'#'+rank:'—'),
+       t('예선 순위 ','Qualification ')+(qual?'#'+qual:'—'),
+       t('대회 최고 ','Event best ')+seconds(best||personalBest)].join(' · ');
+   }else{
+     summary.textContent=t('연습 ','Practice ')+(attempts.length-official.length)+' · '+t('공식 ','Official ')+official.length+' · '+t('공식 최고 ','Official best ')+seconds(personalBest);
+   }
    d.append(summary);
+   // Display undated results without adding artificial workout dates or duplicate attempts.
+   const saved=new Set(official.map(w=>w.round));
+   for(const [stage,label] of Object.entries(stages())){
+     const reading=hub?.readings?.[stage];
+     if(reading==null||saved.has(stage))continue;
+     const line=document.createElement('div');
+     line.className='race-line hub-round-result';
+     line.textContent=label+' · '+(typeof reading==='number'?seconds(reading):reading);
+     d.append(line);
+   }
    for(const w of attempts){
      const row=document.createElement('button');
      row.type='button';row.className='race-line';

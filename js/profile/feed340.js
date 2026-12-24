@@ -9,8 +9,15 @@
  const newsVersion='3.14.25';
  const competitionDialog=document.createElement('dialog');competitionDialog.id='feedCompetition343';competitionDialog.className='feed-schedule-dialog340 feed-competition-dialog343';competitionDialog.setAttribute('translate','no');document.body.append(competitionDialog);
  let competitionId='',competitionDivision='',competitionTab='tournament';
+ window.deltaHubResultsForLog=()=>publicResults;
  async function loadPublicResults(){
-  try{const data=await window.deltaPublicResults.load();if(!Array.isArray(data.events)||!Array.isArray(data.results)||!Array.isArray(data.matches))return;publicResults=data;if($('feed').classList.contains('active'))renderFeed();}catch{}
+  try{const data=await window.deltaPublicResults.load();if(!Array.isArray(data.events)||!Array.isArray(data.results)||!Array.isArray(data.matches))return;publicResults=data;
+   if($('feed').classList.contains('active'))renderFeed();
+   if(approved && profile.speedMeets?.some(m=>m.hubEventId)){
+    renderCalendar();
+    window.race44?.stats();
+   }
+  }catch{}
  }
 
  const scheduleDialog=document.createElement('dialog');scheduleDialog.className='feed-schedule-dialog340';scheduleDialog.setAttribute('translate','no');document.body.append(scheduleDialog);
