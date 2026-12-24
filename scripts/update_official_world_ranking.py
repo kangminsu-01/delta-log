@@ -67,13 +67,27 @@ def validate(data, previous=None, check_history=True):
         current_year = snapshot_year(data)
         for year, snapshot in history.items():
             if (not re.fullmatch(r"\d{4}", year) or year >= current_year or
-                    not isinstance(snapshot, dict) or snapshot_year(snapshot) != year or "history" in snapshot):
+                    not isinstance(snapshot, dict) or snapshot_year(snapshot) != year or "history" in snapshot or "previous" in snapshot):
                 raise ValueError("Invalid archived year")
             validate(snapshot, check_history=False)
+        prior = data.get("previous")
+        if prior is not None:
+            if (not isinstance(prior, dict) or "history" in prior or "previous" in prior or
+                    snapshot_day(prior) >= snapshot_day(data)):
+                raise ValueError("Invalid previous-day ranking snapshot")
+            validate(prior, check_history=False)
+        elif "previous" in data:
+            raise ValueError("Previous-day snapshot must be an object")
     return data
 
 def snapshot_year(data):
     return str(dt.datetime.fromisoformat(data["checkedAt"].replace("Z", "+00:00")).astimezone(dt.timezone.utc).year)
+
+def snapshot_day(data):
+    return dt.datetime.fromisoformat(data["checkedAt"].replace("Z", "+00:00")).astimezone(dt.timezone.utc).date().isoformat()
+
+def snapshot_core(data):
+    return {k: v for k, v in data.items() if k not in ("history", "previous")}
 
 def with_history(data, previous):
     # Each completed calendar year retains its last actually observed official ranking.
@@ -82,10 +96,15 @@ def with_history(data, previous):
     if previous:
         validate(previous)
         old_year, new_year = snapshot_year(previous), snapshot_year(data)
-        if new_year < old_year:
+        if snapshot_day(data) < snapshot_day(previous):
             raise ValueError("New snapshot predates the last verified data")
+        # Same-day reruns must not erase the comparison against the preceding verified day.
+        if snapshot_day(previous) < snapshot_day(data):
+            data["previous"] = snapshot_core(previous)
+        elif previous.get("previous"):
+            data["previous"] = snapshot_core(previous["previous"])
         if old_year < new_year:
-            candidate = {k: v for k, v in previous.items() if k != "history"}
+            candidate = snapshot_core(previous)
             saved = history.get(old_year)
             if not saved or dt.datetime.fromisoformat(candidate["checkedAt"].replace("Z", "+00:00")) > dt.datetime.fromisoformat(saved["checkedAt"].replace("Z", "+00:00")):
                 history[old_year] = candidate

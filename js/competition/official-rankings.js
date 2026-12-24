@@ -18,12 +18,15 @@
     return true;
   }
   const snapshotYear=data=>data?.checkedAt&&Number.isFinite(Date.parse(data.checkedAt))?String(new Date(data.checkedAt).getUTCFullYear()):null;
+  const snapshotDay=data=>data?.checkedAt&&Number.isFinite(Date.parse(data.checkedAt))?new Date(data.checkedAt).toISOString().slice(0,10):null;
+  function coreValid(snapshot){return validSnapshot(snapshot)&&snapshot.history===undefined&&snapshot.previous===undefined;}
   function valid(data){
     if(!validSnapshot(data))return false;
+    if(data.previous!==undefined&&(!coreValid(data.previous)||snapshotDay(data.previous)>=snapshotDay(data)))return false;
     if(data.history===undefined)return true;
     if(!data.history||typeof data.history!=='object'||Array.isArray(data.history))return false;
     const current=snapshotYear(data);
-    return Object.entries(data.history).every(([year,snapshot])=>/^\d{4}$/.test(year)&&year<current&&snapshotYear(snapshot)===year&&validSnapshot(snapshot)&&snapshot.history===undefined);
+    return Object.entries(data.history).every(([year,snapshot])=>/^\d{4}$/.test(year)&&year<current&&snapshotYear(snapshot)===year&&coreValid(snapshot));
   }
   function forYear(data,year){
     if(!data)return null;
@@ -52,7 +55,14 @@
     const linked=/^wc-athlete-\d+$/.test(id)||Object.keys(aliases).some(k=>/^wc-athlete-\d+$/.test(k)&&canonical(k,aliases)===id);
     return {row:matches.length===1?matches[0]:null,linked,ambiguous:matches.length>1};
   }
+  function movement(data,row,gender){
+    if(!row||!data?.previous||!coreValid(data.previous)||snapshotDay(data.previous)>=snapshotDay(data))return {kind:'unavailable',value:null,previousRank:null};
+    const prior=rows(data.previous,gender).find(r=>r.id===row.id);
+    if(!prior)return {kind:'new',value:null,previousRank:null};
+    const value=prior.rank-row.rank;
+    return {kind:value>0?'up':value<0?'down':'same',value,previousRank:prior.rank};
+  }
   const stale=data=>!!data&&Date.now()-Date.parse(data.checkedAt)>48*60*60*1000;
-  const api={valid,load,rows,profile,officialId,source,stale,snapshotYear,forYear,archiveYears};
+  const api={valid,load,rows,profile,officialId,source,stale,snapshotYear,snapshotDay,forYear,archiveYears,movement};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.deltaOfficialRanking=api;
 })(typeof window!=='undefined'?window:globalThis);
