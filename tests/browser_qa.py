@@ -62,7 +62,9 @@ def hub_checks(browser,base,mobile):
             swipe(ctx,p,'right','#main');hub_active(p,target)
         swipe(ctx,p,'right','#main');hub_active(p,'home')
         swipe(ctx,p,'left','#main',vertical=True);hub_active(p,'home')
+        p.locator('#menuToggle').click()
         p.locator('#langToggle').click()
+        p.locator('#menuToggle').click()
         expect(p.locator('header nav [data-page="search"]')).to_have_text('Search',ignore_case=True)
     finally:ctx.close()
 def login(ctx,base,email,user_id):
@@ -137,7 +139,9 @@ def log_checks(browser,base,mobile,email,role,user_id):
         elif role=='international':
             p.goto(base+'/hub/',wait_until='domcontentloaded')
             p.wait_for_function('typeof hubReady !== "undefined" && hubReady',timeout=30000)
+            p.locator('#menuToggle').click()
             p.locator('#langToggle').click()
+            p.locator('#menuToggle').click()
             p.locator('header nav [data-page="search"]').click()
             p.locator('#hubSearchInput').fill('Chi-Fung AU')
             expect(p.locator('#hubSearchResults')).to_contain_text(re.compile('Chi',re.I))
