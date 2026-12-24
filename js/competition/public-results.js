@@ -23,8 +23,8 @@
     try{const data=JSON.parse(localStorage.getItem(cacheKey)||'null');return safe(data)?data:null;}catch{return null;}
   }
   function save(data){try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch{}}
-  async function loadFederation(){
-    const localPromise=get(filename).catch(()=>null);
+  async function loadFederation(strict=false){
+    const localPromise=strict?get(filename):get(filename).catch(()=>null);
     const remotePromise=location.hostname==='delta-log.org'?get(raw).catch(()=>null):Promise.resolve(null);
     const [local,remote]=await Promise.all([localPromise,remotePromise]);
     const candidates=[remote,local,cached()].filter(Boolean);
@@ -33,9 +33,10 @@
     if(remote||local||cached())save(filtered);
     return filtered;
   }
-  async function load(){
-    const reviewedPromise=get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null).catch(()=>({}));
-    const [base,fed,manual,world,reviewed]=await Promise.all([get('/data/hub-results.json').catch(()=>empty),loadFederation(),get('/data/manual-results.json').catch(()=>empty),get('/data/world-speed.json').catch(()=>empty),reviewedPromise]);
+  async function load({strict=false}={}){
+    const fallback=(request,value)=>strict?request:request.catch(()=>value);
+    const reviewedPromise=fallback(get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null),{});
+    const [base,fed,manual,world,reviewed]=await Promise.all([fallback(get('/data/hub-results.json'),empty),loadFederation(strict),fallback(get('/data/manual-results.json'),empty),fallback(get('/data/world-speed.json'),empty),reviewedPromise]);
     const fedIds=new Set(fed.events.map(e=>e.id));
     const federation={...fed,events:[...fed.events,...manual.events.filter(e=>!fedIds.has(e.id))],results:[...fed.results,...manual.results.filter(r=>!fedIds.has(r.event))],matches:[...fed.matches,...manual.matches.filter(r=>!fedIds.has(r.event))],schedule:[...(fed.schedule||[]),...(manual.schedule||[])]};
     const domesticBase=domesticResults(base),known=new Set(domesticBase.events.map(e=>e.id));

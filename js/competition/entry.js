@@ -59,7 +59,7 @@ function add(k,w={}){
  const box=q('[data-phase='+k+'] .compRows'),row=document.createElement('div');
  const codes=phaseCodes(k);
  row.className='weight-extra compAttempt';row._old=w;
- row.innerHTML=`<div class="attempt-number"></div>${fullAttemptTimingMarkup()}<label>${t('시도 메모','Attempt notes')}<textarea data-k="memo" rows="2"></textarea></label><details class="comp-opponents"><summary>${t('상대 선수 (선택)','Opponents (optional)')}</summary>${[0,1,2].map(i=>`<div class="row opponent-row" data-opponent="${i}"><label>${t('선수','Athlete')} ${i+1}<input data-k="oppName${i}"></label><label>${t('기록','Time')}<input data-k="oppTime${i}" inputmode="decimal"></label></div>`).join('')}</details><button type="button" class="secondary-button" data-remove>${t('시도 삭제','Remove attempt')}</button>`;
+ row.innerHTML=`<div class="attempt-number"></div>${fullAttemptTimingMarkup()}<label>${t('시도 메모','Attempt notes')}<textarea data-k="memo" rows="2"></textarea></label><details class="comp-opponents"><summary>${t('상대 선수 (선택)','Opponents (optional)')}</summary>${[0,1,2].map(i=>`<div class="row opponent-row" data-opponent="${i}"><label>${t('선수','Athlete')} ${i+1}<input data-k="oppName${i}"></label><label>${t('기록','Time')}<input data-k="oppTime${i}" inputmode="decimal"></label></div>`).join('')}</details><button type="button" class="secondary-button entry-minus" data-remove translate="no" aria-label="${t('시도 삭제','Remove attempt')}">−</button>`;
  // 대회 시도는 훈련 전용 전역 상태에 의존하지 않고 공통 시간 카드 규격을 사용한다.
  const grid=row.querySelector('.row');grid.classList.add('race-grid');
  grid.insertAdjacentHTML('beforeend','<label class="race-percent">%<output>—</output></label>');

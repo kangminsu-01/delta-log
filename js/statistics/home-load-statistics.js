@@ -43,6 +43,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ ['3.14.35',['DELTA HUB 선수 본인 확인 및 공개 프로필 연동','기존 대회 일괄 가져오기와 새 대회 자동 추가','프로필 커버와 모바일 기록 3행 배치','풀루트 시도 수 선택 및 입력란 삭제 버튼 통일'],['Verified DELTA HUB athlete linking and public profiles','Bulk import past competitions and auto-add new results','Profile cover and three-row mobile records','Full-route attempt count and standardized remove buttons']],
  ['3.14.34',['스피드 저항 중량과 밴드의 부하 입력 위치 통일'],['Align speed resistance load inputs below the Weight and Band buttons']],
  ['3.14.33',['파트 구간 옆 REP 개수 직접 입력 복구','모바일 수면 시간 입력 시 분 칸 자동 이동','저항 중량·밴드 선택 버튼 및 하단 부하 입력','캘린더 파트 기록 소수점 둘째 자리 표시'],['Restore direct REP count next to the part section','Auto-advance from sleep hours to minutes on mobile','Equal-width weight/band resistance choices and load input below','Show part times to two decimals in the calendar']],
  ['3.14.32',['DELTA HUB 2022~2025년 연말 남녀 스피드 세계랭킹 참고 자료 추가','프로필 및 국제 세계랭킹에서 연도 선택, 공식 원본과 출처 구분'],['Added 2022–2025 year-end speed ranking references for men and women','Select years on profiles and world rankings; distinguish source reconstructions from official snapshots']],

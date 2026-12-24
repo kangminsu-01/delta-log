@@ -41,7 +41,7 @@ staySwitch.addEventListener('change',()=>{if(!setStaySignedIn(staySwitch.checked
 // 다른 탭이 정책을 바꾸면 이후 SDK 저장도 새 정책을 따르도록 한다.
 window.addEventListener('storage',e=>{if(e.key==='deltaStaySignedIn'&&e.storageArea===deltaProdLocal){staySignedIn=e.newValue!=='0';staySwitch.checked=staySignedIn;}});
 const authStorage={getItem(key){authStorageKeys.add(key);return (staySignedIn?deltaProdLocal:deltaProdSession).getItem(key);},setItem(key,value){authStorageKeys.add(key);const target=staySignedIn?deltaProdLocal:deltaProdSession;const other=staySignedIn?deltaProdSession:deltaProdLocal;target.setItem(key,value);other.removeItem(key);},removeItem(key){authStorageKeys.add(key);deltaProdLocal.removeItem(key);deltaProdSession.removeItem(key);}};
-const client=deltaPreview?null:window.supabase?.createClient('https://gvdtazabgrrefbzsrmfh.supabase.co','sb_publishable_dHIELpmMTPAFPGbMqA1E3w_-M5VAltz',{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const client=deltaPreview?null:window.supabase?.createClient(window.deltaSupabaseConfig.url,window.deltaSupabaseConfig.publishableKey,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let signup=false, timer, channel, epoch=0, recovery=false;
 const message=t=>$('authMessage').textContent=t, status=t=>{$('cloudStatus').textContent=t;$('resolveConflict').hidden=!conflict;$('cloudStatus').style.color=t==='Synced'?'#9ee4bd':'#e9c68a';};
 // 동기화용 데이터 스냅샷

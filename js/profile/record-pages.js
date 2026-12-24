@@ -139,7 +139,14 @@ function refresh(){
  gear.setAttribute('aria-label',t('설정','Settings'));$('deltaGearLabel').textContent=t('설정','Settings');
  $('accountLogout').innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>'+t('로그아웃','Log Out')+'</span>';
  const weight=latestProfileWeight();
- if(summary)summary.textContent=[(window.deltaIdentity.complete(window.deltaIdentity.current())?window.deltaIdentity.display(window.deltaIdentity.current(),ko()):window.deltaIdentity.legacy()),profile.height?profile.height+'cm':'',weight!==''?weight+'kg':''].filter(Boolean).join(' | ');
+ if(summary){
+   const fields=[[t('키','Height'),profile.height,'cm'],[t('몸무게','Weight'),weight,'kg']];
+   summary.replaceChildren(...fields.map(([label,value,unit])=>{
+     const item=make('span');
+     item.append(make('span',label),make('strong',value!==''&&value!=null?value+' '+unit:'—'));
+     return item;
+   }));
+ }
  window.deltaIdentity.refresh();
  counts.replaceChildren(...window.deltaBestTiles().map(([v,k])=>{const d=make('div');d.append(make('strong',v),make('small',k));return d;}));
 }

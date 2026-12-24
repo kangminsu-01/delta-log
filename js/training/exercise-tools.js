@@ -89,7 +89,7 @@ function dlText(ko,en){return document.documentElement.lang==='ko'?ko:en;}
 function addExerciseCard(saved){
     const card=document.createElement('section');
     card.className='dl-exercise';
-    card.innerHTML='<div class="dl-line"><strong></strong><button type="button" class="secondary-button">×</button></div><label>Exercise type<select></select></label><label>Exercise name<input class="dl-name" autocomplete="off"></label><div class="dl-rows"></div><button type="button" class="speed-add-button">＋ Add SET</button>';
+    card.innerHTML='<div class="dl-line"><strong></strong><button type="button" class="secondary-button" aria-label="Remove exercise" translate="no" data-entry-minus>−</button></div><label>Exercise type<select></select></label><label>Exercise name<input class="dl-name" autocomplete="off"></label><div class="dl-rows"></div><button type="button" class="speed-add-button">＋ Add SET</button>';
     $('dlExercises').append(card);
     const name=card.querySelector('.dl-name'),role=card.querySelector('select'),rows=card.querySelector('.dl-rows');
     role.innerHTML=$('weightRole').innerHTML;

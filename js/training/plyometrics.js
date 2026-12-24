@@ -6,7 +6,7 @@ function plyoSetCount(value){
 function plyoRow(w={}){
  const box=$('plyoRows'),row=document.createElement('div');
  row.className='weight-extra';
- row.innerHTML='<div class="plyo-head"><strong></strong><button type="button" class="plyo-remove">− SET</button></div><div class="row">'+
+ row.innerHTML='<div class="plyo-head"><strong></strong><button type="button" class="plyo-remove" aria-label="Remove set" translate="no" data-entry-minus>−</button></div><div class="row">'+
  [['height','HEIGHT (cm)'],['distance','DISTANCE (m)'],['plyoWeight','WEIGHT (kg)'],['reps','REPS']].map(([k,l])=>`<label>${l}<input type="number" min="${k==='reps'?1:0}" step="${k==='reps'?1:'any'}" inputmode="${k==='reps'?'numeric':'decimal'}" data-plyo="${k}"></label>`).join('')+
  '<input type="hidden" data-plyo="sets" value="1"><input type="hidden" data-plyo="restSeconds"></div>';
  box.append(row);

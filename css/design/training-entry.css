@@ -278,3 +278,16 @@
 #workoutForm #partRows .part-config-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(72px,1fr);gap:8px;grid-column:1/-1;align-items:end;min-width:0}
 #workoutForm .part-config-row>label{min-width:0;margin:0}
 #workoutForm .part-config-row :is(input,select){width:100%;min-width:0;box-sizing:border-box}
+
+#workoutForm #fullCountRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;font-size:14px;font-weight:650}
+#workoutForm #fullCountRow select{width:86px;min-height:40px;margin:0;padding:6px 12px;font:inherit;font-variant-numeric:tabular-nums}
+#workoutForm.speed-superset-active #fullCountRow,#fullCountRow[hidden]{display:none!important}
+body :is(#workoutForm,#compFormCard,#entryPage) button:is(.entry-minus,[data-entry-minus]),body button:is(.entry-minus,[data-entry-minus]){
+ background:var(--f-bg,#ffe5e5)!important;color:var(--f-text,#b4232b)!important;-webkit-text-fill-color:var(--f-text,#b4232b)!important;
+ border:none!important;border-radius:10px!important;box-shadow:none!important;padding:0!important;
+ width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;flex:0 0 36px!important;
+ font:600 21px/36px system-ui!important;text-align:center!important;letter-spacing:0!important;justify-self:end;
+}
+#workoutForm #queuedSpeed>.weight-extra,#workoutForm #timeFields{position:relative}
+#workoutForm #queuedSpeed>.weight-extra>button.entry-minus,#workoutForm #sessionFirstAttemptRemove316{position:absolute;right:6px;top:8px;margin:0!important}
+#queuedSpeed>.weight-extra>.speed-input-head,#timeFields:has(#sessionFirstAttemptRemove316:not([hidden]))>.speed-input-head{padding-right:46px;min-height:38px}

@@ -1,0 +1,187 @@
+.athlete-link-card, .athlete-link-dialog, .linked-athlete-card {
+  --link-surface: var(--paper, var(--card, #fff));
+  --link-text: var(--ink, var(--text, #17191e));
+  --link-muted: var(--muted, var(--secondary, #676b75));
+  --link-border: var(--line, var(--border, #e1e4e9));
+  --link-blue: #2563eb;
+  --link-tint: color-mix(in srgb, var(--link-blue) 11%, var(--link-surface));
+  color: var(--link-text);
+}
+.athlete-link-card { display:grid; gap:14px; }
+.athlete-link-card p, .athlete-link-dialog p { margin:0; color:var(--link-muted); line-height:1.52; }
+.athlete-link-card h2, .athlete-link-dialog h2, .athlete-link-dialog h3 { margin:0; letter-spacing:-.035em; }
+.athlete-link-card h2, .athlete-link-dialog h2 { font-size:22px; line-height:1.2; }
+.athlete-link-dialog h3 { font-size:17px; }
+.athlete-link-card-head, .athlete-link-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.athlete-link-card-head h2 { font-size:18px; }
+.athlete-link-dialog {
+  width:min(100% - 24px, 620px); max-height:88dvh; padding:0; border:1px solid var(--link-border);
+  border-radius:22px; background:var(--link-surface); overscroll-behavior:contain;
+}
+.athlete-link-dialog::backdrop { background:rgb(6 12 23 / .59); }
+.athlete-link-dialog-body { display:grid; gap:20px; padding:20px 24px 26px; }
+.athlete-link-dialog section { display:grid; gap:10px; }
+.athlete-link-card .athlete-link-button, .athlete-link-dialog .athlete-link-button {
+  display:inline-flex; justify-content:center; align-items:center; text-align:center; min-height:43px;
+  width:auto; margin:0; padding:8px 14px; border:1px solid var(--link-border); border-radius:10px;
+  background:var(--link-surface); color:var(--link-text); text-decoration:none; font-weight:650;
+  font-family:inherit; font-size:14px; line-height:1.25; cursor:pointer;
+}
+.athlete-link-card .athlete-link-primary, .athlete-link-dialog .athlete-link-primary {
+  border-color:#2563eb; background:#2563eb; color:white;
+}
+.athlete-link-dialog :is(button,input):disabled { cursor:default; opacity:.55; }
+.athlete-link-card .athlete-link-button:focus-visible, .athlete-link-dialog :is(.athlete-link-button,input):focus-visible {
+  outline:2px solid var(--link-blue); outline-offset:3px;
+}
+.athlete-link-dialog .athlete-link-close { padding:0; width:40px; min-height:40px; font-size:24px; }
+.athlete-link-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.athlete-link-dialog .athlete-link-danger { color:#bd3131; }
+.athlete-link-option {
+  display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:50px; padding:8px 0;
+  border-bottom:1px solid var(--link-border); color:var(--link-text);
+}
+.athlete-link-option input[type=checkbox] { flex:0 0 auto; width:20px; height:20px; margin:0; accent-color:#2563eb; }
+.athlete-link-option small, .athlete-link-imports small { display:block; color:var(--link-muted); margin-top:4px; }
+.athlete-link-file-row {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; border:0; padding:0; margin:0;
+}
+.athlete-link-file-row > div { min-width:0; padding:9px; border:1px solid var(--link-border); border-radius:10px; }
+.athlete-link-file-row label { display:grid; gap:7px; margin:0; color:var(--link-text); font-size:13px; }
+.athlete-link-file-row input[type=file] { display:block; min-width:0; width:100%; padding:4px 0; font-size:12px; }
+.athlete-link-file-row button { font-size:12px!important; min-height:34px!important; }
+.athlete-link-player {
+  display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:11px; width:100%; min-height:72px;
+  text-align:start; padding:10px 12px; background:var(--link-tint); border:1px solid var(--link-border);
+  border-radius:13px; color:var(--link-text); font-family:inherit;
+}
+.athlete-link-player strong, .athlete-link-player small { display:block; line-height:1.4; }
+.athlete-link-player small { color:var(--link-muted); }
+.athlete-link-badge {
+  display:inline-flex; align-items:center; gap:5px; width:max-content; max-width:100%;
+  padding:4px 8px; border-radius:7px; font-size:12px; line-height:1.3; font-weight:750;
+  color:var(--link-text, var(--ink)); background:var(--link-tint, var(--soft));
+}
+.athlete-link-badge svg { width:13px; height:13px; flex:0 0 13px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.linked-athlete-card {
+  width:100%; overflow:hidden; display:grid; justify-items:start; border:1px solid var(--link-border);
+  border-radius:19px; background:var(--link-surface);
+}
+.linked-athlete-cover {
+  position:relative; width:100%; height:clamp(104px,22vw,186px);
+  background:linear-gradient(114deg, #0e1a37, #17447f 73%, #345f91); overflow:hidden;
+}
+.linked-athlete-cover img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.linked-athlete-content { width:100%; display:grid; justify-items:start; gap:9px; padding:0 18px 16px; }
+.linked-athlete-avatar {
+  position:relative; z-index:1; display:grid; place-items:center; width:64px; height:64px; margin-top:-32px;
+  border-radius:50%; border:3px solid var(--link-surface); background:var(--link-tint);
+  color:var(--link-text); font-size:23px; font-weight:750; overflow:hidden;
+}
+.linked-athlete-avatar img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.linked-athlete-identity { display:flex; align-items:center; gap:8px; max-width:100%; flex-wrap:wrap; }
+.linked-athlete-identity strong { font-size:clamp(18px,4vw,23px); line-height:1.2; }
+.linked-athlete-stats { display:flex; gap:18px; flex-wrap:wrap; margin:0; }
+.linked-athlete-stats > div { display:flex; gap:6px; align-items:baseline; }
+.linked-athlete-stats :is(dt,dd) { font-size:13px; margin:0; }
+.linked-athlete-stats dt { color:var(--link-muted); }
+.linked-athlete-stats dd { font-variant-numeric:tabular-nums; font-weight:700; }
+.athlete-link-imports { display:grid; gap:3px; padding:0; margin:0; list-style:none; }
+.athlete-link-imports li { padding:7px 0; border-bottom:1px solid var(--link-border); }
+.athlete-link-status { min-height:1.6em; color:var(--link-muted); margin:0; font-size:13px; }
+.athlete-link-footnote { font-size:13px; }
+.athlete-preview-label { margin:8px auto; font-size:12px; font-weight:650; color:var(--muted,var(--secondary)); text-align:center; }
+#preview-start { margin:0 0 8px; }
+.athlete-link-card [hidden], .athlete-link-dialog [hidden], .linked-athlete-card [hidden] { display:none!important; }
+@media (max-width:420px) {
+  .athlete-link-dialog-body { padding:16px; gap:16px; }
+  .athlete-link-file-row { grid-template-columns:1fr; }
+  .athlete-link-actions > * { flex:1 1 auto; }
+}
+.linked-athlete-content .athlete-profile-heading h1 { font-size:clamp(25px,4vw,38px); }
+.linked-athlete-content .athlete-profile-heading p { margin-top:4px; font-size:13px; }
+
+/* Keep the Log's existing account controls and personal records below the shared cover layout. */
+#accountBox.athlete-link-account {
+  display:grid; gap:12px; padding:0; border:0; background:transparent;
+  position:relative; overflow:visible;
+}
+#accountBox.athlete-link-account .account-hero .linked-athlete-cover {
+  height:clamp(106px, 24vw, 188px);
+}
+#accountBox.athlete-link-account .account-hero .linked-athlete-content {
+  --account-avatar-size:clamp(60px, 13vw, 90px);
+  padding:0 clamp(15px,3vw,24px) clamp(16px,3vw,23px);
+  gap:10px;
+}
+#accountBox.athlete-link-account .account-hero .profile-photo-control {
+  position:relative; z-index:1; justify-self:start;
+  width:var(--account-avatar-size); height:var(--account-avatar-size);
+  margin:calc(var(--account-avatar-size) * -.38) 0 0!important;
+}
+#accountBox.athlete-link-account .account-hero .avatar-wrap {
+  width:100%; height:100%; border:3px solid var(--link-surface);
+  background:var(--link-tint); color:var(--link-text);
+  font-size:calc(var(--account-avatar-size) * .43); margin:0;
+}
+#accountBox.athlete-link-account .account-linked-portrait {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+}
+#accountBox.athlete-link-account .account-hero #memberAvatar:not([hidden]) {
+  z-index:1;
+}
+#accountBox.athlete-link-account .account-hero #accountName {
+  font-size:clamp(22px,5.3vw,35px); line-height:1.12; letter-spacing:-.045em;
+  font-weight:800; overflow-wrap:anywhere;
+}
+#accountBox.athlete-link-account .account-link-badge:empty,
+#accountBox.athlete-link-account #cloudStatus:empty,
+#accountBox.athlete-link-account .profile-summary394:empty {
+  display:none;
+}
+#accountBox.athlete-link-account .account-hero #memberIdentity {
+  font-size:13px; margin-top:6px!important;
+}
+#accountBox.athlete-link-account .account-hero-records {
+  display:grid; gap:8px; padding:12px 14px;
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+}
+#accountBox.athlete-link-account .account-hero-records > :is(.profile-summary394,#profileCounts) {
+  grid-column:1 / -1; grid-row:auto;
+}
+#accountBox.athlete-link-account .profile-summary394 {
+  display:flex; gap:14px; text-align:start;
+}
+#accountBox.athlete-link-account .profile-summary394 > span {
+  display:flex; align-items:baseline; gap:5px;
+}
+#accountBox.athlete-link-account .profile-summary394 strong {
+  color:var(--text); font-variant-numeric:tabular-nums;
+}
+#accountBox.athlete-link-account #profileCounts small { white-space:normal; }
+#accountBox.athlete-link-account #profileCounts {
+  grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:6px;
+}
+#accountBox.athlete-link-account #profileHamburger313 {
+  z-index:3; width:40px; height:40px; min-height:40px; background:#101e34c7;
+  border:1px solid #ffffff52; color:#fff; border-radius:11px;
+}
+#accountBox.athlete-link-account #profileActions313 { top:59px; }
+#profile:is(.record-subpage,.settings-open,.admin-open)>#athleteLinkCard { display:none!important; }
+
+@media (max-width:600px) {
+  #accountBox.athlete-link-account .profile-summary394 {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+    padding-bottom:9px; border-bottom:1px solid var(--border);
+  }
+  #accountBox.athlete-link-account .profile-summary394 > span { justify-content:center; }
+  #accountBox.athlete-link-account #profileCounts {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:9px 6px;
+  }
+}
+.athlete-link-candidates { display:grid; gap:8px; }
+.athlete-link-candidates .athlete-link-player { grid-template-columns:minmax(0,1fr) auto; }
+.athlete-link-candidates .athlete-link-player :is(strong,small) { overflow-wrap:anywhere; }
+.athlete-link-candidates .athlete-link-player a { min-height:32px!important; margin-top:5px!important; }
+.athlete-link-admin-rows { display:grid; gap:10px; }
+.athlete-link-admin-rows li { padding:10px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }

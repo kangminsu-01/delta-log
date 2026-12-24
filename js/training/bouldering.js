@@ -36,7 +36,7 @@
  }
  function rep(group,w={}){
   const row=document.createElement('div');row.className='boulder-rep330';
-  row.innerHTML='<div class="boulder-rep-head331 weight-set-head"><strong></strong><button type="button" class="secondary-button weight-set-remove" data-remove aria-label="Remove rep">×</button></div><div class="boulder-fields-row330">'+field('route')+field('grade')+'<label class="boulder-holds330"><span data-label="holds"></span><input data-boulder="holds" inputmode="numeric"></label></div><label class="boulder-memo330"><span data-label="memo"></span><textarea data-boulder="memo" rows="2"></textarea></label>';
+  row.innerHTML='<div class="boulder-rep-head331 weight-set-head"><strong></strong><button type="button" class="secondary-button weight-set-remove" data-remove aria-label="Remove rep" translate="no" data-entry-minus>−</button></div><div class="boulder-fields-row330">'+field('route')+field('grade')+'<label class="boulder-holds330"><span data-label="holds"></span><input data-boulder="holds" inputmode="numeric"></label></div><label class="boulder-memo330"><span data-label="memo"></span><textarea data-boulder="memo" rows="2"></textarea></label>';
   const box=group.querySelector('.boulder-reps330');box.append(row);input(row,'route').value=w.routeName??w.exercise??'';input(row,'grade').value=w.grade??'';input(row,'holds').value=w.holdCount??'';input(row,'memo').value=w.memoKind==='attempt'?w.memo||'':w.attemptMemo||'';
   if(w.id!=null)row.dataset.originalId=String(w.id);
   suggestions(row,'route');suggestions(row,'grade');
@@ -44,7 +44,7 @@
   row.querySelector('[data-remove]').onclick=()=>{if(box.children.length>1)row.remove();paint();};paint();return row;
  }
  function group(records=[]){
-  const g=document.createElement('div');g.className='weight-extra boulder-set330';g.innerHTML='<div class="boulder-set-head331 weight-set-head"><strong class="boulder-set-title330"></strong><button type="button" class="secondary-button weight-set-remove" data-delete aria-label="Remove set">×</button></div><div class="boulder-reps330"></div><button type="button" class="speed-add-button" data-add-rep></button>';
+  const g=document.createElement('div');g.className='weight-extra boulder-set330';g.innerHTML='<div class="boulder-set-head331 weight-set-head"><strong class="boulder-set-title330"></strong><button type="button" class="secondary-button weight-set-remove" data-delete aria-label="Remove set" translate="no" data-entry-minus>−</button></div><div class="boulder-reps330"></div><button type="button" class="speed-add-button" data-add-rep></button>';
   sets.append(g);g.querySelector('[data-add-rep]').onclick=()=>{const previous=g.querySelector('.boulder-reps330').lastElementChild;rep(g,previous?{routeName:input(previous,'route').value,grade:input(previous,'grade').value,holdCount:input(previous,'holds').value}:{});};
   g.querySelector('[data-delete]').onclick=()=>{if(sets.children.length>1)g.remove();paint();};(records.length?records:[{}]).forEach(w=>rep(g,w));return g;
  }

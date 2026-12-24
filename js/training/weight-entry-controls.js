@@ -2,7 +2,7 @@
 (()=>{
  const form=$('workoutForm'), root=$('weightFields'), t=dlText;
  const head=document.createElement('div');head.id='weightFirstHead';head.className='weight-set-head';
- const label=document.createElement('strong'),remove=document.createElement('button');remove.type='button';remove.className='secondary-button weight-set-remove';remove.textContent='×';head.append(label,remove);root.prepend(head);
+ const label=document.createElement('strong'),remove=document.createElement('button');remove.type='button';remove.className='secondary-button weight-set-remove';remove.setAttribute('translate','no');remove.dataset.entryMinus='';remove.textContent='−';head.append(label,remove);root.prepend(head);
  // 첫 세트 삭제 시 다음 세트를 첫 칸으로 이동한다. 다른 세트나 운동을 삭제하지 않는다.
  function removeFirst(){
   const first=$('extraWeightRows').firstElementChild,paired=!$('supersetFields').hidden;

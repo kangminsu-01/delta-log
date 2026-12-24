@@ -452,7 +452,7 @@ function renderLegacyErrorRemovals(list,errors,remove){
  const active=new Set(errorRegions().map(r=>r.id));
  for(const e of uniqueRegionErrors(errors).filter(e=>!active.has(e.hold))){
   const li=document.createElement('li');li.textContent=errorRegionLabel(e.hold,e)+' ';
-  const b=document.createElement('button');b.type='button';b.className='delete';b.textContent=errorT('삭제','Delete');b.onclick=()=>remove(e.hold);li.append(b);list.append(li);
+  const b=document.createElement('button');b.type='button';b.className='delete';b.setAttribute('aria-label',errorT('오류 삭제','Remove error'));b.setAttribute('translate','no');b.dataset.entryMinus='';b.textContent='−';b.onclick=()=>remove(e.hold);li.append(b);list.append(li);
  }
 }
 // 입력 중인 실수 목록 표시
