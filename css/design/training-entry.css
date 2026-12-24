@@ -272,3 +272,9 @@
 #workoutForm #partRows > .weight-extra > :is([data-load-label],[data-band-label])[hidden]{display:none!important}
 #workoutForm #partRows > .weight-extra > :is([data-load-label],[data-band-label]):not([hidden]){display:block;min-width:0;width:100%;grid-column:1/-1;margin:6px 0 10px}
 #workoutForm #partRows > .weight-extra > :is([data-load-label],[data-band-label]) :is(input,select){display:block;width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box}
+
+/* Resistance type buttons and part section / repetition count */
+#workoutForm :is(#speedResistanceType,select[data-ss-field=kind])+.delta-three-choice{grid-template-columns:repeat(2,minmax(0,1fr))}
+#workoutForm #partRows .part-config-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(72px,1fr);gap:8px;grid-column:1/-1;align-items:end;min-width:0}
+#workoutForm .part-config-row>label{min-width:0;margin:0}
+#workoutForm .part-config-row :is(input,select){width:100%;min-width:0;box-sizing:border-box}

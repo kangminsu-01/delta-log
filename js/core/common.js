@@ -24,6 +24,12 @@ function attachThreeChoices(select,choices,label){
  function paint(){const ko=document.documentElement.lang==='ko';row.setAttribute('aria-label',label[ko?0:1]);for(const x of buttons){const title=ko?x.ko:x.en;if(x.b.textContent!==title)x.b.textContent=title;const on=select.value===x.v;x.b.classList.toggle('active',on);x.b.setAttribute('aria-pressed',String(on));x.b.disabled=select.disabled;}}
  select.deltaChoicePaint=paint;select.addEventListener('change',paint);paint();return paint;
 }
+// Advance to the minute field after entering a two-digit hour on a mobile keyboard.
+function attachSleepTimeAdvance(hours,minutes){
+ hours.addEventListener('input',event=>{
+  if(document.activeElement===hours&&matchMedia('(pointer: coarse), (hover: none)').matches&&!event.isComposing&&!event.inputType?.startsWith('delete')&&/^\d{2}$/.test(hours.value)&&Number(hours.value)<=24)minutes.focus();
+ });
+}
 const tempoPercents331=[60,70,80];
 const sprintTempoPercents340=[...tempoPercents331,90];
 function setTempoChoices331(select,enabled,numeric=false){
@@ -44,6 +50,7 @@ function setTempoChoices331(select,enabled,numeric=false){
 const upperPlace=v=>String(v??'').replace(/[a-z]/g,c=>c.toUpperCase());
 const speedModeChoices=[['','일반','Normal'],['accelerate','엑셀','Accelerate'],['weighted','저항','Resistance']];
 // Legacy weighted records without a resistance type are weight records.
+const resistanceChoices=[['weight','중량','Weight'],['band','밴드','Band']];
 const bandLevels=[['light','약함','Light resistance'],['medium','보통','Medium resistance'],['heavy','강함','Heavy resistance'],['extra-heavy','매우 강함','Extra heavy resistance']];
 function bandLabel(v){const x=bandLevels.find(b=>b[0]===v);return x?x[document.documentElement.lang==='ko'?1:2]:'—';}
 function bandOptions(){return bandLevels.map(b=>'<option value="'+b[0]+'">'+b[2]+'</option>').join('');}

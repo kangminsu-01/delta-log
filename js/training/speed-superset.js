@@ -26,7 +26,8 @@ function field(label,k,options,value,attrs={}){
 function resistanceConfig(card,c,change){
  if(c.mode==='weighted'){
   const kind=field(t('저항 종류','Resistance type'),'kind',[['weight',t('중량','Weight')],['band',t('밴드','Band')]],c.kind||'weight');
-  kind.querySelector('select').onchange=change;card.append(kind);
+  const select=kind.querySelector('select');attachThreeChoices(select,resistanceChoices,['저항 종류','Resistance type']);
+  select.onchange=change;card.append(kind);
  }
  if(c.mode==='weighted'&&c.kind==='band')card.append(field(t('밴드 저항 강도','Band intensity'),'band',bandLevels.map(b=>[b[0],t(b[1],b[2])]),c.band||'medium'));
  else if(c.mode)card.append(field(c.mode==='accelerate'?t('보조 중량 (kg)','Assisted weight (kg)'):t('추가 중량 (kg)','Added weight (kg)'),'kg',null,c.kg,{type:'number',min:'0',step:'any',inputmode:'decimal'}));
