@@ -17,7 +17,7 @@ function speedAttemptPlaceholder(full){return full?'5.450 / F / FS / N / S':'5.4
 function refreshSpeedCodeLayout(){
  const full=$('speedType').value==='full';
  const help=$('speedCodeHelp');
- help.textContent=full?'F = Failed · FS = False start · N = Untimed · S = Satisfactory untimed':'F = Failed · N = Untimed · S = Satisfactory untimed';
+ help.textContent=full?'F = Failed · FS = False start · N = Untimed · S = Complete success (untimed)':'F = Failed · N = Untimed · S = Complete success (untimed)';
  $('time').placeholder=$('category').value==='Speed'?speedAttemptPlaceholder(full):'Time (s)';
  for(const b of $('workoutForm').querySelectorAll('.speed-code-buttons [data-speed-code=FS]')){b.hidden=!full;b.style.display=full?'':'none';}
  for(const input of $('queuedSpeed').querySelectorAll('[data-field=time]'))input.placeholder=speedAttemptPlaceholder(full);

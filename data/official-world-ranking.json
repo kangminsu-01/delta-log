@@ -1,0 +1,1809 @@
+{
+  "schema": 1,
+  "source": "World Climbing (IFSC) official World Rankings",
+  "discipline": "speed",
+  "checkedAt": "2026-12-24T01:19:56.116Z",
+  "men": [
+    {
+      "id": "14973",
+      "rank": 1,
+      "name": "YICHENG ZHAO",
+      "country": "CHN",
+      "points": 4485
+    },
+    {
+      "id": "11381",
+      "rank": 2,
+      "name": "RYO OMASA",
+      "country": "JPN",
+      "points": 4030
+    },
+    {
+      "id": "16253",
+      "rank": 3,
+      "name": "ANTASYAFI ROBBY AL HILMI",
+      "country": "INA",
+      "points": 3705
+    },
+    {
+      "id": "13547",
+      "rank": 4,
+      "name": "RAHARJATI NURSAMSA",
+      "country": "INA",
+      "points": 3625
+    },
+    {
+      "id": "14963",
+      "rank": 5,
+      "name": "SHOUHONG CHU",
+      "country": "CHN",
+      "points": 3415
+    },
+    {
+      "id": "13034",
+      "rank": 6,
+      "name": "SAMUEL WATSON",
+      "country": "USA",
+      "points": 3285
+    },
+    {
+      "id": "11964",
+      "rank": 7,
+      "name": "YONGZHI LING",
+      "country": "CHN",
+      "points": 2500
+    },
+    {
+      "id": "11395",
+      "rank": 8,
+      "name": "JIANGUO LONG",
+      "country": "CHN",
+      "points": 2465
+    },
+    {
+      "id": "3115",
+      "rank": 9,
+      "name": "LEANDER CARMANNS",
+      "country": "GER",
+      "points": 2370
+    },
+    {
+      "id": "3340",
+      "rank": 10,
+      "name": "VEDDRIQ LEONARDO",
+      "country": "INA",
+      "points": 2317
+    },
+    {
+      "id": "14051",
+      "rank": 11,
+      "name": "MICHAEL HOM",
+      "country": "USA",
+      "points": 2260
+    },
+    {
+      "id": "14087",
+      "rank": 12,
+      "name": "ADITYA TRI SYAHRIA",
+      "country": "INA",
+      "points": 1935
+    },
+    {
+      "id": "16426",
+      "rank": 13,
+      "name": "JIE YANG",
+      "country": "CHN",
+      "points": 1905
+    },
+    {
+      "id": "1027",
+      "rank": 14,
+      "name": "MATTEO ZURLONI",
+      "country": "ITA",
+      "points": 1675
+    },
+    {
+      "id": "13592",
+      "rank": 15,
+      "name": "ZACH HAMMER",
+      "country": "USA",
+      "points": 1590
+    },
+    {
+      "id": "1547",
+      "rank": 16,
+      "name": "HRYHORII ILCHYSHYN",
+      "country": "UKR",
+      "points": 1475
+    },
+    {
+      "id": "16153",
+      "rank": 17,
+      "name": "ZIYU ZHOU",
+      "country": "CHN",
+      "points": 1438
+    },
+    {
+      "id": "3941",
+      "rank": 18,
+      "name": "APHIWIT LIMPANICHPAKDEE",
+      "country": "THA",
+      "points": 1275
+    },
+    {
+      "id": "12391",
+      "rank": 19,
+      "name": "JÉRÔME MOREL",
+      "country": "FRA",
+      "points": 1090
+    },
+    {
+      "id": "232",
+      "rank": 20,
+      "name": "IVAN ZEMLIAKOV",
+      "country": "AIN",
+      "points": 1080
+    },
+    {
+      "id": "13601",
+      "rank": 21,
+      "name": "XU LI",
+      "country": "CHN",
+      "points": 1049
+    },
+    {
+      "id": "11701",
+      "rank": 22,
+      "name": "ERIK NOYA CARDONA",
+      "country": "ESP",
+      "points": 958
+    },
+    {
+      "id": "13915",
+      "rank": 23,
+      "name": "JULIAN DAVID",
+      "country": "NZL",
+      "points": 941
+    },
+    {
+      "id": "13703",
+      "rank": 24,
+      "name": "KEVIN AMON",
+      "country": "AUT",
+      "points": 887
+    },
+    {
+      "id": "13353",
+      "rank": 25,
+      "name": "LUCA ROBBIATI",
+      "country": "ITA",
+      "points": 806
+    },
+    {
+      "id": "13264",
+      "rank": 26,
+      "name": "GILLES MEILI",
+      "country": "SUI",
+      "points": 779
+    },
+    {
+      "id": "3361",
+      "rank": 27,
+      "name": "RISHAT KHAIBULLIN",
+      "country": "KAZ",
+      "points": 739
+    },
+    {
+      "id": "13060",
+      "rank": 28,
+      "name": "DAMIR TOKTAROV",
+      "country": "KAZ",
+      "points": 715
+    },
+    {
+      "id": "612",
+      "rank": 29,
+      "name": "MARCEAU GARNIER",
+      "country": "FRA",
+      "points": 713
+    },
+    {
+      "id": "14962",
+      "rank": 30,
+      "name": "ZECHUAN SHI",
+      "country": "CHN",
+      "points": 673
+    },
+    {
+      "id": "13043",
+      "rank": 31,
+      "name": "SHUTO FUJINO",
+      "country": "JPN",
+      "points": 656
+    },
+    {
+      "id": "13350",
+      "rank": 32,
+      "name": "FRANCESCO PONZINIBIO",
+      "country": "ITA",
+      "points": 644
+    },
+    {
+      "id": "3362",
+      "rank": 33,
+      "name": "AMIR MAIMURATOV",
+      "country": "KAZ",
+      "points": 640
+    },
+    {
+      "id": "11893",
+      "rank": 34,
+      "name": "ETHAN PITCHER",
+      "country": "CAN",
+      "points": 566
+    },
+    {
+      "id": "16188",
+      "rank": 35,
+      "name": "TAEDE MAI",
+      "country": "USA",
+      "points": 565
+    },
+    {
+      "id": "12317",
+      "rank": 36,
+      "name": "JUN YASUKAWA",
+      "country": "JPN",
+      "points": 556
+    },
+    {
+      "id": "3471",
+      "rank": 37,
+      "name": "REZA ALIPOUR SHENAZANDIFARD",
+      "country": "IRI",
+      "points": 550
+    },
+    {
+      "id": "1511",
+      "rank": 38,
+      "name": "YAROSLAV TKACH",
+      "country": "UKR",
+      "points": 543
+    },
+    {
+      "id": "13600",
+      "rank": 39,
+      "name": "JINGJIE HUANG",
+      "country": "CHN",
+      "points": 538
+    },
+    {
+      "id": "14791",
+      "rank": 40,
+      "name": "SANGWON CHOI",
+      "country": "KOR",
+      "points": 516
+    },
+    {
+      "id": "18191",
+      "rank": 41,
+      "name": "PETR ZEMLIAKOV",
+      "country": "AIN",
+      "points": 493
+    },
+    {
+      "id": "14038",
+      "rank": 42,
+      "name": "JINYONG JO",
+      "country": "KOR",
+      "points": 428
+    },
+    {
+      "id": "865",
+      "rank": 43,
+      "name": "LUDOVICO FOSSALI",
+      "country": "ITA",
+      "points": 414
+    },
+    {
+      "id": "14001",
+      "rank": 44,
+      "name": "MOTONORI TABUCHI",
+      "country": "JPN",
+      "points": 390
+    },
+    {
+      "id": "14497",
+      "rank": 45,
+      "name": "MIGUEL GÓMEZ BARRIOS",
+      "country": "ESP",
+      "points": 388
+    },
+    {
+      "id": "3324",
+      "rank": 46,
+      "name": "KIROMAL KATIBIN",
+      "country": "INA",
+      "points": 359
+    },
+    {
+      "id": "17505",
+      "rank": 47,
+      "name": "QIHANG XU",
+      "country": "CHN",
+      "points": 335
+    },
+    {
+      "id": "13821",
+      "rank": 48,
+      "name": "ANDREW GOODALL",
+      "country": "GBR",
+      "points": 313
+    },
+    {
+      "id": "11854",
+      "rank": 49,
+      "name": "DYLAN LE",
+      "country": "CAN",
+      "points": 307
+    },
+    {
+      "id": "2845",
+      "rank": 50,
+      "name": "MARCIN DZIENSKI",
+      "country": "POL",
+      "points": 270
+    },
+    {
+      "id": "13598",
+      "rank": 51,
+      "name": "PENG WU",
+      "country": "CHN",
+      "points": 263
+    },
+    {
+      "id": "1798",
+      "rank": 51,
+      "name": "NOAH BRATSCHI",
+      "country": "USA",
+      "points": 263
+    },
+    {
+      "id": "14968",
+      "rank": 53,
+      "name": "ZEXUAN YU",
+      "country": "CHN",
+      "points": 232
+    },
+    {
+      "id": "899",
+      "rank": 54,
+      "name": "GIAN LUCA ZODDA",
+      "country": "ITA",
+      "points": 227
+    },
+    {
+      "id": "16519",
+      "rank": 55,
+      "name": "TSUKIKA ONISHI",
+      "country": "JPN",
+      "points": 217
+    },
+    {
+      "id": "11602",
+      "rank": 56,
+      "name": "SEBASTIAN LUCKE",
+      "country": "GER",
+      "points": 216
+    },
+    {
+      "id": "13653",
+      "rank": 57,
+      "name": "ANDRIN ZEDLER",
+      "country": "GER",
+      "points": 189
+    },
+    {
+      "id": "13851",
+      "rank": 58,
+      "name": "HAYDEN BARTON",
+      "country": "AUS",
+      "points": 184
+    },
+    {
+      "id": "14034",
+      "rank": 59,
+      "name": "DONGJUN KIM",
+      "country": "KOR",
+      "points": 175
+    },
+    {
+      "id": "3211",
+      "rank": 60,
+      "name": "CARLOS FELIPE GRANJA LOPEZ",
+      "country": "ECU",
+      "points": 171
+    },
+    {
+      "id": "17582",
+      "rank": 61,
+      "name": "FIN LUC SANDECK",
+      "country": "AUS",
+      "points": 162
+    },
+    {
+      "id": "11607",
+      "rank": 62,
+      "name": "MARCO RONTINI",
+      "country": "ITA",
+      "points": 159
+    },
+    {
+      "id": "15162",
+      "rank": 63,
+      "name": "RUIFENG WANG",
+      "country": "CHN",
+      "points": 150
+    },
+    {
+      "id": "6283",
+      "rank": 64,
+      "name": "ALESSANDRO BOULOS",
+      "country": "ITA",
+      "points": 145
+    },
+    {
+      "id": "11460",
+      "rank": 64,
+      "name": "JINBAO LONG",
+      "country": "CHN",
+      "points": 145
+    },
+    {
+      "id": "12763",
+      "rank": 66,
+      "name": "ALBERTO GARCÍA RODRÍGUEZ DE SEPÚLVEDA",
+      "country": "ESP",
+      "points": 134
+    },
+    {
+      "id": "11738",
+      "rank": 66,
+      "name": "DENYS MOZOLEVYCH",
+      "country": "UKR",
+      "points": 134
+    },
+    {
+      "id": "14579",
+      "rank": 68,
+      "name": "LÉO GROSSET",
+      "country": "FRA",
+      "points": 133
+    },
+    {
+      "id": "14067",
+      "rank": 69,
+      "name": "BEN JENNINGS",
+      "country": "USA",
+      "points": 129
+    },
+    {
+      "id": "14416",
+      "rank": 70,
+      "name": "XINSHANG WANG",
+      "country": "CHN",
+      "points": 118
+    },
+    {
+      "id": "18072",
+      "rank": 71,
+      "name": "CAIO SOARES DE FARIAS",
+      "country": "BRA",
+      "points": 96
+    },
+    {
+      "id": "12742",
+      "rank": 72,
+      "name": "AODHAN UMLAUF",
+      "country": "GER",
+      "points": 95
+    },
+    {
+      "id": "16438",
+      "rank": 73,
+      "name": "PIERO DAVID LUNA MANRIQUE",
+      "country": "ECU",
+      "points": 93
+    },
+    {
+      "id": "11881",
+      "rank": 74,
+      "name": "PEDRO EGG",
+      "country": "BRA",
+      "points": 92
+    },
+    {
+      "id": "3169",
+      "rank": 75,
+      "name": "VALENTIN STERNIK",
+      "country": "ARG",
+      "points": 90
+    },
+    {
+      "id": "12783",
+      "rank": 75,
+      "name": "LUKAS WINDISCHER",
+      "country": "AUT",
+      "points": 90
+    },
+    {
+      "id": "13914",
+      "rank": 77,
+      "name": "FLYNN CHISHOLM",
+      "country": "NZL",
+      "points": 86
+    },
+    {
+      "id": "16281",
+      "rank": 78,
+      "name": "SOTA SAITO",
+      "country": "JPN",
+      "points": 78
+    },
+    {
+      "id": "11737",
+      "rank": 79,
+      "name": "MARIUS PAYET GABORIAUD",
+      "country": "FRA",
+      "points": 72
+    },
+    {
+      "id": "14987",
+      "rank": 80,
+      "name": "NED JOHNSTON",
+      "country": "NZL",
+      "points": 70
+    },
+    {
+      "id": "15243",
+      "rank": 81,
+      "name": "ERASMUS DARWIN",
+      "country": "AUS",
+      "points": 62
+    },
+    {
+      "id": "17378",
+      "rank": 82,
+      "name": "JOSHUA JAN",
+      "country": "USA",
+      "points": 59
+    },
+    {
+      "id": "12393",
+      "rank": 83,
+      "name": "OSKAR SZALECKI",
+      "country": "POL",
+      "points": 58
+    },
+    {
+      "id": "13933",
+      "rank": 84,
+      "name": "JACK WHITNEY",
+      "country": "CAN",
+      "points": 52
+    },
+    {
+      "id": "15062",
+      "rank": 85,
+      "name": "RASHID KHAIBULLIN",
+      "country": "KAZ",
+      "points": 49
+    },
+    {
+      "id": "17097",
+      "rank": 85,
+      "name": "ORIOL CODINA PINEDA",
+      "country": "ESP",
+      "points": 49
+    },
+    {
+      "id": "10820",
+      "rank": 85,
+      "name": "ALISHER MURAT",
+      "country": "KAZ",
+      "points": 49
+    },
+    {
+      "id": "12830",
+      "rank": 85,
+      "name": "ALEJANDRO RIVAS DOMÍNGUEZ",
+      "country": "ESP",
+      "points": 49
+    },
+    {
+      "id": "16501",
+      "rank": 85,
+      "name": "CAIO FELIPE EGG",
+      "country": "BRA",
+      "points": 49
+    },
+    {
+      "id": "15386",
+      "rank": 90,
+      "name": "SOFIANE VIAL",
+      "country": "SUI",
+      "points": 47
+    },
+    {
+      "id": "13888",
+      "rank": 91,
+      "name": "ANDRÉS ALENCASTER",
+      "country": "MEX",
+      "points": 45
+    },
+    {
+      "id": "474",
+      "rank": 92,
+      "name": "GUILLAUME MORO",
+      "country": "FRA",
+      "points": 42
+    },
+    {
+      "id": "15481",
+      "rank": 93,
+      "name": "THOMAS LIN",
+      "country": "USA",
+      "points": 41
+    },
+    {
+      "id": "16425",
+      "rank": 94,
+      "name": "KWING FAI WONG",
+      "country": "HKG",
+      "points": 39
+    },
+    {
+      "id": "3182",
+      "rank": 95,
+      "name": "GUSTAVO JOSE PEREZ",
+      "country": "VEN",
+      "points": 37
+    },
+    {
+      "id": "13951",
+      "rank": 95,
+      "name": "GABRIEL CANCEL",
+      "country": "FRA",
+      "points": 37
+    },
+    {
+      "id": "16006",
+      "rank": 95,
+      "name": "ALEXANDER KOVATS",
+      "country": "CAN",
+      "points": 37
+    },
+    {
+      "id": "17137",
+      "rank": 98,
+      "name": "AURÉLIEN GAYRARD",
+      "country": "FRA",
+      "points": 36
+    },
+    {
+      "id": "12816",
+      "rank": 99,
+      "name": "SAMUELE GRAZIANI",
+      "country": "ITA",
+      "points": 35
+    },
+    {
+      "id": "11892",
+      "rank": 100,
+      "name": "MINSU KANG",
+      "country": "KOR",
+      "points": 31
+    },
+    {
+      "id": "18919",
+      "rank": 101,
+      "name": "SIMON TRAN",
+      "country": "CAN",
+      "points": 30
+    },
+    {
+      "id": "12589",
+      "rank": 102,
+      "name": "KIRILL KOLDOMOV",
+      "country": "AIN",
+      "points": 27
+    },
+    {
+      "id": "1263",
+      "rank": 102,
+      "name": "LUKAS KNAPP",
+      "country": "AUT",
+      "points": 27
+    },
+    {
+      "id": "13913",
+      "rank": 104,
+      "name": "ANTONY DEATH",
+      "country": "NZL",
+      "points": 26
+    },
+    {
+      "id": "18815",
+      "rank": 105,
+      "name": "GASTÓN PAREDES",
+      "country": "CHI",
+      "points": 22
+    },
+    {
+      "id": "12494",
+      "rank": 106,
+      "name": "UNAX UTERGA FLAMARIQUE",
+      "country": "ESP",
+      "points": 21
+    },
+    {
+      "id": "14879",
+      "rank": 107,
+      "name": "CRISTOBAL ANDRADE",
+      "country": "CHI",
+      "points": 20
+    },
+    {
+      "id": "15065",
+      "rank": 107,
+      "name": "ALIKHAN TATAMBAY",
+      "country": "KAZ",
+      "points": 20
+    },
+    {
+      "id": "16512",
+      "rank": 109,
+      "name": "JUAN MANUEL GOMEZ GUTIERREZ",
+      "country": "ARG",
+      "points": 19
+    },
+    {
+      "id": "3397",
+      "rank": 109,
+      "name": "BEKNUR ALTYNBEKOV",
+      "country": "KAZ",
+      "points": 19
+    },
+    {
+      "id": "4238",
+      "rank": 111,
+      "name": "JUAN SEBASTIAN SANCHEZ MARTIN",
+      "country": "COL",
+      "points": 18
+    },
+    {
+      "id": "15999",
+      "rank": 111,
+      "name": "FELIX SCHAUWECKER",
+      "country": "GER",
+      "points": 18
+    },
+    {
+      "id": "14887",
+      "rank": 113,
+      "name": "JOAQUIN TAPIA",
+      "country": "CHI",
+      "points": 17
+    },
+    {
+      "id": "17258",
+      "rank": 113,
+      "name": "SÜLEYMAN VURAL",
+      "country": "TUR",
+      "points": 17
+    },
+    {
+      "id": "2218",
+      "rank": 115,
+      "name": "CHEUNG-CHI SHOJI CHAN",
+      "country": "HKG",
+      "points": 16
+    },
+    {
+      "id": "1317",
+      "rank": 115,
+      "name": "LAWRENCE BOGESCHDORFER",
+      "country": "AUT",
+      "points": 16
+    },
+    {
+      "id": "1492",
+      "rank": 117,
+      "name": "KOSTIANTYN PAVLENKO",
+      "country": "UKR",
+      "points": 14
+    },
+    {
+      "id": "16105",
+      "rank": 118,
+      "name": "SALVADOR FLORES",
+      "country": "CHI",
+      "points": 13
+    },
+    {
+      "id": "17071",
+      "rank": 118,
+      "name": "PABLO RODRIGUEZ MURADAS",
+      "country": "MEX",
+      "points": 13
+    },
+    {
+      "id": "17583",
+      "rank": 120,
+      "name": "ELIEZAR CACHATOOR-FABER",
+      "country": "NZL",
+      "points": 12
+    },
+    {
+      "id": "11610",
+      "rank": 121,
+      "name": "ALESSANDRO GIORGIANNI",
+      "country": "ITA",
+      "points": 11
+    },
+    {
+      "id": "3551",
+      "rank": 121,
+      "name": "MILAD ALIPOURSHENAZANDIFARD",
+      "country": "IRI",
+      "points": 11
+    },
+    {
+      "id": "15106",
+      "rank": 121,
+      "name": "NASSER ABU ERGEEB",
+      "country": "KUW",
+      "points": 11
+    },
+    {
+      "id": "15536",
+      "rank": 124,
+      "name": "LUKE TURNER",
+      "country": "GBR",
+      "points": 10
+    },
+    {
+      "id": "16458",
+      "rank": 124,
+      "name": "DANIEL GRANJA",
+      "country": "ECU",
+      "points": 10
+    },
+    {
+      "id": "2240",
+      "rank": 126,
+      "name": "CHEUK-NAM WONG",
+      "country": "HKG",
+      "points": 9
+    },
+    {
+      "id": "14613",
+      "rank": 127,
+      "name": "CHI FUNG AU",
+      "country": "HKG",
+      "points": 8
+    },
+    {
+      "id": "18905",
+      "rank": 127,
+      "name": "GUILLERMO SIERRA MENDOZA",
+      "country": "MEX",
+      "points": 8
+    },
+    {
+      "id": "8835",
+      "rank": 129,
+      "name": "MIKOLAJ WROBLEWSKI",
+      "country": "POL",
+      "points": 7
+    },
+    {
+      "id": "11967",
+      "rank": 129,
+      "name": "JIT YI DENZEL CHUA",
+      "country": "SGP",
+      "points": 7
+    },
+    {
+      "id": "17462",
+      "rank": 129,
+      "name": "FLORIAN VIRAPIN",
+      "country": "FRA",
+      "points": 7
+    },
+    {
+      "id": "1278",
+      "rank": 132,
+      "name": "TOBIAS PLANGGER",
+      "country": "AUT",
+      "points": 6
+    },
+    {
+      "id": "13390",
+      "rank": 133,
+      "name": "IHOR PICHKA",
+      "country": "UKR",
+      "points": 5
+    },
+    {
+      "id": "16405",
+      "rank": 134,
+      "name": "MARTÍN FAJARDO",
+      "country": "COL",
+      "points": 4
+    },
+    {
+      "id": "16084",
+      "rank": 134,
+      "name": "DARÍO ANDRÉS RUÍZ",
+      "country": "ESP",
+      "points": 4
+    },
+    {
+      "id": "17725",
+      "rank": 134,
+      "name": "LEO SHUNG IN LAM",
+      "country": "HKG",
+      "points": 4
+    },
+    {
+      "id": "12781",
+      "rank": 134,
+      "name": "ALEXANDER BERGMANN",
+      "country": "AUT",
+      "points": 4
+    },
+    {
+      "id": "15391",
+      "rank": 138,
+      "name": "ROBERT ZAJAC",
+      "country": "POL",
+      "points": 3
+    },
+    {
+      "id": "14261",
+      "rank": 138,
+      "name": "BORIS BECHEV",
+      "country": "BUL",
+      "points": 3
+    },
+    {
+      "id": "14256",
+      "rank": 140,
+      "name": "MATEUSZ MUZAJ",
+      "country": "POL",
+      "points": 2
+    },
+    {
+      "id": "11702",
+      "rank": 140,
+      "name": "DEEPU MALLESH",
+      "country": "IND",
+      "points": 2
+    },
+    {
+      "id": "14615",
+      "rank": 142,
+      "name": "ADAM FILIP",
+      "country": "CZE",
+      "points": 1
+    },
+    {
+      "id": "14255",
+      "rank": 142,
+      "name": "MICHAL MUZAJ",
+      "country": "POL",
+      "points": 1
+    }
+  ],
+  "women": [
+    {
+      "id": "1999",
+      "rank": 1,
+      "name": "EMMA HUNT",
+      "country": "USA",
+      "points": 4420
+    },
+    {
+      "id": "11357",
+      "rank": 2,
+      "name": "DESAK MADE RITA KUSUMA DEWI",
+      "country": "INA",
+      "points": 3750
+    },
+    {
+      "id": "13816",
+      "rank": 3,
+      "name": "POLINA KHALKEVYCH",
+      "country": "UKR",
+      "points": 3415
+    },
+    {
+      "id": "3014",
+      "rank": 4,
+      "name": "LIJUAN DENG",
+      "country": "CHN",
+      "points": 2876
+    },
+    {
+      "id": "14415",
+      "rank": 5,
+      "name": "SHAOQIN ZHANG",
+      "country": "CHN",
+      "points": 2850
+    },
+    {
+      "id": "13373",
+      "rank": 6,
+      "name": "LESLIE ADRIANA ROMERO PÉREZ",
+      "country": "ESP",
+      "points": 2780
+    },
+    {
+      "id": "13609",
+      "rank": 7,
+      "name": "YUJU MOU",
+      "country": "CHN",
+      "points": 2765
+    },
+    {
+      "id": "966",
+      "rank": 8,
+      "name": "GIULIA RANDI",
+      "country": "ITA",
+      "points": 2750
+    },
+    {
+      "id": "14069",
+      "rank": 9,
+      "name": "ISIS ROTHFORK",
+      "country": "USA",
+      "points": 2560
+    },
+    {
+      "id": "2879",
+      "rank": 10,
+      "name": "NATALIA KALUCKA",
+      "country": "POL",
+      "points": 2452
+    },
+    {
+      "id": "2878",
+      "rank": 11,
+      "name": "ALEKSANDRA KALUCKA",
+      "country": "POL",
+      "points": 2435
+    },
+    {
+      "id": "129",
+      "rank": 12,
+      "name": "ELIZAVETA IVANOVA",
+      "country": "AIN",
+      "points": 2334
+    },
+    {
+      "id": "569",
+      "rank": 13,
+      "name": "CAPUCINE VIGLIONE",
+      "country": "FRA",
+      "points": 2130
+    },
+    {
+      "id": "3311",
+      "rank": 14,
+      "name": "RAJIAH SALLSABILLAH",
+      "country": "INA",
+      "points": 2115
+    },
+    {
+      "id": "17811",
+      "rank": 15,
+      "name": "MILANA MELNICHENKO",
+      "country": "AIN",
+      "points": 2015
+    },
+    {
+      "id": "13154",
+      "rank": 16,
+      "name": "JIMIN JEONG",
+      "country": "KOR",
+      "points": 1886
+    },
+    {
+      "id": "13761",
+      "rank": 17,
+      "name": "CARLA MARTÍNEZ VIDAL",
+      "country": "ESP",
+      "points": 1790
+    },
+    {
+      "id": "13611",
+      "rank": 18,
+      "name": "YAFEI ZHOU",
+      "country": "CHN",
+      "points": 1627
+    },
+    {
+      "id": "15133",
+      "rank": 19,
+      "name": "MENGLI ZHANG",
+      "country": "CHN",
+      "points": 1565
+    },
+    {
+      "id": "15069",
+      "rank": 20,
+      "name": "ADI ASIH KADEK",
+      "country": "INA",
+      "points": 1527
+    },
+    {
+      "id": "1024",
+      "rank": 21,
+      "name": "BEATRICE COLLI",
+      "country": "ITA",
+      "points": 1350
+    },
+    {
+      "id": "13025",
+      "rank": 22,
+      "name": "SOPHIA CURCIO",
+      "country": "USA",
+      "points": 1248
+    },
+    {
+      "id": "13158",
+      "rank": 23,
+      "name": "HANAREUM SUNG",
+      "country": "KOR",
+      "points": 1149
+    },
+    {
+      "id": "16147",
+      "rank": 24,
+      "name": "YUMEI QIN",
+      "country": "CHN",
+      "points": 901
+    },
+    {
+      "id": "14119",
+      "rank": 25,
+      "name": "JINGYUE FAN",
+      "country": "CHN",
+      "points": 879
+    },
+    {
+      "id": "2848",
+      "rank": 26,
+      "name": "ALEKSANDRA MIROSLAW",
+      "country": "POL",
+      "points": 773
+    },
+    {
+      "id": "3301",
+      "rank": 27,
+      "name": "BERTHDIGNA DEVI SURYA KUSUMA",
+      "country": "INA",
+      "points": 756
+    },
+    {
+      "id": "13606",
+      "rank": 28,
+      "name": "SHENGYAN WANG",
+      "country": "CHN",
+      "points": 749
+    },
+    {
+      "id": "1888",
+      "rank": 29,
+      "name": "PIPER KELLY",
+      "country": "USA",
+      "points": 632
+    },
+    {
+      "id": "14005",
+      "rank": 30,
+      "name": "REN KOYAMATSU",
+      "country": "JPN",
+      "points": 616
+    },
+    {
+      "id": "13437",
+      "rank": 31,
+      "name": "KARIN HAYASHI",
+      "country": "JPN",
+      "points": 440
+    },
+    {
+      "id": "11595",
+      "rank": 32,
+      "name": "DARIA TKACHOVA",
+      "country": "UKR",
+      "points": 418
+    },
+    {
+      "id": "15145",
+      "rank": 33,
+      "name": "MINA JOSEPHINE SCHULTZ",
+      "country": "GER",
+      "points": 368
+    },
+    {
+      "id": "2855",
+      "rank": 34,
+      "name": "ANNA BROZEK",
+      "country": "POL",
+      "points": 354
+    },
+    {
+      "id": "12741",
+      "rank": 35,
+      "name": "NELE THOMAS",
+      "country": "GER",
+      "points": 337
+    },
+    {
+      "id": "16639",
+      "rank": 36,
+      "name": "HELEN LEE",
+      "country": "NZL",
+      "points": 336
+    },
+    {
+      "id": "13753",
+      "rank": 37,
+      "name": "LOUISE FONTAINE",
+      "country": "FRA",
+      "points": 320
+    },
+    {
+      "id": "13052",
+      "rank": 38,
+      "name": "KSENIIA HORIELOVA",
+      "country": "UKR",
+      "points": 314
+    },
+    {
+      "id": "14805",
+      "rank": 38,
+      "name": "SARA STROCCHI",
+      "country": "ITA",
+      "points": 314
+    },
+    {
+      "id": "14193",
+      "rank": 40,
+      "name": "JOHANNA NAGL",
+      "country": "AUT",
+      "points": 312
+    },
+    {
+      "id": "14808",
+      "rank": 41,
+      "name": "VALENTINA CAMILA FLORES CORTEZ",
+      "country": "ECU",
+      "points": 301
+    },
+    {
+      "id": "18819",
+      "rank": 42,
+      "name": "MINHUI JIA",
+      "country": "CHN",
+      "points": 275
+    },
+    {
+      "id": "12934",
+      "rank": 43,
+      "name": "MAGDALENA BLACHNICKA",
+      "country": "POL",
+      "points": 262
+    },
+    {
+      "id": "17729",
+      "rank": 44,
+      "name": "YINGJIE CHEN",
+      "country": "CHN",
+      "points": 255
+    },
+    {
+      "id": "4221",
+      "rank": 45,
+      "name": "VALERIA MACIAS FERREIRA",
+      "country": "MEX",
+      "points": 253
+    },
+    {
+      "id": "15340",
+      "rank": 46,
+      "name": "SABRINA BAUMGARTNER",
+      "country": "VEN",
+      "points": 249
+    },
+    {
+      "id": "11825",
+      "rank": 47,
+      "name": "ANAHÍ RIVEROS",
+      "country": "CHI",
+      "points": 235
+    },
+    {
+      "id": "13332",
+      "rank": 48,
+      "name": "MARIIA SHYMKOVA",
+      "country": "UKR",
+      "points": 221
+    },
+    {
+      "id": "14964",
+      "rank": 49,
+      "name": "XINYI HUANG",
+      "country": "CHN",
+      "points": 220
+    },
+    {
+      "id": "3357",
+      "rank": 50,
+      "name": "TAMARA ULZHABAYEVA",
+      "country": "KAZ",
+      "points": 194
+    },
+    {
+      "id": "13342",
+      "rank": 51,
+      "name": "AGNESE FIORIO",
+      "country": "ITA",
+      "points": 186
+    },
+    {
+      "id": "17271",
+      "rank": 52,
+      "name": "LILY STAUDT",
+      "country": "USA",
+      "points": 183
+    },
+    {
+      "id": "2857",
+      "rank": 53,
+      "name": "PATRYCJA CHUDZIAK",
+      "country": "POL",
+      "points": 176
+    },
+    {
+      "id": "13058",
+      "rank": 54,
+      "name": "ANNA BALARSHINA",
+      "country": "KAZ",
+      "points": 169
+    },
+    {
+      "id": "16771",
+      "rank": 55,
+      "name": "ALEYA MORIN",
+      "country": "CAN",
+      "points": 156
+    },
+    {
+      "id": "12493",
+      "rank": 56,
+      "name": "MARÍA LABORDA SAGASTE",
+      "country": "ESP",
+      "points": 155
+    },
+    {
+      "id": "14498",
+      "rank": 57,
+      "name": "LEIRE RUÍZ DE ARGANDOÑA OTANO",
+      "country": "ESP",
+      "points": 154
+    },
+    {
+      "id": "15487",
+      "rank": 58,
+      "name": "MADDI HAFERLING",
+      "country": "USA",
+      "points": 150
+    },
+    {
+      "id": "15167",
+      "rank": 59,
+      "name": "SHIXUE MENG",
+      "country": "CHN",
+      "points": 149
+    },
+    {
+      "id": "14073",
+      "rank": 60,
+      "name": "HARUKA KANETANI",
+      "country": "JPN",
+      "points": 135
+    },
+    {
+      "id": "13436",
+      "rank": 61,
+      "name": "AI TAKEUCHI",
+      "country": "JPN",
+      "points": 133
+    },
+    {
+      "id": "17235",
+      "rank": 62,
+      "name": "YUMEI BAI",
+      "country": "CHN",
+      "points": 120
+    },
+    {
+      "id": "14967",
+      "rank": 62,
+      "name": "JIAXIN TANG",
+      "country": "CHN",
+      "points": 120
+    },
+    {
+      "id": "3209",
+      "rank": 64,
+      "name": "ANDREA ROJAS",
+      "country": "ECU",
+      "points": 105
+    },
+    {
+      "id": "16025",
+      "rank": 64,
+      "name": "ELISE VILLENEUVE",
+      "country": "CAN",
+      "points": 105
+    },
+    {
+      "id": "3759",
+      "rank": 66,
+      "name": "SARAH TETZLAFF",
+      "country": "NZL",
+      "points": 104
+    },
+    {
+      "id": "14570",
+      "rank": 67,
+      "name": "MICAELA PATAJO",
+      "country": "USA",
+      "points": 91
+    },
+    {
+      "id": "13807",
+      "rank": 68,
+      "name": "SARAH VOUAUX",
+      "country": "FRA",
+      "points": 90
+    },
+    {
+      "id": "16020",
+      "rank": 69,
+      "name": "AVERY MACDONALD",
+      "country": "CAN",
+      "points": 85
+    },
+    {
+      "id": "3946",
+      "rank": 70,
+      "name": "NARADA DISYABUT",
+      "country": "THA",
+      "points": 77
+    },
+    {
+      "id": "15419",
+      "rank": 71,
+      "name": "NATALIA BIBRO",
+      "country": "POL",
+      "points": 76
+    },
+    {
+      "id": "11594",
+      "rank": 72,
+      "name": "MANON LEBON",
+      "country": "FRA",
+      "points": 72
+    },
+    {
+      "id": "15066",
+      "rank": 73,
+      "name": "ARINA NOVITSKAYA",
+      "country": "KAZ",
+      "points": 68
+    },
+    {
+      "id": "13642",
+      "rank": 74,
+      "name": "SOFIIA TULCHYNSKA",
+      "country": "UKR",
+      "points": 59
+    },
+    {
+      "id": "16399",
+      "rank": 75,
+      "name": "MARÍA DENEB SÁNCHEZ",
+      "country": "COL",
+      "points": 57
+    },
+    {
+      "id": "14626",
+      "rank": 76,
+      "name": "AVA HAMILTON",
+      "country": "GBR",
+      "points": 52
+    },
+    {
+      "id": "13234",
+      "rank": 77,
+      "name": "ANIYA HOLDER",
+      "country": "RSA",
+      "points": 44
+    },
+    {
+      "id": "13563",
+      "rank": 78,
+      "name": "NAPAT DISYABUT",
+      "country": "THA",
+      "points": 42
+    },
+    {
+      "id": "17061",
+      "rank": 79,
+      "name": "NORA GARCÍA MAESTU",
+      "country": "ESP",
+      "points": 37
+    },
+    {
+      "id": "14221",
+      "rank": 80,
+      "name": "EMMA CAMPA",
+      "country": "ITA",
+      "points": 35
+    },
+    {
+      "id": "17068",
+      "rank": 80,
+      "name": "HAIZEA PINTO ILINCHETA",
+      "country": "ESP",
+      "points": 35
+    },
+    {
+      "id": "14913",
+      "rank": 80,
+      "name": "JULIA NAVA",
+      "country": "MEX",
+      "points": 35
+    },
+    {
+      "id": "16226",
+      "rank": 83,
+      "name": "ISABEL PIOTROWSKI",
+      "country": "USA",
+      "points": 32
+    },
+    {
+      "id": "3912",
+      "rank": 84,
+      "name": "CARMEN CONTRERAS",
+      "country": "CHI",
+      "points": 30
+    },
+    {
+      "id": "14036",
+      "rank": 85,
+      "name": "JIMIN HWANG",
+      "country": "KOR",
+      "points": 29
+    },
+    {
+      "id": "15040",
+      "rank": 85,
+      "name": "YUA NISHIMURA",
+      "country": "JPN",
+      "points": 29
+    },
+    {
+      "id": "16609",
+      "rank": 87,
+      "name": "DEBORAH ALBUQUERQUE",
+      "country": "BRA",
+      "points": 27
+    },
+    {
+      "id": "13346",
+      "rank": 88,
+      "name": "EVA MENGOLI",
+      "country": "ITA",
+      "points": 26
+    },
+    {
+      "id": "14267",
+      "rank": 88,
+      "name": "LUCIE MRAZOVA",
+      "country": "CZE",
+      "points": 26
+    },
+    {
+      "id": "18540",
+      "rank": 90,
+      "name": "RACHEL UEZU",
+      "country": "BRA",
+      "points": 24
+    },
+    {
+      "id": "4227",
+      "rank": 91,
+      "name": "ARANTZA FERNÁNDEZ GUTIERREZ",
+      "country": "MEX",
+      "points": 22
+    },
+    {
+      "id": "18932",
+      "rank": 92,
+      "name": "NAZLI NAZLICAN",
+      "country": "TUR",
+      "points": 21
+    },
+    {
+      "id": "615",
+      "rank": 92,
+      "name": "LISON GAUTRON",
+      "country": "FRA",
+      "points": 21
+    },
+    {
+      "id": "13092",
+      "rank": 92,
+      "name": "JOGA PURTY",
+      "country": "IND",
+      "points": 21
+    },
+    {
+      "id": "16776",
+      "rank": 92,
+      "name": "MADI WALSH",
+      "country": "USA",
+      "points": 21
+    },
+    {
+      "id": "16472",
+      "rank": 96,
+      "name": "HAYLEY SCHAEFER",
+      "country": "CAN",
+      "points": 19
+    },
+    {
+      "id": "16388",
+      "rank": 96,
+      "name": "AMBRE ECAILLE",
+      "country": "FRA",
+      "points": 19
+    },
+    {
+      "id": "12071",
+      "rank": 96,
+      "name": "MI YANG",
+      "country": "CHN",
+      "points": 19
+    },
+    {
+      "id": "13749",
+      "rank": 96,
+      "name": "EVA-LINA RYMASZ",
+      "country": "FRA",
+      "points": 19
+    },
+    {
+      "id": "14931",
+      "rank": 100,
+      "name": "VICTORIA DSOUZA",
+      "country": "USA",
+      "points": 16
+    },
+    {
+      "id": "17660",
+      "rank": 101,
+      "name": "KAYLEIGH BOREK",
+      "country": "USA",
+      "points": 14
+    },
+    {
+      "id": "3772",
+      "rank": 101,
+      "name": "ABBY GEBERT",
+      "country": "NZL",
+      "points": 14
+    },
+    {
+      "id": "14049",
+      "rank": 103,
+      "name": "JORJA RANGI",
+      "country": "NZL",
+      "points": 13
+    },
+    {
+      "id": "14989",
+      "rank": 104,
+      "name": "CHO WING JASMIKI LAM",
+      "country": "HKG",
+      "points": 12
+    },
+    {
+      "id": "16148",
+      "rank": 104,
+      "name": "CHUNYOUXUAN WANG",
+      "country": "CHN",
+      "points": 12
+    },
+    {
+      "id": "16432",
+      "rank": 104,
+      "name": "JULIA PACHECO PORRAS",
+      "country": "ESP",
+      "points": 12
+    },
+    {
+      "id": "16223",
+      "rank": 107,
+      "name": "ALEXIS PROKOPUK",
+      "country": "USA",
+      "points": 10
+    },
+    {
+      "id": "11361",
+      "rank": 108,
+      "name": "EILIN TAN",
+      "country": "SGP",
+      "points": 9
+    },
+    {
+      "id": "12395",
+      "rank": 109,
+      "name": "MARIA SZWED",
+      "country": "POL",
+      "points": 6
+    },
+    {
+      "id": "13045",
+      "rank": 109,
+      "name": "FUMIKA KAWAKAMI",
+      "country": "JPN",
+      "points": 6
+    },
+    {
+      "id": "18170",
+      "rank": 111,
+      "name": "ALICJA GARBACKA",
+      "country": "POL",
+      "points": 5
+    },
+    {
+      "id": "18553",
+      "rank": 111,
+      "name": "RENATA PODLESNY",
+      "country": "USA",
+      "points": 5
+    },
+    {
+      "id": "15157",
+      "rank": 111,
+      "name": "HEESU YANG",
+      "country": "KOR",
+      "points": 5
+    },
+    {
+      "id": "14253",
+      "rank": 114,
+      "name": "ANTONINA TARCZON",
+      "country": "POL",
+      "points": 4
+    }
+  ]
+}

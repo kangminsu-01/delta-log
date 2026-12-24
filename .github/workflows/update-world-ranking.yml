@@ -1,0 +1,37 @@
+name: Sync official World Climbing rankings
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-world-ranking.yml', 'scripts/update_official_world_ranking.py']
+  schedule:
+    - cron: '18 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: official-world-ranking
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install public-page reader
+        run: |
+          python3 -m venv .ranking-venv
+          .ranking-venv/bin/pip install playwright==1.56.0
+          .ranking-venv/bin/python -m playwright install --with-deps chromium
+      - name: Fetch and validate both official ranking tables
+        run: .ranking-venv/bin/python scripts/update_official_world_ranking.py
+      - name: Save verified snapshot
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/official-world-ranking.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Sync official World Climbing speed rankings'
+          git pull --rebase origin main
+          git push origin main
