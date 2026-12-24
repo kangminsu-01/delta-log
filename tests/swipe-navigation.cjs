@@ -43,3 +43,8 @@ for(let t=0;t<=480;t+=4){
 }
 assert(Math.abs(v2.spring(0,-390,0,480).position+390)<.1);
 console.log('Persistent pager velocity, damping, and tab boundaries passed.');
+
+const productionV2=require('../js/design/pager-v2.js');
+assert.equal(productionV2.destination(1,4,-42,0,390),2);
+assert(Math.abs(productionV2.spring(0,-390,-500,180).position+390)<5,'Faster production settling');
+console.log('Production pager physics passed.');

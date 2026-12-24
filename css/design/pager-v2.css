@@ -1,0 +1,9 @@
+/* Keep normal document scrolling and desktop layouts. Only the four/five mobile tabs form a track. */
+.delta-flow-viewport:not(.delta-flow-active),.delta-flow-viewport:not(.delta-flow-active)>.delta-flow-track{display:contents}
+.delta-flow-active{position:relative;display:block;overflow:clip;overflow-anchor:none;touch-action:pan-y pinch-zoom;min-width:0}
+.delta-flow-active>.delta-flow-track{position:relative;display:block;min-width:0;width:100%}
+.delta-flow-active>.delta-flow-track>.delta-flow-pane{display:block!important;box-sizing:border-box;width:100%;min-width:0;position:absolute!important;left:calc(var(--delta-slot,0)*100%);top:var(--delta-pane-top,0px);visibility:hidden;pointer-events:none;max-height:var(--delta-pane-limit,100dvh);overflow:hidden;touch-action:pan-y pinch-zoom}
+.delta-flow-active>.delta-flow-track>.delta-flow-pane[data-flow-current]{position:relative!important;left:0;top:0;visibility:visible;pointer-events:auto;max-height:none;overflow:visible}
+.delta-flow-active.delta-flow-moving>.delta-flow-track>.delta-flow-pane{visibility:visible}
+.delta-flow-active.delta-flow-moving>.delta-flow-track>.delta-flow-pane[data-flow-current]{pointer-events:none}
+.delta-flow-active.delta-flow-moving>.delta-flow-track{will-change:transform}

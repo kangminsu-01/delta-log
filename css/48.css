@@ -16,7 +16,7 @@
  body.authorized:has(#profile.delta-sheet) #nav .nav-button:not([data-page=profile]){background:transparent!important}
  body.authorized:has(#profile.delta-sheet:not(.settings-open)) #nav .nav-button[data-page=profile],body.authorized:has(#profile.delta-sheet.settings-open) #desktopSettings396{background:var(--card)!important}
  body.authorized:has(#profile.delta-sheet.settings-open) #nav .nav-button[data-page=profile]{background:transparent!important}
- body.authorized:has(#profile.delta-sheet) main > .page:not(#profile){visibility:hidden;pointer-events:none}
+ body.authorized:has(#profile.delta-sheet) main .page:not(#profile){visibility:hidden;pointer-events:none}
  body.authorized:has(#profile.delta-sheet) #nav .nav-button:hover{background:var(--card)!important}
 }
 @media(min-width:500px) and (max-width:899px) and (hover:hover) and (pointer:fine){body.authorized{--desktop-rail398:56px}}

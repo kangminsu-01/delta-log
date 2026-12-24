@@ -40,10 +40,10 @@ def swipe(ctx,page,direction,selector,vertical=False,short=False,preview=None):
         x=round(a+(b-a)*i/6)
         session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x if not vertical else a,'y':y if not vertical else y+i*18,'id':1}]})
     if preview:
-        el=page.locator('[data-delta-swipe-preview="'+preview+'"]')
+        el=page.locator('[data-hub-pane="'+preview+'"], .delta-flow-pane#'+preview)
         expect(el).to_be_visible(timeout=1500)
         expect(el).to_have_attribute('aria-hidden','true')
-        assert el.evaluate("(e)=>e.style.translate!=='' && e.hasAttribute('inert')"), 'Adjacent content must follow the finger without being interactive'
+        assert el.evaluate("(e)=>e.hasAttribute('inert') && e.closest('.delta-flow-moving')!==null && e.parentElement.style.transform!==''"), 'Real neighboring panel must move with the same track before release'
     session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});session.detach()
 def hub_active(page,view):
     expect(page.locator(f'header nav [data-page="{view}"]')).to_have_attribute('aria-current','page',timeout=12000)
@@ -58,9 +58,12 @@ def hub_checks(browser,base,mobile):
         p.goto(base+'/hub/',wait_until='domcontentloaded')
         p.wait_for_function('typeof hubReady !== "undefined" && hubReady',timeout=30000)
         hub_active(p,'home')
+        p.locator('[data-hub-pane="events"]').evaluate("(e)=>e.dataset.qaIdentity='persistent'")
         for target in ['events','rankings','teams','search']:
             swipe(ctx,p,'left','#main',short=True,preview=target);hub_active(p,target)
-            expect(p.locator('[data-delta-swipe-preview]')).to_have_count(0)
+            expect(p.locator('.delta-flow-moving')).to_have_count(0)
+        assert p.locator('[data-hub-pane="events"]').get_attribute('data-qa-identity')=='persistent'
+        assert p.evaluate("(()=>{const ids=[...document.querySelectorAll('#main [id]')].map(e=>e.id);return new Set(ids).size===ids.length})()"), 'Duplicate live IDs'
         swipe(ctx,p,'left','#main');hub_active(p,'search')
         assert p.evaluate("document.activeElement.id !== 'hubSearchInput'"), 'Swipe opened search keyboard unexpectedly'
         p.locator('#hubSearchInput').fill('Napat DISYABUT')
@@ -70,15 +73,74 @@ def hub_checks(browser,base,mobile):
             swipe(ctx,p,'right','#main');hub_active(p,target)
         swipe(ctx,p,'right','#main');hub_active(p,'home')
         swipe(ctx,p,'left','#main',vertical=True);hub_active(p,'home')
+        swipe(ctx,p,'left','#main',short=True)
+        p.locator('header nav [data-page="teams"]').tap()
+        hub_active(p,'teams')
+        expect(p.locator('.delta-flow-moving')).to_have_count(0)
         p.locator('header nav [data-page="events"]').click()
         hub_active(p,'events')
-        expect(p.locator('[data-delta-swipe-preview]')).to_have_count(0)
+        expect(p.locator('.delta-flow-moving')).to_have_count(0)
         p.locator('header nav [data-page="home"]').click()
         hub_active(p,'home')
         p.locator('#menuToggle').click()
         p.locator('#langToggle').click()
         p.locator('#menuToggle').click()
         expect(p.locator('header nav [data-page="search"]')).to_have_text('Search',ignore_case=True)
+    finally:ctx.close()
+def log_local_ui_checks(browser,base,mobile):
+    # Local-only, disposable UI fixture, never a real login or server-side write.
+    if urlparse(base).hostname not in ('127.0.0.1','localhost'):
+        return
+    ctx=browser.new_context(**mobile);ctx.route(API+'/**',lambda route:route.abort());p=ctx.new_page()
+    try:
+        p.goto(base+'/',wait_until='domcontentloaded')
+        p.wait_for_function("typeof window.deltaLogPager!=='undefined' && document.readyState==='complete'",timeout=30000)
+        assert p.evaluate("!approved && deltaLogPager.current===null"), 'Guests must not access the authenticated pager'
+        p.evaluate("""() => {
+           approved=true;activeUser=null;document.body.classList.remove('delta-auth-view','delta-guest','auth-checking');document.body.classList.add('authorized');openPage('feed');
+        }""")
+        log_active(p,'feed')
+        p.wait_for_function("deltaLogPager.current==='feed'")
+        assert p.locator('.delta-flow-track .page').count()==4
+        for target in ['home','statistics','search']:
+            swipe(ctx,p,'left','.page.active',short=True,preview=target)
+            log_active(p,target)
+            expect(p.locator('.delta-flow-moving')).to_have_count(0)
+        p.locator('#nav [data-page="home"]').tap()
+        log_active(p,'home')
+        swipe(ctx,p,'left','#calendarGrid');log_active(p,'home')
+        p.locator('#nav [data-page="entryPage"]').tap()
+        log_active(p,'entryPage')
+        assert p.evaluate('deltaLogPager.current===null'), 'Workout entry must stay outside the pager'
+        p.locator('#nav [data-page="feed"]').tap()
+        log_active(p,'feed')
+        p.wait_for_function("deltaLogPager.current==='feed'")
+    finally:ctx.close()
+def flow_pager_checks(browser,base,mobile):
+    ctx=browser.new_context(**mobile);p=ctx.new_page()
+    try:
+        p.goto(base+'/version.json',wait_until='domcontentloaded')
+        p.set_content("""<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}.page{display:none}.page.active{display:block}.page{min-height:1500px}nav{position:fixed;bottom:0;background:white;z-index:5;padding:10px}button{min-width:100px;height:40px}</style><main id="fixture"><section id="a" class="page active"><h1>A</h1><div style="height:1500px">Scrollable</div></section><section id="b" class="page"><h1>B</h1><input id="fixtureInput"><div style="height:1500px">Scrollable</div></section><section id="c" class="page"><h1>C</h1></section></main><nav><button id="toA">Home</button><button id="toB">Calendar</button><button id="toC">Stats</button></nav>""")
+        p.add_style_tag(url=base+'/css/design/pager-v2.css')
+        p.add_script_tag(url=base+'/js/design/pager-v2.js')
+        p.add_script_tag(url=base+'/js/design/flow-pager.js')
+        p.evaluate("""() => {
+          const ids=['a','b','c'];window.fixtureCurrent='a';
+          function open(k){fixtureCurrent=k;document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id===k));window.fixturePager.sync(k);window.scrollTo({top:0,behavior:'instant'});}
+          window.fixturePager=DeltaFlowPager.create({parent:document.querySelector('#fixture'),panels:ids.map(k=>document.getElementById(k)),keys:ids,initial:'a',enabled:()=>true,commit:open});
+          for(const k of ids)document.querySelector('#to'+k.toUpperCase()).onclick=()=>{fixturePager.cancel();open(k);};
+        }""")
+        p.evaluate("window.scrollTo(0,420)")
+        p.wait_for_function('window.scrollY>300')
+        swipe(ctx,p,'left','#fixture',short=True,preview='b')
+        p.wait_for_function("fixtureCurrent==='b' && !fixturePager.interacting")
+        assert p.evaluate('window.scrollY===0'), 'Document scroll must reset normally after switching'
+        p.locator('#fixtureInput').fill('persistent state')
+        p.locator('#toA').tap()
+        p.wait_for_function("fixtureCurrent==='a'")
+        p.locator('#toB').tap()
+        expect(p.locator('#fixtureInput')).to_have_value('persistent state')
+        assert p.evaluate("document.querySelector('.delta-flow-track').style.transform===''"), 'Idle page cannot retain an animated transform'
     finally:ctx.close()
 def pager_preview_checks(browser,base,mobile):
     ctx=browser.new_context(**mobile);p=ctx.new_page()
@@ -134,7 +196,7 @@ def log_checks(browser,base,mobile,email,role,user_id):
         nav(p,'feed')
         for target in ['home','statistics','search']:
             swipe(ctx,p,'left','.page.active',short=True,preview=target);log_active(p,target)
-            expect(p.locator('[data-delta-swipe-preview]')).to_have_count(0)
+            expect(p.locator('.delta-flow-moving')).to_have_count(0)
         swipe(ctx,p,'left','.page.active');log_active(p,'search')
         for target in ['statistics','home','feed']:
             swipe(ctx,p,'right','.page.active');log_active(p,target)
@@ -222,6 +284,8 @@ def main():
             if not args.authenticated:raise
         if not args.authenticated:
             pager_preview_checks(browser,base,mobile);print('Persistent pager preview old/new, gestures and taps passed',flush=True)
+            flow_pager_checks(browser,base,mobile);print('Production flow pager scroll and state checks passed',flush=True)
+            log_local_ui_checks(browser,base,mobile);print('Local LOG UI navigation checks passed',flush=True)
         if args.authenticated:
             if not PASSWORD:
                 print('Authenticated QA NOT CONFIGURED: DELTA_QA_PASSWORD secret missing.',flush=True)

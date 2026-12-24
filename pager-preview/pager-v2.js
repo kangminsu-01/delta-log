@@ -12,7 +12,7 @@
  }
  function spring(from,to,velocity,elapsed){
   const delta=from-to,v=clamp(velocity,-3000,3000);
-  const omega=25+Math.min(17,Math.abs(v)/170),t=Math.max(0,elapsed)/1000;
+  const omega=34+Math.min(18,Math.abs(v)/155),t=Math.max(0,elapsed)/1000;
   // Critical damping: preserve release momentum without overshooting the target.
   const initial=delta===0?0:(v*delta<0?Math.sign(v)*Math.min(Math.abs(v),Math.abs(delta)*omega):v);
   const decay=Math.exp(-omega*t),term=initial+omega*delta;
@@ -65,7 +65,7 @@
     if(!motion||destroyed)return;
     const m=motion,elapsed=Math.max(0,now-m.began),s=spring(m.from,m.target,m.speed,elapsed);
     paint(s.position);
-    if((Math.abs(s.position-m.target)<.65&&Math.abs(s.velocity)<12)||elapsed>=480){
+    if((Math.abs(s.position-m.target)<1.1&&Math.abs(s.velocity)<18)||elapsed>=360){
      paint(m.target);stopMotion();onSettle({index,reason:m.reason,ms:Math.max(0,now-m.start)});return;
     }
     frame=root.requestAnimationFrame(tick);

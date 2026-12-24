@@ -21,15 +21,31 @@
  range.addEventListener('touchend',e=>{const g=start;start=null;if(!g||e.touches.length)return;const p=[...e.changedTouches].find(t=>t.identifier===g.id);if(!p)return;const dx=p.clientX-g.x,dy=p.clientY-g.y;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.7){if(e.cancelable)e.preventDefault();changeMonth(dx<0?1:-1);}}, {passive:false});
 })();
 
-// 훈련 추가 및 프로필은 직접 누른 경우에만 이동한다.
-window.deltaSwipeNavigation.install({
- area:document.body,order:['feed','home','statistics','search'],
- current:()=>document.querySelector('.page.active')?.id,
- surface:()=>document.querySelector('.page.active'),
- enabled:()=>!window.deltaDesktopProfile.matches&&document.body.classList.contains('authorized')&&
-  !$('profile').classList.contains('delta-sheet')&&
-  document.querySelector('.page.active')!==null,
- go:next=>openPage(next),
- preview:next=>({element:$(next)}),
- exclude:'#authGate,#profile,#desktopMoreMenu314,#calendarGrid,#homeRange,#calendarModes'
-});
+// Keep actual LOG pages mounted, preserving the original window scroll and input state.
+(function(){
+ const order=['feed','home','statistics','search'],current=()=>document.querySelector('.page.active')?.id;
+ const enabled=()=>!window.deltaDesktopProfile.matches&&document.body.classList.contains('authorized')&&
+  !$('profile').classList.contains('delta-sheet')&&order.includes(current());
+ const pager=window.DeltaFlowPager.create({parent:$('feed').parentElement,panels:order.map($),keys:order,initial:current(),enabled,
+  commit:next=>window.deltaSwipeNavigation.runFast(()=>openPage(next)),
+  exclude:'#authGate,#profile,#desktopMoreMenu314,#calendarGrid,#homeRange,#calendarModes,nav'});
+ window.deltaLogPager=pager;
+ const legacy=window.deltaSwipeNavigation,wasInteracting=legacy.isInteracting;
+ legacy.isInteracting=()=>wasInteracting()||pager.interacting;
+ const sync=()=>pager.sync(current());
+ const observer=new MutationObserver(sync);
+ for(const el of [...document.querySelectorAll('.page'),document.body])observer.observe(el,{attributes:true,attributeFilter:['class']});
+ window.deltaDesktopProfile.addEventListener?.('change',()=>pager.sync(current(),true));
+ window.addEventListener('resize',()=>pager.sync(current(),true),{passive:true});
+ window.addEventListener('popstate',()=>pager.sync(current(),true));
+ // A deliberate touch release jumps instantly even if a swipe is still settling.
+ const nav=$('nav');let touch=null,last=null;
+ nav.addEventListener('pointerdown',e=>{const b=e.target.closest('.nav-button');touch=e.pointerType==='touch'&&order.includes(b?.dataset.page)?{id:e.pointerId,x:e.clientX,y:e.clientY,b}:null;},{passive:true});
+ nav.addEventListener('pointercancel',()=>{touch=null;},{passive:true});
+ nav.addEventListener('pointerup',e=>{
+  const t=touch;touch=null;
+  if(!t||e.pointerId!==t.id||e.target.closest('.nav-button')!==t.b||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
+  last={b:t.b,t:performance.now()};deltaTabTap(t.b.dataset.page);
+ });
+ nav.addEventListener('click',e=>{if(last&&e.detail>0&&e.target.closest('.nav-button')===last.b&&performance.now()-last.t<350){e.preventDefault();e.stopImmediatePropagation();}},true);
+})();

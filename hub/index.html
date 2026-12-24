@@ -128,6 +128,7 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 .tournament-country{white-space:nowrap}
 @media(max-width:600px){.ranking-result-card{padding:10px 7px;margin-left:-5px;margin-right:-5px}.table-scroll .rank-table:is([data-ranking-table],[data-result-table]){font-size:var(--fit-size,12px)}.table-scroll .rank-table:is([data-ranking-table],[data-result-table]) :is(td,th){padding:8px var(--fit-pad,3px)}.ranking-rules-content .point-rules-table{font-size:11px}.search-athletes .search-athlete-open{gap:7px}.toolbar select[data-select="rank-country"]{min-width:95px}}
 
+.hub-pager-pane:not(.hub-pane-active){display:none}
 </style><style>
 .team-pane{display:grid;gap:16px}.team-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.team-tools select,.team-tools button,.team-tools label,.region-grid button,.team-tools input:not([type=checkbox]){padding:10px 13px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px}.team-tools label{cursor:pointer}.team-tools input:not([type=checkbox]){flex:1;min-width:110px}.region-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:7px}.region-grid b{margin-left:6px;color:var(--blue)}.region-grid button[aria-pressed=true],.team-tools button:not([disabled]):hover,#team-rename button:enabled{background:#235fdc;color:white}.region-grid button[aria-pressed=true] b{color:white}.team-tools button:disabled{opacity:.45}.team-list summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:14px 0}.team-list summary:after{content:'+'}.team-list details[open] summary:after{content:'−'}.team-list strong{flex:1;overflow-wrap:anywhere}.team-list span,.team-tools small,.changes p{font-size:13px;color:var(--muted)}.team-list details+details{border-top:1px solid var(--line)}.team-list .team-tools{padding-bottom:12px}.team-list,.changes,#team-rename{padding:14px 18px}#team-rename{position:sticky;top:8px;z-index:4;background:var(--paper);box-shadow:0 5px 22px #16295314}.head nav{overflow-x:auto;gap:clamp(10px,2vw,28px)}@media(max-width:430px){.head nav button{font-size:12px}.team-tools{gap:5px}.team-tools button,.team-tools label{padding:9px;font-size:13px}}
 /* Compact ranking tables and NAV settings. */
@@ -143,16 +144,16 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 .hub-menu[hidden]{display:none}.hub-menu h2{font-size:13px;margin:3px 8px 7px;color:var(--muted);font-weight:700}.hub-menu button{display:flex;align-items:center;justify-content:space-between;gap:22px;width:100%;font-size:14px;padding:10px 8px;border-radius:8px;text-align:left;white-space:nowrap}.hub-menu button:hover,.hub-menu button:focus-visible{background:var(--soft)}.hub-menu button strong{color:var(--muted);font-size:12px}.hub-menu #themeToggle[aria-pressed="true"] strong{color:var(--blue)}
 .search-toolbar{margin-bottom:10px}.search-section{margin-top:24px!important}.search-types{margin-bottom:6px}.search-more{display:block;margin:12px auto 0}.search-athletes .search-en{display:inline;font-size:12px;font-weight:500;margin-left:4px}.search-athletes b{overflow-wrap:anywhere}.tournament-country{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.head{gap:8px}.head .brand img{width:clamp(113px,37vw,166px)}.head-actions{gap:6px}.head-actions .log-link{font-size:10px;padding:6px;display:inline-flex}.menu-toggle{height:34px;width:34px;border-radius:10px}.head nav{gap:7px}.head nav button{font-size:clamp(11px,3.3vw,13px);padding:0 1px}.table-scroll [data-ranking-table]{font-size:12px}.table-scroll [data-ranking-table] th{font-size:11px}.table-scroll [data-ranking-table] th,.table-scroll [data-ranking-table] td{padding:10px 3px}}
-</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.14.40"></head>
+</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.14.41"></head>
 <body>
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="rankings">랭킹</button><button data-page="teams">소속팀</button><button data-page="search">검색</button></nav><div class="head-actions"><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a><div class="hub-menu-anchor"><button class="icon menu-toggle" id="menuToggle" aria-label="설정 메뉴" aria-expanded="false" aria-controls="hubMenu"><span></span><span></span><span></span></button><div class="hub-menu" id="hubMenu" hidden><h2 id="settingsTitle">설정</h2><button type="button" id="langToggle"><span id="langLabel">언어</span><strong id="langValue">한국어</strong></button><button type="button" id="themeToggle" aria-pressed="false"><span id="themeLabel">다크 모드</span><strong id="themeValue">OFF</strong></button></div></div></div></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
-<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.14.40"></script><script src="/js/competition/teams.js?delta-v=3.14.40"></script><script src="/js/competition/route-labels.js?delta-v=3.14.40"></script><script src="/js/competition/public-results.js?delta-v=3.14.40"></script><script src="/js/competition/season-points.js?delta-v=3.14.40"></script><script src="/js/competition/official-rankings.js?delta-v=3.14.40"></script>
-<script src="/js/core/supabase-config.js?delta-v=3.14.40"></script>
-<script src="/js/profile/hub-link/api.js?delta-v=3.14.40"></script>
-<script src="/js/profile/hub-link/view.js?delta-v=3.14.40"></script>
-<script src="/js/design/swipe-navigation.js?delta-v=3.14.40"></script><script src="/js/qa/reports.js?delta-v=3.14.40"></script>
+<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.14.41"></script><script src="/js/competition/teams.js?delta-v=3.14.41"></script><script src="/js/competition/route-labels.js?delta-v=3.14.41"></script><script src="/js/competition/public-results.js?delta-v=3.14.41"></script><script src="/js/competition/season-points.js?delta-v=3.14.41"></script><script src="/js/competition/official-rankings.js?delta-v=3.14.41"></script>
+<script src="/js/core/supabase-config.js?delta-v=3.14.41"></script>
+<script src="/js/profile/hub-link/api.js?delta-v=3.14.41"></script>
+<script src="/js/profile/hub-link/view.js?delta-v=3.14.41"></script>
+<link rel="stylesheet" href="/css/design/pager-v2.css?delta-v=3.14.41"><script src="/js/design/swipe-navigation.js?delta-v=3.14.41"></script><script src="/js/design/pager-v2.js?delta-v=3.14.41"></script><script src="/js/design/flow-pager.js?delta-v=3.14.41"></script><script src="/js/qa/reports.js?delta-v=3.14.41"></script>
 <script>
 let publicLinkRequest=0;
 let dataset={events:[],results:[],matches:[]};
@@ -166,7 +167,7 @@ let officialProfileYear='current',worldRankingYear='current';
 const favoritesKey='deltaHubAthleteFavoritesV1';let favoriteIds=new Set(),favoriteSaveFailed=false;
 try{const saved=JSON.parse(localStorage.getItem(favoritesKey)||'[]');if(Array.isArray(saved))favoriteIds=new Set(saved.filter(x=>typeof x==='string'&&x));}catch{}
 let athleteProfileYear='전체',athleteProfileScope='전체',athleteProfilePoint='',athleteOpponent='',athleteH2HYear='전체',athleteH2HScope='전체';
-const $=s=>document.querySelector(s),main=$('#main');
+const $=s=>document.querySelector(s),mainHost=$('#main');let main=mainHost;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const best=values=>{const times=values.filter(valid);return times.length?Math.min(...times):null};
@@ -608,28 +609,32 @@ function dataHealthNotice(){
 }
 let swipeFitTimer=0,hubPreviewTimer=0,hubPreviewEpoch=0;
 const hubTabs=['home','events','rankings','teams','search'],hubPreviews=new Map();
+let hubFlow=null,hubPanels=null,hubDetail=null;
 function hubMarkup(){const views={home,teams:teamPage,events:eventList,athletes:athleteList,rankings:rankingPage,event:eventDetail,athlete:athleteDetail,search:globalResults};return dataHealthNotice()+views[page]();}
 function previewKey(){
- const {scroll,...state}=hubState();
- return JSON.stringify([state,language,teamAccess,teamEdit,teamRegion,teamSearch,officialRankingLoading,historicalRankingLoading]);
+ // Keys describe the destination after its route defaults, not the previous tab.
+ // Unchanged neighboring panels can be reused during consecutive swipes.
+ const fields=page==='home'?[homeGender]:page==='events'?[hubScope,year,scope,eventDivisionFilter,query]:
+  page==='rankings'?[hubScope,rankingMode,rankingCountry,gender,group,season,worldRankingYear]:
+  page==='teams'?[teamAccess,teamEdit,teamRegion,teamSearch]:[query,searchType,searchLimit];
+ return JSON.stringify([page,language,...fields,officialRankingLoading,historicalRankingLoading]);
 }
 function invalidateHubPreviews(){hubPreviewEpoch++;hubPreviews.clear();clearTimeout(hubPreviewTimer);}
 function prepareHubPage(target){
- if(!hubTabs.includes(target)||target===page||!hubReady)return null;
- const before=hubState(),key=previewKey(),cached=hubPreviews.get(target);
- if(cached?.key===key)return cached;
+ if(!hubTabs.includes(target)||target===page||!hubReady||!hubPanels)return null;
+ const before=hubState();
  try{
-  setHubPage(target);const node=document.createElement('main');node.className=main.className;
-  node.innerHTML=hubMarkup();translate(node);
-  const preview=node.cloneNode(true);
-  for(const el of preview.querySelectorAll('[id]'))el.removeAttribute('id');
-  const prepared={key,node,preview,state:hubState()};hubPreviews.set(target,prepared);return prepared;
+  setHubPage(target);const key=previewKey(),cached=hubPreviews.get(target);
+  if(cached?.key===key)return cached;
+  const node=hubPanels[target];node.innerHTML=hubMarkup();translate(node);parkHubIds(node);
+  const prepared={key,node,normalized:{season,group,rankingMode,gender,worldRankingYear,rankingCountry}};
+  hubPreviews.set(target,prepared);return prepared;
  }finally{assignHubState(before);}
 }
 function scheduleHubPreviews(){
  clearTimeout(hubPreviewTimer);
  if(!hubReady||!hubTabs.includes(page)||matchMedia('(hover:hover) and (pointer:fine)').matches)return;
- const epoch=hubPreviewEpoch,i=hubTabs.indexOf(page),targets=[...new Set([hubTabs[i+1],hubTabs[i-1],...hubTabs.filter(x=>x!==page)].filter(Boolean))];
+ const epoch=++hubPreviewEpoch,i=hubTabs.indexOf(page),targets=[...new Set([hubTabs[i+1],hubTabs[i-1],...hubTabs.filter(x=>x!==page)].filter(Boolean))];
  function work(){
   if(epoch!==hubPreviewEpoch||!hubReady||!targets.length)return;
   if(window.deltaSwipeNavigation?.isInteracting()){hubPreviewTimer=setTimeout(work,120);return;}
@@ -640,16 +645,52 @@ function scheduleHubPreviews(){
   if(window.requestIdleCallback)window.requestIdleCallback(work,{timeout:500});else work();
  },60);
 }
-function hubSwipePreview(target){
- const cached=prepareHubPage(target);if(!cached)return null;
- const element=cached.preview;
- // A preview is never interactive, never a second copy of a live ID, and never updates history.
- document.body.append(element);
- return {element,cleanup:()=>element.remove()};
+function parkHubIds(node){
+ if(!node)return;
+ for(const el of node.querySelectorAll('[id]')){el.dataset.deltaHubId=el.id;el.removeAttribute('id');}
 }
-function render(scroll=true,fast=false,prepared=null){
-  clearTimeout(swipeFitTimer);invalidateHubPreviews();
-  if(prepared){main.replaceChildren(...prepared.node.childNodes);translate(null,true);}
+function restoreHubIds(node){
+ for(const el of node.querySelectorAll('[data-delta-hub-id]')){el.id=el.dataset.deltaHubId;delete el.dataset.deltaHubId;}
+}
+function activateHubContent(){
+ if(!hubPanels)return;
+ const target=hubPanels[page]||hubDetail;
+ if(main!==target){parkHubIds(main);main=target;}
+ for(const pane of Object.values(hubPanels))pane.classList.toggle('hub-pane-active',pane===target);
+ hubDetail.hidden=target!==hubDetail;
+ restoreHubIds(main);
+ hubFlow?.sync(page);
+}
+function setupHubFlow(){
+ hubPanels=Object.fromEntries(hubTabs.map(key=>{
+  const node=document.createElement('section');node.className='hub-pager-pane';node.dataset.hubPane=key;mainHost.append(node);return [key,node];
+ }));
+ hubDetail=document.createElement('section');hubDetail.hidden=true;mainHost.append(hubDetail);
+ main=hubPanels.home;main.classList.add('hub-pane-active');
+ const desktop=matchMedia('(hover:hover) and (pointer:fine)');
+ const enabled=()=>hubReady&&!desktop.matches&&hubTabs.includes(page)&&!(typeof teamEdit!=='undefined'&&teamEdit);
+ hubFlow=window.DeltaFlowPager.create({parent:mainHost,panels:hubTabs.map(k=>hubPanels[k]),keys:hubTabs,initial:page,enabled,
+  prepare:target=>prepareHubPage(target),commit:target=>go(target,undefined,true,false),
+  alignTop:()=>document.querySelector('header').getBoundingClientRect().bottom,exclude:'nav,#hubMenu'});
+ const legacy=window.deltaSwipeNavigation,wasInteracting=legacy.isInteracting;
+ legacy.isInteracting=()=>wasInteracting()||hubFlow.interacting;
+ desktop.addEventListener?.('change',()=>hubFlow.sync(page,true));
+ window.addEventListener('resize',()=>hubFlow.sync(page,true),{passive:true});
+ // Keep header controls responsive during a swipe's settling frames.
+ const nav=document.querySelector('header nav');let touch=null,last=null;
+ nav.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-page]');touch=e.pointerType==='touch'&&hubTabs.includes(b?.dataset.page)?{id:e.pointerId,x:e.clientX,y:e.clientY,b}:null;},{passive:true});
+ nav.addEventListener('pointercancel',()=>{touch=null;},{passive:true});
+ nav.addEventListener('pointerup',e=>{
+  const t=touch;touch=null;
+  if(!t||e.pointerId!==t.id||e.target.closest('[data-page]')!==t.b||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
+  last={b:t.b,t:performance.now()};go(t.b.dataset.page,undefined,true,true);
+ });
+ nav.addEventListener('click',e=>{if(last&&e.detail>0&&e.target.closest('[data-page]')===last.b&&performance.now()-last.t<350){e.preventDefault();e.stopImmediatePropagation();}},true);
+}
+function render(scroll=true,fast=false,prepared=null,navigating=false){
+  clearTimeout(swipeFitTimer);hubFlow?.cancel();activateHubContent();
+  if(navigating)hubPreviews.delete(page);else invalidateHubPreviews();
+  if(prepared&&prepared.node===main){translate(null,true);}
   else {main.innerHTML=hubMarkup();translate();}
   if(fast){swipeFitTimer=setTimeout(function fitWhenIdle(){if(window.deltaSwipeNavigation?.isInteracting()){swipeFitTimer=setTimeout(fitWhenIdle,80);return;}fitCompactTables();},160);}else fitCompactTables();
   void renderPublicAthleteLink();
@@ -680,17 +721,18 @@ function assignHubState(state){
 }
 function restoreHubState(state){
  assignHubState(state);
- const ready=hubReady;hubReady=false;try{render(false);window.scrollTo({top:state.scroll||0,behavior:'instant'});}finally{hubReady=ready;scheduleHubPreviews();}
+ const ready=hubReady;hubReady=false;try{render(false);window.scrollTo({top:state.scroll||0,behavior:'instant'});}finally{hubReady=ready;hubFlow?.sync(page,true);scheduleHubPreviews();}
 }
 window.addEventListener('popstate',e=>{if(hubReady&&e.state?.deltaHub)restoreHubState(e.state.deltaHub);});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveHubState,160);},{passive:true});
 function setHubPage(p,v){const previous=page;if(previous==='search')searchReturn={query,type:searchType};query='';page=p;if(p==='search'){query=previous==='athlete'?searchReturn.query:'';searchType=v==='athletes'?'선수':previous==='athlete'?searchReturn.type:'전체';searchLimit=40;}if(p==='events'){year='전체';scope='전체';eventDivisionFilter='전체'}if(p==='rankings'){gender='남자';group='일반';worldRankingYear='current';rankingMode=v==='record'?'record':v==='points'?'points':hubScope==='국제'?'official':'points';}if(p==='event'){hubScope=international(ev(v))?'국제':'국내';eventId=v;tab='overall';if(previous==='events'&&eventDivisionFilter!=='전체'){const selected=eventDivisions().filter(r=>eventDivisionMatches(r,eventDivisionFilter));const preferred=selected.find(r=>r.gender===gender)||selected[0];if(preferred){gender=preferred.gender;group=preferred.group;}}ensureEventDivision()}if(p==='athlete'){athleteId=canonicalAthleteId(v);officialProfileYear=previous==='rankings'&&rankingMode==='official'&&hubScope==='국제'?worldRankingYear:'current';athleteProfileYear='전체';athleteProfileScope='전체';athleteProfilePoint='';athleteOpponent='';athleteH2HYear='전체';athleteH2HScope='전체'}}
-function go(p,v,fast=false,focusSearch=!fast){if(p==='athletes'){p='search';v='athletes'}const samePage=p===page&&(p!=='event'||v===eventId)&&(p!=='athlete'||canonicalAthleteId(v)===athleteId);if(samePage&&hubReady&&!(p==='search'&&v==='athletes'&&searchType!=='선수'))return;saveHubState();
+function go(p,v,fast=false,focusSearch=!fast){hubFlow?.cancel();if(p==='athletes'){p='search';v='athletes'}const samePage=p===page&&(p!=='event'||v===eventId)&&(p!=='athlete'||canonicalAthleteId(v)===athleteId);if(samePage&&hubReady&&!(p==='search'&&v==='athletes'&&searchType!=='선수'))return;saveHubState();
+ setHubPage(p,v);
  const prepared=fast&&v===undefined&&hubTabs.includes(p)?hubPreviews.get(p):null;
  const valid=prepared?.key===previewKey()?prepared:null;
- if(valid)assignHubState(valid.state);else setHubPage(p,v);
- closeHubMenu();render(true,fast,valid);pushHubState();
+ if(valid&&p==='rankings')({season,group,rankingMode,gender,worldRankingYear,rankingCountry}=valid.normalized);
+ closeHubMenu();render(true,fast,valid,true);pushHubState();
  if(p==='search'&&focusSearch)$('#hubSearchInput')?.focus();
 }
 document.addEventListener('click',e=>{
@@ -762,6 +804,7 @@ document.querySelector('#langToggle').onclick=()=>{
  }
  render(false);
 };
+setupHubFlow();
 (async()=>{
  try{
   window.deltaOfficialRanking.load().catch(()=>null).then(data=>{officialRanking=data;officialRankingLoading=false;invalidateHubPreviews();scheduleHubPreviews();if(hubReady&&(page==='athlete'||(page==='rankings'&&hubScope==='국제'&&rankingMode==='official')))render(false);});
@@ -775,12 +818,12 @@ document.querySelector('#langToggle').onclick=()=>{
   else if(requested&&ev(requested)){go('event',requested);applySharedFilters(params);if(['overall','qualification','tournament','points'].includes(params.get('tab')))tab=params.get('tab');render(false);}
   else if(params.get('athlete')&&ath(params.get('athlete'))){go('athlete',params.get('athlete'));if(/^\d{4}$/.test(params.get('worldYear')||'')){officialProfileYear=params.get('worldYear');render(false);}}
   else if(params.get('view')==='teams')go('teams');else if(params.get('view')==='events')go('events');else if(params.get('view')==='athletes')go('athletes');else if(params.get('view')==='rankings'){go('rankings',params.get('mode'));if(hubScope==='국제'&&/^[A-Z]{3}$/.test(params.get('country')||''))rankingCountry=params.get('country');applySharedFilters(params);if(rankingMode==='official'){if(worldYears().includes(params.get('worldYear')))worldRankingYear=params.get('worldYear');}if(rankingMode!=='official'&&years().includes(params.get('season')))season=params.get('season');render(false);}else if(params.get('view')==='search'){page='search';query=params.get('q')||'';searchType=params.get('type')==='athletes'?'선수':params.get('type')==='events'?'대회':params.get('type')==='favorites'?'즐겨찾기':'전체';render();}else render();
-  hubReady=true;saveHubState();scheduleHubPreviews();
+  hubReady=true;hubFlow?.sync(page,true);saveHubState();scheduleHubPreviews();
  }catch{
   main.textContent=language==='en'?'Unable to load competition results. Please refresh.':'대회 성적을 불러오지 못했습니다. 새로고침해 주세요.';
  }
 })();
-window.deltaSwipeNavigation.install({area:main,order:hubTabs,current:()=>page,go:next=>go(next,undefined,true),preview:hubSwipePreview,previewTop:rect=>Math.max(rect.top,document.querySelector('header').getBoundingClientRect().bottom),enabled:()=>hubReady&&!matchMedia('(hover:hover) and (pointer:fine)').matches&&!(typeof teamEdit!=='undefined'&&teamEdit)});
+
 window.deltaQaReports.mount({app:'HUB',page:()=>page,reportMount:document.querySelector('footer'),client:async()=>{
  try{if(!window.supabase||!navigator.onLine)return null;const storage=localStorage.getItem('deltaStaySignedIn')==='0'?sessionStorage:localStorage;const config=window.deltaSupabaseConfig;
  const c=window.supabase.createClient(config.url,config.publishableKey,{auth:{storage,autoRefreshToken:false,detectSessionInUrl:false,persistSession:true}});

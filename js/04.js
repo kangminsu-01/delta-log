@@ -74,6 +74,7 @@ function deltaTabTap(p){
     return openPage(p);
 }
 function openPage(p) {
+    window.deltaLogPager?.cancel();
     if(p==='entryPage')captureOrigin();
     if(p==='profile' && $('renameExercise')) refreshRename();
     const fast=window.deltaSwipeNavigation?.isSwitching()&&['feed','home','statistics','search'].includes(p);
@@ -81,6 +82,7 @@ function openPage(p) {
     if(deltaSwipeIdle&&window.cancelIdleCallback)window.cancelIdleCallback(deltaSwipeIdle);
     document.querySelectorAll('.page').forEach(e => e.classList.toggle('active', e.id === p));
     document.querySelectorAll('.nav-button').forEach(e => e.classList.toggle('active', e.dataset.page === p));
+    window.deltaLogPager?.sync(p);
     if(fast){
         // Every existing tab already has a rendered DOM; reveal it immediately.
         // Coalesce the expensive all-page refresh after the user stops swiping.
