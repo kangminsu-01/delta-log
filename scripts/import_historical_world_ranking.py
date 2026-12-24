@@ -10,6 +10,7 @@ from update_official_world_ranking import ChromeReader
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "data" / "historical-world-ranking.json"
+LINKS = ROOT / "data" / "historical-world-ranking-links.json"
 SOURCE = "https://outofiso.com/rankings/"
 YEARS = range(2022, 2026)
 STATE = """return {
@@ -87,6 +88,22 @@ def scrape(page, year, gender):
     print(f"{date} {gender}: {len(rows)} athletes, {event_count} events; #1 {rows[0]['name']} {rows[0]['points']}",flush=True)
     return rows,event_count,window_start
 
+def apply_reviewed_links(history):
+    reviewed = json.loads(LINKS.read_text(encoding="utf-8"))
+    for link in reviewed["links"]:
+        snapshot = history.get(link["year"])
+        if not snapshot:
+            continue
+        rows = snapshot[link["gender"]]
+        candidates = [r for r in rows if r["name"] == link["name"] and r["country"] == link["country"]]
+        if len(candidates) != 1 or candidates[0]["id"] is not None:
+            continue
+        if any(r["id"] == link["id"] for g in ("men", "women") for r in snapshot[g]):
+            raise ValueError(f"Reviewed identity conflicts with source snapshot: {link}")
+        candidates[0]["id"] = link["id"]
+        candidates[0]["idSource"] = "official-competition-identity-match"
+    return history
+
 def validate(data):
     assert data["schema"]==1 and data["discipline"]=="speed" and data["kind"]=="reconstructed" and data["source"]==SOURCE
     assert set(data["history"])==set(map(str,YEARS))
@@ -122,7 +139,7 @@ def main():
             history[str(year)]=snapshot
     finally:
         page.close()
-    data=validate(dict(schema=1,discipline="speed",kind="reconstructed",source=SOURCE,checkedAt=dt.datetime.now(dt.timezone.utc).isoformat(),history=history))
+    data=validate(dict(schema=1,discipline="speed",kind="reconstructed",source=SOURCE,checkedAt=dt.datetime.now(dt.timezone.utc).isoformat(),history=apply_reviewed_links(history)))
     DEST.parent.mkdir(parents=True,exist_ok=True)
     tmp=DEST.with_suffix(".tmp")
     tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n",encoding="utf-8")

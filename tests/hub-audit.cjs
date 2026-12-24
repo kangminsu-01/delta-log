@@ -1,0 +1,42 @@
+// Run with: node tests/hub-audit.cjs
+// Read-only full-dataset/template checks and deterministic regression fixtures.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(p));
+const files=Object.fromEntries(['hub-results','federation-results','manual-results','athlete-aliases','world-speed'].map(n=>['/data/'+n+'.json',json('data/'+n+'.json')]));
+function client(overrides={}){
+ const W={},document={querySelector:()=>null,documentElement:{lang:'ko'}},storage={getItem:()=>null,setItem:()=>{}};
+ new Function('window','location','localStorage','fetch','AbortController','setTimeout','clearTimeout',read('js/competition/public-results.js'))(W,{hostname:'fixture.local'},storage,async url=>{const data=url in overrides?overrides[url]:files[url];return {ok:!!data,json:async()=>data}},AbortController,setTimeout,clearTimeout);
+ for(const file of ['official-rankings','season-points','route-labels'])new Function('window','document',read('js/competition/'+file+'.js'))(W,document);
+ return {W,document,storage};
+}
+(async()=>{
+ const {W,document,storage}=client(),data=await W.deltaPublicResults.load();
+ assert(Object.values(data.loadHealth).every(x=>x==='ok'));
+ const future=client({'/data/world-speed.json':{...files['/data/world-speed.json'],events:[...files['/data/world-speed.json'].events,{id:'test-future-season',date:'2099-01-01',scope:'international'}]}});assert((await future.W.deltaPublicResults.load()).events.some(e=>e.id==='test-future-season'));
+ const fail=client({'/data/world-speed.json':null});assert.equal((await fail.W.deltaPublicResults.load()).loadHealth.world,'failed');
+ const blackout=client(Object.fromEntries(Object.keys(files).map(k=>[k,null])));assert(Object.values((await blackout.W.deltaPublicResults.load()).loadHealth).every(x=>x==='failed'));
+ assert.equal(W.deltaPublicResults.directMatches('wc-athlete-13034','wc-athlete-14963',data.matches).find(m=>m.event==='world-1483'&&m.round==='결승').winner,'wc-athlete-13034');
+ const official=json('data/official-world-ranking.json'),historical=json('data/historical-world-ranking.json');
+ assert(W.deltaOfficialRanking.valid(official));assert(W.deltaOfficialRanking.referenceValid(historical));
+ for(const link of json('data/historical-world-ranking-links.json').links)assert(historical.history[link.year][link.gender].some(r=>r.id===link.id&&r.name===link.name&&r.country===link.country));
+ const body=read('hub/index.html').split('<script>').at(-1).split('</script>')[0];new Function(body);
+ const definitions=body.slice(0,body.indexOf('function fitCompactTables'))+body.slice(body.indexOf('function dataHealthNotice'),body.indexOf('function render(scroll'))+body.slice(body.indexOf('function hubState'),body.indexOf('let hubReady=false'))+body.slice(body.lastIndexOf('const labels={'),body.indexOf('function translate(){'));
+ const suite=`
+ dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
+ const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
+ download=(name,rows)=>{exported=rows};
+ for(const q of ['강민수','Minsu KANG','KANG MINSU','강 민수']){query=q;assert(athletes.filter(athleteQuery).some(a=>a.name==='강민수'));}
+ query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';
+ const gg=events.find(e=>e.id==='gg-kaf-2026-sports-council');assert(cardEvent(gg).includes(new Set(byEvent.get(gg.id).map(r=>r.athlete)).size+'명'));
+ dataset.loadHealth={world:'failed'};assert(dataHealthNotice().includes('국제대회 성적'));dataset.loadHealth={};
+ page='event';eventId=gg.id;gender='여자';group=groupsFor(byEvent.get(gg.id).filter(r=>r.gender===gender))[0];const shared=new URL(hubUrl(),location.href);assert.equal(shared.searchParams.get('gender'),'women');assert.equal(shared.searchParams.get('division'),group);const expected=group;gender='남자';group='일반';applySharedFilters(shared.searchParams);assert.equal(gender,'여자');assert.equal(group,expected);
+ page='rankings';rankingMode='record';gender='여자';group='고등';const rankingLink=new URL(hubUrl(),location.href);assert.equal(rankingLink.searchParams.get('gender'),'women');assert.equal(rankingLink.searchParams.get('division'),'고등');
+ for(const e of events){eventId=e.id;for(const div of new Set(byEvent.get(e.id).map(r=>r.gender+'|'+r.group))){[gender,group]=div.split('|');for(tab of ['overall','qualification','tournament','points']){eventDetail();summary.screens++;if(!isPartialDivision()||['overall','points'].includes(tab)){selectedCSV();assert(exported.every(r=>r.length===exported[0].length));summary.csv++;}}}}
+ for(const a of athletes){athleteId=a.id;athleteProfileYear='전체';athleteProfileScope='전체';athleteOpponent='';officialProfileYear='current';athleteDetail();summary.profiles++;}
+ for(const mode of ['points','record','official'])for(const sc of ['국내','국제'])for(const g of ['남자','여자'])for(const y of [...years(),'current']){if(sc==='국내'&&mode==='official')continue;hubScope=sc;rankingMode=mode;gender=g;group='일반';season=y;worldRankingYear=y;rankingCountry='전체';rankingPage();summary.rankings++;}
+ language='en';eventId=gg.id;gender='남자';group='일반';tab='overall';selectedCSV();assert.equal(exported[0][0],'Rank');assert(cardEvent(gg).includes('athletes'));
+ return summary;
+ `;
+ const result=new Function('window','document','localStorage','location','input','official','historical','assert',definitions+suite)(W,document,storage,{href:'https://fixture.local/hub/',protocol:'https:'},data,official,historical,assert);
+ console.log('DELTA HUB regression checks passed:',result);
+})().catch(e=>{console.error(e);process.exitCode=1});

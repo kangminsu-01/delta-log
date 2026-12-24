@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "method": "Exact name, country and gender match to a unique World Climbing athlete ID from the archived official competition results. Does not imply an original Out of ISO profile link.",
+  "links": [
+    {
+      "year": "2022",
+      "gender": "women",
+      "name": "Shuangshuang LIU",
+      "country": "CHN",
+      "id": "13607",
+      "source": "https://ifsc.results.info/event/1287/"
+    },
+    {
+      "year": "2025",
+      "gender": "men",
+      "name": "Alessandro GIORGIANNI",
+      "country": "ITA",
+      "id": "11610",
+      "source": "https://ifsc.results.info/event/1246/"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Claire PEE",
+      "country": "USA",
+      "id": "17526",
+      "source": "https://ifsc.results.info/event/1522"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Dominika STEFANOVICH",
+      "country": "KAZ",
+      "id": "13069",
+      "source": "https://ifsc.results.info/event/1396/"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Veronika BESMERTNYKH",
+      "country": "KAZ",
+      "id": "11948",
+      "source": "https://ifsc.results.info/event/1469/"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Erica PISCOPO",
+      "country": "ITA",
+      "id": "995",
+      "source": "https://ifsc.results.info/event/1246/"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Aline CARRILLO",
+      "country": "ECU",
+      "id": "16435",
+      "source": "https://ifsc.results.info/event/1400/"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Yana DIK",
+      "country": "KAZ",
+      "id": "15209",
+      "source": "https://ifsc.results.info/event/1469/"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Sofiia TULCHYNSKA",
+      "country": "UKR",
+      "id": "13642",
+      "source": "https://ifsc.results.info/event/1246/"
+    },
+    {
+      "year": "2025",
+      "gender": "women",
+      "name": "Arianna MORTARINO",
+      "country": "ITA",
+      "id": "15425",
+      "source": "https://ifsc.results.info/event/1363/"
+    }
+  ]
+}

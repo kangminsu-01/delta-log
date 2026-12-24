@@ -27,21 +27,23 @@
     const localPromise=strict?get(filename):get(filename).catch(()=>null);
     const remotePromise=location.hostname==='delta-log.org'?get(raw).catch(()=>null):Promise.resolve(null);
     const [local,remote]=await Promise.all([localPromise,remotePromise]);
-    const candidates=[remote,local,cached()].filter(Boolean);
-    const data=candidates.sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0]||empty;
-    const filtered=domesticResults(data);
-    if(remote||local||cached())save(filtered);
-    return filtered;
+    const candidates=[{data:remote,status:'ok'},{data:local,status:'ok'},{data:cached(),status:'cached'}].filter(x=>x.data);
+    const selected=candidates.sort((a,b)=>String(b.data.updatedAt||'').localeCompare(String(a.data.updatedAt||'')))[0];
+    const filtered=domesticResults(selected?.data||empty);
+    if(selected)save(filtered);
+    return {data:filtered,status:selected?.status||'failed'};
   }
   async function load({strict=false}={}){
-    const fallback=(request,value)=>strict?request:request.catch(()=>value);
-    const reviewedPromise=fallback(get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null),{});
-    const [base,fed,manual,world,reviewed]=await Promise.all([fallback(get('/data/hub-results.json'),empty),loadFederation(strict),fallback(get('/data/manual-results.json'),empty),fallback(get('/data/world-speed.json'),empty),reviewedPromise]);
+    const source=async(request,value)=>{try{return {data:await request,status:'ok'}}catch(error){if(strict)throw error;return {data:value,status:'failed'}}};
+    const reviewedPromise=source(get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null),{});
+    const [baseLoad,fedLoad,manualLoad,worldLoad,reviewedLoad]=await Promise.all([source(get('/data/hub-results.json'),empty),loadFederation(strict),source(get('/data/manual-results.json'),empty),source(get('/data/world-speed.json'),empty),reviewedPromise]);
+    const {data:base}=baseLoad,{data:fed}=fedLoad,{data:manual}=manualLoad,{data:world}=worldLoad,{data:reviewed}=reviewedLoad;
+    const loadHealth={clivo:baseLoad.status,federation:fedLoad.status,manual:manualLoad.status,world:worldLoad.status,identities:reviewedLoad.status};
     const fedIds=new Set(fed.events.map(e=>e.id));
     const federation={...fed,events:[...fed.events,...manual.events.filter(e=>!fedIds.has(e.id))],results:[...fed.results,...manual.results.filter(r=>!fedIds.has(r.event))],matches:[...fed.matches,...manual.matches.filter(r=>!fedIds.has(r.event))],schedule:[...(fed.schedule||[]),...(manual.schedule||[])]};
     const domesticBase=domesticResults(base),known=new Set(domesticBase.events.map(e=>e.id));
     // Federation and CLIVO source IDs remain stable; a repeated import replaces its own source event.
-    const internationalEvents=world.events.filter(e=>e.scope==='international'&&/^202[2-6]-/.test(e.date));
+    const internationalEvents=world.events.filter(e=>e.scope==='international'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number(e.date.slice(0,4))>=2022);
     const internationalIds=new Set(internationalEvents.map(e=>e.id));
     const internationalResults=world.results.filter(r=>internationalIds.has(r.event));
     const aliases={...(world.athleteAliases||{}),...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{}),...(reviewed.athleteAliases||{})};
@@ -69,7 +71,7 @@
     };
     // A reviewed official ID no longer needs an identity-review warning after linking.
     const identityReview=[...(federation.identityReview||[]),...(world.identityReview||[])].filter(r=>!r.officialId||canonical('wc-athlete-'+r.officialId)==='wc-athlete-'+r.officialId);
-    return {missingEvents:world.missingEvents||[],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
+    return {loadHealth,missingEvents:world.missingEvents||[],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
       results:sourceResults.map(remap),
       matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))].map(remap),
       athleteAliases:aliases,athleteDisplayNames:displayNames,identityReview,schedule:federation.schedule||[]};
@@ -121,7 +123,8 @@
     const opponents=new Map(scopeMatches.filter(m=>m.athlete===second).map(m=>[key(m),m]));
     return scopeMatches.filter(m=>m.athlete===first&&opponents.has(key(m))).map(a=>{
       const b=opponents.get(key(a));
-      const winner=a.place===1&&b.place===2?first:b.place===1&&a.place===2?second:null;
+      const ranked=m=>Number.isInteger(m.place)&&m.place>0;
+      const winner=ranked(a)&&ranked(b)&&a.place!==b.place?(a.place<b.place?first:second):null;
       return {event:a.event,round:a.round,match:a.match,first:a,second:b,winner};
     });
   }

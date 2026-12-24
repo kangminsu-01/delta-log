@@ -182,7 +182,7 @@ def main():
             print(f'World Climbing {year}: {len(fresh)} speed events')
             success += 1
         except Exception as exc:
-            print(f'World Climbing {year}: {exc}', file=sys.stderr)
+            print(f'::warning::World Climbing {year}: {exc}', file=sys.stderr)
     try:
         fresh = kaf_records(read_json(args.fixtures / 'delta-kaf-events.json', [])) if args.fixtures else kaf()
         records = merge(records, fresh, '대한산악연맹')
@@ -190,7 +190,7 @@ def main():
         print(f'KAF: {len(fresh)} relevant events')
         success += 1
     except Exception as exc:
-        print(f'KAF: {exc}', file=sys.stderr)
+        print(f'::warning::KAF: {exc}', file=sys.stderr)
     if not success and not records:
         raise RuntimeError('No source available and no prior schedule')
     federation = read_json(ROOT / 'data/federation-results.json', {'schedule': []})
@@ -220,6 +220,8 @@ def main():
     temp.replace(OUTPUT)
     if not success:
         print('All sources failed; prior schedule retained', file=sys.stderr)
+        if os.environ.get('MANUAL_OPERATION', '') in ('', 'refresh'):
+            raise RuntimeError('All competition schedule sources failed; prior data retained')
 
 
 if __name__ == '__main__':
