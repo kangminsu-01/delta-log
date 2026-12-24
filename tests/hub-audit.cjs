@@ -31,7 +31,7 @@ function client(overrides={}){
 
  for(const link of json('data/historical-world-ranking-links.json').links)assert(historical.history[link.year][link.gender].some(r=>r.id===link.id&&r.name===link.name&&r.country===link.country));
  const body=read('hub/index.html').split('<script>').at(-1).split('</script>')[0];new Function(body);
- const definitions=body.slice(0,body.indexOf('function fitCompactTables'))+body.slice(body.indexOf('function dataHealthNotice'),body.indexOf('function render(scroll'))+body.slice(body.indexOf('function hubState'),body.indexOf('let hubReady=false'))+body.slice(body.lastIndexOf('const labels={'),body.indexOf('function translate(){'));
+ const definitions=body.slice(0,body.indexOf('function fitCompactTables'))+body.slice(body.indexOf('function dataHealthNotice'),body.indexOf('function render(scroll'))+body.slice(body.indexOf('function hubState'),body.indexOf('let hubReady=false'))+body.slice(body.lastIndexOf('const labels={'),body.indexOf('function translate('));
  const suite=`
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;

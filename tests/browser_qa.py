@@ -26,7 +26,7 @@ def qa_session(i,role):
     if rpc('/rest/v1/rpc/delta_qa_persona',token,{})!=role or rpc('/rest/v1/rpc/is_admin',token,{}) is not False:
         raise RuntimeError('QA whitelist verification failed')
     return email,token,auth['user']['id']
-def swipe(ctx,page,direction,selector,vertical=False,short=False):
+def swipe(ctx,page,direction,selector,vertical=False,short=False,preview=None):
     rect=page.locator(selector).first.bounding_box()
     assert rect, 'Swipe surface missing'
     y=int(max(100,min(page.viewport_size['height']-120,rect['y']+min(35,rect['height']/2))))
@@ -39,6 +39,11 @@ def swipe(ctx,page,direction,selector,vertical=False,short=False):
     for i in range(1,7):
         x=round(a+(b-a)*i/6)
         session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x if not vertical else a,'y':y if not vertical else y+i*18,'id':1}]})
+    if preview:
+        el=page.locator('[data-delta-swipe-preview="'+preview+'"]')
+        expect(el).to_be_visible(timeout=1500)
+        expect(el).to_have_attribute('aria-hidden','true')
+        assert el.evaluate("(e)=>e.style.translate!=='' && e.hasAttribute('inert')"), 'Adjacent content must follow the finger without being interactive'
     session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});session.detach()
 def hub_active(page,view):
     expect(page.locator(f'header nav [data-page="{view}"]')).to_have_attribute('aria-current','page',timeout=12000)
@@ -54,7 +59,8 @@ def hub_checks(browser,base,mobile):
         p.wait_for_function('typeof hubReady !== "undefined" && hubReady',timeout=30000)
         hub_active(p,'home')
         for target in ['events','rankings','teams','search']:
-            swipe(ctx,p,'left','#main',short=True);hub_active(p,target)
+            swipe(ctx,p,'left','#main',short=True,preview=target);hub_active(p,target)
+            expect(p.locator('[data-delta-swipe-preview]')).to_have_count(0)
         swipe(ctx,p,'left','#main');hub_active(p,'search')
         assert p.evaluate("document.activeElement.id !== 'hubSearchInput'"), 'Swipe opened search keyboard unexpectedly'
         p.locator('#hubSearchInput').fill('Napat DISYABUT')
@@ -64,6 +70,11 @@ def hub_checks(browser,base,mobile):
             swipe(ctx,p,'right','#main');hub_active(p,target)
         swipe(ctx,p,'right','#main');hub_active(p,'home')
         swipe(ctx,p,'left','#main',vertical=True);hub_active(p,'home')
+        p.locator('header nav [data-page="events"]').click()
+        hub_active(p,'events')
+        expect(p.locator('[data-delta-swipe-preview]')).to_have_count(0)
+        p.locator('header nav [data-page="home"]').click()
+        hub_active(p,'home')
         p.locator('#menuToggle').click()
         p.locator('#langToggle').click()
         p.locator('#menuToggle').click()
@@ -85,7 +96,8 @@ def log_checks(browser,base,mobile,email,role,user_id):
     try:
         nav(p,'feed')
         for target in ['home','statistics','search']:
-            swipe(ctx,p,'left','.page.active',short=True);log_active(p,target)
+            swipe(ctx,p,'left','.page.active',short=True,preview=target);log_active(p,target)
+            expect(p.locator('[data-delta-swipe-preview]')).to_have_count(0)
         swipe(ctx,p,'left','.page.active');log_active(p,'search')
         for target in ['statistics','home','feed']:
             swipe(ctx,p,'right','.page.active');log_active(p,target)

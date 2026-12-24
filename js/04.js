@@ -59,17 +59,26 @@ const icons=[
  '<circle cx="10" cy="10" r="6"/><path d="M15 15L21 21"/>',
  '<circle cx="12" cy="8" r="4"/><path d="M4 21C4 12 20 12 20 21"/>'
 ];
-$('nav').innerHTML=pages.map((p,i)=>`<button type="button" class="nav-button ${i===0?'active':''}" data-page="${p}" aria-label="${labels[i]}" title="${labels[i]}" onclick="openPage('${p}')"><svg aria-hidden="true" viewBox="0 0 24 24">${icons[i]}</svg>${p==='profile'?'<img id="navAvatar" hidden alt="">':''}</button>`).join('');
+$('nav').innerHTML=pages.map((p,i)=>`<button type="button" class="nav-button ${i===0?'active':''}" data-page="${p}" aria-label="${labels[i]}" title="${labels[i]}" onclick="deltaTabTap('${p}')"><svg aria-hidden="true" viewBox="0 0 24 24">${icons[i]}</svg>${p==='profile'?'<img id="navAvatar" hidden alt="">':''}</button>`).join('');
 // 페이지 전환
 // 이전 화면의 검색 조건, 펼침 상태 및 스크롤 위치 보존
 let entryOrigin=null;
 function captureOrigin(){const page=document.querySelector('.page.active');if(!page||page.id==='entryPage')return;entryOrigin={id:page.id,y:window.scrollY,selectedDate,currentMonth:new Date(currentMonth),details:[...page.querySelectorAll('details')].map(d=>d.open)};}
-let deltaSwipeRefreshTimer=0;
+let deltaSwipeRefreshTimer=0,deltaSwipeIdle=0;
+function deltaTabTap(p){
+    const tabs=['feed','home','statistics','search'],nav=window.deltaSwipeNavigation;
+    if(approved&&nav&&tabs.includes(p)&&tabs.includes(document.querySelector('.page.active')?.id)){
+        if(document.querySelector('.page.active')?.id===p&&!nav.isInteracting())return;
+        return nav.runFast(()=>openPage(p));
+    }
+    return openPage(p);
+}
 function openPage(p) {
     if(p==='entryPage')captureOrigin();
     if(p==='profile' && $('renameExercise')) refreshRename();
     const fast=window.deltaSwipeNavigation?.isSwitching()&&['feed','home','statistics','search'].includes(p);
     clearTimeout(deltaSwipeRefreshTimer);
+    if(deltaSwipeIdle&&window.cancelIdleCallback)window.cancelIdleCallback(deltaSwipeIdle);
     document.querySelectorAll('.page').forEach(e => e.classList.toggle('active', e.id === p));
     document.querySelectorAll('.nav-button').forEach(e => e.classList.toggle('active', e.dataset.page === p));
     if(fast){
@@ -80,7 +89,10 @@ function openPage(p) {
             if(window.deltaSwipeNavigation?.isInteracting()){deltaSwipeRefreshTimer=setTimeout(refresh,80);return;}
             renderAll();
         };
-        deltaSwipeRefreshTimer=setTimeout(refresh,180);
+        deltaSwipeRefreshTimer=setTimeout(()=>{
+            if(window.requestIdleCallback)deltaSwipeIdle=window.requestIdleCallback(refresh,{timeout:750});
+            else refresh();
+        },280);
         window.scrollTo({top:0,behavior:'instant'});
     }else{
         renderAll();

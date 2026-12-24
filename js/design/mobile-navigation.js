@@ -30,5 +30,6 @@ window.deltaSwipeNavigation.install({
   !$('profile').classList.contains('delta-sheet')&&
   document.querySelector('.page.active')!==null,
  go:next=>openPage(next),
+ preview:next=>({element:$(next)}),
  exclude:'#authGate,#profile,#desktopMoreMenu314,#calendarGrid,#homeRange,#calendarModes'
 });

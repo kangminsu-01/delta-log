@@ -2,7 +2,7 @@
 // Auth and row access are enforced by Supabase, not UI state.
 (function(){
  'use strict';
- const VERSION='3.14.39';
+ const VERSION='3.14.40';
  const local=(ko,en)=>document.documentElement.lang==='en'?en:ko;
  function node(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
  function button(text,fn){const b=node('button',text,'secondary-button');b.type='button';b.onclick=fn;return b;}
