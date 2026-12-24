@@ -5,6 +5,11 @@ for(const order of [hub,log]){
   assert.equal(destination(order,order[i],-110,7,250),order[i+1]||null);
   assert.equal(destination(order,order[i],110,7,250),order[i-1]||null);
   assert.equal(destination(order,order[i],-40,0,250),null);
+  assert.equal(destination(order,order[i],-45,5,250),order[i+1]||null);
+  assert.equal(destination(order,order[i],-32,3,90),order[i+1]||null);
+  assert.equal(destination(order,order[i],32,3,90),order[i-1]||null);
+  assert.equal(destination(order,order[i],-23,0,60),null);
+  assert.equal(destination(order,order[i],-32,3,220),null);
   assert.equal(destination(order,order[i],-110,90,250),null);
   assert.equal(destination(order,order[i],-110,2,1000),null);
  }

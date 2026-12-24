@@ -25,6 +25,7 @@
 window.deltaSwipeNavigation.install({
  area:document.body,order:['feed','home','statistics','search'],
  current:()=>document.querySelector('.page.active')?.id,
+ surface:()=>document.querySelector('.page.active'),
  enabled:()=>!window.deltaDesktopProfile.matches&&document.body.classList.contains('authorized')&&
   !$('profile').classList.contains('delta-sheet')&&
   document.querySelector('.page.active')!==null,

@@ -26,12 +26,13 @@ def qa_session(i,role):
     if rpc('/rest/v1/rpc/delta_qa_persona',token,{})!=role or rpc('/rest/v1/rpc/is_admin',token,{}) is not False:
         raise RuntimeError('QA whitelist verification failed')
     return email,token,auth['user']['id']
-def swipe(ctx,page,direction,selector,vertical=False):
+def swipe(ctx,page,direction,selector,vertical=False,short=False):
     rect=page.locator(selector).first.bounding_box()
     assert rect, 'Swipe surface missing'
     y=int(max(100,min(page.viewport_size['height']-120,rect['y']+min(35,rect['height']/2))))
     width=page.viewport_size['width']
     a,b=(width-75,75) if direction=='left' else (75,width-75)
+    if short:a,b=(width//2+24,width//2-24) if direction=='left' else (width//2-24,width//2+24)
     session=ctx.new_cdp_session(page)
     start={'x':a,'y':y,'id':1}
     session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[start]})
@@ -53,8 +54,9 @@ def hub_checks(browser,base,mobile):
         p.wait_for_function('typeof hubReady !== "undefined" && hubReady',timeout=30000)
         hub_active(p,'home')
         for target in ['events','rankings','teams','search']:
-            swipe(ctx,p,'left','#main');hub_active(p,target)
+            swipe(ctx,p,'left','#main',short=True);hub_active(p,target)
         swipe(ctx,p,'left','#main');hub_active(p,'search')
+        assert p.evaluate("document.activeElement.id !== 'hubSearchInput'"), 'Swipe opened search keyboard unexpectedly'
         p.locator('#hubSearchInput').fill('Napat DISYABUT')
         expect(p.locator('#hubSearchResults')).to_contain_text(re.compile('Napat',re.I),timeout=12000)
         p.locator('#hubSearchInput').fill('')
@@ -83,7 +85,7 @@ def log_checks(browser,base,mobile,email,role,user_id):
     try:
         nav(p,'feed')
         for target in ['home','statistics','search']:
-            swipe(ctx,p,'left','.page.active');log_active(p,target)
+            swipe(ctx,p,'left','.page.active',short=True);log_active(p,target)
         swipe(ctx,p,'left','.page.active');log_active(p,'search')
         for target in ['statistics','home','feed']:
             swipe(ctx,p,'right','.page.active');log_active(p,target)
