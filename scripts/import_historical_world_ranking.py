@@ -23,17 +23,24 @@ STATE = """return {
  name:r.querySelector('.om-rankrow-name a')?.innerText,
  href:r.querySelector('.om-rankrow-name a')?.getAttribute('href'),
  country:r.querySelector('.om-rankrow-nat')?.innerText,
- points:r.querySelector('.om-rankrow-points')?.innerText
+ points:r.querySelector('.om-rankrow-points')?.innerText,
+ contribution:r.querySelector('.om-rankrow-contrib')?.innerText
  }))
 }"""
 def wait(page, predicate, description, seconds=55):
     last = None
+    before=None;stable=0
     for _ in range(seconds * 2):
         last = page.execute(STATE)
         if predicate(last):
-            return last
+            signature=(last.get('heading'),last.get('summary'),len(last['rows']))
+            stable=stable+1 if signature==before else 1
+            if stable>=3:return last
+            before=signature
+        else:
+            before=None;stable=0
         time.sleep(.5)
-    raise RuntimeError(f"{description}: {str({k:v for k,v in (last or {}).items() if k!='rows'})[:1000]}")
+    raise RuntimeError(f"{description}: {str({k:v for k,v in (last or {}).items() if k!='rows'})[:1000]}; row count={len((last or {}).get('rows',[]))}")
 
 def choose(page, selector, value, input_type):
     # Dispatch the public filter's normal change event via its native DOM setter.
@@ -56,7 +63,8 @@ def scrape(page, year, gender):
             and f"RANKING · SPEED {gender.upper()}" in (s.get("heading") or "").upper()
             and f"12/31/{year-1} → 12/31/{year}" in s.get("summary","")
             and re.search(r"Showing 1[–-]\d+ of [\d,]+",s.get("heading","") or "") is not None
-            and len(s["rows"])>=10)
+            and len(s["rows"])>=10
+            and re.search(rf'\b{year}\b',s['rows'][0].get('contribution') or '') is not None)
     state = wait(page,valid_state,f"{year} {gender} selected ranking unavailable")
     count_match = re.search(r"Showing 1[–-]\d+ of ([\d,]+)",state["heading"])
     count = int(count_match.group(1).replace(",",""))
@@ -64,7 +72,7 @@ def scrape(page, year, gender):
     if not summary_match or int(summary_match.group(2).replace(",",""))!=count: raise ValueError("Source count mismatch")
     event_count = int(summary_match.group(1).replace(",",""))
     if len(state["rows"]) != count:
-        clicked = page.execute("""const button=[...document.querySelectorAll('main button')].find(b=>/show all \d[\d,]* ranked athletes/i.test(b.innerText));if(button){button.click();return true}return false;""")
+        clicked = page.execute(r"""const button=[...document.querySelectorAll('main button')].find(b=>/show all \d[\d,]* ranked athletes/i.test(b.innerText));if(button){button.click();return true}return false;""")
         if not clicked: raise RuntimeError("Source did not expose complete ranking")
         state = wait(page,lambda s: valid_state(s) and len(s["rows"])==count,f"{year} {gender} full rankings unavailable")
     rows=[]
