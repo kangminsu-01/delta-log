@@ -1,0 +1,183 @@
+"""Real Chromium browser QA. Public checks run without credentials.
+Authenticated checks are strictly limited to five server-whitelisted QA users.
+No real account, private training data, raw exception, URL query, or screenshot is reported.
+"""
+import argparse, json, os, re, sys, time, urllib.request
+from pathlib import Path
+from urllib.parse import urlparse
+from datetime import date, timedelta
+from playwright.sync_api import sync_playwright, expect
+ROOT=Path(__file__).resolve().parents[1]
+VERSION=json.loads((ROOT/'version.json').read_text())['version']
+CONFIG=(ROOT/'js/core/supabase-config.js').read_text()
+API=re.search(r"url:'([^']+)'",CONFIG).group(1)
+PUBLIC=re.search(r"publishableKey:'([^']+)'",CONFIG).group(1)
+ROLES=['onboarding','speed','longtime','international','sync']
+PASSWORD=os.environ.get('DELTA_QA_PASSWORD','')
+def rpc(path,token=None,body=None):
+    req=urllib.request.Request(API+path,data=json.dumps(body).encode() if body is not None else None,
+        headers={'apikey':PUBLIC,'Authorization':'Bearer '+(token or PUBLIC),'Content-Type':'application/json'})
+    with urllib.request.urlopen(req,timeout=15) as response:
+        return json.load(response)
+def qa_session(i,role):
+    email=f'delta-qa-0{i+1}@example.com'
+    auth=rpc('/auth/v1/token?grant_type=password',body={'email':email,'password':PASSWORD})
+    token=auth['access_token']
+    if rpc('/rest/v1/rpc/delta_qa_persona',token,{})!=role or rpc('/rest/v1/rpc/is_admin',token,{}) is not False:
+        raise RuntimeError('QA whitelist verification failed')
+    return email,token,auth['user']['id']
+def swipe(ctx,page,direction,selector,vertical=False):
+    rect=page.locator(selector).first.bounding_box()
+    assert rect, 'Swipe surface missing'
+    y=int(max(100,min(page.viewport_size['height']-120,rect['y']+min(35,rect['height']/2))))
+    width=page.viewport_size['width']
+    a,b=(width-75,75) if direction=='left' else (75,width-75)
+    session=ctx.new_cdp_session(page)
+    start={'x':a,'y':y,'id':1}
+    session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[start]})
+    for i in range(1,7):
+        x=round(a+(b-a)*i/6)
+        session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x if not vertical else a,'y':y if not vertical else y+i*18,'id':1}]})
+    session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});session.detach()
+def hub_active(page,view):
+    expect(page.locator(f'header nav [data-page="{view}"]')).to_have_attribute('aria-current','page',timeout=12000)
+def log_active(page,view):
+    expect(page.locator(f'.page.active#{view}')).to_be_visible(timeout=12000)
+def nav(page,name):
+    page.locator(f'#nav [data-page="{name}"]').click()
+    log_active(page,name)
+def hub_checks(browser,base,mobile):
+    ctx=browser.new_context(**mobile);p=ctx.new_page()
+    try:
+        p.goto(base+'/hub/',wait_until='domcontentloaded')
+        p.wait_for_function('typeof hubReady !== "undefined" && hubReady',timeout=30000)
+        hub_active(p,'home')
+        for target in ['events','rankings','teams','search']:
+            swipe(ctx,p,'left','#main');hub_active(p,target)
+        swipe(ctx,p,'left','#main');hub_active(p,'search')
+        p.locator('#hubSearchInput').fill('Napat DISYABUT')
+        expect(p.locator('#hubSearchResults')).to_contain_text(re.compile('Napat',re.I),timeout=12000)
+        p.locator('#hubSearchInput').fill('')
+        for target in ['teams','rankings','events','home']:
+            swipe(ctx,p,'right','#main');hub_active(p,target)
+        swipe(ctx,p,'right','#main');hub_active(p,'home')
+        swipe(ctx,p,'left','#main',vertical=True);hub_active(p,'home')
+        p.locator('#langToggle').click()
+        expect(p.locator('header nav [data-page="search"]')).to_have_text('Search',ignore_case=True)
+    finally:ctx.close()
+def login(ctx,base,email,user_id):
+    p=ctx.new_page();p.goto(base+'/login/',wait_until='domcontentloaded')
+    assert urlparse(p.url).scheme=='https' and urlparse(p.url).netloc=='delta-log.org', 'Unexpected login origin'
+    p.locator('#authEmail').wait_for(state='visible',timeout=20000)
+    assert urlparse(p.url).netloc=='delta-log.org', 'Unexpected login origin'
+    p.locator('#authEmail').fill(email)
+    p.locator('#authPassword').fill(PASSWORD)
+    p.locator('#authSubmit').click()
+    p.wait_for_function('document.body.classList.contains("authorized")',timeout=35000)
+    assert p.evaluate('activeUser.id')==user_id, 'Unexpected signed-in user'
+    return p
+def log_checks(browser,base,mobile,email,role,user_id):
+    ctx=browser.new_context(**mobile);p=login(ctx,base,email,user_id)
+    try:
+        nav(p,'feed')
+        for target in ['home','statistics','search']:
+            swipe(ctx,p,'left','.page.active');log_active(p,target)
+        swipe(ctx,p,'left','.page.active');log_active(p,'search')
+        for target in ['statistics','home','feed']:
+            swipe(ctx,p,'right','.page.active');log_active(p,target)
+        nav(p,'home')
+        # Calendar grid owns its period swipe, never a tab swipe.
+        swipe(ctx,p,'left','#calendarGrid');log_active(p,'home')
+        nav(p,'entryPage')
+        swipe(ctx,p,'left','.page.active');log_active(p,'entryPage')
+        if role in ('speed','sync'):
+            marker='DELTA_QA_'+role.upper()+'_FIXTURE'
+            if not p.evaluate('(m)=>workouts.some(w=>w.memo===m)',marker):
+                p.locator('#category').select_option('Speed')
+                p.locator('#speedType').select_option('full')
+                p.locator('#time').fill('5.820')
+                p.locator('#reaction').fill('18')
+                p.locator('#memo').fill(marker)
+                p.locator('#saveButton').click()
+                p.wait_for_function('(m)=>workouts.some(w=>w.memo===m)',arg=marker,timeout=12000)
+            p.evaluate('sync()')
+            p.wait_for_function('!dirty && !syncBusy && !conflict',timeout=35000)
+            if role=='speed':
+                # Edit only the QA fixture through the existing edit workflow.
+                row_id=p.evaluate('(m)=>String(workouts.find(w=>w.memo===m).id)',marker)
+                p.evaluate('(id)=>editWorkout(id)',row_id)
+                p.locator('#time').fill('5.810')
+                p.locator('#saveButton').click()
+                p.wait_for_function('(m)=>workouts.some(w=>w.memo===m&&Number(w.time)===5.81)',arg=marker,timeout=12000)
+                p.evaluate('sync()')
+                p.wait_for_function('!dirty && !syncBusy && !conflict',timeout=35000)
+            if role=='sync':
+                # Independent second browser storage, same QA account.
+                other=browser.new_context(viewport={'width':1280,'height':900})
+                try:
+                    second=login(other,base,email,user_id)
+                    second.wait_for_function('(m)=>workouts.some(w=>w.memo===m)',arg=marker,timeout=35000)
+                finally:other.close()
+        elif role=='longtime':
+            for j in range(3):
+                marker=f'DELTA_QA_HISTORY_FIXTURE_{j}'
+                if not p.evaluate('(m)=>workouts.some(w=>w.memo===m)',marker):
+                    nav(p,'entryPage')
+                    p.locator('#date').fill((date.today()-timedelta(days=30*(j+1))).isoformat())
+                    p.locator('#category').select_option('Speed')
+                    p.locator('#speedType').select_option('full')
+                    p.locator('#time').fill('5.840')
+                    p.locator('#reaction').fill('18')
+                    p.locator('#memo').fill(marker)
+                    p.locator('#saveButton').click()
+                    p.wait_for_function('(m)=>workouts.some(w=>w.memo===m)',arg=marker,timeout=12000)
+            nav(p,'home');nav(p,'statistics');nav(p,'search')
+            p.locator('#searchInput').fill('SPEED')
+            expect(p.locator('#searchResults')).to_be_visible()
+        elif role=='international':
+            p.goto(base+'/hub/',wait_until='domcontentloaded')
+            p.wait_for_function('typeof hubReady !== "undefined" && hubReady',timeout=30000)
+            p.locator('#langToggle').click()
+            p.locator('header nav [data-page="search"]').click()
+            p.locator('#hubSearchInput').fill('Chi-Fung AU')
+            expect(p.locator('#hubSearchResults')).to_contain_text(re.compile('Chi',re.I))
+        else:
+            nav(p,'feed');expect(p.locator('#feedContent340')).to_be_visible()
+    finally:ctx.close()
+def record_failure(role,token,app,step,err):
+    # Fixed labels only; raw exception might contain private credentials or training data.
+    description=f'QA {role}: {step} failed ({type(err).__name__}). Re-run the named scenario.'
+    print(description,flush=True)
+    if token:
+        try: rpc('/rest/v1/rpc/delta_submit_error',token,{'p_app':app,'p_page':'qa_'+role,'p_version':VERSION,'p_category':'automated','p_message':description})
+        except Exception:print('Automatic report submission failed; check the SQL migration.',flush=True)
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--base',required=True);parser.add_argument('--authenticated',action='store_true');parser.add_argument('--chromium-path');args=parser.parse_args()
+    base=args.base.rstrip('/')
+    # Do not enter credentials against another site, development server or redirect.
+    if args.authenticated and base!='https://delta-log.org':raise RuntimeError('Authenticated checks require the DELTA production origin.')
+    failed=0;public_error=None
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(headless=True,**({'executable_path':args.chromium_path} if args.chromium_path else {}))
+        mobile=pw.devices['iPhone 13']
+        try:
+            hub_checks(browser,base,mobile);print('Public HUB mobile navigation/search passed',flush=True)
+        except Exception as e:
+            record_failure('public',None,'HUB','navigation/search',e);failed+=1;public_error=e
+            if not args.authenticated:raise
+        if args.authenticated:
+            if not PASSWORD:
+                print('Authenticated QA NOT CONFIGURED: DELTA_QA_PASSWORD secret missing.',flush=True)
+                return 1
+            for i,role in enumerate(ROLES):
+                token=None
+                try:
+                    email,token,user=qa_session(i,role)
+                    if role=='international' and public_error:record_failure(role,token,'HUB','public navigation/search',public_error)
+                    log_checks(browser,base,mobile,email,role,user)
+                    print('PASS: '+role,flush=True)
+                except Exception as e:
+                    record_failure(role,token,'LOG','browser scenario',e);failed+=1
+        browser.close()
+    return int(failed>0)
+if __name__=='__main__':sys.exit(main())

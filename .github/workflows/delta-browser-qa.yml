@@ -1,0 +1,44 @@
+name: DELTA browser QA
+on:
+  push:
+    paths: ['hub/**','js/**','index.html','log/index.html','login/index.html','data/athlete-aliases.json','tests/**','.github/workflows/delta-browser-qa.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '30 19 * * *' # 04:30 KST daily
+permissions:
+  contents: read
+concurrency:
+  group: delta-browser-qa-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/swipe-navigation.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && playwright install --with-deps chromium
+      - name: Public browser checks in local checkout
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > /tmp/delta-qa-http.log 2>&1 &
+          python tests/browser_qa.py --base http://127.0.0.1:8765
+  authenticated:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && playwright install --with-deps chromium
+      - name: Run five whitelisted production QA accounts
+        env:
+          DELTA_QA_PASSWORD: ${{ secrets.DELTA_QA_PASSWORD }}
+        run: python tests/browser_qa.py --base https://delta-log.org --authenticated

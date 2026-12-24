@@ -143,15 +143,16 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 .hub-menu[hidden]{display:none}.hub-menu h2{font-size:13px;margin:3px 8px 7px;color:var(--muted);font-weight:700}.hub-menu button{display:flex;align-items:center;justify-content:space-between;gap:22px;width:100%;font-size:14px;padding:10px 8px;border-radius:8px;text-align:left;white-space:nowrap}.hub-menu button:hover,.hub-menu button:focus-visible{background:var(--soft)}.hub-menu button strong{color:var(--muted);font-size:12px}.hub-menu #themeToggle[aria-pressed="true"] strong{color:var(--blue)}
 .search-toolbar{margin-bottom:10px}.search-section{margin-top:24px!important}.search-types{margin-bottom:6px}.search-more{display:block;margin:12px auto 0}.search-athletes .search-en{display:inline;font-size:12px;font-weight:500;margin-left:4px}.search-athletes b{overflow-wrap:anywhere}.tournament-country{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.head{gap:8px}.head .brand img{width:clamp(113px,37vw,166px)}.head-actions{gap:6px}.head-actions .log-link{font-size:10px;padding:6px;display:inline-flex}.menu-toggle{height:34px;width:34px;border-radius:10px}.head nav{gap:7px}.head nav button{font-size:clamp(11px,3.3vw,13px);padding:0 1px}.table-scroll [data-ranking-table]{font-size:12px}.table-scroll [data-ranking-table] th{font-size:11px}.table-scroll [data-ranking-table] th,.table-scroll [data-ranking-table] td{padding:10px 3px}}
-</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.14.37"></head>
+</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.14.38"></head>
 <body>
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="rankings">랭킹</button><button data-page="teams">소속팀</button><button data-page="search">검색</button></nav><div class="head-actions"><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a><div class="hub-menu-anchor"><button class="icon menu-toggle" id="menuToggle" aria-label="설정 메뉴" aria-expanded="false" aria-controls="hubMenu"><span></span><span></span><span></span></button><div class="hub-menu" id="hubMenu" hidden><h2 id="settingsTitle">설정</h2><button type="button" id="langToggle"><span id="langLabel">언어</span><strong id="langValue">한국어</strong></button><button type="button" id="themeToggle" aria-pressed="false"><span id="themeLabel">다크 모드</span><strong id="themeValue">OFF</strong></button></div></div></div></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
-<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.14.37"></script><script src="/js/competition/teams.js?delta-v=3.14.37"></script><script src="/js/competition/route-labels.js?delta-v=3.14.37"></script><script src="/js/competition/public-results.js?delta-v=3.14.37"></script><script src="/js/competition/season-points.js?delta-v=3.14.37"></script><script src="/js/competition/official-rankings.js?delta-v=3.14.37"></script>
-<script src="/js/core/supabase-config.js?delta-v=3.14.37"></script>
-<script src="/js/profile/hub-link/api.js?delta-v=3.14.37"></script>
-<script src="/js/profile/hub-link/view.js?delta-v=3.14.37"></script>
+<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.14.38"></script><script src="/js/competition/teams.js?delta-v=3.14.38"></script><script src="/js/competition/route-labels.js?delta-v=3.14.38"></script><script src="/js/competition/public-results.js?delta-v=3.14.38"></script><script src="/js/competition/season-points.js?delta-v=3.14.38"></script><script src="/js/competition/official-rankings.js?delta-v=3.14.38"></script>
+<script src="/js/core/supabase-config.js?delta-v=3.14.38"></script>
+<script src="/js/profile/hub-link/api.js?delta-v=3.14.38"></script>
+<script src="/js/profile/hub-link/view.js?delta-v=3.14.38"></script>
+<script src="/js/design/swipe-navigation.js?delta-v=3.14.38"></script><script src="/js/qa/reports.js?delta-v=3.14.38"></script>
 <script>
 let publicLinkRequest=0;
 let dataset={events:[],results:[],matches:[]};
@@ -198,7 +199,7 @@ function affiliationFor(id,year=null){
   return education?.team||affiliated?.team||current[0]?.team||'';
 }
 function athleteQuery(a){
-  const affiliations=personRows(a.id).filter(r=>r.athlete===a.id).flatMap(r=>[r.team,r.teamRaw]);
+  const affiliations=personRows(a.id).filter(r=>r.athlete===a.id).flatMap(r=>[r.name,r.englishName,r.team,r.teamRaw]);
   return matchQuery([a.name,a.englishName,a.team,...affiliations].filter(Boolean).join(' '));
 }
 const btn=(action,label,cls='link-button',value='')=>`<button class="${cls}" data-action="${action}" data-value="${esc(value)}">${label}</button>`;
@@ -718,4 +719,11 @@ document.querySelector('#langToggle').onclick=()=>{
   main.textContent=language==='en'?'Unable to load competition results. Please refresh.':'대회 성적을 불러오지 못했습니다. 새로고침해 주세요.';
  }
 })();
+window.deltaSwipeNavigation.install({area:main,order:['home','events','rankings','teams','search'],current:()=>page,go:next=>go(next),enabled:()=>hubReady&&!matchMedia('(hover:hover) and (pointer:fine)').matches&&!(typeof teamEdit!=='undefined'&&teamEdit)});
+window.deltaQaReports.mount({app:'HUB',page:()=>page,reportMount:document.querySelector('footer'),client:async()=>{
+ try{if(!window.supabase||!navigator.onLine)return null;const storage=localStorage.getItem('deltaStaySignedIn')==='0'?sessionStorage:localStorage;const config=window.deltaSupabaseConfig;
+ const c=window.supabase.createClient(config.url,config.publishableKey,{auth:{storage,autoRefreshToken:false,detectSessionInUrl:false,persistSession:true}});
+ const {data,error}=await c.auth.getSession();return !error&&data.session?c:null;
+ }catch{return null;}
+}});
 </script></body></html>

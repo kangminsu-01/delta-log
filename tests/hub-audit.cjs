@@ -18,6 +18,17 @@ function client(overrides={}){
  assert.equal(W.deltaPublicResults.directMatches('wc-athlete-13034','wc-athlete-14963',data.matches).find(m=>m.event==='world-1483'&&m.round==='결승').winner,'wc-athlete-13034');
  const official=json('data/official-world-ranking.json'),historical=json('data/historical-world-ranking.json');
  assert(W.deltaOfficialRanking.valid(official));assert(W.deltaOfficialRanking.referenceValid(historical));
+ const mergePairs=[['11366','13563'],['18439','16565'],['2217','14613'],['14470','11377'],['14121','10798']];
+ for(const [alias,canonical] of mergePairs){
+  const a='wc-athlete-'+alias,c='wc-athlete-'+canonical;
+  assert.equal(data.athleteAliases[a],c);assert(!data.results.some(r=>r.athlete===a));
+  const sources=files['/data/world-speed.json'].results.filter(r=>[a,c].includes(r.athlete));
+  assert(sources.some(r=>r.athlete===a)&&sources.some(r=>r.athlete===c));
+  assert.equal(data.results.filter(r=>r.athlete===c).length,sources.length);
+  for(const snapshot of [official,...Object.values(official.history||{}),...Object.values(historical.history||{})])
+   for(const gender of ['남자','여자'])assert(!W.deltaOfficialRanking.profile(snapshot,c,gender,data.athleteAliases).ambiguous);
+ }
+
  for(const link of json('data/historical-world-ranking-links.json').links)assert(historical.history[link.year][link.gender].some(r=>r.id===link.id&&r.name===link.name&&r.country===link.country));
  const body=read('hub/index.html').split('<script>').at(-1).split('</script>')[0];new Function(body);
  const definitions=body.slice(0,body.indexOf('function fitCompactTables'))+body.slice(body.indexOf('function dataHealthNotice'),body.indexOf('function render(scroll'))+body.slice(body.indexOf('function hubState'),body.indexOf('let hubReady=false'))+body.slice(body.lastIndexOf('const labels={'),body.indexOf('function translate(){'));

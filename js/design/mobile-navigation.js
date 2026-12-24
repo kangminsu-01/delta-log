@@ -20,3 +20,14 @@
  range.addEventListener('touchcancel',()=>{start=null;},{passive:true});
  range.addEventListener('touchend',e=>{const g=start;start=null;if(!g||e.touches.length)return;const p=[...e.changedTouches].find(t=>t.identifier===g.id);if(!p)return;const dx=p.clientX-g.x,dy=p.clientY-g.y;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.7){if(e.cancelable)e.preventDefault();changeMonth(dx<0?1:-1);}}, {passive:false});
 })();
+
+// 훈련 추가 및 프로필은 직접 누른 경우에만 이동한다.
+window.deltaSwipeNavigation.install({
+ area:document.body,order:['feed','home','statistics','search'],
+ current:()=>document.querySelector('.page.active')?.id,
+ enabled:()=>!window.deltaDesktopProfile.matches&&document.body.classList.contains('authorized')&&
+  !$('profile').classList.contains('delta-sheet')&&
+  document.querySelector('.page.active')!==null,
+ go:next=>openPage(next),
+ exclude:'#authGate,#profile,#desktopMoreMenu314,#calendarGrid,#homeRange,#calendarModes'
+});
