@@ -96,7 +96,7 @@ def pager_preview_checks(browser,base,mobile):
         expect(p.locator('#tabs [data-tab="2"]')).to_have_attribute('aria-current','page')
         p.locator('#tabs [data-tab="0"]').tap()
         expect(p.locator('#tabs [data-tab="0"]')).to_have_attribute('aria-current','page')
-        assert p.locator('[data-stage="hub-new"] .track').evaluate("(e)=>e.style.transform==='translate3d(0px, 0px, 0px)'"), 'Icon tap must not interpolate'
+        assert p.locator('[data-stage="hub-new"] .track').evaluate("(e)=>Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41)<.1"), 'Icon tap must not interpolate'
         swipe(ctx,p,'left','[data-stage="hub-new"]',vertical=True)
         expect(p.locator('#tabs [data-tab="0"]')).to_have_attribute('aria-current','page')
         p.locator('[data-mode="old"]').tap()

@@ -79,7 +79,9 @@ dialog{border:1px solid var(--line);background:var(--surface);color:var(--ink);b
  function showMeasure(n,reason,method){if(reason==='cancel'){measure.textContent='이동 취소';return;}measure.textContent=reason==='tap'?'아이콘 · 즉시 전환':method+' · '+Math.round(n)+'ms';}
  function navLabel(label){return '<svg class="navicon" viewBox="0 0 24 24" aria-hidden="true">'+icons[label]+'</svg><span>'+label+'</span>';}
  function renderNav(){
-  const state=byApp[app];nav.innerHTML=appTabs[app].map((label,i)=>(app==='log'&&i===2?'<button class="add" data-add aria-label="훈련 추가">'+navLabel('추가')+'</button>':'')+'<button data-tab="'+i+'" '+(state.index===i?'aria-current="page"':'')+'>'+navLabel(label)+'</button>').join('');
+  const state=byApp[app];
+  if(nav.dataset.renderedApp!==app){nav.dataset.renderedApp=app;nav.innerHTML=appTabs[app].map((label,i)=>(app==='log'&&i===2?'<button class="add" data-add aria-label="훈련 추가">'+navLabel('추가')+'</button>':'')+'<button data-tab="'+i+'">'+navLabel(label)+'</button>').join('');}
+  nav.querySelectorAll('[data-tab]').forEach(b=>{if(Number(b.dataset.tab)===state.index)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  }
  function choose(a,index,reason){byApp[a].index=index;if(app===a)renderNav();}
  for(const a of ['hub','log']){
@@ -117,7 +119,18 @@ dialog{border:1px solid var(--line);background:var(--surface);color:var(--ink);b
  }
  document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>activate(b.dataset.app,mode)));
  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>activate(app,b.dataset.mode)));
- nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-add')){document.getElementById('add-dialog').showModal();return;}const i=Number(b.dataset.tab),s=byApp[app];if(mode==='new')s.engine.go(i);else window.deltaSwipeNavigation.runFast(()=>s.oldGo(i,'tap'));});
+ function tabTap(b){if(b.hasAttribute('data-add')){const d=document.getElementById('add-dialog');if(!d.open)d.showModal();return;}const i=Number(b.dataset.tab),s=byApp[app];if(mode==='new')s.engine.go(i);else window.deltaSwipeNavigation.runFast(()=>s.oldGo(i,'tap'));}
+ // Keep the tab buttons persistent, and use the touch release for intentional taps.
+ // The usual click path remains available for mouse and keyboard users.
+ let navTouch=null,lastHandled=-Infinity;
+ nav.addEventListener('pointerdown',e=>{const b=e.target.closest('button');navTouch=e.pointerType==='touch'&&b?{id:e.pointerId,x:e.clientX,y:e.clientY,b}:null;},{passive:true});
+ nav.addEventListener('pointercancel',()=>{navTouch=null;},{passive:true});
+ nav.addEventListener('pointerup',e=>{
+  const t=navTouch;navTouch=null;
+  if(!t||e.pointerId!==t.id||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||e.target.closest('button')!==t.b)return;
+  lastHandled=performance.now();tabTap(t.b);
+ });
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(e.detail>0&&performance.now()-lastHandled<350)return;tabTap(b);});
  document.getElementById('close-dialog').onclick=()=>document.getElementById('add-dialog').close();
  activate('hub','new');
 })();
