@@ -331,7 +331,6 @@ def athlete_day(k,day):
 
 def simulate(browser,base,mobile,email,user_id,k):
     day=datetime.now(timezone(timedelta(hours=9))).date()-timedelta(days=1)
-    if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch' and day==date(2026,12,25):day=date(2026,12,26)
     rows,sleep=athlete_day(k,day)
     print('QA start',k,day.isoformat(),len(rows),flush=True)
     d=day.isoformat()
