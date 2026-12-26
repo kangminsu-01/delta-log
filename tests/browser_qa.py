@@ -13,12 +13,22 @@ CONFIG=(ROOT/'js/core/supabase-config.js').read_text()
 API=re.search(r"url:'([^']+)'",CONFIG).group(1)
 PUBLIC=re.search(r"publishableKey:'([^']+)'",CONFIG).group(1)
 ROLES=['onboarding','speed','longtime','sync']
-PASSWORD=os.environ.get('DELTA_QA_PASSWORD','')
+PASSWORD=os.environ.get('DELTA_QA_PASSWORD','').rstrip('\r\n')
 def rpc(path,token=None,body=None):
     req=urllib.request.Request(API+path,data=json.dumps(body).encode() if body is not None else None,
         headers={'apikey':PUBLIC,'Authorization':'Bearer '+(token or PUBLIC),'Content-Type':'application/json'})
-    with urllib.request.urlopen(req,timeout=15) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(req,timeout=15) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as e:
+        code=''
+        try:
+            err=json.load(e)
+            code=err.get('error_code') or err.get('code')
+        except Exception:pass
+        allowed={'invalid_credentials','email_not_confirmed','over_request_rate_limit','over_email_send_rate_limit','PGRST202','PGRST301','42501','42883','bad_jwt','user_banned','captcha_failed'}
+        print('QA endpoint',path.split('?')[0],e.code,code if code in allowed else 'other',flush=True)
+        raise
 def qa_session(i,role):
     email=f'test{i+1}@example.com'
     auth=rpc('/auth/v1/token?grant_type=password',body={'email':email,'password':PASSWORD})
@@ -320,8 +330,7 @@ def athlete_day(k,day):
 
 def simulate(browser,base,mobile,email,user_id,k):
     day=datetime.now(timezone(timedelta(hours=9))).date()-timedelta(days=1)
-    if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch' and day==date(2026,12,25):
-        day=date(2026,12,26)
+    if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch' and day==date(2026,12,25):day=date(2026,12,26)
     rows,sleep=athlete_day(k,day)
     d=day.isoformat()
     ctx=browser.new_context(**mobile)
@@ -406,8 +415,7 @@ def main():
                 try:
                     email,token,user=qa_session(i,role)
                     if i==0 and os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch':
-                        receipt=rpc('/rest/v1/rpc/delta_submit_error',token,{'p_app':'LOG','p_page':'qa_probe','p_version':VERSION,'p_category':'automated','p_message':'[TEST] 2026-12-26 자동 제보 수신 확인 (실제 오류 아님)'})
-                        assert receipt
+                        assert rpc('/rest/v1/rpc/delta_submit_error',token,{'p_app':'LOG','p_page':'qa_probe','p_version':VERSION,'p_category':'automated','p_message':'[TEST] 2026-12-26 자동 제보 수신 확인 (실제 오류 아님)'})
                         print('QA report receipt confirmed',flush=True)
                     if role=='longtime' and public_error:record_failure(role,token,'HUB','public navigation/search',public_error)
                     try:simulate(browser,base,mobile,email,user,i+1)
