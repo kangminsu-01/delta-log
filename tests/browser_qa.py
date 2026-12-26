@@ -1,5 +1,5 @@
 """Real Chromium browser QA. Public checks run without credentials.
-Authenticated checks are strictly limited to five server-whitelisted QA users.
+Authenticated checks are strictly limited to four server-whitelisted QA users.
 No real account, private training data, raw exception, URL query, or screenshot is reported.
 """
 import argparse, json, os, re, sys, time, urllib.request
@@ -12,7 +12,7 @@ VERSION=json.loads((ROOT/'version.json').read_text())['version']
 CONFIG=(ROOT/'js/core/supabase-config.js').read_text()
 API=re.search(r"url:'([^']+)'",CONFIG).group(1)
 PUBLIC=re.search(r"publishableKey:'([^']+)'",CONFIG).group(1)
-ROLES=['onboarding','speed','longtime','international','sync']
+ROLES=['onboarding','speed','longtime','sync']
 PASSWORD=os.environ.get('DELTA_QA_PASSWORD','')
 def rpc(path,token=None,body=None):
     req=urllib.request.Request(API+path,data=json.dumps(body).encode() if body is not None else None,
@@ -20,7 +20,7 @@ def rpc(path,token=None,body=None):
     with urllib.request.urlopen(req,timeout=15) as response:
         return json.load(response)
 def qa_session(i,role):
-    email=f'delta-qa-0{i+1}@example.com'
+    email=f'test{i+1}@example.com'
     auth=rpc('/auth/v1/token?grant_type=password',body={'email':email,'password':PASSWORD})
     token=auth['access_token']
     if rpc('/rest/v1/rpc/delta_qa_persona',token,{})!=role or rpc('/rest/v1/rpc/is_admin',token,{}) is not False:
@@ -251,51 +251,7 @@ def log_checks(browser,base,mobile,email,role,user_id):
         swipe(ctx,p,'left','#calendarGrid');log_active(p,'home')
         nav(p,'entryPage')
         swipe(ctx,p,'left','.page.active');log_active(p,'entryPage')
-        if role in ('speed','sync'):
-            marker='DELTA_QA_'+role.upper()+'_FIXTURE'
-            if not p.evaluate('(m)=>workouts.some(w=>w.memo===m)',marker):
-                p.locator('#category').select_option('Speed')
-                p.locator('#speedType').select_option('full')
-                p.locator('#time').fill('5.820')
-                p.locator('#reaction').fill('18')
-                p.locator('#memo').fill(marker)
-                p.locator('#saveButton').click()
-                p.wait_for_function('(m)=>workouts.some(w=>w.memo===m)',arg=marker,timeout=12000)
-            p.evaluate('sync()')
-            p.wait_for_function('!dirty && !syncBusy && !conflict',timeout=35000)
-            if role=='speed':
-                # Edit only the QA fixture through the existing edit workflow.
-                row_id=p.evaluate('(m)=>String(workouts.find(w=>w.memo===m).id)',marker)
-                p.evaluate('(id)=>editWorkout(id)',row_id)
-                p.locator('#time').fill('5.810')
-                p.locator('#saveButton').click()
-                p.wait_for_function('(m)=>workouts.some(w=>w.memo===m&&Number(w.time)===5.81)',arg=marker,timeout=12000)
-                p.evaluate('sync()')
-                p.wait_for_function('!dirty && !syncBusy && !conflict',timeout=35000)
-            if role=='sync':
-                # Independent second browser storage, same QA account.
-                other=browser.new_context(viewport={'width':1280,'height':900})
-                try:
-                    second=login(other,base,email,user_id)
-                    second.wait_for_function('(m)=>workouts.some(w=>w.memo===m)',arg=marker,timeout=35000)
-                finally:other.close()
-        elif role=='longtime':
-            for j in range(3):
-                marker=f'DELTA_QA_HISTORY_FIXTURE_{j}'
-                if not p.evaluate('(m)=>workouts.some(w=>w.memo===m)',marker):
-                    nav(p,'entryPage')
-                    p.locator('#date').fill((date.today()-timedelta(days=30*(j+1))).isoformat())
-                    p.locator('#category').select_option('Speed')
-                    p.locator('#speedType').select_option('full')
-                    p.locator('#time').fill('5.840')
-                    p.locator('#reaction').fill('18')
-                    p.locator('#memo').fill(marker)
-                    p.locator('#saveButton').click()
-                    p.wait_for_function('(m)=>workouts.some(w=>w.memo===m)',arg=marker,timeout=12000)
-            nav(p,'home');nav(p,'statistics');nav(p,'search')
-            p.locator('#searchInput').fill('SPEED')
-            expect(p.locator('#searchResults')).to_be_visible()
-        elif role=='international':
+        if role=='longtime':
             p.goto(base+'/hub/',wait_until='domcontentloaded')
             p.wait_for_function('typeof hubReady !== "undefined" && hubReady',timeout=30000)
             p.locator('#menuToggle').click()
@@ -307,6 +263,105 @@ def log_checks(browser,base,mobile,email,role,user_id):
         else:
             nav(p,'feed');expect(p.locator('#feedContent340')).to_be_visible()
     finally:ctx.close()
+from datetime import datetime, timezone
+from random import Random
+# Fictional simulations only. No athlete's results are used as training prescriptions.
+def athlete_day(k,day):
+    d=day.isoformat()
+    rng=Random(f"delta-{k}-{d}")
+    week=((day-date(2026,11,30)).days//7)%4
+    dow=day.weekday()
+    kind=['PWS-FW-','WP-W-F-','PSW-F--','WPS-WF-'][k-1][dow]
+    sleep=rng.randrange(385,530)
+    light=week==3 or sleep<410
+    recovery=dict(minutes=sleep,score=min(97,round(sleep/5)+rng.randint(-6,1)))
+    rows=[]
+    def add(category,exercise,note,**kw):
+        rows.append(dict(id=f'sim-{k}-{d}-{len(rows)}',date=d,sessionNumber='1',sessionPeriod='Afternoon',
+            category=category,exercise=exercise,memo='[SIM] '+note,rpe=6 if light else [7,8,9,6][week],
+            errors=[],failed=False,**kw))
+    part,focus,split,base,squat,pull,clean=[
+        ('START-5,6','첫 두 발 타이밍',1.15,5.42,145,52,85),
+        ('10-16','10번 진입 시 골반 위치',1.49,5.26,165,60,95),
+        ('16-TOP','마지막 발과 패드 터치',1.07,7.05,110,36,65),
+        ('10-TOP','후반 발 순서 재현',2.32,5.14,180,70,105)][k-1]
+    cue=['기준 영상 확보','동작 한 가지 수정','실전 속도 전이','볼륨 감량 후 재확인'][week]
+    if kind=='P':
+        for i in range(4 if light else [6,8,6,4][week]):
+            a,b=part.split('-')
+            add('Speed',part,f'{focus} · {cue} · 2회씩, 시도 간 2분 / 세트 간 4분',speedType='partial',
+                partGroup=f'p-{k}-{d}',partSet=i//2+1,partRep=i%2+1,partStart=a,partEnd=b,
+                time=round(split+rng.uniform(-.03,.09)-.01*week,3))
+    elif kind=='F':
+        for i in range(3 if light else [4,5,6,3][week]):
+            rt=round(rng.uniform(.13,.21),3)
+            tm=round(base+rt-.15+rng.uniform(.04,.23)+(.09 if i==0 else 0)-week*.015,3)
+            fail=i==2 and not light and rng.random()<.24
+            add('Speed','FULL ROUTE',f'{focus} · {cue} · 5분 회복 · '+('발 이탈' if fail else '완등'),speedType='full',
+                time=0 if fail else tm,reaction=rt,netTime=None if fail else round(tm-rt,3),fullAttempt=i+1,
+                attemptCode='F' if fail else None,failurePosition=part if fail else '')
+            rows[-1]['failed']=fail
+    elif kind=='S':
+        for i in range(3 if light else 5):
+            add('Running','30M','가속 · 첫 6보 리듬 · 3분 회복',distance=30,time=round((4.63 if k==3 else 4.1)+rng.uniform(0,.21),2))
+    elif kind=='W':
+        power=dow>=3
+        for name,mx,n in [('POWER CLEAN',clean,2),('BOX SQUAT',squat,3),('PULL UP',pull,3)]:
+            pct=(.60 if light else [.70,.75,.80,.60][week])-(.1 if power else 0)
+            if name=='PULL UP':pct-=.1
+            add('Weights',name,('속도 유지' if power else '기초 근력')+' · '+cue+' · 3분 회복',weightRole='main',
+                weight=round(mx*pct/2.5)*2.5,reps=n,sets=2 if light else 3+int(week==1),restSeconds=180)
+    return rows,recovery
+
+def simulate(browser,base,mobile,email,user_id,k):
+    day=datetime.now(timezone(timedelta(hours=9))).date()-timedelta(days=1)
+    rows,sleep=athlete_day(k,day)
+    d=day.isoformat()
+    ctx=browser.new_context(**mobile)
+    try:
+        p=login(ctx,base,email,user_id)
+        p.wait_for_function('approved && !dirty && !syncBusy && !conflict',timeout=35000)
+        other=p.evaluate('(d)=>workouts.filter(w=>w.date===d&&!String(w.id).startsWith("sim-")).map(w=>[w.id,w.memo])',d)
+        if other:
+            if len(other)!=1 or not rows or other[0][1]!=rows[0]['memo']:raise RuntimeError('Unexpected session')
+            rows[0]['id']=other[0][0]
+        if rows and rows[0]['exercise']=='FULL ROUTE' and not p.evaluate('(d)=>workouts.some(w=>w.date===d)',d):
+            nav(p,'entryPage')
+            first=rows[0]
+            p.locator('#date').fill(d)
+            p.locator('#category').select_option('Speed')
+            p.locator('#speedType').select_option('full')
+            p.locator('#time').fill(str(first['time']))
+            p.locator('#reaction').fill(str(round(first['reaction']*1000)))
+            p.locator('#memo').fill(first['memo'])
+            p.locator('#saveButton').click()
+            p.wait_for_function('([d,m])=>workouts.some(w=>w.date===d&&w.memo===m)',arg=[d,first['memo']],timeout=12000)
+            rows[0]['id']=p.evaluate('(d)=>workouts.find(w=>w.date===d).id',d)
+        p.evaluate("""([d,rows,sleep])=>{
+            const fresh=!sleepRecords[d];
+            if(fresh){
+                sleepRecords={...sleepRecords,[d]:sleep};
+                accountStore.setItem('athlogSleep',JSON.stringify(sleepRecords));
+            }
+            const ids=new Set(workouts.map(w=>w.id));
+            const extra=rows.filter(w=>!ids.has(w.id));
+            if(extra.length||fresh){
+                if(!persist([...workouts,...extra])) throw Error('Save failed');
+            }
+        }""",[d,rows,sleep])
+        p.evaluate('sync()')
+        p.wait_for_function('!dirty && !syncBusy && !conflict',timeout=35000)
+    finally:ctx.close()
+    ctx=browser.new_context(viewport={'width':1280,'height':900})
+    try:
+        p=login(ctx,base,email,user_id)
+        p.wait_for_function('([d,ids])=>sleepRecords[d]&&ids.every(id=>workouts.filter(w=>w.id===id).length===1)',arg=[d,[r['id'] for r in rows]],timeout=35000)
+        nav(p,'statistics');nav(p,'search')
+        if rows:
+            p.locator('#searchInput').fill(rows[0]['exercise'])
+            expect(p.locator('#searchResults')).to_be_visible()
+    finally:ctx.close()
+
 def record_failure(role,token,app,step,err):
     # Fixed labels only; raw exception might contain private credentials or training data.
     description=f'QA {role}: {step} failed ({type(err).__name__}). Re-run the named scenario.'
@@ -340,7 +395,10 @@ def main():
                 token=None
                 try:
                     email,token,user=qa_session(i,role)
-                    if role=='international' and public_error:record_failure(role,token,'HUB','public navigation/search',public_error)
+                    if role=='longtime' and public_error:record_failure(role,token,'HUB','public navigation/search',public_error)
+                    try:simulate(browser,base,mobile,email,user,i+1)
+                    except Exception as e:
+                        record_failure(role,token,'LOG','daily simulation or sync',e);failed+=1
                     log_checks(browser,base,mobile,email,role,user)
                     print('PASS: '+role,flush=True)
                 except Exception as e:
