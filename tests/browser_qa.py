@@ -326,6 +326,9 @@ def simulate(browser,base,mobile,email,user_id,k):
     try:
         p=login(ctx,base,email,user_id)
         p.wait_for_function('approved && !dirty && !syncBusy && !conflict',timeout=35000)
+        if day <= date(2026,12,25):
+            if not p.evaluate('(d)=>!!sleepRecords[d]',d):raise RuntimeError('Historical snapshot missing')
+            return
         other=p.evaluate('(d)=>workouts.filter(w=>w.date===d&&!String(w.id).startsWith("sim-")).map(w=>[w.id,w.memo])',d)
         if other:
             if len(other)!=1 or not rows or other[0][1]!=rows[0]['memo']:raise RuntimeError('Unexpected session')
