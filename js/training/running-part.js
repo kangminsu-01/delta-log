@@ -57,7 +57,7 @@ function runRow(w={},box=run,typeSelect=$('runType')){
   r.classList.toggle('sprint-set-card',!long);
   r.querySelector('.run-distance-fields').classList.toggle('run-fly-distances',fly);
   r.querySelector('[data-run-tempo] span').textContent=noteT('강도','Intensity');tempoSelect.deltaChoicePaint?.();
-  r.querySelector('[data-run-attempt-note]').hidden=long;r.querySelector('[data-run-attempt-note] span').textContent=noteT('시도 메모 (선택)','Attempt note (optional)');
+  r.querySelector('[data-run-attempt-note]').hidden=true;r.querySelector('[data-run-attempt-note] span').textContent=noteT('시도 메모 (선택)','Attempt note (optional)');
   r.querySelector('[data-run-accel] span').textContent=noteT('가속구간 (m)','Acceleration (m)');
   r.querySelector('[data-run-distance-label]').textContent=fly?noteT('본구간 (m)','Main section (m)'):noteT('거리 (m)','Distance (m)');
   r.querySelector('[data-run-time-label]').textContent=fly?noteT('본구간 기록 (s, 선택)','Main time (s, optional)'):noteT('기록 (s, 선택)','Time (s, optional)');

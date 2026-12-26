@@ -291,3 +291,11 @@ body :is(#workoutForm,#compFormCard,#entryPage) button:is(.entry-minus,[data-ent
 #workoutForm #queuedSpeed>.weight-extra,#workoutForm #timeFields{position:relative}
 #workoutForm #queuedSpeed>.weight-extra>button.entry-minus,#workoutForm #sessionFirstAttemptRemove316{position:absolute;right:6px;top:8px;margin:0!important}
 #queuedSpeed>.weight-extra>.speed-input-head,#timeFields:has(#sessionFirstAttemptRemove316:not([hidden]))>.speed-input-head{padding-right:46px;min-height:38px}
+
+#workoutForm #weightFields :is(#weightFirstSet,#extraWeightRows>.weight-extra){
+ border:1px solid var(--border,#8884);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface,transparent)
+}
+#workoutForm #weightFirstSet{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#workoutForm :is(#addWeightRow,#dlExercises .speed-add-button):not([hidden]){
+ display:block!important;width:calc(100% - 28px)!important;min-height:36px!important;height:auto!important;padding:7px 12px!important;margin:8px auto!important;font-size:13px!important
+}

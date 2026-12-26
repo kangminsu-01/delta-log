@@ -11,7 +11,7 @@
    ['홈과 캘린더','홈에서 업데이트 소식과 이달의 대회를 확인하고, 캘린더에서 기존 날짜별 기록을 조회합니다. 모바일에서는 홈 또는 캘린더 우측 상단 프로필 버튼을 이용하세요.','Home and Calendar','Home shows updates and this month’s competitions. Calendar retains the dated training records. On mobile, open Profile using the top-right avatar on Home or Calendar.'],
    ['화면 이동','모바일과 PC 모두 프로필은 일반 페이지로 열리며 전역 메뉴로 이동합니다. 모바일에서 프로필 수정, 설정, 데이터 보관함의 하위 화면은 왼쪽 가장자리에서 오른쪽으로 스와이프하여 한 단계 돌아갑니다. PC 하위 화면에는 뒤로가기 화살표가 표시됩니다. 모바일 하단 메뉴는 스크롤 방향에 따라 크기가 조절됩니다.','Navigation','Profile opens as a normal page on mobile and desktop. Navigate with the global menu. On mobile, swipe right from the left edge to go back one level in profile editing, settings and the archive. Desktop subpages retain back arrows. The mobile navigation changes size with scroll direction.'],
    ['훈련 입력','하단 + 또는 홈에서 날짜를 선택한 뒤 훈련 추가를 누르세요. 날짜, 세션(1~4), 시간대, 종목을 확인하고 훈련 내용을 입력한 뒤 저장하세요. 수면·체중은 선택 사항입니다.','Record a workout','Tap +, or select a date on Home and tap Add Workout. Check the date, session (1–4), time of day and sport, enter your workout, then save. Sleep and body weight are optional.'],
-   ['러닝과 스프린트','러닝은 거리와 시간을 입력합니다. 스프린트는 스프린트·템포·플라이·인터벌 중 선택하고 거리와 세트 수를 입력합니다. 각 SET마다 기록(초, 선택)과 시도 메모를 작성할 수 있습니다. 템포는 60·70·80·90%를 선택하고 플라이는 가속구간과 본구간 거리를 따로 입력합니다. 인터벌은 세트 사이 휴식시간(초, 선택)을 입력합니다.','Running and Sprint','Running records distance and time. Choose Sprint, Tempo, Fly or Interval and enter distance and set count. Each set has an optional elapsed time and attempt note. Tempo intensity options are 60, 70, 80 and 90%. Fly has separate acceleration and main section distances. Interval has an optional rest duration between sets.'],
+   ['러닝과 스프린트','러닝은 거리와 시간을 입력합니다. 스프린트는 스프린트·템포·플라이·인터벌 중 선택하고 거리와 세트 수를 입력합니다. 각 세트에 기록(초)을 입력하고 훈련 메모에 세션 내용을 남길 수 있습니다. 템포는 60·70·80·90%를 선택하고 플라이는 가속구간과 본구간 거리를 따로 입력합니다. 인터벌은 세트 사이 휴식시간(초, 선택)을 입력합니다.','Running and Sprint','Running records distance and time. Choose Sprint, Tempo, Fly or Interval and enter distance and set count. Enter a time for each set and use the training note for the session. Tempo intensity options are 60, 70, 80 and 90%. Fly has separate acceleration and main section distances. Interval has an optional rest duration between sets.'],
    ['스프린트 운동 추가','거리가 바뀌면 운동 추가를 누르세요. 총 거리는 거리 × 세트 수를 합산합니다. 플라이는 기록한 가속구간과 본구간을 합산하며 인터벌 휴식시간은 거리에 포함하지 않습니다.','Add sprint exercise','Add Exercise creates another block when the distance changes. Total distance is the sum of distance × set count. Fly includes recorded acceleration and main sections. Interval rest is excluded from the distance.'],
    ['볼더링과 지구력','볼더링은 루트명·난이도·시도 메모를 입력하세요. 지구력은 세트별 REP에 루트명·난이도·홀드 갯수와 시도 메모를 입력하고 반복과 세트를 추가합니다.','Bouldering and endurance','Bouldering records route, grade and attempt notes. Endurance groups route, grade, hold count and an individual attempt note into sets and reps.'],
    ['다음 세션 기록','같은 날 기존 훈련이 있으면 다음 비어 있는 세션이 자동 선택됩니다. 저장 후 다음 세션 기록 버튼 또는 PC Cmd/Ctrl + Shift + Enter로 현재 훈련을 저장하고 다음 세션을 시작할 수 있습니다.','Next session','A new entry defaults to the next available session on the selected date. Save & record next session or Cmd/Ctrl + Shift + Enter saves and opens the next session.'],
@@ -73,7 +73,7 @@
   const search=document.createElement('input');search.type='search';search.autocomplete='off';
   const clear=document.createElement('button');clear.type='button';clear.className='secondary-button guide-clear';
   controls.append(search,clear);
-  const list=document.createElement('div');list.className='guide-topics';
+  const list=document.createElement('div');list.className='guide-topics card';
   const empty=document.createElement('p');empty.className='guide-empty';empty.setAttribute('role','status');empty.hidden=true;
   el.append(controls,list,empty);panel.append(el);
   const openState=new Set();
@@ -87,7 +87,7 @@
    for(const topic of topics){
     const title=topic[lang],matches=topic.items.filter(item=>[title,item[headingIndex],item[bodyIndex]].join(' ').toLocaleLowerCase().includes(q));
     if(!matches.length)continue;count++;
-    const d=document.createElement('details');d.className='guide-topic card';d.dataset.guideId=topic.id;d.open=!!q||openState.has(topic.id);
+    const d=document.createElement('details');d.className='guide-topic';d.dataset.guideId=topic.id;d.open=!!q||openState.has(topic.id);
     const summary=document.createElement('summary');summary.textContent=title;d.append(summary);
     const content=document.createElement('div');content.className='guide-topic-body';
     for(const item of matches){
@@ -96,7 +96,7 @@
     }
     d.append(content);list.append(d);
    }
-   empty.hidden=count!==0;empty.textContent=labels.no;priorQuery=q;
+   list.hidden=count===0;empty.hidden=count!==0;empty.textContent=labels.no;priorQuery=q;
   }
   search.addEventListener('input',render);
   clear.onclick=()=>{search.value='';render();search.focus();};

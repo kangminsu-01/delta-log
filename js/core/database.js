@@ -43,7 +43,20 @@ window.addEventListener('storage',e=>{if(e.key==='deltaStaySignedIn'&&e.storageA
 const authStorage={getItem(key){authStorageKeys.add(key);return (staySignedIn?deltaProdLocal:deltaProdSession).getItem(key);},setItem(key,value){authStorageKeys.add(key);const target=staySignedIn?deltaProdLocal:deltaProdSession;const other=staySignedIn?deltaProdSession:deltaProdLocal;target.setItem(key,value);other.removeItem(key);},removeItem(key){authStorageKeys.add(key);deltaProdLocal.removeItem(key);deltaProdSession.removeItem(key);}};
 const client=deltaPreview?null:window.supabase?.createClient(window.deltaSupabaseConfig.url,window.deltaSupabaseConfig.publishableKey,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let signup=false, timer, channel, epoch=0, recovery=false;
-const message=t=>$('authMessage').textContent=t, status=t=>{$('cloudStatus').textContent=t;$('resolveConflict').hidden=!conflict;$('cloudStatus').style.color=t==='Synced'?'#9ee4bd':'#e9c68a';};
+const message=t=>$('authMessage').textContent=t, status=t=>{
+ const el=$('cloudStatus');
+ el.dataset.sync=t.startsWith('Sync failed')?'failed':t==='Synced'?'ok':t==='Syncing'?'busy':'waiting';
+ el.textContent=dlText('동기화 상태 확인 중','Checking sync status');
+ $('resolveConflict').hidden=!conflict;
+ window.deltaPaintSync?.();
+};
+function syncReason43(err){
+ const m=String(err?.message||'');
+ if(/fetch|network|timeout|offline/i.test(m))return 'network';
+ if(/jwt|expired|auth|permission|access denied/i.test(m)||err?.code==='42501')return 'auth';
+ if(/quota|storage.*full/i.test(m))return 'storage';
+ return 'unknown';
+}
 // 동기화용 데이터 스냅샷
 function snapshot(){return {workouts:load('trainingWorkouts',[]),profile:load('trainingProfile',{}),sleepRecords:load('athlogSleep',{})};}
 function refreshData(){workouts=load('trainingWorkouts',[]).map(normalizeCategory).map(cleanAggregateRpe);profile=load('trainingProfile',{});sleepRecords=load('athlogSleep',{});if(deltaPreview)runExerciseMemoCleanup330();// 동기화가 작성 중인 입력 폼을 초기화하지 않도록 보호한다.
@@ -52,6 +65,6 @@ if(!$('entryPage').classList.contains('active'))resetForm();loadProfile();render
 function applyRemote(row){applying=true;try{const d=row?.data||{};for(const [k,v] of Object.entries({trainingWorkouts:d.workouts||[],trainingProfile:d.profile||{},athlogSleep:d.sleepRecords||{}}))accountStore.setItem(k,JSON.stringify(v));stamp=row?.updated_at||null;deltaProdLocal.setItem(scoped('stamp'),JSON.stringify(stamp));dirty=false;deltaProdLocal.removeItem(scoped('dirty'));refreshData();}finally{applying=false;}}
 // 동기화 예약 및 실행
 function scheduleSync(){if(deltaPreview)return;clearTimeout(timer);timer=setTimeout(sync,700);}
-async function sync(){if(deltaPreview)return;if(!approved||!activeUser||syncBusy||conflict)return;if(!navigator.onLine){status('Offline · saved on this device');return;}const e=epoch;syncBusy=true;status('Syncing');try{const {data:ok,error:ae}=await client.rpc('is_approved');if(e!==epoch)return;if(ae)throw ae;if(!ok){deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');lock();message('Approval required.');return;}if(dirty){const g=generation;const {data,error}=await client.rpc('save_training_snapshot',{payload:snapshot(),expected:stamp});if(e!==epoch)return;if(error){if(error.message.includes('SYNC_CONFLICT')){conflict=true;status('Conflict · local changes preserved. Export a backup before resolving.');return;}throw error;}stamp=data;deltaProdLocal.setItem(scoped('stamp'),JSON.stringify(stamp));if(g===generation){dirty=false;deltaProdLocal.removeItem(scoped('dirty'));}else scheduleSync();}else{const {data,error}=await client.from('training_data').select('data,updated_at').eq('user_id',activeUser.id).maybeSingle();if(e!==epoch)return;if(error)throw error;if(!dirty&&data?.updated_at!==stamp&&data)applyRemote(data);}// 최초 정상 동기화 이후의 최신 저장 데이터만 이전한다. 편집 중에는 건드리지 않는다.
+async function sync(){if(deltaPreview)return;if(!approved||!activeUser||syncBusy||conflict)return;if(!navigator.onLine){status('Offline · saved on this device');return;}const e=epoch;syncBusy=true;status('Syncing');try{const {data:ok,error:ae}=await client.rpc('is_approved');if(e!==epoch)return;if(ae)throw ae;if(!ok){deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');lock();message('Approval required.');return;}if(dirty){const g=generation;const {data,error}=await client.rpc('save_training_snapshot',{payload:snapshot(),expected:stamp});if(e!==epoch)return;if(error){if(String(error.message).includes('SYNC_CONFLICT')){conflict=true;status('Conflict · local changes preserved. Export a backup before resolving.');return;}throw error;}stamp=data;deltaProdLocal.setItem(scoped('stamp'),JSON.stringify(stamp));if(g===generation){dirty=false;deltaProdLocal.removeItem(scoped('dirty'));}else scheduleSync();}else{const {data,error}=await client.from('training_data').select('data,updated_at').eq('user_id',activeUser.id).maybeSingle();if(e!==epoch)return;if(error)throw error;if(!dirty&&data?.updated_at!==stamp&&data)applyRemote(data);}// 최초 정상 동기화 이후의 최신 저장 데이터만 이전한다. 편집 중에는 건드리지 않는다.
 if(!dirty&&!conflict&&!$('entryPage')?.classList.contains('active')&&!document.querySelector('dialog[open]')&&runExerciseMemoCleanup330()){loadProfile();renderAll();}
-if(!dirty)deltaProdLocal.setItem(scoped('lastSync'),new Date().toISOString());status(dirty?'Pending sync':'Synced');}catch(err){status('Sync failed · '+err.message);}finally{syncBusy=false;}}
+if(e!==epoch)return;if(!dirty)deltaProdLocal.setItem(scoped('lastSync'),new Date().toISOString());status(dirty?'Pending sync':'Synced');}catch(err){if(e===epoch){$('cloudStatus').dataset.reason=syncReason43(err);status('Sync failed');}}finally{if(e===epoch){syncBusy=false;window.deltaPaintSync?.();}}}

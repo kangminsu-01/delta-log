@@ -7,7 +7,7 @@
  document.body.append(d,del);
  function privacy(){window.deltaPrivacyDocument.render(d);if(!d.open)d.showModal();}
  $('authPrivacyOpen').onclick=privacy;
- const card=document.createElement('div');card.className='card';const open=document.createElement('button');open.type='button';open.className='secondary-button';open.onclick=privacy;card.append(open);
+ const card=document.createElement('div');card.className='policy-link';const open=document.createElement('button');open.type='button';open.className='secondary-button';open.onclick=privacy;card.append(open);
  $('settingsPanelAbout')?.append(card);
  const localize=()=>{open.textContent=t('개인정보 처리방침','Privacy policy');if(d.open)privacy();};
  new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});localize();

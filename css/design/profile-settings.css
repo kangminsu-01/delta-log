@@ -225,3 +225,44 @@ html body #profile #profileBack,html body #profile #deltaSheetHandle{display:non
  #deltaSettings #settingsCategories314 .settings-category-icon315{width:28px;height:28px}
  #deltaSettings #settingsCategories314 .settings-category-icon315 svg{width:22px;height:22px}
 }
+
+/* 3.14.43 */
+#feed .feed-add-today{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;width:100%;min-height:46px;background:var(--accent,#3478ed);color:white;border:none;border-radius:16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.feed-add-today span{font-size:20px;line-height:1}
+#deltaSettings .feedback43{padding-inline:15px}
+#deltaSettings .feedback43 button,#deltaSettings .policy-link button{display:flex;align-items:center;justify-content:space-between;min-height:49px;width:100%;color:var(--text);background:transparent;margin:0;border:none;border-radius:0;box-shadow:none;font-size:14px;font-weight:600;text-align:left;padding:10px 0;cursor:pointer}
+#deltaSettings .feedback43 button+button,#deltaSettings .shortcut-list>div+div,#deltaUserGuide .guide-topic+.guide-topic{border-top:1px solid var(--border)}
+#deltaSettings :is(.feedback43,.policy-link) button:after{content:'›';color:var(--secondary);font:22px/1 system-ui}
+#deltaSettings :is(.feedback43,.policy-link) button:hover{color:var(--accent)}
+#deltaSettings .policy-link button{padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+#settingsPanelAbout>.settings-intro315{display:none!important}
+#deltaSettings #deltaAboutCard{background:transparent!important;border:0!important;box-shadow:none!important;text-align:center;padding:16px 0}
+#deltaAboutCard p{font-size:12px;line-height:1.6;margin:3px auto;color:var(--secondary)}
+#deltaAboutCard p:first-of-type{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:12px}
+#deltaSettings .shortcut-list>div{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0}
+#deltaSettings .shortcut-list :is(h3,p){font-size:13px;margin:0}
+#deltaSettings .shortcut-list p{text-align:right}
+#deltaSettings .shortcut-list h3{flex-shrink:0;max-width:48%}
+#deltaSettings #deltaUserGuide .guide-topics{gap:0;padding:0 16px;display:block;border-radius:18px}
+#deltaSettings #deltaUserGuide .guide-topics[hidden]{display:none}
+#deltaSettings #deltaUserGuide .guide-topic{border-radius:0;background:transparent;padding:0;border-inline:none;border-bottom:0}
+#deltaUserGuide .guide-topic:first-child{border-top:0}
+#deltaSettings #deltaSyncCard{display:grid;gap:10px;grid-template-columns:1fr auto;align-items:center}
+#deltaSyncCard #cloudStatus{font-weight:650;font-size:13px;line-height:1.4;border-radius:14px;padding:5px 10px;background:color-mix(in srgb,currentColor 10%,transparent);color:var(--accent)}
+#deltaSyncCard[data-state=ok] #cloudStatus{color:light-dark(#117648,#69d9a1)}
+#deltaSyncCard:is([data-state=failed],[data-state=conflict]) #cloudStatus{color:light-dark(#ba3039,#ff8589)}
+#deltaSyncCard :is(button,p){grid-column:1/-1}
+#deltaSyncCard :is(h2,p,button){margin:0}
+#deltaSyncDetail,.delta-qa-dialog .qa-body{white-space:pre-line;line-height:1.65}
+#deltaSettings #deltaSyncCard button[hidden],#workoutForm [data-run-attempt-note][hidden]{display:none!important}
+.delta-qa-dialog label{display:block;font-size:14px;margin:12px 0}
+.delta-qa-dialog :is(input,textarea,select){display:block;width:100%;border:1px solid var(--border);border-radius:12px;padding:10px;margin:6px 0;background:var(--surface);color:var(--text);font-size:16px}
+.delta-qa-dialog button{margin:4px 6px 4px 0}
+
+#deltaSettings .about-update{text-align:center}
+#deltaSettings .about-update #deltaCheckUpdate{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto!important;min-height:42px;padding:10px 20px;border:1px solid #378aff40;border-radius:24px;background:#378aff16;color:var(--blue,#378aff);font-size:14px;font-weight:650
+}
+#deltaCheckUpdate::before{content:"";width:16px;height:16px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-16-3M3 14a9 9 0 0 0 16 3'/%3E%3C/svg%3E") center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){#deltaCheckUpdate[aria-busy]::before{animation:deltaRefresh .85s linear infinite}}
+@keyframes deltaRefresh{to{transform:rotate(360deg)}}
