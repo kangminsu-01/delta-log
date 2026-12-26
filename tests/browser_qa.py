@@ -112,6 +112,11 @@ def log_local_ui_checks(browser,base,mobile):
         log_active(p,'feed')
         p.wait_for_function("deltaLogPager.current==='feed'")
         assert p.locator('.delta-flow-track .page').count()==4
+        expect(p.locator('.feed-hub343 + .feed-add-today')).to_be_visible()
+        assert p.locator('#settingsCategoryList314 .feedback43 button').count()==2
+        assert VERSION in p.locator('#deltaAboutCard').text_content()
+        assert p.locator('#deltaUserGuide .guide-topics.card').count()==1
+        assert p.locator('#addWeightRow.speed-add-button').count()==1
         for target in ['home','statistics','search']:
             swipe(ctx,p,'left','.page.active',short=True,preview=target)
             log_active(p,target)
@@ -412,6 +417,9 @@ def record_failure(role,token,app,step,err):
         ('#sessionPeriod','세션 시간대 선택','오후 시간대 반영'),
         ('#category','종목 선택','스피드 입력란 표시'),
         ('#speedType','풀루트 버튼 선택','시도 기록 입력란 표시'),
+        ('#time','풀루트 기록 입력','완등 시간 입력 가능'),
+        ('#reaction','반응 시간 입력','반응 시간 반영'),
+        ('#memo','시도 메모 입력','메모 입력 가능'),
         ('#saveButton','저장 버튼 누르기','입력한 시도 저장'),
         ('w.memo===m','첫 시도 저장 확인','입력한 시도가 목록에 표시'),
         ('Snapshot conflict','서버 버전 비교','저장 충돌 없이 동기화'),
