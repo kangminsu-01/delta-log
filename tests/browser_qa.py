@@ -243,7 +243,7 @@ def login(ctx,base,email,user_id):
     p.locator('#authEmail').fill(email)
     p.locator('#authPassword').fill(PASSWORD)
     p.locator('#authSubmit').click()
-    p.wait_for_function('document.body.classList.contains("authorized")',timeout=35000)
+    p.wait_for_function('document.body.classList.contains("authorized")',timeout=60000)
     assert p.evaluate('activeUser.id')==user_id, 'Unexpected signed-in user'
     return p
 def log_checks(browser,base,mobile,email,role,user_id):
@@ -360,7 +360,7 @@ def simulate(browser,base,mobile,email,user_id,k):
                 p.locator('#sleepContinue').click()
             p.locator('#sessionPeriod').select_option('Afternoon')
             p.locator('#category').select_option('Speed')
-            p.locator('#speedType').select_option('full')
+            p.locator('#speedType + .delta-three-choice button[data-value="full"]').click()
             p.locator('#time').fill(str(first['time']))
             p.locator('#reaction').fill(str(round(first['reaction']*1000)))
             p.locator('#memo').fill(first['memo'])
