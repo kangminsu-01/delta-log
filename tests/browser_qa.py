@@ -330,7 +330,6 @@ def athlete_day(k,day):
 
 def simulate(browser,base,mobile,email,user_id,k):
     day=datetime.now(timezone(timedelta(hours=9))).date()-timedelta(days=1)
-    if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch' and day==date(2026,12,25):day=date(2026,12,26)
     rows,sleep=athlete_day(k,day)
     d=day.isoformat()
     ctx=browser.new_context(**mobile)
@@ -414,9 +413,6 @@ def main():
                 token=None
                 try:
                     email,token,user=qa_session(i,role)
-                    if i==0 and os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch':
-                        assert rpc('/rest/v1/rpc/delta_submit_error',token,{'p_app':'LOG','p_page':'qa_probe','p_version':VERSION,'p_category':'automated','p_message':'[TEST] 2026-12-26 자동 제보 수신 확인 (실제 오류 아님)'})
-                        print('QA report receipt confirmed',flush=True)
                     if role=='longtime' and public_error:record_failure(role,token,'HUB','public navigation/search',public_error)
                     try:simulate(browser,base,mobile,email,user,i+1)
                     except Exception as e:
