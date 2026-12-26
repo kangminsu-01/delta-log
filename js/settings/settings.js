@@ -193,12 +193,12 @@ new MutationObserver(segmentSettingsLabels).observe(document.documentElement,{at
 panels.appearance.append($('deltaAppearance').closest('.card'),viewCard);
 panels.language.append($('displayLanguage').closest('.card'));
 window.deltaUserGuide.mount(panels.guide);
-const shortcuts=document.createElement('div');shortcuts.className='card';shortcuts.setAttribute('translate','no');panels.shortcuts.append(shortcuts);
+const shortcuts=document.createElement('div');shortcuts.className='card shortcut-list';shortcuts.setAttribute('translate','no');panels.shortcuts.append(shortcuts);
 function paintShortcuts340(){
  const commands=[['Enter',local('캘린더에서 선택된 날짜 훈련 입력','Start training on the selected calendar date')],['⌘ / Ctrl + S',local('훈련 임시저장','Save workout draft')],['⌘ / Ctrl + Enter',local('훈련저장','Save workout')],['⌘ / Ctrl + Shift + Enter',local('저장 후 다음 세션 기록','Save and start next session')]];
- shortcuts.replaceChildren(...commands.flatMap(([key,description])=>{const h=document.createElement('h3');h.textContent=key;const p=document.createElement('p');p.textContent=description;return [h,p];}));
+ shortcuts.replaceChildren(...commands.flatMap(([key,description])=>{const h=document.createElement('h3');h.textContent=key;const p=document.createElement('p');p.textContent=description;const row=document.createElement('div');row.append(h,p);return [row];}));
 }paintShortcuts340();new MutationObserver(paintShortcuts340).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-const updateCard=document.createElement('div');updateCard.className='card';updateCard.append($('deltaCheckUpdate'));panels.about.append(updateCard,$('deltaChangelog'));
+const updateCard=document.createElement('div');updateCard.className='about-update';updateCard.append($('deltaCheckUpdate'));panels.about.append(updateCard,$('deltaChangelog'));
 const accountCard=document.createElement('div');accountCard.className='card';accountCard.innerHTML='<h2 id="settingsAccountTitle314"></h2><p id="settingsAccountEmail314"></p><p id="settingsAccountStatus314"></p><button type="button" class="secondary-button" id="settingsEditProfile314"></button>';panels.account.append(accountCard,adminEntry);
 const adminIssue=document.createElement('div');adminIssue.id='adminAccessIssue';adminIssue.hidden=true;adminIssue.className='card';
 const adminIssueText=document.createElement('p'),adminRetry=document.createElement('button');
@@ -303,18 +303,44 @@ let ready=false;function refresh(){refreshSpeedLimit();refreshFavorites();const 
  $('settingsAccountStatus314').textContent=approved?local('로그인됨','Signed in'):local('로그인 필요','Sign-in required');
  securitySwitch.checked=$('staySignedIn').checked;
  window.deltaAdminRefreshStatus?.();
- if(deltaPreview){badge.textContent='● DEV MODE · Local only';$('deltaSyncDetail').textContent=local('로컬 테스트 데이터 · 서버 연결 없음','Local test data · No cloud connection');return;}
- const pending=!!(approved&&dirty),last=approved&&activeUser?deltaProdLocal.getItem(scoped('lastSync')):null;
- const state=!navigator.onLine?local('오프라인','Offline'):conflict?local('동기화 충돌','Sync conflict'):syncBusy?local('동기화 중','Syncing'):pending?local('미동기화 변경 있음','Pending changes'):local('온라인','Online');
- badge.textContent=(navigator.onLine?'● ':'○ ')+state;
- $('deltaSyncDetail').textContent=local('오프라인 준비: ','Offline ready: ')+(ready?local('완료','Ready'):local('미확인','Not verified'))+' · '+local('마지막 동기화: ','Last sync: ')+(last?new Date(last).toLocaleString():'—')+' · '+(pending?local('미동기화 변경 있음','Pending changes'):local('대기 변경 없음','No pending changes'));
+ paintSync();
 }
+function paintSync(){
+ const el=$('cloudStatus'),btn=$('syncNow'),detail=$('deltaSyncDetail');
+ const last=approved&&activeUser?deltaProdLocal.getItem(scoped('lastSync')):null;
+ const key=deltaPreview?'preview':!navigator.onLine?'offline':conflict?'conflict':syncBusy?'busy':el.dataset.sync==='failed'?'failed':dirty?'pending':last?'ok':'waiting';
+ const messages={
+ preview:['이 기기에만 저장','Local preview'],offline:['오프라인','Offline'],conflict:['기록 충돌','Sync conflict'],busy:['동기화 중…','Syncing…'],failed:['동기화 실패','Sync failed'],pending:['저장 대기 중','Pending changes'],ok:['동기화 완료','Synced'],waiting:['연결 확인 중','Connecting']};
+ const explanations={
+ preview:['미리보기에서는 서버에 저장하지 않아.','Preview does not save to the server.'],
+ offline:['인터넷에 연결하면 다시 시도해.','Sync will retry when you reconnect.'],
+ conflict:['다른 기기의 기록과 달라. 기기 기록을 백업한 뒤 서버 기록을 확인해.','Versions differ. Back up local changes before loading server records.'],
+ auth:['로그인 상태와 계정 승인을 확인해.','Check sign-in and account approval.'],
+ network:['인터넷 연결을 확인하고 다시 시도해.','Check the connection and retry.'],
+ storage:['기기 저장 공간을 확인해.','Check device storage.'],
+ unknown:['서버와 기록을 주고받지 못했어. 잠시 후 다시 시도해.','Server sync failed. Try again shortly.'],
+ ok:['이 기기와 서버의 기록이 일치해.','All changes synced.'],pending:['기기에 저장한 변경 사항을 서버로 보낼 예정이야.','Local changes are waiting to upload.']};
+ const label=local(...messages[key]),why=explanations[key==='failed'?el.dataset.reason||'unknown':key];
+ const write=(n,v)=>{if(n.textContent!==v)n.textContent=v};
+ syncCard.dataset.state=key;
+ write(badge,'● '+label);write(el,label);
+ write(detail,[why?local(...why):'',dirty&&['failed','offline'].includes(key)?local('서버에 반영되지 않은 변경 사항이 있어.','Unsynced changes remain.'):'',local('마지막 동기화  ','Last sync  ')+(last?new Date(last).toLocaleString(document.documentElement.lang==='ko'?'ko-KR':'en-US'):'—')].filter(Boolean).join('\n'));
+ write(btn,key==='failed'?local('다시 시도','Retry'):local('지금 동기화','Sync now'));
+ btn.disabled=deltaPreview||!approved||!navigator.onLine||conflict||syncBusy;
+ btn.hidden=conflict||deltaPreview;
+ $('resolveConflict').hidden=!conflict;
+ write($('resolveConflict'),local('백업 후 충돌 해결','Back up and resolve'));
+}
+window.deltaPaintSync=paintSync;
+syncCard.setAttribute('translate','no');
+$('deltaSyncTitle').after($('cloudStatus'));
+window.addEventListener('online',paintSync);window.addEventListener('offline',paintSync);
 function mark(){for(const b of document.querySelectorAll('#workoutForm button'))if(/add (set|rep|attempt|weight)|세트 추가|시도 추가|반복 추가/i.test(b.textContent))b.classList.add('delta-add');}new MutationObserver(mark).observe($('workoutForm'),{childList:true,subtree:true});mark();setInterval(refresh,1500);refresh();
 /* 설치 및 활성화는 서비스 워커, 현재 화면 전환은 앱이 담당한다.
    버전은 실제 제어 중인 워커의 응답으로 확인하며 작성 중에는 새로고침하지 않는다. */
 const updateText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
 const updateStatus=document.createElement('p');updateStatus.id='deltaUpdateStatus318';updateStatus.setAttribute('role','status');updateStatus.setAttribute('aria-live','polite');updateCard.append(updateStatus);
-const CURRENT='3.14.42',supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
+const CURRENT=window.deltaLogVersion,supported=!deltaPreview&&'serviceWorker' in navigator&&location.protocol==='https:';
 let registration=null,registering=null,checking=false,availableVersion='',controllerVersion='',reloadPending=false,reloading=false,lastChecked=0,lastActivation=0,manualUntil=0,lastInstallError='';
 const setUpdate=(ko,en)=>{updateStatus.textContent=updateText(ko,en);};
 const validVersion=v=>typeof v==='string'&&/^\d+\.\d+\.\d+$/.test(v);

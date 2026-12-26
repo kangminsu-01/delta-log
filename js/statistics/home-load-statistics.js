@@ -43,6 +43,7 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
+ [window.deltaLogVersion,['홈에서 오늘 훈련 바로 추가','웨이트 세트 추가 통일과 스프린트 메모 간소화','동기화 상태 안내 및 오류 제보·기능 제안 개선'],['Add today’s workout from Home','Simplified set controls and sprint notes','Clearer sync status, reports and suggestions']],
  ['3.14.36',['연동한 대회의 순위와 최고 기록을 캘린더에 표시','경기 날짜가 없는 예선·본선 기록도 대회 상세에서 확인'],['Show linked competition ranks and best times on the calendar','Show round results even when individual round dates are unavailable']],
  ['3.14.35',['DELTA HUB 선수 본인 확인 및 공개 프로필 연동','기존 대회 일괄 가져오기와 새 대회 자동 추가','프로필 커버와 모바일 기록 3행 배치','풀루트 시도 수 선택 및 입력란 삭제 버튼 통일'],['Verified DELTA HUB athlete linking and public profiles','Bulk import past competitions and auto-add new results','Profile cover and three-row mobile records','Full-route attempt count and standardized remove buttons']],
  ['3.14.34',['스피드 저항 중량과 밴드의 부하 입력 위치 통일'],['Align speed resistance load inputs below the Weight and Band buttons']],
@@ -204,7 +205,7 @@ function syncReleaseFeed(){
  if(!note)return;
  const versionLabel=note.querySelector('small'),headline=note.querySelector('h3');
  const versionText='DELTA LOG · V'+currentVersion;
- const heading=document.documentElement.lang==='ko'?'중복 선수 통합 · 시즌 베스트':'Unified athletes · Season best';
+ const heading=document.documentElement.lang==='ko'?'오늘 훈련 추가 · 동기화 · 기능 제안':'Today’s workout, sync and suggestions';
  if(versionLabel&&versionLabel.textContent!==versionText)versionLabel.textContent=versionText;
  if(headline&&headline.textContent!==heading)headline.textContent=heading;
 }

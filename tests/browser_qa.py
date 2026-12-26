@@ -397,10 +397,36 @@ def simulate(browser,base,mobile,email,user_id,k):
 
 def record_failure(role,token,app,step,err):
     # Fixed labels only; raw exception might contain private credentials or training data.
-    description=f'QA {role}: {step} failed ({type(err).__name__}). Re-run the named scenario.'
+    # Only use allowlisted labels. Never attach form contents or exception text.
+    import linecache
+    trace=err.__traceback__
+    source=''
+    while trace:
+        if trace.tb_frame.f_code.co_filename==__file__:
+            source=linecache.getline(__file__,trace.tb_lineno)
+        trace=trace.tb_next
+    steps=[
+        ('authorized','로그인 완료 대기','홈 화면으로 이동'),
+        ('!!stamp','기존 기록 불러오기','서버의 저장 시각과 이전 기록 확인'),
+        ('#sleep','수면 정보 입력','훈련 종류 선택 화면 열림'),
+        ('#sessionPeriod','세션 시간대 선택','오후 시간대 반영'),
+        ('#category','종목 선택','스피드 입력란 표시'),
+        ('#speedType','풀루트 버튼 선택','시도 기록 입력란 표시'),
+        ('#saveButton','저장 버튼 누르기','입력한 시도 저장'),
+        ('w.memo===m','첫 시도 저장 확인','입력한 시도가 목록에 표시'),
+        ('Snapshot conflict','서버 버전 비교','저장 충돌 없이 동기화'),
+        ('!syncBusy','동기화 완료 대기','서버 저장 후 대기 상태 해제'),
+        ('ids.every','별도 브라우저에서 다시 로그인','수면과 훈련이 중복 없이 표시'),
+        ('search','검색','검색 결과 표시'),('swipe','탭 스와이프','선택한 화면으로 이동')]
+    action,goal=next(((a,g) for key,a,g in steps if key in source),('화면 동작 확인','요청한 화면 표시'))
+    scenario={'daily simulation or sync':'로그인 → 기존 기록 확인 → 훈련·수면 저장 → 새 브라우저에서 조회','browser scenario':'로그인 → 홈 → 탭 이동 → 입력 화면','navigation/search':'허브 열기 → 메뉴 이동 → 검색'}.get(step,'화면 확인')
+    actor={'onboarding':'여자 청소년','speed':'여자 성인','longtime':'남자 청소년','sync':'남자 성인'}.get(role,'공개 화면')
+    reason={'TimeoutError':'제한 시간 안에 완료되지 않음','AssertionError':'검사 결과가 예상과 다름','HTTPError':'서버 요청 실패'}.get(type(err).__name__,'검사 중 예외 발생')
+    description=f'[{app} · {actor}] {action} 실패\n검사 경로 · {scenario}\n기대 결과 · {goal}\n실제 결과 · {reason} ({type(err).__name__})\n환경 · Chromium / {VERSION}'
     import traceback
     frames=[f.lineno for f in traceback.extract_tb(err.__traceback__) if f.filename==__file__]
-    print(description,frames,flush=True)
+    if frames:description+=f'\n검사 코드 · browser_qa.py L{frames[-1]}'
+    print(description,flush=True)
     if token:
         try: rpc('/rest/v1/rpc/delta_submit_error',token,{'p_app':app,'p_page':'qa_'+role,'p_version':VERSION,'p_category':'automated','p_message':description})
         except Exception:print('Automatic report submission failed; check the SQL migration.',flush=True)
