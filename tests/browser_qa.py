@@ -288,6 +288,7 @@ def athlete_day(k,day):
     if phase=='경기' and kind=='S':kind='P'
     light=week==3 or sleep<410 or phase=='회복' or (phase=='경기' and kind=='W')
     recovery=dict(minutes=sleep,score=min(97,round(sleep/5)+rng.randint(-6,1)))
+    recovery.update(fatigue=3 if light else 4+week,stress=2+(day.toordinal()+k)%5)
     rows=[]
     def add(category,exercise,note,**kw):
         rows.append(dict(id=f'sim-{k}-{d}-{len(rows)}',date=d,sessionNumber='1',sessionPeriod='Afternoon',
@@ -353,6 +354,11 @@ def simulate(browser,base,mobile,email,user_id,k):
             nav(p,'entryPage')
             first=rows[0]
             p.locator('#date').fill(d)
+            if p.locator('#sleepGate').is_visible():
+                for name,value in [('sleepHours',sleep['minutes']//60),('sleepMinutes',sleep['minutes']%60),('sleepScore',sleep['score']),('dailyFatigue',sleep['fatigue']),('dailyStress',sleep['stress'])]:
+                    p.locator('#'+name).fill(str(value))
+                p.locator('#sleepContinue').click()
+            p.locator('#sessionPeriod').select_option('Afternoon')
             p.locator('#category').select_option('Speed')
             p.locator('#speedType').select_option('full')
             p.locator('#time').fill(str(first['time']))
