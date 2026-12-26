@@ -332,6 +332,7 @@ def simulate(browser,base,mobile,email,user_id,k):
     day=datetime.now(timezone(timedelta(hours=9))).date()-timedelta(days=1)
     if os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch' and day==date(2026,12,25):day=date(2026,12,26)
     rows,sleep=athlete_day(k,day)
+    print('QA start',k,day.isoformat(),len(rows),flush=True)
     d=day.isoformat()
     ctx=browser.new_context(**mobile)
     try:
@@ -340,6 +341,7 @@ def simulate(browser,base,mobile,email,user_id,k):
         if day <= date(2026,12,25):
             if not p.evaluate('(d)=>!!sleepRecords[d]',d):raise RuntimeError('Historical snapshot missing')
             return
+        print('QA snapshot loaded',k,flush=True)
         other=p.evaluate('(d)=>workouts.filter(w=>w.date===d&&!String(w.id).startsWith("sim-")).map(w=>[w.id,w.memo])',d)
         if other:
             if len(other)!=1 or not rows or other[0][1]!=rows[0]['memo']:raise RuntimeError('Unexpected session')
@@ -368,13 +370,16 @@ def simulate(browser,base,mobile,email,user_id,k):
                 if(!persist([...workouts,...extra])) throw Error('Save failed');
             }
         }""",[d,rows,sleep])
+        print('QA persisted',k,flush=True)
         p.evaluate('sync()')
+        print('QA sync flags',k,p.evaluate('[dirty,syncBusy,conflict]'),flush=True)
         p.wait_for_function('!dirty && !syncBusy && !conflict',timeout=35000)
     finally:ctx.close()
     ctx=browser.new_context(viewport={'width':1280,'height':900})
     try:
         p=login(ctx,base,email,user_id)
         p.wait_for_function('([d,ids])=>sleepRecords[d]&&ids.every(id=>workouts.filter(w=>w.id===id).length===1)',arg=[d,[r['id'] for r in rows]],timeout=35000)
+        print('QA verified second login',k,flush=True)
         nav(p,'statistics');nav(p,'search')
         if rows:
             p.locator('#searchInput').fill(rows[0]['exercise'])
@@ -384,7 +389,9 @@ def simulate(browser,base,mobile,email,user_id,k):
 def record_failure(role,token,app,step,err):
     # Fixed labels only; raw exception might contain private credentials or training data.
     description=f'QA {role}: {step} failed ({type(err).__name__}). Re-run the named scenario.'
-    print(description,flush=True)
+    import traceback
+    frames=[f.lineno for f in traceback.extract_tb(err.__traceback__) if f.filename==__file__]
+    print(description,frames,flush=True)
     if token:
         try: rpc('/rest/v1/rpc/delta_submit_error',token,{'p_app':app,'p_page':'qa_'+role,'p_version':VERSION,'p_category':'automated','p_message':description})
         except Exception:print('Automatic report submission failed; check the SQL migration.',flush=True)
@@ -414,15 +421,13 @@ def main():
                 token=None
                 try:
                     email,token,user=qa_session(i,role)
-                    if i==0 and os.getenv('GITHUB_EVENT_NAME')=='workflow_dispatch':
-                        assert rpc('/rest/v1/rpc/delta_submit_error',token,{'p_app':'LOG','p_page':'qa_probe','p_version':VERSION,'p_category':'automated','p_message':'[TEST] 2026-12-26 자동 제보 수신 확인 (실제 오류 아님)'})
-                        print('QA report receipt confirmed',flush=True)
                     if role=='longtime' and public_error:record_failure(role,token,'HUB','public navigation/search',public_error)
+                    daily_ok=True
                     try:simulate(browser,base,mobile,email,user,i+1)
                     except Exception as e:
-                        record_failure(role,token,'LOG','daily simulation or sync',e);failed+=1
+                        daily_ok=False;record_failure(role,token,'LOG','daily simulation or sync',e);failed+=1
                     log_checks(browser,base,mobile,email,role,user)
-                    print('PASS: '+role,flush=True)
+                    if daily_ok:print('PASS: '+role,flush=True)
                 except Exception as e:
                     record_failure(role,token,'LOG','browser scenario',e);failed+=1
         browser.close()
