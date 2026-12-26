@@ -337,7 +337,10 @@ def simulate(browser,base,mobile,email,user_id,k):
     ctx=browser.new_context(**mobile)
     try:
         p=login(ctx,base,email,user_id)
-        p.wait_for_function('approved && !dirty && !syncBusy && !conflict',timeout=35000)
+        # Authorized UI appears before enter() fetches the server version.
+        # Never write from a new browser without the existing QA snapshot.
+        p.wait_for_function("approved && !!stamp && !!sleepRecords['2026-12-25'] && !dirty && !syncBusy && !conflict",timeout=35000)
+        if not p.evaluate("!!stamp && !conflict && !dirty && workouts.length>0"):raise RuntimeError('Missing QA snapshot')
         if day <= date(2026,12,25):
             if not p.evaluate('(d)=>!!sleepRecords[d]',d):raise RuntimeError('Historical snapshot missing')
             return
@@ -373,7 +376,8 @@ def simulate(browser,base,mobile,email,user_id,k):
         print('QA persisted',k,flush=True)
         p.evaluate('sync()')
         print('QA sync flags',k,p.evaluate('[dirty,syncBusy,conflict]'),flush=True)
-        p.wait_for_function('!dirty && !syncBusy && !conflict',timeout=35000)
+        p.wait_for_function('conflict || (!dirty && !syncBusy)',timeout=35000)
+        if p.evaluate('conflict'):raise RuntimeError('Snapshot conflict')
     finally:ctx.close()
     ctx=browser.new_context(viewport={'width':1280,'height':900})
     try:
