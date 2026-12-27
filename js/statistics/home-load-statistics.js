@@ -43,7 +43,8 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['웨이트 세트 카드 정렬 및 추가 버튼 개선','오류 제보·기능 제안 페이지와 관리자 제보함 분리','프로필 수정에서 DELTA HUB 공개 프로필·대회 가져오기 관리','나이 선택 입력 및 운동 순서 변경 애니메이션'],['Consistent weight cards and compact set button','Separate report, suggestion and admin inbox pages','Manage DELTA HUB profiles and competition imports in Edit Profile','Optional private age and drag animations']],
+ [window.deltaLogVersion,['홈 상단에서 날짜와 컨디션, 오늘의 훈련 확인','오늘 훈련 추가와 하단 ＋ 입력 화면 통일','예정 대회 우선 표시 및 확인한 소식 접기'],['Daily condition and training at the top of Home','Shared workout entry from both add buttons','Upcoming competitions first and compact read news']],
+ ['3.14.46',['웨이트 세트 카드 정렬 및 추가 버튼 개선','오류 제보·기능 제안 페이지와 관리자 제보함 분리','프로필 수정에서 DELTA HUB 공개 프로필·대회 가져오기 관리','나이 선택 입력 및 운동 순서 변경 애니메이션'],['Consistent weight cards and compact set button','Separate report, suggestion and admin inbox pages','Manage DELTA HUB profiles and competition imports in Edit Profile','Optional private age and drag animations']],
  ['3.14.45',['자동 제보에 중단 단계와 해결 방법 표시'],['Show failed steps and troubleshooting advice in automated reports']],
  ['3.14.44',['웨이트 첫 세트와 RPE를 한 카드에 표시','세트 추가와 업데이트 확인 버튼 개선'],['Grouped the first weight set with RPE','Refined set and update buttons']],
  ['3.14.43',['홈에서 오늘 훈련 바로 추가','웨이트 세트 추가 통일과 스프린트 메모 간소화','동기화 상태 안내 및 오류 제보·기능 제안 개선'],['Add today’s workout from Home','Simplified set controls and sprint notes','Clearer sync status, reports and suggestions']],
@@ -201,18 +202,7 @@ const [currentVersion,currentKo,currentEn]=releaseNotes[0];
 const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V'+currentVersion+'</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
 function renderReleaseNotes(){const ko=document.documentElement.lang==='ko';const notes=releaseNotes.map(([v,k,e])=>'<details class=release-version><summary>V'+v+'</summary><ul>'+ (ko?k:e).map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('');card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V'+currentVersion;card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>2026.12.13 이전 / Before rebrand · 상세 이력 미확인 / Unverified history</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · 상세 이력 미확인 / Unverified history</p></details>';/* 공지는 최신 버전만, 설정의 히스토리는 전체 유지 */dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
 renderReleaseNotes();new MutationObserver(renderReleaseNotes).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-/* Keep Home's permanent release card tied to the current release without changing its feed implementation. */
-const releaseFeed=document.getElementById('feedContent340');
-function syncReleaseFeed(){
- const note=releaseFeed?.querySelector('.feed-release343');
- if(!note)return;
- const versionLabel=note.querySelector('small'),headline=note.querySelector('h3');
- const versionText='DELTA LOG · V'+currentVersion;
- const heading=document.documentElement.lang==='ko'?'오늘 훈련 추가 · 동기화 · 기능 제안':'Today’s workout, sync and suggestions';
- if(versionLabel&&versionLabel.textContent!==versionText)versionLabel.textContent=versionText;
- if(headline&&headline.textContent!==heading)headline.textContent=heading;
-}
-if(releaseFeed){syncReleaseFeed();new MutationObserver(syncReleaseFeed).observe(releaseFeed,{childList:true,subtree:true});new MutationObserver(syncReleaseFeed).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
+
 
 dialog.querySelector('button').onclick=()=>dialog.close();
 sync();homeStats();loadStats();

@@ -73,3 +73,9 @@ body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{align-it
  .feed-language346{padding:0 8px}
  body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{min-width:62px;padding:0 8px}
 }
+
+#feed .feed-condition315{display:flex;gap:12px;align-items:center;white-space:nowrap;font-size:14px;margin:0 0 18px}
+#feed .feed-condition315 span{min-width:0;overflow-x:auto;color:var(--secondary);touch-action:pan-x pan-y}
+#feed .feed-training315{margin-bottom:12px}
+#feed .feed-training315 p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#feed .feed-training315 .feed-today340>div{min-width:0}
