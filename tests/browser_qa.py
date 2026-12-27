@@ -112,7 +112,9 @@ def log_local_ui_checks(browser,base,mobile):
         log_active(p,'feed')
         p.wait_for_function("deltaLogPager.current==='feed'")
         assert p.locator('.delta-flow-track .page').count()==4
-        expect(p.locator('.feed-hub343 + .feed-add-today')).to_be_visible()
+        expect(p.locator('.feed-training315 + .feed-add-today')).to_be_visible()
+        expect(p.locator('.feed-add-today + .feed-hub343')).to_be_visible()
+        expect(p.locator('#feedDrafts315')).to_be_hidden()
         assert p.locator('#settingsCategoryList314 .feedback43 button').count()==2
         assert VERSION in p.locator('#deltaAboutCard').text_content()
         assert p.locator('#deltaUserGuide .guide-topics.card').count()==1
@@ -127,6 +129,14 @@ def log_local_ui_checks(browser,base,mobile):
         p.locator('#nav [data-page="entryPage"]').tap()
         log_active(p,'entryPage')
         assert p.evaluate('deltaLogPager.current===null'), 'Workout entry must stay outside the pager'
+        expect(p.locator('#bedtime')).to_be_visible()
+        p.locator('#bedtime').press_sequentially('2345')
+        expect(p.locator('#wakeTime')).to_be_focused()
+        p.locator('#wakeTime').press_sequentially('0715')
+        expect(p.locator('#sleepDuration')).to_have_value('07:30')
+        expect(p.locator('#sleepGate .sleep-total315 strong')).to_have_text('07:30')
+        p.locator('#sleepDuration').fill('06:55')
+        expect(p.locator('#sleepGate .sleep-total315 strong')).to_have_text('06:55')
         p.locator('#nav [data-page="feed"]').tap()
         log_active(p,'feed')
         p.wait_for_function("deltaLogPager.current==='feed'")
@@ -359,7 +369,8 @@ def simulate(browser,base,mobile,email,user_id,k):
             first=rows[0]
             p.locator('#date').fill(d)
             if p.locator('#sleepGate').is_visible():
-                for name,value in [('sleepHours',sleep['minutes']//60),('sleepMinutes',sleep['minutes']%60),('sleepScore',sleep['score']),('dailyFatigue',sleep['fatigue']),('dailyStress',sleep['stress'])]:
+                duration = '%02d:%02d' % divmod(sleep['minutes'],60)
+                for name,value in [('sleepDuration',duration),('sleepScore',sleep['score']),('dailyFatigue',sleep['fatigue']),('dailyStress',sleep['stress'])]:
                     p.locator('#'+name).fill(str(value))
                 p.locator('#sleepContinue').click()
             p.locator('#sessionPeriod').select_option('Afternoon')
