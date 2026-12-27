@@ -33,18 +33,28 @@ function parseSleepClock(value,duration=false){
 }
 function sleepClockText(n){return n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
 function attachSleepTimeAdvance(hours,minutes,mode='workout'){
- const wrap=document.createElement('div'),pair=document.createElement('div');
- wrap.className='sleep-clock315';pair.className='sleep-pair315';wrap.append(pair);
+ const wrap=document.createElement('div');
+ wrap.className='sleep-clock315';
  const anchor=hours.closest('label');
  if(mode==='daily'){anchor.before(wrap);anchor.hidden=true;minutes.closest('label').hidden=true;}
  else{anchor.parentElement.before(wrap);anchor.parentElement.hidden=true;anchor.parentElement.style.setProperty('display','none','important');}
- const labels=[];
+ const labels=[],naps=[];
+ const extra=document.createElement('div'),add=document.createElement('button'),summary=document.createElement('div'),total=document.createElement('strong'),caption=document.createElement('span'),serialized=document.createElement('input');
+ serialized.type='hidden';
+ if(mode==='workout')serialized.id='sleepExtras';
+ if(mode==='competition')serialized.name='sleepExtras';
+ add.type='button';add.className='secondary-button';
+ summary.className='sleep-total315';summary.setAttribute('aria-live','polite');summary.append(caption,total);
+ labels.push(()=>{caption.textContent=dlText('총수면','Total sleep');add.textContent=dlText('＋ 수면 추가','＋ Add sleep');});
+ function segment(parent,primary){
+ const pair=document.createElement('div');pair.className='sleep-pair315';parent.append(pair);
+
  function make(key,ko,en,parent){
   const label=document.createElement('label'),title=document.createElement('span'),x=document.createElement('input');
-  label.append(title,x);parent.append(label);labels.push(()=>title.textContent=dlText(ko,en));
+  label.append(title,x);parent.append(label);const translate=()=>title.textContent=dlText(ko,en);translate();if(primary)labels.push(translate);
   x.type='text';x.inputMode='numeric';x.placeholder='HH:MM';x.autocomplete='off';x.maxLength=5;
-  if(mode==='workout')x.id=key;
-  if(mode==='competition')x.name=key;
+  if(primary&&mode==='workout')x.id=key;
+  if(primary&&mode==='competition')x.name=key;
   x.oninput=e=>{
    x.setCustomValidity('');
    if(!e.inputType?.startsWith('delete')&&/^\d{3,4}$/.test(x.value))x.value=x.value.slice(0,2)+':'+x.value.slice(2);
@@ -59,26 +69,62 @@ function attachSleepTimeAdvance(hours,minutes,mode='workout'){
    if(validate(x)&&x.value)x.value=sleepClockText(parseSleepClock(x.value,x===duration));};
   return x;
  }
- const bed=make('bedtime','취침 시간','Bedtime',pair),wake=make('wakeTime','기상 시간','Wake time',pair),duration=make('sleepDuration','수면 시간','Sleep duration',wrap);
+ const bed=make('bedtime','취침 시간','Bedtime',pair),wake=make('wakeTime','기상 시간','Wake time',pair),duration=make('sleepDuration','구간 수면시간','Sleep duration',parent);
  function calculate(){
   const b=parseSleepClock(bed.value),w=parseSleepClock(wake.value);
   if(b!=null&&w!=null){duration.value=sleepClockText((w-b+1440)%1440);duration.setCustomValidity('');}
- }
- function sync(){
-  const n=parseSleepClock(duration.value,true);
-  hours.value=n==null?'':Math.floor(n/60);minutes.value=n==null?'':n%60;
  }
  function validate(x){
   const ok=!x.value||parseSleepClock(x.value,x===duration)!=null;
   x.setCustomValidity(ok?'':dlText('HH:MM 형식의 시간을 확인해 주세요.','Check the time (HH:MM).'));return ok;
  }
+ return {
+  load(r={}){bed.value=r.bedtime||'';wake.value=r.wakeTime||'';duration.value=r.sleepDuration??sleepClockText(r.minutes);for(const x of [bed,wake,duration])x.setCustomValidity('');},
+  validate(){for(const x of [bed,wake,duration])if(!validate(x)){x.reportValidity();return false;}return true;},
+  data(){return {bedtime:bed.value,wakeTime:wake.value,sleepDuration:duration.value};},
+  record(){return {bedtime:sleepClockText(parseSleepClock(bed.value)),wakeTime:sleepClockText(parseSleepClock(wake.value)),minutes:parseSleepClock(duration.value,true)};}
+ };
+ }
+ const main=segment(wrap,true);
+ wrap.append(extra,add,summary,serialized);
+ function sync(){
+  const parts=[main,...naps].map(x=>x.record().minutes).filter(n=>n!=null);
+  const n=parts.length?parts.reduce((a,b)=>a+b,0):null;
+  hours.value=n==null?'':Math.floor(n/60);minutes.value=n==null?'':n%60;
+  total.textContent=sleepClockText(n)||'--:--';
+  serialized.value=JSON.stringify(naps.map(x=>x.data()));
+  return n;
+ }
+ function appendNap(r={}){
+  const box=document.createElement('div'),remove=document.createElement('button');
+  box.className='sleep-nap315';extra.append(box);
+  const row=segment(box,false);row.load(r);naps.push(row);
+  remove.type='button';remove.textContent='−';remove.setAttribute('aria-label',dlText('추가 수면 삭제','Remove sleep'));box.append(remove);
+  remove.onclick=()=>{naps.splice(naps.indexOf(row),1);box.remove();sync();wrap.dispatchEvent(new Event('input',{bubbles:true}));};
+ }
+ add.onclick=()=>{appendNap();sync();extra.lastElementChild.querySelector('input').focus();};
+ function restore(list){
+  extra.replaceChildren();naps.length=0;
+  if(Array.isArray(list))for(const r of list)if(r&&typeof r==='object')appendNap(r);
+  sync();
+ }
  function refresh(){labels.forEach(fn=>fn());}
  refresh();
  if(mode==='workout')new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  return {
-  load(r={}){bed.value=r.bedtime||'';wake.value=r.wakeTime||'';duration.value=sleepClockText(r.minutes);for(const x of [bed,wake,duration])x.setCustomValidity('');sync();},
-  validate(){for(const x of [bed,wake,duration])if(!validate(x)){x.reportValidity();return false;}sync();return true;},
-  times(){return {bedtime:sleepClockText(parseSleepClock(bed.value)),wakeTime:sleepClockText(parseSleepClock(wake.value))};}
+  load(r={}){
+   const list=Array.isArray(r.naps)?r.naps:[];
+   const napMinutes=list.reduce((n,x)=>n+Number(x?.minutes||0),0);
+   const primary=r.minutes==null?null:Math.max(0,r.minutes-napMinutes);
+   main.load({...r,minutes:primary===0&&napMinutes?null:primary});restore(list);
+  },
+  restoreDraft(){let list=[];try{list=JSON.parse(serialized.value||'[]');}catch{}restore(list);},
+  validate(){
+   if(![main,...naps].every(x=>x.validate()))return false;
+   if(sync()>1440){alert(dlText('총수면은 24시간을 넘을 수 없어요.','Total sleep cannot exceed 24 hours.'));return false;}
+   return true;
+  },
+  times(){const {bedtime,wakeTime}=main.record();return {bedtime,wakeTime,naps:naps.map(x=>x.record()).filter(r=>r.minutes!=null||r.bedtime||r.wakeTime)};}
  };
 }
 const tempoPercents331=[60,70,80];

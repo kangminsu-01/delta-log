@@ -79,7 +79,7 @@
  const clone=v=>JSON.parse(JSON.stringify(v)),key=()=>approved&&activeUser?'delta:session-edit:316:'+activeUser.id:null;
  const getDraft=()=>{try{const k=key();return k?JSON.parse(deltaProdLocal.getItem(k)||'null'):null;}catch{return null;}};
  const clearDraft=()=>{const k=key();if(k)deltaProdLocal.removeItem(k);};
- const sharedIds=['date','sessionNumber','sessionPeriod','trainingLocation','entryTrainingNote','dailyWeight','sleepScore','sleepHours','sleepMinutes','bedtime','wakeTime','sleepDuration','dailyFatigue','dailyStress'];
+ const sharedIds=['date','sessionNumber','sessionPeriod','trainingLocation','entryTrainingNote','dailyWeight','sleepScore','sleepHours','sleepMinutes','bedtime','wakeTime','sleepDuration','sleepExtras','dailyFatigue','dailyStress'];
  const val=(id,v)=>{$(id).value=v??'';};
  const set=(r,k,v)=>{const x=r.querySelector(k);if(x)x.value=v??'';};
  const tag=(r,w)=>{if(r)r.dataset.sessionOriginalId=w?.id==null?'':String(w.id);};
