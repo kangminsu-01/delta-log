@@ -43,7 +43,8 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['웨이트 EA 옆에서 REP와 SEC 전환','초 단위 세트는 볼륨과 자동 1RM 계산에서 제외'],['Switch between REP and SEC beside EA','Exclude timed sets from volume and automatic 1RM']],
+ [window.deltaLogVersion,['자동 로그인 확인 중 프로필 버튼 유지','로그인 확인이 지연되면 다시 시도 안내'],['Keep the profile button available during sign-in','Offer retry when session checks time out']],
+ ['3.15.5',['웨이트 EA 옆에서 REP와 SEC 전환','초 단위 세트는 볼륨과 자동 1RM 계산에서 제외'],['Switch between REP and SEC beside EA','Exclude timed sets from volume and automatic 1RM']],
  ['3.15.4',['홈에서 임시저장한 훈련·세션 수정·대회 이어서 작성','오늘의 훈련과 DELTA HUB 사이 여백 확대','현재 하단 탭을 다시 누르면 맨 위로 이동','시간 네 자리 입력 후 다음 칸으로 이동'],['Resume drafts from Home','Extra spacing above DELTA HUB','Tap the current tab to scroll to top','Advance after entering four time digits']],
  ['3.15.3',['낮잠 등 수면 구간 추가 및 삭제','구간별 수면시간을 합산해 총수면(HH:MM) 표시'],['Add and remove sleep periods including naps','Automatic total sleep in HH:MM']],
  ['3.15.2',['자동 로그인 확인 중 로그인 버튼 깜빡임 완화 및 통신 오류 재시도','취침·기상 시간으로 수면 시간 자동 계산 및 직접 수정','선택한 날짜에 훈련 추가','화면 설정에서 월요일 또는 일요일 시작 선택'],['Smoother session restoration with network retries','Calculate or edit sleep duration from bedtime and wake time','Add workouts on the selected date','Choose Monday or Sunday in Appearance']],

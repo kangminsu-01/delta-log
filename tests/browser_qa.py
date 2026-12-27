@@ -97,6 +97,43 @@ def hub_checks(browser,base,mobile):
         p.locator('#menuToggle').click()
         expect(p.locator('header nav [data-page="search"]')).to_have_text('Search',ignore_case=True)
     finally:ctx.close()
+def restore_checks(browser,base,mobile):
+    if urlparse(base).hostname not in ('127.0.0.1','localhost'):
+        return
+    ctx=browser.new_context(**mobile,service_workers='block')
+    ctx.route(API+'/**',lambda route:route.abort())
+    ctx.add_init_script("localStorage.setItem('deltaOfflineUser','qa-restore')")
+    stub="""let calls316=0;
+    window.supabase={createClient:()=>({
+      auth:{onAuthStateChange(){},getSession(){
+        if(++calls316===1)return new Promise(resolve=>window.late316=resolve);
+        return Promise.resolve({data:{session:{user:{id:'qa-restore',user_metadata:{}}}}});
+      }},
+      rpc:async k=>({data:k!=='is_admin'}),
+      from:()=>({select:()=>({eq:()=>({
+        single:async()=>({data:{name:'QA',email:'qa@example.invalid',team:'QA',status:'approved'}}),
+        maybeSingle:async()=>({data:null})
+      })})}),
+      channel:()=>({on:()=>({subscribe(){}})})
+    })};"""
+    ctx.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',lambda r:r.fulfill(content_type='application/javascript',body=stub))
+    try:
+        p=ctx.new_page()
+        p.goto(base+'/',wait_until='domcontentloaded')
+        p.wait_for_function("typeof window.late316==='function'")
+        assert p.evaluate("!approved && document.body.classList.contains('restoring315')")
+        expect(p.locator('#feedFallback340')).to_be_hidden()
+        assert p.locator('#feedProfile340').evaluate("b=>getComputedStyle(b).pointerEvents!=='none' && !getComputedStyle(b,'::after').content.includes('…')")
+        expect(p.locator('#retryAuth')).to_be_visible(timeout=18000)
+        assert p.evaluate("!approved && !document.body.classList.contains('restoring315')")
+        p.locator('#retryAuth').click()
+        p.wait_for_function("document.body.classList.contains('authorized')",timeout=10000)
+        p.evaluate("window.late316({data:{session:null}})")
+        expect(p.locator('.feed-add-today')).to_be_visible()
+        assert p.evaluate("approved && activeUser.id==='qa-restore' && !document.body.classList.contains('auth-checking')")
+    finally:
+        ctx.close()
+
 def log_local_ui_checks(browser,base,mobile):
     # Local-only, disposable UI fixture, never a real login or server-side write.
     if urlparse(base).hostname not in ('127.0.0.1','localhost'):
@@ -487,6 +524,7 @@ def main():
         if not args.authenticated:
             pager_preview_checks(browser,base,mobile);print('Persistent pager preview old/new, gestures and taps passed',flush=True)
             flow_pager_checks(browser,base,mobile);print('Production flow pager scroll and state checks passed',flush=True)
+            restore_checks(browser,base,mobile);print('Session timeout and retry passed',flush=True)
             log_local_ui_checks(browser,base,mobile);print('Local LOG UI navigation checks passed',flush=True)
         if args.authenticated:
             if not PASSWORD:

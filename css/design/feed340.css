@@ -80,10 +80,16 @@ body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{align-it
 #feed .feed-training315 p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #feed .feed-training315 .feed-today340>div{min-width:0}
 
-body.restoring315:not(.authorized) #feedProfile340{pointer-events:none;opacity:.65;animation:none}
+body.delta-guest.restoring315:not(.authorized):not(.delta-auth-view) #feedProfile340{
+ min-width:44px;width:44px;border-radius:50%;padding:0;
+}
 body.restoring315:not(.authorized) #feedProfile340>*{visibility:hidden}
-body.restoring315:not(.authorized) #feedProfile340::after{content:'…';position:absolute;color:var(--secondary)}
-body.restoring315:not(.authorized) #authGate :is(#authForm,#authLinks,#authMessage){visibility:hidden}
+body.restoring315:not(.authorized) #feedProfile340::after{
+ content:'';position:absolute;width:22px;height:22px;
+ background:radial-gradient(circle at 50% 29%,currentColor 0 4px,transparent 4.5px),
+ radial-gradient(ellipse 8px 6px at 50% 90%,currentColor 95%,transparent 100%);
+}
+body.restoring315:not(.authorized) #authGate :is(#authForm,#authLinks,#approvalActions){visibility:hidden}
 .sleep-clock315,.sleep-pair315,.week-pair315{display:grid;gap:10px;min-width:0}
 .sleep-pair315,.week-pair315{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sleep-clock315 label,.sleep-clock315 input,.week-pair315 button{min-width:0;width:100%;box-sizing:border-box}
