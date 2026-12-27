@@ -417,8 +417,8 @@ async function check(manual=false){
  }finally{clearTimeout(timer);clearTimeout(updateTimer);checking=false;}
 }
 $('deltaCheckUpdate').onclick=async function(){
- this.disabled=true;this.setAttribute('aria-busy','true');
- try{await check(true)}finally{this.disabled=false;this.removeAttribute('aria-busy')}
+ this.disabled=true;this.setAttribute('aria-busy','true');this.textContent=updateText('확인 중…','Checking…');
+ try{await check(true)}finally{this.disabled=false;this.removeAttribute('aria-busy');this.textContent=updateText('업데이트 확인','Check for updates')}
 };
 if(supported){
  navigator.serviceWorker.addEventListener('message',e=>{

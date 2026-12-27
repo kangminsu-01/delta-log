@@ -189,6 +189,7 @@ function weightOrderView(parent,groups,draw){
                 list.append(h);
             }
             const section=document.createElement('div');
+            section.dataset.weightOrder=type;
             list.append(section);
             selected.forEach((r,i)=>{
                 draw(r,section);
@@ -233,44 +234,10 @@ function weightOrderView(parent,groups,draw){
                         }
                     }
                 }
-                handle.onkeydown=e=>{
-                    if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(i+(e.key==='ArrowUp'?-1:1));}
-                };
-                head.onpointerdown=e=>{
-                    if(e.button!==0)return;
-                    const start=e.clientY;
-                    let active=false,to=i;
-                    const blockScroll=event=>{if(active&&event.cancelable)event.preventDefault();};
-                    head.addEventListener('touchmove',blockScroll,{passive:false});
-                    const timer=setTimeout(()=>{
-                        active=true;
-                        head.setPointerCapture(e.pointerId);
-                        card.classList.add('dl-moving');
-                    },360);
-                    head.onpointermove=ev=>{
-                        if(!active){if(Math.abs(ev.clientY-start)>8)clearTimeout(timer);return;}
-                        let best=Infinity;
-                        [...section.children].forEach((c,j)=>{
-                            const rect=c.firstElementChild.getBoundingClientRect();
-                            const dist=Math.abs(ev.clientY-rect.top-rect.height/2);
-                            if(dist<best){best=dist;to=j;}
-                            c.classList.remove('dl-target');
-                        });
-                        section.children[to].classList.add('dl-target');
-                    };
-                    function finish(ev){
-                        clearTimeout(timer);
-                        head.removeEventListener('touchmove',blockScroll);
-                        head.onpointermove=head.onpointerup=head.onpointercancel=head.onlostpointercapture=null;
-                        card.classList.remove('dl-moving');
-                        for(const c of section.children)c.classList.remove('dl-target');
-                        if(active&&ev.type==='pointerup'){
-                            head.addEventListener('click',event=>event.preventDefault(),{once:true});
-                            setTimeout(()=>move(to),0);
-                        }
-                    }
-                    head.onpointerup=head.onpointercancel=head.onlostpointercapture=finish;
-                };
+                const peers=()=>[...list.querySelector('[data-weight-order="'+type+'"]').children];
+                window.deltaSpeedInline.bindReorder(head,card,peers,
+                    target=>move([...section.children].indexOf(target)),{keyHandle:handle,delay:360});
+
             });
         }
     }

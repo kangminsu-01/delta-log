@@ -12,21 +12,9 @@ function refreshRegionControls(){
 // 웨이트/스피드와 같은 그립, iOS 터치 및 PC 포인터 드래그, 키보드 순서 변경도 지원.
 function regionGrip(row,list,reorder){
  const h=regionButton('⠿',()=>{},'dl-grip region-grip');h.setAttribute('aria-label',errorT('길게 눌러 순서 변경','Hold to reorder'));h.title=h.getAttribute('aria-label');
- const index=()=>[...list.children].indexOf(row);
- h.onkeydown=e=>{if(!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const i=index(),j=i+(e.key==='ArrowUp'?-1:1);if(j>=0&&j<list.children.length)reorder(i,j);};
- h.onpointerdown=e=>{
-  if(e.button!==0||e.isPrimary===false)return;e.preventDefault();let target=row,active=false,done=false;const origin=e.clientY;
-  try{h.setPointerCapture(e.pointerId);}catch{}
-  const timer=setTimeout(()=>{active=true;row.classList.add('dl-moving');},300);
-  h.onpointermove=ev=>{
-   if(!active){if(Math.abs(ev.clientY-origin)>10)clearTimeout(timer);return;}
-   let best=Infinity;for(const r of list.children){const b=r.getBoundingClientRect(),dist=Math.abs(ev.clientY-b.top-b.height/2);if(dist<best){best=dist;target=r;}}
-   for(const r of list.children)r.classList.toggle('dl-target',r===target&&r!==row);
-   const d=list.closest('dialog'),b=d?.getBoundingClientRect();if(b&&ev.clientY<b.top+45)d.scrollTop-=20;else if(b&&ev.clientY>b.bottom-45)d.scrollTop+=20;
-  };
-  function end(ev){if(done)return;done=true;clearTimeout(timer);row.classList.remove('dl-moving');for(const r of list.children)r.classList.remove('dl-target');h.onpointermove=h.onpointerup=h.onpointercancel=h.onlostpointercapture=null;if(active&&ev.type==='pointerup'&&target!==row)reorder(index(),[...list.children].indexOf(target));}
-  h.onpointerup=h.onpointercancel=h.onlostpointercapture=end;
- };
+ const peers=()=>[...list.children];
+ window.deltaSpeedInline.bindReorder(h,row,peers,target=>reorder(peers().indexOf(row),peers().indexOf(target)),
+  {scrollBox:list.closest('dialog')});
  return h;
 }
 function moveRegionDraft(draft,i,j){if(i!==j&&i>=0&&j>=0&&j<draft.length)draft.splice(j,0,...draft.splice(i,1));}

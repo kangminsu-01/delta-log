@@ -411,6 +411,18 @@ def record_failure(role,token,app,step,err):
             source=linecache.getline(__file__,trace.tb_lineno)
         trace=trace.tb_next
     steps=[
+        ('#authSubmit','로그인 버튼 누르기','계정 확인 시작'),
+        ('#authEmail','로그인 이메일 입력','이메일 입력 가능'),
+        ('#authPassword','로그인 비밀번호 입력','비밀번호 입력 가능'),
+        ('#date','훈련 날짜 입력','선택한 날짜 반영'),
+        ("'#'+name",'수면 및 컨디션 입력','수면과 컨디션 입력 가능'),
+        ('#sleepContinue','수면 입력 후 계속 버튼 누르기','훈련 입력 화면 열림'),
+        ('#menuToggle','메뉴 버튼 누르기','메뉴 열기 또는 닫기'),
+        ('#langToggle','언어 변경 버튼 누르기','언어 전환'),
+        ('#hubSearchInput','허브 선수 검색','선수 검색 결과 표시'),
+        ('sync()','동기화 요청','서버에 변경 사항 전송'),
+        ('Unexpected session','기존 세션 비교','중복 없이 기록 확인'),
+        ('Missing QA snapshot','기존 기록 확인','서버 기록 불러오기'),
         ('authorized','로그인 완료 대기','홈 화면으로 이동'),
         ('!!stamp','기존 기록 불러오기','서버의 저장 시각과 이전 기록 확인'),
         ('#sleep','수면 정보 입력','훈련 종류 선택 화면 열림'),
@@ -428,9 +440,18 @@ def record_failure(role,token,app,step,err):
         ('search','검색','검색 결과 표시'),('swipe','탭 스와이프','선택한 화면으로 이동')]
     action,goal=next(((a,g) for key,a,g in steps if key in source),('화면 동작 확인','요청한 화면 표시'))
     scenario={'daily simulation or sync':'로그인 → 기존 기록 확인 → 훈련·수면 저장 → 새 브라우저에서 조회','browser scenario':'로그인 → 홈 → 탭 이동 → 입력 화면','navigation/search':'허브 열기 → 메뉴 이동 → 검색'}.get(step,'화면 확인')
-    actor={'onboarding':'여자 청소년','speed':'여자 성인','longtime':'남자 청소년','sync':'남자 성인'}.get(role,'공개 화면')
     reason={'TimeoutError':'제한 시간 안에 완료되지 않음','AssertionError':'검사 결과가 예상과 다름','HTTPError':'서버 요청 실패'}.get(type(err).__name__,'검사 중 예외 발생')
-    description=f'[{app} · {actor}] {action} 실패\n검사 경로 · {scenario}\n기대 결과 · {goal}\n실제 결과 · {reason} ({type(err).__name__})\n환경 · Chromium / {VERSION}'
+    advice='같은 경로에서 다시 검사하고, 같은 단계에서 멈추면 화면과 검사 코드를 비교해.'
+    for keywords,tip in [
+        ('로그인 이메일 비밀번호','로그인 화면과 계정 승인 상태를 확인한 뒤 다시 시도해.'),
+        ('수면 컨디션','수면 시간·점수와 피로도·스트레스 입력값을 확인한 뒤 계속을 눌러.'),
+        ('풀루트 종목 반응 시간대 날짜','훈련 날짜와 필수 항목을 확인하고 스피드 → 풀루트 버튼을 선택해.'),
+        ('저장 동기화 서버 기존 별도','기존 기록 로드가 끝나면 다른 브라우저에서 같은 날짜를 확인해. 중복 저장이나 덮어쓰기는 피하고 누락 시 동기화 상태를 확인해.'),
+        ('검색','검색 화면이 열린 뒤 같은 검색어로 결과가 표시되는지 확인해.')]:
+        if any(word in action for word in keywords.split()) and not (action.startswith('별도') and '로그인' in keywords):
+            advice=tip
+            break
+    description=f'{action} 실패\n검사 경로 · {scenario}\n기대 결과 · {goal}\n실제 결과 · {reason}\n해결 방법 · {advice}\n환경 · Chromium / {VERSION} ({type(err).__name__})'
     import traceback
     frames=[f.lineno for f in traceback.extract_tb(err.__traceback__) if f.filename==__file__]
     if frames:description+=f'\n검사 코드 · browser_qa.py L{frames[-1]}'

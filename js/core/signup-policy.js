@@ -3,10 +3,11 @@
  const t=(ko,en)=>dlText(ko,en);
  const strings={
  confirmPassword:['비밀번호 확인','Confirm password'],passwordRule:['8자 이상 · 특수문자 1개 이상','At least 8 characters · 1 special character'],
+ profileAge:['만 나이 (선택 · 비공개)','Age (optional · private)'],
  ageConfirm:['만 14세 이상입니다. (필수)','I am aged 14 or older. (Required)'],
  privacyConsent:['개인정보 수집·이용에 동의합니다. (필수)','I consent to the collection and use of my account information. (Required)'],
  consentDetails:['수집·이용 내용 보기','Collection and use details'],
- consentSummary:['회원 식별·인증·서비스 제공을 위해 이메일, 한글·영문 이름, 소속 및 동의 정보를 수집합니다. 인증 비밀번호는 인증 시스템에서 처리합니다. 보유 기간은 계정 유지 기간을 기본으로 하며, 동의를 거부할 수 있으나 가입할 수 없습니다. 자세한 사항은 개인정보 처리방침을 확인하세요.','Email, Korean and English names, affiliation and consent details are collected to identify members, authenticate and provide services. Passwords are handled by the authentication system. Account information is generally retained while the account exists. You may refuse consent, but cannot register. See the privacy policy.'],
+ consentSummary:['회원 식별·인증·서비스 제공을 위해 이메일, 한글·영문 이름, 소속 및 동의 정보를 수집합니다. 선택 입력한 나이는 개인 프로필 관리에 사용합니다. 인증 비밀번호는 인증 시스템에서 처리합니다. 보유 기간은 계정 유지 기간을 기본으로 하며, 동의를 거부할 수 있으나 가입할 수 없습니다. 자세한 사항은 개인정보 처리방침을 확인하세요.','Email, Korean and English names, affiliation and consent details are collected to identify members, authenticate and provide services. Optional age is used for your private profile. Passwords are handled by the authentication system. Account information is generally retained while the account exists. You may refuse consent, but cannot register. See the privacy policy.'],
  privacyTitle:['개인정보 처리방침','Privacy policy'],verifyTitle:['이메일 인증','Verify your email'],
  resend:['인증 메일 다시 보내기','Resend verification email'],verifyLogin:['인증 후 로그인','Sign in after verification'],mockVerify:['테스트 인증 완료','Simulate verification']
  };
@@ -14,6 +15,7 @@
  const translate=()=>document.querySelectorAll('[data-account-text]').forEach(el=>{const a=strings[el.dataset.accountText];if(a)el.textContent=t(...a);});
  // 가입과 변경 화면에서 동일한 조건을 사용한다.
  function passwordValid(password){return typeof password==="string"&&[...password].length>=8&&/[\p{P}\p{S}]/u.test(password);}
+ function validAge(value){return value===''||Number.isSafeInteger(Number(value))&&Number(value)>=14;}
  function validate(addr,password){
   if(!$('authEmail').validity.valid||!addr)return t('이메일 주소를 확인하세요.','Enter a valid email.');
   if(!passwordValid(password))return t('비밀번호는 8자 이상이며 특수문자를 포함해야 합니다.','Use at least 8 characters including a special character.');
@@ -24,7 +26,7 @@
  }
  function setMode(mode){
   $('signupPolicyFields').hidden=!mode;$('authPassword').minLength=mode?8:6;
-  if(!mode){$('authPasswordConfirm').value='';$('authAgeConfirm').checked=false;$('authPrivacyConsent').checked=false;}
+  if(!mode){$('authAge').value='';$('authPasswordConfirm').value='';$('authAgeConfirm').checked=false;$('authPrivacyConsent').checked=false;}
  }
  const redirectURL='https://delta-log.org/';
  function countdown(){
@@ -64,5 +66,5 @@
  }
  new MutationObserver(()=>{translate();if(!$('authVerifyPanel').hidden)countdown();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  translate();
- window.deltaSignupPolicy={passwordValid,validate,setMode,showVerification,hideVerification,showCallbackError,redirectURL,version:'2026-12-21-v2-draft'};
+ window.deltaSignupPolicy={validAge,passwordValid,validate,setMode,showVerification,hideVerification,showCallbackError,redirectURL,version:'2026-12-21-v2-draft'};
 })();

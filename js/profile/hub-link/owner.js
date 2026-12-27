@@ -46,7 +46,7 @@
       : link?.state==='pending' ? t('선수 본인 확인 대기 중', 'Athlete verification pending')
       : t('내 선수 프로필을 연결하고 대회 기록을 가져오세요.', 'Connect your athlete profile and import competition results.'));
     const actions = node('div', 'athlete-link-actions');
-    const manage = button(connected() || link?.state==='pending' ? t('연동 관리', 'Manage connection') :
+    const manage = button(link?.state==='pending' ? t('연동 신청 확인', 'Check request') :
       t('내 선수 프로필 연결', 'Connect my athlete profile'), 'athlete-link-primary', 'hub-link-manage');
     manage.onclick = async () => {
       const current = activeUser?.id;
@@ -55,6 +55,7 @@
         const [settings, source] = await Promise.all([api.owner(), dataset ? Promise.resolve(dataset) : loadResults()]);
         if (!approved || activeUser?.id !== current) return;
         link = settings; dataset = source;
+        if(connected()){renderTile();window.deltaOpenIdentityEdit();return;}
         renderDialog();
         if (!dialog.open) dialog.showModal();
         void refreshResults();
@@ -62,7 +63,7 @@
         if (activeUser?.id === current) alert(t('연동 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.', 'Could not load connection settings. Try again shortly.'));
       } finally { manage.disabled = false; }
     };
-    actions.append(manage);
+    if(!connected())actions.append(manage);
     if (connected()) actions.append(publicLink(athleteId() || link.athleteId));
     tile.replaceChildren(heading, description, actions);
   }
@@ -76,7 +77,7 @@
   function loadResults() { return window.deltaPublicResults.load({strict:true}); }
 
   function showDate(date) {
-    dialog.close();
+    if(dialog.open)dialog.close();
     openPage('home');
     selectDate(date);
   }
@@ -180,7 +181,12 @@
       context.fillStyle = '#fff';
       context.fillRect(0, 0, width, height);
       context.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
-      return canvas.toDataURL('image/jpeg', .82);
+      // Keep the public image within the existing RPC's 600,000-character limit.
+      for(const quality of [.86,.76,.64,.52]){
+        const data=canvas.toDataURL('image/jpeg',quality);
+        if(data.length<=600000)return data;
+      }
+      throw new Error('Image is too large');
     } finally { URL.revokeObjectURL(url); }
   }
 
@@ -246,117 +252,128 @@
           'The prior request was declined. Review the results and try again.')));
         body.append(info,search,matches);
       }
-    } else {
-      const candidate = athlete(athleteId());
-      const display = {name: candidate.name || window.deltaIdentity.legacy()};
-      const draft = {photo: link.photo, cover: link.cover, height: link.height, weight: link.weight};
-      const profileArea = node('section');
-      profileArea.append(node('h3', '', t('공개 프로필', 'Public profile')));
-      const sample = view.card(display, draft, t);
-      const files = node('div', 'athlete-link-file-row');
-      const save = button(t('공개 프로필 저장', 'Save public profile'), 'athlete-link-primary', 'preview-save-profile');
-      let filesLoading = 0;
-      for (const [key, label, w, h] of [['photo', t('프로필 사진', 'Profile photo'), 360, 360], ['cover', t('배경 이미지', 'Cover image'), 1200, 430]]) {
-        const box = node('div'), field = node('label', '', label), input = node('input');
-        input.id = 'preview-' + key; input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp';
-        const remove = button(t('삭제', 'Remove'));
-        remove.setAttribute('aria-label', label + ' ' + t('삭제', 'remove'));
-        let request = 0;
-        remove.onclick = () => { request++; draft[key] = null; input.value = ''; sample.update(draft); };
-        input.onchange = async () => {
-          const file = input.files[0];
-          if (!file) return;
-          const id = ++request;
-          filesLoading++; save.disabled = true;
-          try {
-            const next = await prepareImage(file, w, h);
-            if (id === request) { draft[key] = next; sample.update(draft); status.textContent = ''; }
-          } catch {
-            if (id === request) status.textContent = t('JPG, PNG 또는 WebP 사진을 골라 주세요.', 'Choose a JPG, PNG, or WebP image.');
-          } finally {
-            filesLoading--; save.disabled = filesLoading > 0;
-          }
-        };
-        field.append(input);
-        box.append(field, remove);
-        files.append(box);
-      }
-      profileArea.append(sample.card, files);
-      for (const [key, label] of [['height', t('키 공개', 'Share height')], ['weight', t('몸무게 공개', 'Share weight')]]) {
-        const option = node('label', 'athlete-link-option'), description = node('span', '', label);
-        const toggle = node('input'); toggle.type = 'checkbox'; toggle.id = 'preview-show-' + key;
-        const value = readMeasurement(key);
-        toggle.checked = draft[key] !== null;
-        toggle.disabled = value === null;
-        if (toggle.disabled) description.append(node('small', '', t('델타 로그 프로필에 입력된 값이 없어요.', 'No value saved in your DELTA LOG profile.')));
-        toggle.onchange = () => { draft[key] = toggle.checked ? value : null; sample.update(draft); };
-        option.append(description, toggle); profileArea.append(option);
-      }
-      const saveActions = node('div', 'athlete-link-actions');
-      save.onclick = () => run(async () => {
-        save.disabled = true;
-        try {
-          link = await api.change('profile', draft);
-          hero.update(link);
-          status.textContent = t('공개 프로필을 저장했어요.', 'Public profile saved.');
-        } finally { save.disabled = filesLoading > 0; }
-      });
-      saveActions.append(save, publicLink(athleteId() || link.athleteId));
-      profileArea.append(saveActions);
-
-      const resultsArea = node('section');
-      resultsArea.append(node('h3', '', t('대회 기록', 'Competition results')));
-      const toggleLabel = node('label', 'athlete-link-option'), toggleText = node('span', '', t('새 대회 자동 추가', 'Automatically add new results'));
-      toggleText.append(node('small', '', t('켜고 나서 허브에 게시되는 결과를 캘린더에 추가해요.',
-        'Add results published to the Hub after enabling this setting.')));
-      const auto = node('input'); auto.type = 'checkbox'; auto.checked = link.auto; auto.id = 'preview-auto-add';
-      toggleLabel.append(toggleText, auto);
-      auto.onchange = () => {
-        if (activeRequest) { auto.checked = link.auto; return; }
-        return run(async () => {
-          auto.disabled = true;
-          try {
-            const enabled=auto.checked;
-            if(enabled){dataset=await loadResults();lastLookup=Date.now();}
-            link = await api.change('auto', {enabled, baseline: enabled ? importer.baseline(dataset,athleteId()) : []});
-            renderTile();
-            status.textContent = link.auto ? t('새 대회 자동 추가를 켰어요.', 'Automatic imports enabled.') :
-              t('새 대회 자동 추가를 껐어요.', 'Automatic imports disabled.');
-          } finally { auto.checked = link.auto; auto.disabled = false; }
-        });
-      };
-      const list = node('ul', 'athlete-link-imports'); list.id = 'preview-import-list';
-      const importAll = button(t('대회 성적 확인 중…', 'Checking for results…'), 'athlete-link-primary', 'preview-import-all');
-      importAll.disabled = true;
-      importAll.onclick = () => run(async () => {
-        importAll.disabled=true;
-        await sync();
-        if(conflict)throw new Error('Sync conflict');
-        await applyItems(pending().filter(item=>!item.review));
-      });
-      const calendar = button(t('캘린더에서 보기', 'View in calendar'), '', 'preview-import-calendar');
-      calendar.hidden = true;
-      const importActions = node('div', 'athlete-link-actions'); importActions.append(importAll, calendar);
-      resultsArea.append(toggleLabel, list, importActions);
-
-      const unlink = button(t('연동 해제', 'Disconnect'), 'athlete-link-danger', 'hub-link-unlink');
-      unlink.onclick = () => {
-        if (!confirm(t('허브의 배지와 공개 프로필을 내릴까요? 가져온 대회 기록은 남아요.',
-          'Remove the public profile and connection badge? Imported competitions are retained.'))) return;
-        void run(async () => { link = await api.change('unlink'); renderTile(); renderDialog(); });
-      };
-      body.append(profileArea, resultsArea, unlink);
     }
     body.append(status);
     dialog.replaceChildren(body);
-    drawImportList();
   }
+
+  // The editor keeps the private account photo and the public Hub photo separate.
+  function mount(form,editor){
+    if(!connected()||editor.owner!==owner)return null;
+    const id=link.athleteId;
+    const body=node('section','athlete-link-card linked-profile-editor');
+    body.translate=false;
+    const status=node('p','athlete-link-status');
+    status.id='preview-link-status';status.setAttribute('role','status');
+    const draft=editor.hub??={photo:link.photo,cover:link.cover,
+      height:link.height!=null,weight:link.weight!=null,changed:false,loading:0};
+    const profileArea=node('section');
+    profileArea.append(node('h3','',t('DELTA HUB 공개 프로필','DELTA HUB public profile')));
+    const candidate=athlete(athleteId());
+    const sample=view.card({name:candidate.name||window.deltaIdentity.display(editor,document.documentElement.lang==='ko')||editor.name||window.deltaIdentity.legacy()},draft,t);
+    const files=node('div','athlete-link-file-row');
+    function preview(){
+      const fields={...draft};
+      for(const key of ['height','weight'])fields[key]=draft[key]&&Number(editor[key])>0?Number(editor[key]):null;
+      sample.update(fields);
+    }
+    for(const [key,label,w,h] of [['cover',t('배경 이미지','Cover image'),1200,430],['photo',t('공개 사진','Public photo'),360,360]]){
+      const box=node('div'),input=node('input');
+      input.id='preview-'+key;input.type='file';input.accept='image/jpeg,image/png,image/webp';input.hidden=true;
+      const choose=button(label+' '+t('변경','Change'));
+      choose.onclick=()=>input.click();
+      const remove=button(t('삭제','Remove'));
+      remove.setAttribute('aria-label',label+' '+t('삭제','remove'));
+      let request=0;
+      remove.onclick=()=>{request++;draft[key]=null;draft.changed=true;input.value='';preview();};
+      input.onchange=async()=>{
+        const file=input.files[0];if(!file)return;
+        input.value='';const current=++request;draft.loading++;choose.disabled=true;
+        try{
+          const data=await prepareImage(file,w,h);
+          if(current===request){draft[key]=data;draft.changed=true;preview();status.textContent='';}
+        }catch{
+          if(current===request)status.textContent=t('JPG, PNG 또는 WebP 사진을 다시 선택해 주세요.','Choose a JPG, PNG, or WebP image.');
+        }finally{draft.loading--;choose.disabled=false;}
+      };
+      box.append(input,choose,remove);files.append(box);
+    }
+    profileArea.append(sample.card,files);
+    for(const [key,label] of [['height',t('키 공개','Share height')],['weight',t('몸무게 공개','Share weight')]]){
+      const option=node('label','athlete-link-option'),toggle=node('input');
+      toggle.type='checkbox';toggle.id='preview-show-'+key;toggle.checked=draft[key];
+      toggle.onchange=()=>{draft[key]=toggle.checked;draft.changed=true;preview();};
+      option.append(node('span','',label),toggle);profileArea.append(option);
+    }
+    form.addEventListener('input',e=>{if(['height','weight'].includes(e.target.name)){if(draft[e.target.name])draft.changed=true;preview();}});
+    preview();
+    profileArea.append(publicLink(athleteId()||id));
+    const resultsArea = node('section');
+    resultsArea.append(node('h3', '', t('대회 기록', 'Competition results')));
+    const toggleLabel = node('label', 'athlete-link-option'), toggleText = node('span', '', t('새 대회 자동 추가', 'Automatically add new results'));
+    toggleText.append(node('small', '', t('켜고 나서 허브에 게시되는 결과를 캘린더에 추가해요.',
+      'Add results published to the Hub after enabling this setting.')));
+    const auto = node('input'); auto.type = 'checkbox'; auto.checked = link.auto; auto.id = 'preview-auto-add';
+    toggleLabel.append(toggleText, auto);
+    auto.onchange = () => {
+      if (activeRequest) { auto.checked = link.auto; return; }
+      return run(async () => {
+        auto.disabled = true;
+        try {
+          const enabled=auto.checked;
+          if(enabled){dataset=await loadResults();lastLookup=Date.now();}
+          link = await api.change('auto', {enabled, baseline: enabled ? importer.baseline(dataset,athleteId()) : []});
+          renderTile();
+          status.textContent = link.auto ? t('새 대회 자동 추가를 켰어요.', 'Automatic imports enabled.') :
+            t('새 대회 자동 추가를 껐어요.', 'Automatic imports disabled.');
+        } finally { auto.checked = link.auto; auto.disabled = false; }
+      });
+    };
+    const list = node('ul', 'athlete-link-imports'); list.id = 'preview-import-list';
+    const importAll = button(t('대회 성적 확인 중…', 'Checking for results…'), 'athlete-link-primary', 'preview-import-all');
+    importAll.disabled = true;
+    importAll.onclick = () => run(async () => {
+      importAll.disabled=true;
+      await sync();
+      if(conflict)throw new Error('Sync conflict');
+      await applyItems(pending().filter(item=>!item.review));
+    });
+    const calendar = button(t('캘린더에서 보기', 'View in calendar'), '', 'preview-import-calendar');
+    calendar.hidden = true;
+    const importActions = node('div', 'athlete-link-actions'); importActions.append(importAll, calendar);
+    resultsArea.append(toggleLabel, list, importActions);
+
+    const unlink = button(t('연동 해제', 'Disconnect'), 'athlete-link-danger', 'hub-link-unlink');
+    unlink.onclick = () => {
+      if (!confirm(t('허브의 배지와 공개 프로필을 내릴까요? 가져온 대회 기록은 남아요.',
+        'Remove the public profile and connection badge? Imported competitions are retained.'))) return;
+      void run(async () => { link = await api.change('unlink'); renderTile(); body.remove(); });
+    };
+    body.append(profileArea,resultsArea,unlink,status);
+    form.append(body);
+    drawImportList();
+    void refreshResults();
+    return {
+      get loading(){return draft.loading>0;},
+      async save(){
+        if(!draft.changed||!body.isConnected)return;
+        if(!connected()||link.athleteId!==id||activeUser?.id!==editor.owner)throw Error('Connection changed');
+        const next={photo:draft.photo,cover:draft.cover,
+          height:draft.height?readMeasurement('height'):null,weight:draft.weight?readMeasurement('weight'):null};
+        link=await api.change('profile',next);
+        draft.changed=false;
+        renderTile();
+      }
+    };
+  }
+  window.deltaAthleteEditor={mount};
 
   async function activity() {
     const account=approved ? activeUser?.id : null;
     if(account!==owner){
       owner=account; link=null; dataset=null; latest=null; initialized=false; lastLookup=0;
       if(dialog.open)dialog.close();
+      document.querySelector('.linked-profile-editor')?.remove();
       hero.update(null);
       renderTile();
     }
@@ -372,9 +389,12 @@
         if(owner!==account || activeUser?.id!==account)return;
         initialized=true;
         renderTile();
+        if(changed&&connected()&&$('profileEdit313')&&!document.querySelector('#profileEdit313 .linked-profile-editor')){
+          window.deltaProfileEditor.refreshLink?.();
+        }
         if(changed&&dialog.open){
           dataset=dataset||await loadResults();
-          if(owner===account)renderDialog();
+          if(owner===account){if(connected())dialog.close();else renderDialog();}
         }
       }catch{return;}finally{checking=false;}
     }

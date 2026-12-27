@@ -36,7 +36,7 @@
   for(const select of [$('weightRole'),$('partnerRole')])if(select)roleControl(select);
   // 추가 운동의 역할 선택은 직계 select에만 적용하며 RPE 선택은 제외한다.
   for(const card of $('dlExercises').children){const select=card.querySelector('select');if(select)roleControl(select);numberRows(card.querySelector('.dl-rows').children,1);}
-  head.hidden=$('weightRole').value!=='main'||!!editingId; if(label.textContent!=='SET 1')label.textContent='SET 1';remove.setAttribute('aria-label',t('세트 삭제','Remove set'));
+  head.hidden=false;remove.hidden=!!editingId||$('weightRole').value!=='main'; if(label.textContent!=='SET 1')label.textContent='SET 1';remove.setAttribute('aria-label',t('세트 삭제','Remove set'));
   numberRows($('extraWeightRows').children,2);
  }
  let pending=false;function schedule(){if(pending)return;pending=true;queueMicrotask(()=>{pending=false;refresh();});}

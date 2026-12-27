@@ -185,3 +185,16 @@
 .athlete-link-candidates .athlete-link-player a { min-height:32px!important; margin-top:5px!important; }
 .athlete-link-admin-rows { display:grid; gap:10px; }
 .athlete-link-admin-rows li { padding:10px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+
+#profileEdit313 .linked-profile-editor{
+ border-top:1px solid var(--border);padding-top:20px;min-width:0;
+}
+.linked-profile-editor section{display:grid;gap:12px;min-width:0}
+.linked-profile-editor h3{font-size:17px;margin:0}
+.linked-profile-editor .athlete-link-file-row>div{display:grid;gap:6px;padding:0;border:0}
+.linked-profile-editor .athlete-link-file-row button{white-space:normal;padding:8px 5px;font-size:13px!important}
+.linked-profile-editor .athlete-link-file-row button:last-child{background:transparent;border:0;color:var(--secondary)}
+#profileEdit313 .linked-profile-editor .athlete-link-option input[type=checkbox]{width:20px;min-width:20px}
+.linked-profile-editor .athlete-link-danger{color:var(--f-text)}
+.linked-profile-editor .linked-athlete-cover{height:auto;aspect-ratio:1200/430}
+.linked-athlete-cover img{object-position:center}

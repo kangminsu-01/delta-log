@@ -43,7 +43,9 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['웨이트 첫 세트와 RPE를 한 카드에 표시','세트 추가와 업데이트 확인 버튼 개선'],['Grouped the first weight set with RPE','Refined set and update buttons']],
+ [window.deltaLogVersion,['웨이트 세트 카드 정렬 및 추가 버튼 개선','오류 제보·기능 제안 페이지와 관리자 제보함 분리','프로필 수정에서 DELTA HUB 공개 프로필·대회 가져오기 관리','나이 선택 입력 및 운동 순서 변경 애니메이션'],['Consistent weight cards and compact set button','Separate report, suggestion and admin inbox pages','Manage DELTA HUB profiles and competition imports in Edit Profile','Optional private age and drag animations']],
+ ['3.14.45',['자동 제보에 중단 단계와 해결 방법 표시'],['Show failed steps and troubleshooting advice in automated reports']],
+ ['3.14.44',['웨이트 첫 세트와 RPE를 한 카드에 표시','세트 추가와 업데이트 확인 버튼 개선'],['Grouped the first weight set with RPE','Refined set and update buttons']],
  ['3.14.43',['홈에서 오늘 훈련 바로 추가','웨이트 세트 추가 통일과 스프린트 메모 간소화','동기화 상태 안내 및 오류 제보·기능 제안 개선'],['Add today’s workout from Home','Simplified set controls and sprint notes','Clearer sync status, reports and suggestions']],
  ['3.14.36',['연동한 대회의 순위와 최고 기록을 캘린더에 표시','경기 날짜가 없는 예선·본선 기록도 대회 상세에서 확인'],['Show linked competition ranks and best times on the calendar','Show round results even when individual round dates are unavailable']],
  ['3.14.35',['DELTA HUB 선수 본인 확인 및 공개 프로필 연동','기존 대회 일괄 가져오기와 새 대회 자동 추가','프로필 커버와 모바일 기록 3행 배치','풀루트 시도 수 선택 및 입력란 삭제 버튼 통일'],['Verified DELTA HUB athlete linking and public profiles','Bulk import past competitions and auto-add new results','Profile cover and three-row mobile records','Full-route attempt count and standardized remove buttons']],

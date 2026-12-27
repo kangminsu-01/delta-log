@@ -10,6 +10,10 @@ window.deltaIdentity=(()=>{
  let member={};
  function setMember(m){member=m||{};}
  function current(p=profile,user=activeUser){const saved=p?.identity;const initial=user?.user_metadata?.deltaIdentity;return normalize(saved&&typeof saved==='object'?saved:initial&&typeof initial==='object'?initial:{team:p?.team??member.team??''});}
+ function age(p=profile,user=activeUser){
+  const value=Object.hasOwn(p||{},'age')?p.age:user?.user_metadata?.deltaAge;
+  return Number.isSafeInteger(value)&&value>=14?value:'';
+ }
  function legacy(p=profile){return clean(p?.name||member.name||'');}
  function text(ko,en){return document.documentElement.lang==='ko'?ko:en;}
  function signup(){return normalize(Object.fromEntries([...keys,'team'].map(k=>[k,$(k==='team'?'memberTeam':'signup-'+k)?.value])));}
@@ -25,7 +29,7 @@ window.deltaIdentity=(()=>{
  function refresh(){if(!approved)return;const id=current(),ok=complete(id),ko=document.documentElement.lang==='ko';const name=ok?display(id,ko):legacy()||$('accountName').textContent||'Member';
    $('accountName').textContent=name;$('avatarFallback').textContent=Array.from(name)[0]?.toUpperCase()||'?';
    const team=id.team||(!Object.prototype.hasOwnProperty.call(profile||{},'identity')?clean(member.team):'');
-   $('memberIdentity').textContent=[team,activeUser?.email||member.email||''].filter(Boolean).join(' · ');
+   $('memberIdentity').textContent=[team,age()?text('만 '+age()+'세','Age '+age()):'',activeUser?.email||member.email||''].filter(Boolean).join(' · ');
    for(const [parent,kind] of [[document.querySelector('#accountBox .profile-photo-control'),'photo'],[$('homeProfile'),'home'],[document.querySelector('#nav .nav-button[data-page="profile"]'),'nav']]){
     const b=badge(parent,kind);if(!b)continue;b.hidden=ok;const label=text('이름 등록 필요','Name registration required');b.title=label;if(kind==='photo')b.setAttribute('aria-label',label);else parent.setAttribute('aria-label',ok?text('프로필','Profile'):text('프로필 — 이름 등록 필요','Profile — name registration required'));
    }
@@ -33,5 +37,5 @@ window.deltaIdentity=(()=>{
    alert.textContent=text('한글·영문 이름 등록하기','Register Korean and English names');alert.hidden=ok;
  }
  function init(){initSignup();new MutationObserver(()=>refresh()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});}
- return {keys,normalize,complete,display,current,legacy,title,setMember,validateSignup,refresh,init};
+ return {keys,normalize,complete,display,current,age,legacy,title,setMember,validateSignup,refresh,init};
 })();

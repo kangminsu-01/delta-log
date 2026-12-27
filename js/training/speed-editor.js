@@ -49,28 +49,86 @@
    return workouts.map(w=>changed.get(id(w))||w);
  }
  // 같은 카드에 있는 그립만 이동. 짧게 눌러도 상세가 열린다거나 폼이 제출되지 않는다.
+ // 이동 중에는 실제 순서와 입력값을 유지하고, 놓을 때만 기존 저장 함수를 실행한다.
+ function bindReorder(grip,item,peers,onMove,{immediateMouse=false,scrollBox=null,delay=260,keyHandle=grip}={}){
+   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+   function moveTo(cards,target,positions){
+     const from=cards.indexOf(item),to=cards.indexOf(target);
+     if(from<0||to<0||from===to)return;
+     const order=move(cards,from,to);
+     const before=positions||new Map(cards.map(c=>[c,c.getBoundingClientRect().top]));
+     onMove(target);
+     if(reduced())return;
+     const current=peers();
+     if(current.length!==order.length)return;
+     current.forEach((c,i)=>{
+       if(!c.isConnected)return;
+       const offset=before.get(order[i])-c.getBoundingClientRect().top;
+       if(Math.abs(offset)>1)c.animate([{translate:'0 '+offset+'px'},{translate:'0 0'}],{duration:180,easing:'ease-out'});
+     });
+   }
+   keyHandle.onkeydown=e=>{
+     if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+     e.preventDefault();e.stopPropagation();
+     const cards=peers(),i=cards.indexOf(item);
+     moveTo(cards,cards[i+(e.key==='ArrowUp'?-1:1)]);
+   };
+   grip.onpointerdown=e=>{
+     if(e.button!==0||e.isPrimary===false)return;
+     const cards=peers(),from=cards.indexOf(item);
+     if(cards.length<2||from<0)return;
+     const direct=e.target.closest('.dl-grip')||grip===keyHandle;
+     if(direct){e.preventDefault();e.stopPropagation();}
+     let target=item,active=false,done=false,timer;
+     const start=e.clientY,scroll=()=>scrollBox?scrollBox.scrollTop:window.scrollY;
+     const origin=scroll(),bounds=cards.map(c=>c.getBoundingClientRect());
+     const centers=cards.map(c=>{const b=(c._speedGripHeader||c.querySelector('summary')||c).getBoundingClientRect();return b.top+b.height/2;});
+     const begin=()=>{
+       if(done||active)return;
+       active=true;clearTimeout(timer);
+       try{grip.setPointerCapture(e.pointerId);}catch{}
+       item.classList.add('dl-moving');
+       if(!reduced())cards.forEach(c=>c.classList.add('dl-reorder-peer'));
+     };
+     if(immediateMouse&&e.pointerType==='mouse')begin();else timer=setTimeout(begin,delay);
+     grip.onpointermove=ev=>{
+       if(!active&&Math.abs(ev.clientY-start)>7){if(!direct){finish(ev);return;}begin();}
+       if(!active)return;
+       const dy=ev.clientY-start+scroll()-origin;
+       const center=centers[from]+dy;
+       let to=from;
+       for(let i=0;i<cards.length;i++)if(Math.abs(center-centers[i])<Math.abs(center-centers[to]))to=i;
+       target=cards[to];
+       cards.forEach((c,i)=>{
+         c.classList.toggle('dl-target',c===target&&c!==item);
+         if(reduced())return;
+         const offset=i===from?dy:i>from&&i<=to?bounds[i-1].top-bounds[i].top:i<from&&i>=to?bounds[i+1].top-bounds[i].top:0;
+         c.style.translate='0 '+offset+'px';
+       });
+       const viewport=scrollBox?.getBoundingClientRect()||{top:0,bottom:innerHeight};
+       const step=ev.clientY<viewport.top+45?-20:ev.clientY>viewport.bottom-55?20:0;
+       if(step){if(scrollBox)scrollBox.scrollTop+=step;else window.scrollBy(0,step);}
+     };
+     function finish(ev){
+       if(done)return;
+       done=true;clearTimeout(timer);
+       grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
+       const positions=new Map(cards.map(c=>[c,c.getBoundingClientRect().top]));
+       cards.forEach(c=>{c.classList.remove('dl-target','dl-reorder-peer','dl-moving');c.style.removeProperty('translate');});
+       if(active&&ev.type==='pointerup'){
+         if(grip!==keyHandle)grip.addEventListener('click',event=>event.preventDefault(),{once:true});
+         moveTo(cards,target,positions);
+       }
+     }
+     grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=finish;
+   };
+ }
  function handle(item,header,peers,onMove,label='=',before=null,immediateMouse=false){
    const h=document.createElement('span');h.className='dl-grip speed-inline-grip';h.textContent=label;h.tabIndex=0;h.setAttribute('role','button');
    h.title=t('길게 눌러 순서 변경','Hold to reorder');h.setAttribute('aria-label',h.title);
    if(before)before.before(h);else header.prepend(h);
    h.onclick=e=>{e.preventDefault();e.stopPropagation();};
-   h.onkeydown=e=>{if(!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();e.stopPropagation();const cards=peers(),i=cards.indexOf(item),to=cards[i+(e.key==='ArrowUp'?-1:1)];if(to)onMove(to);};
-   h.onpointerdown=e=>{
-     if(e.button!==0||e.isPrimary===false)return;e.preventDefault();e.stopPropagation();
-     const cards=peers();if(cards.length<2)return;let target=item,active=immediateMouse&&e.pointerType==='mouse',done=false;const start=e.clientY;
-     try{h.setPointerCapture(e.pointerId);}catch{}
-     if(active)item.classList.add('dl-moving');
-     const timer=active?null:setTimeout(()=>{active=true;item.classList.add('dl-moving');},350);
-     h.onpointermove=ev=>{
-       if(!active){if(Math.abs(ev.clientY-start)>9)clearTimeout(timer);return;}
-       let best=Infinity;for(const c of cards){const head=c._speedGripHeader||c.querySelector('summary')||c;const r=head.getBoundingClientRect();if(!r.height)continue;const dist=Math.abs(ev.clientY-r.top-r.height/2);if(dist<best){best=dist;target=c;}}
-       for(const c of cards)c.classList.toggle('dl-target',c===target&&c!==item);
-       // 긴 카드도 화면 가장자리에서 스크롤하여 이동할 수 있게 한다.
-       if(ev.clientY<60)window.scrollBy(0,-24);else if(ev.clientY>innerHeight-70)window.scrollBy(0,24);
-     };
-     function finish(ev){if(done)return;done=true;clearTimeout(timer);item.classList.remove('dl-moving');cards.forEach(c=>c.classList.remove('dl-target'));h.onpointermove=h.onpointerup=h.onpointercancel=h.onlostpointercapture=null;if(active&&ev.type==='pointerup'&&target!==item)onMove(target);}
-     h.onpointerup=h.onpointercancel=h.onlostpointercapture=finish;
-   };
+   bindReorder(h,item,peers,onMove,{immediateMouse});
    item._speedGripHeader=header;return h;
  }
  function save(seed,kind,from,to){
@@ -125,7 +183,7 @@
    }
  }
  function refreshInput(){inputPart();inputFull();}
- window.deltaSpeedInline={attachSaved,attachReorderHandle:handle};
+ window.deltaSpeedInline={attachSaved,attachReorderHandle:handle,bindReorder};
  const observer=new MutationObserver(refreshInput);
  for(const box of [$('partRows'),queue])observer.observe(box,{childList:true});
  $('workoutForm').addEventListener('change',refreshInput);
