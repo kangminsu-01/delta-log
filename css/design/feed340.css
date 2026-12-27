@@ -95,3 +95,9 @@ body.restoring315:not(.authorized) #authGate :is(#authForm,#authLinks,#authMessa
 .sleep-nap315{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);grid-template-columns:minmax(0,1fr) 44px}
 .sleep-nap315 .sleep-pair315{grid-column:1/-1}
 .sleep-nap315>button{width:44px;height:44px;align-self:end;background:#ef44441a;color:#e05252;border:none;border-radius:12px;font-size:22px}
+
+#feed .feed-add-today+.feed-hub343{margin-top:28px}
+#feedDrafts315:empty{display:none}
+#feedDrafts315:not(:empty){display:grid;gap:8px;margin-bottom:22px}
+#feed .feed-resume315{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;min-height:48px;padding:13px 14px;background:var(--card);border:1px solid var(--border);border-radius:15px;color:var(--secondary);font-size:13px;line-height:1.4;cursor:pointer}
+#feed .feed-resume315 strong{font-size:14px;color:var(--accent,#3478ed)}

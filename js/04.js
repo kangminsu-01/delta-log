@@ -65,7 +65,24 @@ $('nav').innerHTML=pages.map((p,i)=>`<button type="button" class="nav-button ${i
 let entryOrigin=null;
 function captureOrigin(){const page=document.querySelector('.page.active');if(!page||page.id==='entryPage')return;entryOrigin={id:page.id,y:window.scrollY,selectedDate,currentMonth:new Date(currentMonth),details:[...page.querySelectorAll('details')].map(d=>d.open)};}
 let deltaSwipeRefreshTimer=0,deltaSwipeIdle=0;
+function repeatTab315(p){
+ const page=document.querySelector('.page.active');
+ if(window.deltaDesktopProfile?.matches||!page||!(page.id===p||(p==='entryPage'&&page.id==='independentCompetition')))return false;
+ if(window.deltaSwipeNavigation?.isInteracting())return false;
+ const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+ if(page.scrollTop>0)page.scrollTo({top:0,behavior});
+ window.scrollTo({top:0,behavior});
+ return true;
+}
+// The + and profile buttons also have capture handlers. Avoid resetting a live form on a repeated tap.
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('#nav .nav-button');
+ if(b&&['entryPage','profile'].includes(b.dataset.page)&&repeatTab315(b.dataset.page)){
+  e.preventDefault();e.stopImmediatePropagation();
+ }
+},true);
 function deltaTabTap(p){
+    if(repeatTab315(p))return;
     const tabs=['feed','home','statistics','search'],nav=window.deltaSwipeNavigation;
     if(approved&&nav&&tabs.includes(p)&&tabs.includes(document.querySelector('.page.active')?.id)){
         if(document.querySelector('.page.active')?.id===p&&!nav.isInteracting())return;

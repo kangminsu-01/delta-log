@@ -43,7 +43,8 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['낮잠 등 수면 구간 추가 및 삭제','구간별 수면시간을 합산해 총수면(HH:MM) 표시'],['Add and remove sleep periods including naps','Automatic total sleep in HH:MM']],
+ [window.deltaLogVersion,['홈에서 임시저장한 훈련·세션 수정·대회 이어서 작성','오늘의 훈련과 DELTA HUB 사이 여백 확대','현재 하단 탭을 다시 누르면 맨 위로 이동','시간 네 자리 입력 후 다음 칸으로 이동'],['Resume drafts from Home','Extra spacing above DELTA HUB','Tap the current tab to scroll to top','Advance after entering four time digits']],
+ ['3.15.3',['낮잠 등 수면 구간 추가 및 삭제','구간별 수면시간을 합산해 총수면(HH:MM) 표시'],['Add and remove sleep periods including naps','Automatic total sleep in HH:MM']],
  ['3.15.2',['자동 로그인 확인 중 로그인 버튼 깜빡임 완화 및 통신 오류 재시도','취침·기상 시간으로 수면 시간 자동 계산 및 직접 수정','선택한 날짜에 훈련 추가','화면 설정에서 월요일 또는 일요일 시작 선택'],['Smoother session restoration with network retries','Calculate or edit sleep duration from bedtime and wake time','Add workouts on the selected date','Choose Monday or Sunday in Appearance']],
  ['3.15.1',['홈 상단에서 날짜와 컨디션, 오늘의 훈련 확인','오늘 훈련 추가와 하단 ＋ 입력 화면 통일','예정 대회 우선 표시 및 확인한 소식 접기'],['Daily condition and training at the top of Home','Shared workout entry from both add buttons','Upcoming competitions first and compact read news']],
  ['3.14.46',['웨이트 세트 카드 정렬 및 추가 버튼 개선','오류 제보·기능 제안 페이지와 관리자 제보함 분리','프로필 수정에서 DELTA HUB 공개 프로필·대회 가져오기 관리','나이 선택 입력 및 운동 순서 변경 애니메이션'],['Consistent weight cards and compact set button','Separate report, suggestion and admin inbox pages','Manage DELTA HUB profiles and competition imports in Edit Profile','Optional private age and drag animations']],

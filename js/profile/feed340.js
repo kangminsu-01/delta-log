@@ -86,6 +86,28 @@
  }
  function eventCard(e){const info=`<small>${esc(dateRange(e))} · ${e.resultId?t('대회 결과','Results'):statusText(e)}</small><h3>${esc(e.title)}</h3><p>${esc(e.place||e.source)}${e.resultId?' · '+t('결과 보기 →','View results →'):''}</p>`;return e.resultId?`<button type="button" class="feed-event340" data-feed="public-result" data-event="${esc(e.resultId)}">${info}</button>`:`<a class="feed-event340" href="${esc(safeUrl(e.url)||'#')}" ${safeUrl(e.url)?'target="_blank" rel="noopener"':''}>${info}</a>`;}
  function restoreTrack(id,left){const track=$(id);if(track)track.scrollLeft=left||0;}
+ function draftOptions315(){
+  if(!approved||!activeUser)return [];
+  const options=[];
+  for(const [id,label,get] of [
+   ['training',t('훈련','Workout'),window.deltaWorkoutResume315],
+   ['edit',t('세션 수정','Session edit'),window.deltaEditResume315],
+   ['meet',t('대회','Competition'),window.deltaCompetitionResume315]
+  ]){
+   try{const item=get?.();if(item)options.push({...item,id,label});}catch{} // Keep other drafts accessible.
+  }
+  return options;
+ }
+ function draftMarkup315(){
+  return draftOptions315().map(({id,label,date})=>{
+   const day=/^\d{4}-\d{2}-\d{2}$/.test(date)?' · '+date.replaceAll('-','/'):'';
+   return `<button type="button" class="feed-resume315" data-feed="resume" data-kind="${id}"><span>${label}${day}</span><strong>${t('이어서 작성하기','Continue writing')} ›</strong></button>`;
+  }).join('');
+ }
+ window.deltaRefreshDrafts315=()=>{
+  const slot=$('feedDrafts315');if(slot)slot.innerHTML=draftMarkup315();
+ };
+ window.addEventListener('storage',e=>{if(!e.key||/^(kangplayer:draft:|delta:session-edit:|competitionDraft:)/.test(e.key))window.deltaRefreshDrafts315();});
  function renderFeed(){
   if(!content)return;
   const trackScroll=$('feedUpcoming343')?.scrollLeft||0,pastScroll=$('feedPast343')?.scrollLeft||0;
@@ -109,12 +131,13 @@
   const categoriesToday=[...new Set(todayWorkouts.map(w=>w.category))];
   const catNames={Speed:t('스피드','Speed'),Weights:t('웨이트','Weights'),Running:t('러닝','Running'),Sprint:t('스프린트','Sprint'),Plyometrics:t('플라이오','Plyometrics'),Bouldering:t('볼더링','Bouldering'),Other:t('기타','Other')};
   content.innerHTML=`${approved?`<div class="feed-condition315"><strong>${date.replaceAll('-','/')}</strong><span>${metrics.join(' · ')||t('컨디션 미기록','No condition logged')}</span></div>`:''}
+   <div id="feedDrafts315">${draftMarkup315()}</div>
    ${approved?`<section class="feed-section340 feed-training315"><div class="feed-section-head340"><h2>${t('오늘의 훈련','Today’s training')}</h2><button type="button" class="feed-link340" data-feed="calendar">${t('캘린더 보기','Open calendar')} →</button></div><div class="feed-today340"><div><b>${sessions?t(sessions+'세션',sessions+' session'+(sessions===1?'':'s')):t('오늘 기록된 훈련 없음','No training logged today')}</b><p>${categoriesToday.length?categoriesToday.map(c=>esc(catNames[c]||c)).join(' · '):t('새 훈련을 기록해 보세요.','Start recording your training.')}</p></div></div></section>`:''}
    ${approved?`<button type="button" data-feed="add" class="feed-add-today"><span aria-hidden="true">＋</span>${selectedDate&&selectedDate!==date?esc(selectedDate.replaceAll('-','/'))+' '+t('훈련 추가','Add workout'):t('오늘 훈련 추가','Add today’s workout')}</button>`:''}
    <a class="feed-hub343" href="/hub/?view=events"><div><h2><img class="hub-logo-light" src="/assets/hub-wordmark.png" alt="DELTA HUB"><img class="hub-logo-dark" src="/assets/hub-wordmark-dark.png" alt="DELTA HUB"></h2><p>${t('대회 결과 · 선수 기록 · 시즌 랭킹','Competition results · athlete records · season rankings')}</p></div><span>${t('바로가기','Explore HUB')} →</span></a>
    <section class="feed-section340"><div class="feed-section-head340"><h2>${t('다음 예정 대회','Next competitions')}</h2><div class="feed-section-actions343"><button type="button" class="feed-link340" data-feed="schedule">${t('모두 보기','See all')} ↗</button></div></div><div id="feedUpcoming343" class="feed-event-track340" tabindex="0" aria-label="${t('대회 일정','Competition schedule')}">${selected.length?selected.map(eventCard).join(''):`<div class="feed-empty340">${t('등록된 예정 대회가 없어.','No upcoming competitions listed.')}</div>`}</div></section>
    <section class="feed-section340"><div class="feed-section-head340"><h2>${t('지난 대회','Past competitions')}</h2><div class="feed-section-actions343"><select id="feedPastYear343" aria-label="${t('지난 대회 연도','Past competitions year')}">${(years.length?years:[pastYear]).map(y=>`<option value="${y}" ${y===pastYear?'selected':''}>${y}${t('년','')}</option>`).join('')}</select></div></div><div id="feedPast343" class="feed-event-track340" tabindex="0" aria-label="${t('지난 대회 목록','Past competition list')}">${pastSelected.length?pastSelected.map(eventCard).join(''):`<div class="feed-empty340">${t('등록된 지난 대회 정보가 없어.','No past competition information available.')}</div>`}</div></section>
-   ${seen?`<button type="button" class="feed-link340" data-feed="release">${t('새로운 소식','Latest news')} · V${newsVersion} ›</button>`:`<section class="feed-section340" id="feedNews343"><div class="feed-section-head340"><h2>${t('새로운 소식','Latest news')}</h2></div><button type="button" class="feed-story340 feed-release343" data-feed="release"><div><small>DELTA LOG · V${newsVersion}</small><h3>${t('낮잠 추가와 총수면 자동 계산','Add naps and see total sleep')}</h3></div><span>${t('업데이트 내역 보기 →','View release notes →')}</span></button></section>`}`;
+   ${seen?`<button type="button" class="feed-link340" data-feed="release">${t('새로운 소식','Latest news')} · V${newsVersion} ›</button>`:`<section class="feed-section340" id="feedNews343"><div class="feed-section-head340"><h2>${t('새로운 소식','Latest news')}</h2></div><button type="button" class="feed-story340 feed-release343" data-feed="release"><div><small>DELTA LOG · V${newsVersion}</small><h3>${t('홈에서 임시저장 이어쓰기 · 탭 재선택 · 시간 자동 이동','Resume drafts, tap to scroll up and advance time fields')}</h3></div><span>${t('업데이트 내역 보기 →','View release notes →')}</span></button></section>`}`;
   restoreTrack('feedUpcoming343',trackScroll);restoreTrack('feedPast343',pastScroll);
   $('feedPastYear343').onchange=e=>{pastYear=e.target.value;const track=$('feedPast343');if(track)track.scrollLeft=0;renderFeed();};
   const calTitle=document.querySelector('[data-calendar-title340]');if(calTitle)calTitle.textContent=t('캘린더','Calendar');
@@ -129,6 +152,11 @@
    case 'event':calendarOn(button.dataset.date);break;
    case 'schedule':scheduleView();break;
    case 'public-result':openCompetition(button.dataset.event);break;
+   case 'resume':{
+    const item=draftOptions315().find(x=>x.id===button.dataset.kind);
+    if(item)item.run();else window.deltaRefreshDrafts315();
+    break;
+   }
    case 'add':document.querySelector('.nav-button[data-page="entryPage"]').click();break;
    case 'release':{
     const dialog=$('deltaUpdate');if(dialog&&!dialog.open){dialog.showModal();

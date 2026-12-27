@@ -25,6 +25,12 @@ function attachThreeChoices(select,choices,label){
  select.deltaChoicePaint=paint;select.addEventListener('change',paint);paint();return paint;
 }
 // Advance to the minute field after entering a two-digit hour on a mobile keyboard.
+function advanceClock315(input,event,next,duration=false){
+ if(document.activeElement!==input||event.isComposing||event.inputType?.startsWith('delete')||
+    !/^\d{2}:\d{2}$/.test(input.value)||parseSleepClock(input.value,duration)==null)return;
+ const target=next();
+ if(target){target.focus();target.select();}
+}
 function parseSleepClock(value,duration=false){
  const m=/^(\d{1,2}):?(\d{2})$/.exec(value);
  if(!m||+m[2]>59)return null;
@@ -60,6 +66,12 @@ function attachSleepTimeAdvance(hours,minutes,mode='workout'){
    if(!e.inputType?.startsWith('delete')&&/^\d{3,4}$/.test(x.value))x.value=x.value.slice(0,2)+':'+x.value.slice(2);
    if(x!==duration)calculate();
    sync();
+   advanceClock315(x,e,()=>{
+    if(x===bed)return wake;
+    if(x===wake)return duration;
+    const clocks=[...wrap.querySelectorAll('input:not([type=hidden])')];
+    return clocks[clocks.indexOf(x)+1];
+   },x===duration);
   };
   x.onblur=()=>{
    if(/^\d{2}:\d$/.test(x.value)){
