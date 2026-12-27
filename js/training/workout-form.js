@@ -156,7 +156,7 @@ $('workoutForm').onsubmit = e => {
       if(typeOf(w)==='full'){const old=workouts.find(x=>String(x.id)===String(editingId));const offset=Math.max(0,...fullMembers(w).map(fullNumber));const same=old&&fullKey(old)===fullKey(w);batch.forEach((x,i)=>x.fullAttempt=i===0&&same?fullNumber(old):offset+i+(same?0:1));}
     }
     if(category==='Weights'){
-      const rows=[{weight,reps,sets,weightEA:$('weightEA').checked,repsEA:$('repsEA').checked,maxPercent:readRest($('maxPercent')),restSeconds:readRest($('restSeconds')),...($('weightRole').value==='main'?{rpe:num('mainSetRpe')}: {})},...Array.from($('extraWeightRows').children).map(readWeightRow)];
+      const rows=[{weight,reps,sets,repUnit:$('seconds315').checked?'sec':'rep',weightEA:$('weightEA').checked,repsEA:$('repsEA').checked,maxPercent:readRest($('maxPercent')),restSeconds:readRest($('restSeconds')),...($('weightRole').value==='main'?{rpe:num('mainSetRpe')}: {})},...Array.from($('extraWeightRows').children).map(readWeightRow)];
       const paired=!$('supersetFields').hidden;
       const partner=$('supersetExercise').value.trim().replace(/\s+/g,' ').toUpperCase();
       const partners=Array.from($('supersetRows').children).map((el,i)=>({...readWeightRow(el),sets:rows[i].sets,restSeconds:rows[i].restSeconds}));

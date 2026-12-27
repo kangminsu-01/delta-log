@@ -31,7 +31,7 @@
   const rank=new Map(workouts.map((w,i)=>[id(w),i])), order=items=>[...items].sort((a,b)=>(Number.isFinite(a.eaSaved)&&Number.isFinite(b.eaSaved)?a.eaSaved-b.eaSaved:0)||(rank.get(id(a))??0)-(rank.get(id(b))??0));
   const labels=new Map();for(const w of order(original)){const size=sets(w);labels.set(id(w),size===1?'SET '+n:'SET '+n+'–'+(n+size-1));n+=size;}
   for(const w of order(rows)){const label=labels.get(id(w))||'SET';
-   const {b}=detail(parent,'compact-set weight-set-row search-weight-set',label,[w.weight+' kg'+(w.weightEA?' EA':''),w.reps+' REP'+(w.repsEA?' EA':'')].join(' · '));
+   const {b}=detail(parent,'compact-set weight-set-row search-weight-set',label,[w.weight+' kg'+(w.weightEA?' EA':''),w.reps+' '+weightUnit315(w)+(w.repsEA?' EA':'')].join(' · '));
    renderWorkouts([w],b);
   }
  }

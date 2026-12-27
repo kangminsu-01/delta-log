@@ -45,8 +45,28 @@ $('speedSub').onchange = () => {
 };
 
 // EA는 한쪽 기준 입력. 두 항목이 모두 EA여도 좌우 합산은 한 번만 한다.
+function weightUnit315(w){return w?.repUnit==='sec'?'SEC':'REP';}
+function singleRep315(w){return w?.category==='Weights'&&w.repUnit!=='sec'&&Number(w.reps)===1;}
 function weightVolume(w){
+    if(w.repUnit==='sec')return 0;
     return w.weight*w.reps*w.sets*(w.weightEA||w.repsEA?2:1);
+}
+function addUnit315(input,ea,main=false){
+    const label=input.closest('label');
+    label.classList.add('rep-field315');
+    const title=document.createElement('span'),tools=document.createElement('span');
+    title.className='unit-title315';tools.className='unit-tools315';
+    title.setAttribute('translate','no');tools.setAttribute('translate','no');
+    title.innerHTML='<span>REP</span><span>SEC</span>';
+    for(const node of [...label.childNodes])if(node.nodeType===3)node.remove();
+    input.before(title);ea.before(tools);tools.append(ea);
+    const toggle=document.createElement('span'),box=document.createElement('input');
+    toggle.className='unit-switch315';
+    box.type='checkbox';box.dataset.k='seconds315';
+    if(main)box.id='seconds315';
+    box.setAttribute('aria-label','SEC (초) / REP');
+    toggle.append(box);toggle.insertAdjacentHTML('beforeend','<span>REP</span><span>SEC</span>');
+    tools.append(toggle);return box;
 }
 function eaFlag(input,key,main=false){
     const label=document.createElement('span');
@@ -58,6 +78,7 @@ function eaFlag(input,key,main=false){
     box.setAttribute('aria-label',key+' EA');
     label.append(box,'EA');
     input.after(label);
+    if(key==='reps')addUnit315(input,label,main);
     // 바깥 label의 기본 동작과 충돌하지 않게 한다.
     label.onclick=e=>{
         if(e.target===box)return;
@@ -65,16 +86,18 @@ function eaFlag(input,key,main=false){
         box.click();
     };
 }
-function setEA(root,w){
+function setEA(root,w,includeUnit=true){
+    if(includeUnit)for(const unit of root.querySelectorAll('[data-k=seconds315]'))unit.checked=w?.repUnit==='sec';
     for(const box of root.querySelectorAll('[data-ea]'))box.checked=!!w?.[box.dataset.ea+'EA'];
 }
 function rememberEA(input,root){
     const key=rmKey(input.value);
     const last=workouts.filter(w=>w.category==='Weights'&&rmKey(w.exercise)===key)
         .sort((a,b)=>(b.eaSaved||0)-(a.eaSaved||0)||b.date.localeCompare(a.date))[0];
-    setEA(root,last);
+    setEA(root,last,false);
 }
 function copyWeightRow(row,prev){
+    row.querySelector('[data-k=seconds315]').checked=prev?.querySelector('[data-k=seconds315]')?.checked??$('seconds315').checked;
     for(const input of row.querySelectorAll('[data-field]')){
         const k=input.dataset.field;
         if(['weight','reps','sets'].includes(k))input.value=prev?.querySelector('[data-field='+k+']')?.value??$(k).value;
@@ -103,7 +126,7 @@ function addExerciseCard(saved){
     card.querySelector('button').onclick=()=>{card.remove();numberCards();};
     function addRow(data){
         const row=makeWeightRow();
-        if(data)row.querySelectorAll('input,select,textarea').forEach((input,i)=>{
+        if(data)row.querySelectorAll('input:not([data-k=seconds315]),select,textarea').forEach((input,i)=>{
             if(input.type==='checkbox')input.checked=!!data[i]?.c;
             else input.value=data[i]?.v??'';
         });

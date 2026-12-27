@@ -313,3 +313,14 @@ body :is(#workoutForm,#compFormCard,#entryPage) button:is(.entry-minus,[data-ent
   .dl-reorder-peer.dl-moving{position:relative;z-index:3;transition:none;opacity:.96;box-shadow:0 6px 18px #0002}
   .dl-reorder-peer.dl-target{outline:none}
 }
+
+/* Set-specific REP/SEC control. The checkbox is also saved in named draft fields. */
+.rep-field315 .unit-tools315{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.rep-field315 .unit-tools315 .ea-check{gap:3px;margin:0}
+.rep-field315 .unit-switch315{position:relative;display:inline-grid;place-items:center;min-width:35px;min-height:34px;font-size:11px;font-weight:700;line-height:1.1}
+body .unit-switch315 input[type=checkbox]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;opacity:0;cursor:pointer;z-index:1}
+.unit-switch315>span{padding:5px;border:1px solid var(--border);border-radius:7px;color:var(--secondary)}
+.unit-switch315 input:focus-visible~span{outline:2px solid var(--accent)}
+.unit-switch315 input:checked~span:last-child{color:var(--accent,#3478ed);background:rgba(52,120,237,.12);border-color:currentColor}
+.rep-field315:not(:has(.unit-switch315 input:checked)) :is(.unit-title315,.unit-switch315)>span:last-child,
+.rep-field315:has(.unit-switch315 input:checked) :is(.unit-title315,.unit-switch315)>span:first-of-type{display:none!important}
