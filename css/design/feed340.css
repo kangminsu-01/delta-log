@@ -79,3 +79,13 @@ body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{align-it
 #feed .feed-training315{margin-bottom:12px}
 #feed .feed-training315 p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #feed .feed-training315 .feed-today340>div{min-width:0}
+
+body.restoring315:not(.authorized) #feedProfile340{pointer-events:none;opacity:.65;animation:none}
+body.restoring315:not(.authorized) #feedProfile340>*{visibility:hidden}
+body.restoring315:not(.authorized) #feedProfile340::after{content:'…';position:absolute;color:var(--secondary)}
+body.restoring315:not(.authorized) #authGate :is(#authForm,#authLinks,#authMessage){visibility:hidden}
+.sleep-clock315,.sleep-pair315,.week-pair315{display:grid;gap:10px;min-width:0}
+.sleep-pair315,.week-pair315{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sleep-clock315 label,.sleep-clock315 input,.week-pair315 button{min-width:0;width:100%;box-sizing:border-box}
+.sleep-clock315 input{font-variant-numeric:tabular-nums;font-size:16px}
+.week-pair315 button[aria-pressed=true]{background:var(--accent,#2972e5)!important;color:white!important}

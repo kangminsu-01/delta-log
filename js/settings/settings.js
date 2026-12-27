@@ -190,7 +190,20 @@ limitDate.onchange=()=>{if(editDate===null)limitDraft(limitDate.value);};
 refreshSpeedLimit();
 new MutationObserver(segmentSettingsLabels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
-panels.appearance.append($('deltaAppearance').closest('.card'),viewCard);
+const weekCard315=document.createElement('div');
+weekCard315.className='card';weekCard315.setAttribute('translate','no');
+weekCard315.innerHTML='<h2 id="weekLabel315"></h2><div role="group" aria-labelledby="weekLabel315" class="week-pair315"><button type="button" class="secondary-button" value="1"></button><button type="button" class="secondary-button" value="0"></button></div>';
+function updateWeek315(){
+ weekCard315.querySelector('h2').textContent=local('일주일의 시작','First day of the week');
+ for(const b of weekCard315.querySelectorAll('button')){
+  b.textContent=b.value==='1'?local('월요일','Monday'):local('일요일','Sunday');
+  b.setAttribute('aria-pressed',String(Number(b.value)===Number(mondayFirst315())));
+  b.onclick=()=>{deltaProdLocal.setItem('deltaWeekStart',b.value);updateWeek315();renderCalendar();};
+ }
+}
+updateWeek315();
+new MutationObserver(updateWeek315).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+panels.appearance.append($('deltaAppearance').closest('.card'),weekCard315,viewCard);
 panels.language.append($('displayLanguage').closest('.card'));
 window.deltaUserGuide.mount(panels.guide);
 const shortcuts=document.createElement('div');shortcuts.className='card shortcut-list';shortcuts.setAttribute('translate','no');panels.shortcuts.append(shortcuts);

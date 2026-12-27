@@ -56,7 +56,7 @@ function renderCalendar() {
   const compact=calendarPeriod==='month'||calendarPeriod==='week';
   return '<span class="calendar-icon-grid">'+(compact?icons.slice(0,4):icons).join('')+(compact&&icons.length>4?'<span class="calendar-icon-overflow">+'+(icons.length-4)+'</span>':'')+'</span>';};
 
- const weekdays=ko?['일','월','화','수','목','금','토']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ const weekdays=weekLabels315(ko);
  const marks=d=>{
   if(calendarMode!=='training')return sleepRecords[d]?sleepBadge(sleepRecords[d],calendarMode):'';
   const competitions=events.filter(e=>e.start<=d&&d<=e.end);
@@ -77,7 +77,7 @@ function renderCalendar() {
   // 12개 월의 실제 날짜를 축소 표시하고, 월을 누르면 월간으로 진입한다.
   for(let month=0;month<12;month++){
    const first=new Date(y,month,1,12),date=dateString(first),title=first.toLocaleDateString(ko?'ko-KR':'en-US',{month:'short'});
-   h+=`<button type="button" class="calendar-mini-month${month===m?' current':''}" aria-label="${esc(first.toLocaleDateString(ko?'ko-KR':'en-US',{year:'numeric',month:'long'}))}" onclick="setCalendarAnchor('${date}','month')"><strong>${esc(title)}</strong><span class="calendar-mini-grid">`+weekdays.map(d=>'<span class="mini-weekday">'+esc(ko?d:d[0])+'</span>').join('')+'<span></span>'.repeat(first.getDay());
+   h+=`<button type="button" class="calendar-mini-month${month===m?' current':''}" aria-label="${esc(first.toLocaleDateString(ko?'ko-KR':'en-US',{year:'numeric',month:'long'}))}" onclick="setCalendarAnchor('${date}','month')"><strong>${esc(title)}</strong><span class="calendar-mini-grid">`+weekdays.map(d=>'<span class="mini-weekday">'+esc(ko?d:d[0])+'</span>').join('')+'<span></span>'.repeat(weekIndex315(first.getDay()));
    for(let i=1;i<=monthDays(month);i++){const d=dateString(new Date(y,month,i,12)),has=calendarMode==='training'?byDate.has(d)||events.some(e=>e.start<=d&&d<=e.end):dailyValue(sleepRecords[d],calendarMode)!=null;
     h+='<span class="mini-day'+(has?' has-record':'')+(d===today()?' today':'')+(d===selectedDate?' selected':'')+'">'+i+'</span>';}
    h+='</span></button>';
@@ -87,7 +87,7 @@ function renderCalendar() {
  }else if(calendarPeriod==='week'){
   h=weekHeader();for(let i=0;i<7;i++){const d=calendarShift(range.start,'day',i);h+=individual(d,calendarDate(d).getDate());}
  }else{
-  h=weekHeader()+'<div></div>'.repeat(new Date(y,m,1).getDay());
+  h=weekHeader()+'<div></div>'.repeat(weekIndex315(new Date(y,m,1).getDay()));
   for(let i=1;i<=monthDays(m);i++)h+=individual(dateString(new Date(y,m,i,12)),i);
  }
  grid.innerHTML=h;

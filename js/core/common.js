@@ -25,10 +25,61 @@ function attachThreeChoices(select,choices,label){
  select.deltaChoicePaint=paint;select.addEventListener('change',paint);paint();return paint;
 }
 // Advance to the minute field after entering a two-digit hour on a mobile keyboard.
-function attachSleepTimeAdvance(hours,minutes){
- hours.addEventListener('input',event=>{
-  if(document.activeElement===hours&&matchMedia('(pointer: coarse), (hover: none)').matches&&!event.isComposing&&!event.inputType?.startsWith('delete')&&/^\d{2}$/.test(hours.value)&&Number(hours.value)<=24)minutes.focus();
- });
+function parseSleepClock(value,duration=false){
+ const m=/^(\d{1,2}):?(\d{2})$/.exec(value);
+ if(!m||+m[2]>59)return null;
+ const total=Number(m[1])*60+Number(m[2]);
+ return total<(duration?1441:1440)?total:null;
+}
+function sleepClockText(n){return n==null?'':String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+function attachSleepTimeAdvance(hours,minutes,mode='workout'){
+ const wrap=document.createElement('div'),pair=document.createElement('div');
+ wrap.className='sleep-clock315';pair.className='sleep-pair315';wrap.append(pair);
+ const anchor=hours.closest('label');
+ if(mode==='daily'){anchor.before(wrap);anchor.hidden=true;minutes.closest('label').hidden=true;}
+ else{anchor.parentElement.before(wrap);anchor.parentElement.hidden=true;anchor.parentElement.style.setProperty('display','none','important');}
+ const labels=[];
+ function make(key,ko,en,parent){
+  const label=document.createElement('label'),title=document.createElement('span'),x=document.createElement('input');
+  label.append(title,x);parent.append(label);labels.push(()=>title.textContent=dlText(ko,en));
+  x.type='text';x.inputMode='numeric';x.placeholder='HH:MM';x.autocomplete='off';x.maxLength=5;
+  if(mode==='workout')x.id=key;
+  if(mode==='competition')x.name=key;
+  x.oninput=e=>{
+   x.setCustomValidity('');
+   if(!e.inputType?.startsWith('delete')&&/^\d{3,4}$/.test(x.value))x.value=x.value.slice(0,2)+':'+x.value.slice(2);
+   if(x!==duration)calculate();
+   sync();
+  };
+  x.onblur=()=>{
+   if(/^\d{2}:\d$/.test(x.value)){
+    const digits=x.value.replace(':','');x.value='0'+digits[0]+':'+digits.slice(1);
+    if(x!==duration)calculate();sync();
+   }
+   if(validate(x)&&x.value)x.value=sleepClockText(parseSleepClock(x.value,x===duration));};
+  return x;
+ }
+ const bed=make('bedtime','취침 시간','Bedtime',pair),wake=make('wakeTime','기상 시간','Wake time',pair),duration=make('sleepDuration','수면 시간','Sleep duration',wrap);
+ function calculate(){
+  const b=parseSleepClock(bed.value),w=parseSleepClock(wake.value);
+  if(b!=null&&w!=null){duration.value=sleepClockText((w-b+1440)%1440);duration.setCustomValidity('');}
+ }
+ function sync(){
+  const n=parseSleepClock(duration.value,true);
+  hours.value=n==null?'':Math.floor(n/60);minutes.value=n==null?'':n%60;
+ }
+ function validate(x){
+  const ok=!x.value||parseSleepClock(x.value,x===duration)!=null;
+  x.setCustomValidity(ok?'':dlText('HH:MM 형식의 시간을 확인해 주세요.','Check the time (HH:MM).'));return ok;
+ }
+ function refresh(){labels.forEach(fn=>fn());}
+ refresh();
+ if(mode==='workout')new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ return {
+  load(r={}){bed.value=r.bedtime||'';wake.value=r.wakeTime||'';duration.value=sleepClockText(r.minutes);for(const x of [bed,wake,duration])x.setCustomValidity('');sync();},
+  validate(){for(const x of [bed,wake,duration])if(!validate(x)){x.reportValidity();return false;}sync();return true;},
+  times(){return {bedtime:sleepClockText(parseSleepClock(bed.value)),wakeTime:sleepClockText(parseSleepClock(wake.value))};}
+ };
 }
 const tempoPercents331=[60,70,80];
 const sprintTempoPercents340=[...tempoPercents331,90];

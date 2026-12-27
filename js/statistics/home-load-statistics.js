@@ -43,7 +43,8 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['홈 상단에서 날짜와 컨디션, 오늘의 훈련 확인','오늘 훈련 추가와 하단 ＋ 입력 화면 통일','예정 대회 우선 표시 및 확인한 소식 접기'],['Daily condition and training at the top of Home','Shared workout entry from both add buttons','Upcoming competitions first and compact read news']],
+ [window.deltaLogVersion,['자동 로그인 확인 중 로그인 버튼 깜빡임 완화 및 통신 오류 재시도','취침·기상 시간으로 수면 시간 자동 계산 및 직접 수정','선택한 날짜에 훈련 추가','화면 설정에서 월요일 또는 일요일 시작 선택'],['Smoother session restoration with network retries','Calculate or edit sleep duration from bedtime and wake time','Add workouts on the selected date','Choose Monday or Sunday in Appearance']],
+ ['3.15.1',['홈 상단에서 날짜와 컨디션, 오늘의 훈련 확인','오늘 훈련 추가와 하단 ＋ 입력 화면 통일','예정 대회 우선 표시 및 확인한 소식 접기'],['Daily condition and training at the top of Home','Shared workout entry from both add buttons','Upcoming competitions first and compact read news']],
  ['3.14.46',['웨이트 세트 카드 정렬 및 추가 버튼 개선','오류 제보·기능 제안 페이지와 관리자 제보함 분리','프로필 수정에서 DELTA HUB 공개 프로필·대회 가져오기 관리','나이 선택 입력 및 운동 순서 변경 애니메이션'],['Consistent weight cards and compact set button','Separate report, suggestion and admin inbox pages','Manage DELTA HUB profiles and competition imports in Edit Profile','Optional private age and drag animations']],
  ['3.14.45',['자동 제보에 중단 단계와 해결 방법 표시'],['Show failed steps and troubleshooting advice in automated reports']],
  ['3.14.44',['웨이트 첫 세트와 RPE를 한 카드에 표시','세트 추가와 업데이트 확인 버튼 개선'],['Grouped the first weight set with RPE','Refined set and update buttons']],

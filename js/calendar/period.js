@@ -1,3 +1,10 @@
+function mondayFirst315(){return deltaProdLocal.getItem('deltaWeekStart')==='1';}
+function weekIndex315(day){return (day+7-Number(mondayFirst315()))%7;}
+function weekLabels315(ko){
+ const labels=ko?['일','월','화','수','목','금','토']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ if(mondayFirst315())labels.push(labels.shift());
+ return labels;
+}
 // 홈 캘린더·통계의 공통 기간 상태. 날짜 이동과 계산은 현지 날짜(자정/시간대 오류 방지)를 기준으로 한다.
 let calendarPeriod='month';
 function calendarDate(value){
@@ -6,7 +13,7 @@ function calendarDate(value){
 }
 function calendarBounds(value=selectedDate,mode=calendarPeriod){
  const anchor=calendarDate(value),start=new Date(anchor),end=new Date(anchor);
- if(mode==='week'){start.setDate(start.getDate()-start.getDay());end.setTime(start.getTime());end.setDate(end.getDate()+7);}
+ if(mode==='week'){start.setDate(start.getDate()-weekIndex315(start.getDay()));end.setTime(start.getTime());end.setDate(end.getDate()+7);}
  else if(mode==='month'){start.setDate(1);end.setTime(start.getTime());end.setMonth(end.getMonth()+1);}
  else if(mode==='year'){start.setMonth(0,1);end.setTime(start.getTime());end.setFullYear(end.getFullYear()+1);}
  else end.setDate(end.getDate()+1);

@@ -17,7 +17,7 @@ const dateTitle=$('selectedDateTitle');dateTitle.setAttribute('role','button');d
 const picker=document.createElement('dialog');picker.id='dayDatePicker';picker.setAttribute('aria-labelledby','dayPickerTitle');picker.innerHTML='<div class="day-picker-header"><h2 id="dayPickerTitle"></h2><button type="button" data-cancel aria-label="Close">×</button></div><div class="day-picker-navigation"><button type="button" data-move="-1" aria-label="Previous month">‹</button><select data-year aria-label="Year"></select><select data-month aria-label="Month"></select><button type="button" data-move="1" aria-label="Next month">›</button></div><div class="day-picker-week"></div><div class="day-picker-grid"></div><div class="day-picker-footer"><button type="button" class="secondary-button" data-today></button><button type="button" class="primary" data-apply></button></div>';document.body.append(picker);
 let pickDate='',pickYear=0,pickMonth=0,pickCallback=null;
 const pickerText=(ko,en)=>document.documentElement.lang==='ko'?ko:en;
-function pickerDays(year,month){const start=new Date(year,month,1,12),length=new Date(year,month+1,0,12).getDate();return Array.from({length:start.getDay()+length},(_,i)=>i<start.getDay()?null:dateString(new Date(year,month,i-start.getDay()+1,12)));}
+function pickerDays(year,month){const start=new Date(year,month,1,12),length=new Date(year,month+1,0,12).getDate();return Array.from({length:weekIndex315(start.getDay())+length},(_,i)=>i<weekIndex315(start.getDay())?null:dateString(new Date(year,month,i-weekIndex315(start.getDay())+1,12)));}
 function renderPicker(){
  const ko=document.documentElement.lang==='ko',year=picker.querySelector('[data-year]'),month=picker.querySelector('[data-month]'),grid=picker.querySelector('.day-picker-grid'),week=picker.querySelector('.day-picker-week');
  picker.querySelector('h2').textContent=pickerText('날짜 선택','Select date');
@@ -27,7 +27,7 @@ function renderPicker(){
  year.setAttribute('aria-label',pickerText('연도','Year'));month.setAttribute('aria-label',pickerText('월','Month'));
  year.replaceChildren(...Array.from({length:Math.max(2100,pickYear+20)-Math.min(1900,pickYear-20)+1},(_,i)=>{const v=Math.min(1900,pickYear-20)+i;return new Option(ko?v+'년':String(v),String(v));}));year.value=String(pickYear);
  month.replaceChildren(...Array.from({length:12},(_,i)=>new Option(ko?(i+1)+'월':new Intl.DateTimeFormat('en',{month:'short'}).format(new Date(2000,i,1)),String(i))));month.value=String(pickMonth);
- week.replaceChildren(...(ko?['일','월','화','수','목','금','토']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']).map(v=>{const el=document.createElement('span');el.textContent=v;return el;}));
+ week.replaceChildren(...(weekLabels315(ko)).map(v=>{const el=document.createElement('span');el.textContent=v;return el;}));
  grid.replaceChildren(...pickerDays(pickYear,pickMonth).map(value=>{if(!value)return document.createElement('span');const b=document.createElement('button');b.type='button';b.dataset.date=value;b.textContent=String(+value.slice(-2));b.setAttribute('aria-label',value);b.setAttribute('aria-pressed',String(value===pickDate));b.classList.toggle('active',value===pickDate);b.classList.toggle('is-today',value===today());b.onclick=()=>{pickDate=value;renderPicker();};return b;}));
  picker.querySelector('[data-today]').textContent=pickerText('오늘','Today');
  picker.querySelector('[data-apply]').textContent=pickerText('선택','Select')+' · '+pickDate.replaceAll('-','/');
