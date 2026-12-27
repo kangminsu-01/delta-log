@@ -131,6 +131,25 @@ def restore_checks(browser,base,mobile):
         p.evaluate("window.late316({data:{session:null}})")
         expect(p.locator('.feed-add-today')).to_be_visible()
         assert p.evaluate("approved && activeUser.id==='qa-restore' && !document.body.classList.contains('auth-checking')")
+        p.evaluate("openPage('profile')")
+        expect(p.locator('#profileBack340')).to_have_count(0)
+        expect(p.locator('#profileBack')).to_be_hidden()
+        expect(p.locator('#accountBox .avatar-wrap img')).to_have_count(1)
+        assert p.evaluate("""()=>{
+          const info=deltaIdentity.birthInfo;
+          if(info('2001.02.29')||info('')||info('2012.12.28','2026-12-27'))return false;
+          const data=info('2000.12.28','2026-12-27');
+          if(data.age!==25||info('2000.12.28','2026-12-28').age!==26)return false;
+          const view=deltaAthleteLinkView.card({name:'QA'},data,(a,b)=>b);
+          return view.card.textContent.includes('2000')&&view.card.textContent.includes('25')&&!view.card.textContent.includes('12.28');
+        }"""
+        )
+        p.evaluate("window.deltaOpenIdentityEdit()")
+        birth=p.locator('#profileEdit313 [name=birthDate]')
+        expect(birth).to_be_visible()
+        birth.fill('20000229')
+        expect(birth).to_have_value('2000.02.29')
+        assert birth.evaluate('x=>x.required')
     finally:
         ctx.close()
 

@@ -41,6 +41,11 @@
       window.deltaAthleteLink.setImage(coverImage, fields.cover);
       initials.hidden = window.deltaAthleteLink.setImage(photo, fields.photo);
       stats.replaceChildren();
+      if(Number.isInteger(fields.age)&&fields.age>=14&&Number.isInteger(fields.birthYear)){
+        for(const [label,value] of [[t('만 나이','Age'),fields.age+t('세','')],[t('출생연도','Birth year'),fields.birthYear+t('년','')]]){
+          const item=node('div');item.append(node('dt','',label),node('dd','',value));stats.append(item);
+        }
+      }
       for (const [key, label, unit] of [['height', t('키', 'Height'), 'cm'], ['weight', t('몸무게', 'Weight'), 'kg']]) {
         if (!Number.isFinite(fields[key])) continue;
         const item = node('div');
@@ -62,13 +67,6 @@
     const name = info.querySelector('#accountName');
     const stats = account.querySelector('#profileCounts');
     const measurements = account.querySelector('.profile-summary394');
-    const avatar = photoControl.querySelector('.avatar-wrap');
-    const privatePhoto = avatar.querySelector('#memberAvatar');
-    const sharedPhoto = node('img', 'account-linked-portrait');
-    sharedPhoto.alt = '';
-    sharedPhoto.hidden = true;
-    avatar.insertBefore(sharedPhoto, privatePhoto);
-
     const hero = node('div', 'linked-athlete-card account-hero');
     const {cover, image} = coverMedia();
     const content = node('div', 'linked-athlete-content');
@@ -89,8 +87,8 @@
     account.classList.add('athlete-link-account');
 
     function update(link) {
-      window.deltaAthleteLink.setImage(image, link?.cover);
-      window.deltaAthleteLink.setImage(sharedPhoto, link?.photo);
+      window.deltaAthleteLink.setImage(image, link?.cover===link?.photo?null:link?.cover);
+
       badgeSlot.replaceChildren(...(link ? [badge(t)] : []));
     }
 

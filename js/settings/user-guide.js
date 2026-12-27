@@ -51,7 +51,7 @@
    ['결과 확인','대회 정보와 저장한 시도는 대회 기록 화면에서 확인합니다. 결과 파일을 가져오는 경우 지원되는 형식을 사용하고 적용된 결과를 확인한 뒤 저장하세요.','Review results','Open the competition record to review saved details and attempts. For imported results, use a supported format and verify the applied results before saving.']
   ]},
   {id:'profile',ko:'프로필과 개인 기록',en:'Profile and personal records',items:[
-   ['프로필 수정','프로필 → 프로필 수정에서 한글·영문 이름, 소속, 성별, 신장, 체중과 만 나이를 설정하세요. 만 나이는 로그인이나 가입할 때도 입력할 수 있고 개인 프로필에만 표시됩니다.','Edit your profile','Open Profile → Edit Profile to set your Korean and English names, team, gender, height, weight and age. Age is optional at sign-in and registration and is only displayed in your private profile.'],
+   ['프로필 수정','생년월일은 YYYY.MM.DD 형식으로 입력하세요. 연동 승인 후 프로필을 저장하면 사진과 배경, 만 나이와 출생연도가 허브에 공개됩니다. 키와 몸무게는 공개 여부를 선택할 수 있습니다.','Edit your profile','Enter your birth date as YYYY.MM.DD. After link approval, saving shares your photo, cover, age and birth year. Height and weight are optional.'],
    ['데이터 보관함','프로필 → 데이터 보관함 → 기록 설정 또는 기록 조회에서 스피드 및 웨이트 기록을 관리합니다. PB는 개인 최고기록, SB는 시즌 최고기록입니다. 스피드의 Training과 Official은 훈련 기록과 공식 기록을 구분합니다.','Record archive','Use Profile → View Archive → Set Record or View Record to manage speed and weight records. PB means personal best; SB means season best. Training and Official distinguish training and official speed results.'],
    ['1RM','웨이트는 데이터 보관함에서 운동별 1RM을 관리할 수 있습니다. 기록 조회에서는 확인된 최고 중량의 변화를 확인할 수 있습니다.','One-rep maximum','Manage exercise-specific one-rep maximums in the weight archive. View Record shows changes in verified best weights.']
   ]},

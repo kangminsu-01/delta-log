@@ -238,8 +238,8 @@
             verify.textContent=t('대회 이력','Results');
             const pick=button(t('연결 신청','Request link'),'athlete-link-primary');
             pick.onclick=()=>run(async()=>{
-              const accepted=confirm(t(row.name+' 선수의 기록이 본인 것인가요? 관리자 확인을 요청합니다.',
-                'Is '+row.name+' your athlete record? Request administrator verification.'));
+              const accepted=confirm(t(row.name+' 선수의 기록이 본인 것인가요? 관리자 승인 후 프로필을 저장하면 사진과 배경, 만 나이, 출생연도가 공개됩니다.',
+                'Is '+row.name+' your athlete record? After approval, saving your profile shares your photo, cover, age and birth year.'));
               if(!accepted)return;
               link=await api.change('claim',{athleteId:row.athlete});
               renderTile();renderDialog();
@@ -257,7 +257,11 @@
     dialog.replaceChildren(body);
   }
 
-  // The editor keeps the private account photo and the public Hub photo separate.
+  // Only approved links can mirror a LOG portrait. Never send the private birth date to HUB.
+  function logPortrait(editor){
+    if(editor.photo!==undefined)return editor.photo;
+    const img=$('memberAvatar');return img.hidden?null:img.getAttribute('src');
+  }
   function mount(form,editor){
     if(!connected()||editor.owner!==owner)return null;
     const id=link.athleteId;
@@ -265,19 +269,20 @@
     body.translate=false;
     const status=node('p','athlete-link-status');
     status.id='preview-link-status';status.setAttribute('role','status');
-    const draft=editor.hub??={photo:link.photo,cover:link.cover,
+    const draft=editor.hub??={cover:link.cover===link.photo?null:link.cover,
       height:link.height!=null,weight:link.weight!=null,changed:false,loading:0};
     const profileArea=node('section');
-    profileArea.append(node('h3','',t('DELTA HUB 공개 프로필','DELTA HUB public profile')));
+    profileArea.append(node('h3','',t('DELTA HUB 연동','DELTA HUB link')),
+      node('p','',t('저장하면 프로필 사진과 배경, 만 나이, 출생연도가 허브에 공개됩니다. 생일의 월과 일은 공개되지 않습니다.','Saving shares your photo, cover, age and birth year on HUB. Your birth month and day stay private.')));
     const candidate=athlete(athleteId());
     const sample=view.card({name:candidate.name||window.deltaIdentity.display(editor,document.documentElement.lang==='ko')||editor.name||window.deltaIdentity.legacy()},draft,t);
     const files=node('div','athlete-link-file-row');
     function preview(){
-      const fields={...draft};
+      const fields={cover:draft.cover,photo:logPortrait(editor),...window.deltaIdentity.birthInfo(editor.birthDate)};
       for(const key of ['height','weight'])fields[key]=draft[key]&&Number(editor[key])>0?Number(editor[key]):null;
       sample.update(fields);
     }
-    for(const [key,label,w,h] of [['cover',t('배경 이미지','Cover image'),1200,430],['photo',t('공개 사진','Public photo'),360,360]]){
+    for(const [key,label,w,h] of [['cover',t('배경 이미지','Cover image'),1200,430]]){
       const box=node('div'),input=node('input');
       input.id='preview-'+key;input.type='file';input.accept='image/jpeg,image/png,image/webp';input.hidden=true;
       const choose=button(label+' '+t('변경','Change'));
@@ -305,7 +310,7 @@
       toggle.onchange=()=>{draft[key]=toggle.checked;draft.changed=true;preview();};
       option.append(node('span','',label),toggle);profileArea.append(option);
     }
-    form.addEventListener('input',e=>{if(['height','weight'].includes(e.target.name)){if(draft[e.target.name])draft.changed=true;preview();}});
+    form.addEventListener('input',e=>{if(['birthDate','height','weight'].includes(e.target.name)){if(draft[e.target.name])draft.changed=true;preview();}});
     preview();
     profileArea.append(publicLink(athleteId()||id));
     const resultsArea = node('section');
@@ -354,11 +359,11 @@
     drawImportList();
     void refreshResults();
     return {
-      get loading(){return draft.loading>0;},
+      preview,get loading(){return draft.loading>0;},
       async save(){
-        if(!draft.changed||!body.isConnected)return;
+        if(!body.isConnected)return;
         if(!connected()||link.athleteId!==id||activeUser?.id!==editor.owner)throw Error('Connection changed');
-        const next={photo:draft.photo,cover:draft.cover,
+        const next={photo:logPortrait(editor),cover:draft.cover,...window.deltaIdentity.birthInfo(editor.birthDate),
           height:draft.height?readMeasurement('height'):null,weight:draft.weight?readMeasurement('weight'):null};
         link=await api.change('profile',next);
         draft.changed=false;

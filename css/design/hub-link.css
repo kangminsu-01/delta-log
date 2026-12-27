@@ -198,3 +198,8 @@
 .linked-profile-editor .athlete-link-danger{color:var(--f-text)}
 .linked-profile-editor .linked-athlete-cover{height:auto;aspect-ratio:1200/430}
 .linked-athlete-cover img{object-position:center}
+
+#profile>#profileBack,#profile>#profileBack340,#accountBox .account-hero img[hidden],.linked-athlete-card img[hidden]{display:none!important}
+#accountBox .account-hero .linked-athlete-cover>img:not([hidden]),.linked-athlete-card .linked-athlete-cover>img:not([hidden]){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:0!important;margin:0!important}
+#accountBox .account-hero .avatar-wrap{position:relative!important;overflow:hidden!important;border-radius:50%!important}
+.linked-profile-editor .athlete-link-file-row{grid-template-columns:1fr}
