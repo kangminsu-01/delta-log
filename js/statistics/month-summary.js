@@ -11,7 +11,7 @@ function sportOptions(select){
     const old=select.value;
     select.replaceChildren(new Option(dlText('전체 종목','All sports'),''));
     const names=['스피드','웨이트','러닝','스프린트','클라이밍','기타','플라이오메트릭'];
-    categories.forEach((c,i)=>select.add(new Option(dlText(names[i],c),c)));
+    categories.forEach((c,i)=>select.add(new Option(dlText(names[i],c==='Bouldering'?'Climbing':c),c)));
     select.value=old;
 }
 // 캘린더에서 보고 있는 연월만 집계한다. 펼친 상태로 달을 넘기면 내용도 갱신한다.

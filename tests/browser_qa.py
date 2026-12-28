@@ -616,6 +616,17 @@ def log_local_ui_checks(browser,base,mobile):
           meet.open=true;await new Promise(done=>setTimeout(done,80));
           const phase=meet.querySelector('.meet-phase315');phase.open=true;
           assert(phase.textContent.includes('OPPONENT')&&phase.textContent.includes('5.65'),'Paired details');
+          const other=document.createElement('div');
+          window.race44.meetDetail(m,other,true);
+          assert(other.querySelector('.meet-days315 .race-day315').textContent.includes('10.17')&&other.textContent.includes('OPPONENT'),'Search result details');
+          const official={...m,hubLocallyEdited:false,rank:9};
+          assert(official.rank!==m.rank && deltaAthleteLinkImport.resultFor(m).rank===1,'Personal rank precedence');
+          const routes=deltaCompetitionRoute;
+          const render=routes.bracket([{title:'SF',cards:[{entries:[{name:'A',id:1,time:5.1,place:1},{name:'B',id:2,time:6}]}]},{title:'Bronze',bronze:true,cards:[{entries:[{name:'B',id:2,time:6}]}]},{title:'Final',final:true,cards:[{entries:[{name:'A',id:1,time:5.2}]}]}],[],(a,b)=>b);
+          other.innerHTML=render;document.body.append(other);routes.connect(other);
+          await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))));
+          assert(other.querySelectorAll('.race315-col').length===2&&other.querySelectorAll('.race315-grid path').length===1&&other.querySelectorAll('.race315-win').length===1,'Bracket progression');
+          other.remove();
           const form=document.getElementById('workoutForm');
           resetForm(today(),'Speed','full');openPage('entryPage');syncSleep(true);
           document.getElementById('dailyFatigue').value='6';

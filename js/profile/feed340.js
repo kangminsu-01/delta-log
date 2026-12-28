@@ -129,7 +129,7 @@
   const todayWorkouts=workouts.filter(w=>w.date===date);
   const sessions=new Set(todayWorkouts.map(w=>w.sessionNumber||'1')).size;
   const categoriesToday=[...new Set(todayWorkouts.map(w=>w.category))];
-  const catNames={Speed:t('스피드','Speed'),Weights:t('웨이트','Weights'),Running:t('러닝','Running'),Sprint:t('스프린트','Sprint'),Plyometrics:t('플라이오','Plyometrics'),Bouldering:t('볼더링','Bouldering'),Other:t('기타','Other')};
+  const catNames={Speed:t('스피드','Speed'),Weights:t('웨이트','Weights'),Running:t('러닝','Running'),Sprint:t('스프린트','Sprint'),Plyometrics:t('플라이오','Plyometrics'),Bouldering:t('클라이밍','Climbing'),Other:t('기타','Other')};
   content.innerHTML=`${approved?`<div class="feed-condition315"><strong>${date.replaceAll('-','/')}</strong><span>${metrics.join(' · ')||t('컨디션 미기록','No condition logged')}</span></div>`:''}
    <div id="feedDrafts315">${draftMarkup315()}</div>
    ${approved?`<section class="feed-section340 feed-training315"><div class="feed-section-head340"><h2>${t('오늘의 훈련','Today’s training')}</h2><button type="button" class="feed-link340" data-feed="calendar">${t('캘린더 보기','Open calendar')} →</button></div><div class="feed-today340"><div><b>${sessions?t(sessions+'세션',sessions+' session'+(sessions===1?'':'s')):t('오늘 기록된 훈련 없음','No training logged today')}</b><p>${categoriesToday.length?categoriesToday.map(c=>esc(catNames[c]||c)).join(' · '):t('새 훈련을 기록해 보세요.','Start recording your training.')}</p></div></div></section>`:''}

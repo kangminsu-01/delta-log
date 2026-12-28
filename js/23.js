@@ -165,8 +165,8 @@ const raceLog=(()=>{
    $('raceResults').replaceChildren();
    for(const m of list.sort((a,b)=>b.start.localeCompare(a.start)))meetDetail(m,$('raceResults'));
  }
- function meetDetail(m,parent){
-   const d=document.createElement('details'),h=document.createElement('summary');
+ function meetDetail(m,parent,inline=false){
+   const d=document.createElement(inline?'div':'details'),h=document.createElement('summary');
    d.className='meet315';d.setAttribute('translate','no');
    const attempts=workouts.filter(w=>w.meetId===m.id).sort((a,b)=>a.date.localeCompare(b.date)||Object.keys(stages()).indexOf(a.round)-Object.keys(stages()).indexOf(b.round));
    const hub=window.deltaAthleteLinkImport?.resultFor(m);
@@ -175,9 +175,9 @@ const raceLog=(()=>{
    const day=parent.id==='raceDay'?competitionCalendarResult(m,selectedDate,attempts,hub):null;
    const label=day?day.label:rank?'#'+rank:qual?'Q#'+qual:'';
    h.textContent=[m.shortName||m.name,label,day?.best?seconds(day.best):!day&&hub?.best?seconds(hub.best):''].filter(Boolean).join(' · ');
-   d.append(h);parent.append(d);
-   d.addEventListener('toggle',()=>{
-    if(!d.open||d.children.length>1)return;
+   if(!inline)d.append(h);parent.append(d);
+   function buildDetails(){
+    if(!inline&&(!d.open||d.children.length>1))return;
     const make=(parent,tag,cls,text)=>{
      const el=document.createElement(tag);el.className=cls;
      if(text!=null)el.textContent=text;
@@ -186,11 +186,25 @@ const raceLog=(()=>{
     const date=v=>v?.replaceAll('-','.')||'';
     const result=n=>n?n+t('위',''):'—';
     const clock=v=>Number(v)>0?seconds(v):v||'—';
+    if(!inline){
     const title=make(d,'div','meet-title315');
     make(title,'strong','',m.name);
     if(m.hubEventId)make(title,'small','',m.hubLocallyEdited?t('개인 수정됨','Personal edit'):'DELTA HUB');
     make(d,'p','meet-info315',[date(m.start)+(m.end!==m.start?' – '+date(m.end):''),place(m),m.participants?m.participants+t('명',' athletes'):''].filter(Boolean).join(' · '));
+    }
     if(days.uncertain&&m.hubEventId)make(d,'p','meet-info315',t('경기일 미확인 · 달력에는 시작일에 순위를 표시해.','Race date unknown · rank shown on the start date.'));
+    if(m.start!==m.end&&(days.q||days.f)){
+     const list=make(d,'div','meet-days315');
+     for(const day of [...new Set([m.start,days.q,days.f,m.end].filter(Boolean))].sort()){
+      const chip=make(list,'div',day===days.resultDay?'race-day315':'');
+      make(chip,'b','',date(day).slice(5));
+      const labels=[];
+      if(day===days.q)labels.push(t('예선','Qual.')+(qual?' '+result(qual):''));
+      if(day===days.resultDay&&rank)labels.push(t('최종 ','Final ')+result(rank));
+      else if(day===days.f)labels.push(t('본선','Finals'));
+      make(chip,'span','',labels.join(' · ')||(day===m.end?t('대회 종료','End'):t('대회 시작','Start')));
+     }
+    }
     const official=attempts.filter(w=>kind(w)==='official'),valid=official.filter(w=>measured(w,'time')!==null);
     const best=hub?.best||(valid.length?Math.min(...valid.map(w=>w.time)):null);
     const stats=make(d,'div','meet-stats315');
@@ -231,10 +245,12 @@ const raceLog=(()=>{
      }
     }
     if(m.memo)make(d,'p','meet-info315',m.memo);
+    if(inline)return;
     const edit=make(d,'button','secondary-button meet-edit315',t('대회 수정','Edit event'));
     edit.type='button';edit.onclick=()=>window.dlEditCompetition(m.id,parent.id==='raceDay'?selectedDate:null);
     window.dlAthletes?.eventResults(m,d);
-   });
+   }
+   if(inline)buildDetails();else d.addEventListener('toggle',buildDetails);
  }
  // 기존 대회 일정 편집도 팝업 대신 일반 페이지로 표시한다.
  const oldMeetDialog=$('meetDialog'), meetPage=document.createElement('section');
@@ -441,7 +457,7 @@ const raceLog=(()=>{
  $('workoutForm').addEventListener('change',syncForm);
  $('addSpeedAttempt').addEventListener('click',syncForm);
  new MutationObserver(()=>{refresh();renderRecent();renderCalendar();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- return {refresh,assign,loadAttempt,makeFields,syncForm,calendar,stats,caption,rate,findMeet,rebuild};
+ return {refresh,assign,loadAttempt,makeFields,syncForm,calendar,stats,caption,rate,findMeet,rebuild,meetDetail};
 })();
 window.race44=raceLog;
 raceLog.refresh();
