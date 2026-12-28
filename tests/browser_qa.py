@@ -546,7 +546,9 @@ def log_local_ui_checks(browser,base,mobile):
           assert(deltaDraftFormState.snapshot().training.partRows[0].reps[2].data.memo==='legacy','Lost original notes');
           check(third(),'.ss-attempt',1,'세 번째');
           const note=find('#entryTrainingNote');
-          assert(note.value==='훈련 메모'&&note.getBoundingClientRect().top>third().getBoundingClientRect().bottom&&
+          assert(note.value==='훈련 메모','Restored training memo missing');
+          assert(note.offsetHeight&&third().offsetHeight&&note.getBoundingClientRect().top>third().getBoundingClientRect().bottom,'Training note has wrong position '+[note.getBoundingClientRect().top,third().getBoundingClientRect().bottom,find('#sessionFields').hidden]);
+          assert(
             find('#entrySessionNoteControls').nextElementSibling.matches('.dl-action-bar'),'Session note misplaced');
           resetForm(today(),'Speed','full');syncSleep(false,true);find('#speedSupersetToggle').click();
           const member=document.querySelectorAll('#speedSupersetPanel .ss-member')[1];
