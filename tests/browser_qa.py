@@ -62,6 +62,28 @@ def log_active(page,view):
 def nav(page,name):
     page.locator(f'#nav [data-page="{name}"]').click()
     log_active(page,name)
+def assert_choice_row(page,selector):
+    row=page.locator(selector).first
+    expect(row).to_be_visible()
+    values=row.evaluate("""row => {
+        const buttons=[...row.querySelectorAll(':scope > button')].filter(b=>b.getClientRects().length);
+        return buttons.map(b=>{
+          const s=getComputedStyle(b),box=b.getBoundingClientRect();
+          return [b.matches('.active,[aria-pressed=true],[aria-selected=true]'),s.backgroundColor,s.color,
+            s.fontWeight,s.fontSize,box.height,box.height-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth),
+            getComputedStyle(row).columnGap,s.backgroundClip,b.scrollWidth<=b.clientWidth+1];
+        });
+    }""")
+    assert len(values)>=2 and sum(v[0] for v in values)==1,(selector,values)
+    for on,bg,fg,weight,size,height,fill,gap,clip,fits in values:
+        assert (height,fill,gap,clip,fits)==(44,36,'6px','padding-box',True),(selector,values)
+        assert weight==('700' if on else '400'),(selector,values)
+        if on:
+            assert bg=='rgb(40, 101, 210)' and fg=='rgb(255, 255, 255)',(selector,values)
+        else:
+            assert bg in ['rgb(222, 222, 227)','rgb(53, 53, 57)'],(selector,values)
+    return values[0][4]
+
 def hub_checks(browser,base,mobile):
     ctx=browser.new_context(**mobile);p=ctx.new_page()
     try:
@@ -76,6 +98,7 @@ def hub_checks(browser,base,mobile):
         assert p.evaluate("(()=>{const ids=[...document.querySelectorAll('#main [id]')].map(e=>e.id);return new Set(ids).size===ids.length})()"), 'Duplicate live IDs'
         swipe(ctx,p,'left','#main');hub_active(p,'search')
         assert p.evaluate("document.activeElement.id !== 'hubSearchInput'"), 'Swipe opened search keyboard unexpectedly'
+        assert_choice_row(p,'.search-types')
         p.locator('#hubSearchInput').fill('Napat DISYABUT')
         expect(p.locator('#hubSearchResults')).to_contain_text(re.compile('Napat',re.I),timeout=12000)
         p.locator('#hubSearchInput').fill('')
@@ -205,6 +228,23 @@ def log_local_ui_checks(browser,base,mobile):
         p.set_viewport_size({'width':390,'height':844})
         shortcut.tap()
         expect(p.locator('#deltaSettings')).to_be_visible()
+        p.locator('button[aria-controls="settingsPanelAppearance"]').tap()
+        expect(p.locator('#settingsPanelAppearance')).to_be_visible()
+        for width in (320,390):
+            p.set_viewport_size({'width':width,'height':844})
+            sizes={assert_choice_row(p,s) for s in ('#deltaAppearance','.week-pair315','#weightDefaultChoices317')}
+            assert len(sizes)==1,sizes
+        for selector in ('.week-pair315','#weightDefaultChoices317'):
+            off=p.locator(selector+' button[aria-pressed=false]').first
+            off.tap()
+            assert_choice_row(p,selector)
+            off.tap()
+        for idx in (1,0,2):
+            p.locator('#deltaAppearance button').nth(idx).tap()
+            assert_choice_row(p,'#deltaAppearance')
+        print('Appearance choices passed in light, dark and system modes',flush=True)
+        p.go_back()
+        expect(p.locator('#settingsPanelAppearance')).to_be_hidden()
         p.go_back()
         log_active(p,'feed')
         p.locator('#feedProfile340').tap()
@@ -314,6 +354,17 @@ def log_local_ui_checks(browser,base,mobile):
           const card=()=>document.querySelector('#speedExtraExercises .speed-extra-card');
           profile={};workouts=[];sleepRecords={};
           start('Speed','partial');click('addNextSpeed');
+          const root=document.documentElement,theme=root.dataset.theme;
+          try {
+            for(const [mode,bg,fg] of [['light','rgb(4, 120, 87)','rgb(255, 255, 255)'],['dark','rgb(20, 57, 51)','rgb(101, 221, 199)']]){
+              root.dataset.theme=mode;
+              for(const b of [document.querySelector('#partRows [data-add]'),card().querySelector('.rep-add')]){
+                if(!b)throw Error('Missing REP action');
+                const style=getComputedStyle(b);
+                if(style.backgroundColor!==bg||style.color!==fg)throw Error('REP colors '+mode+' '+style.backgroundColor+' '+style.color);
+              }
+            }
+          } finally {root.dataset.theme=theme}
           change(card().querySelector('[data-rep-count]'),'3');
           card().lastElementChild.click();
           const extra=deltaSpeedExtra.snapshot();

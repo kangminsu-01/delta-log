@@ -43,7 +43,8 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['홈 프로필 사진 옆 메뉴에서 설정 바로 열기','프로필과 기록 카드 폭 통일 및 키·몸무게 글자 크기 조정','앱 정보에 DELTA LOG의 3.x 업데이트만 표시'],['Open Settings directly next to the Home avatar','Aligned profile and record cards and reduced height and weight text sizes','Show only DELTA LOG 3.x updates in About']],
+ [window.deltaLogVersion,['설정, 훈련, 통계와 DELTA HUB 선택 버튼을 통일했어요. 선택한 항목은 파란 바탕에 흰색 굵은 글씨로 표시돼요.','라이트 모드에서 + REP 버튼을 진한 초록색으로 바꿨어요.'],['Unified selection buttons across Settings, workouts, statistics and DELTA HUB. Selected options use bold white text on blue.','Increased contrast for + REP buttons in light mode.']],
+ ['3.15.9',['홈 프로필 사진 옆 메뉴에서 설정 바로 열기','프로필과 기록 카드 폭 통일 및 키·몸무게 글자 크기 조정','앱 정보에 DELTA LOG의 3.x 업데이트만 표시'],['Open Settings directly next to the Home avatar','Aligned profile and record cards and reduced height and weight text sizes','Show only DELTA LOG 3.x updates in About']],
  ['3.15.8',['전체 기간과 선택 기간의 풀루트 최고기록을 구분해 표시','추가 운동에서도 시도 횟수 조절과 파트 REP 수 복사 지원','웨이트 초 단위 체크박스와 볼더링 자유 메모 추가','홈 카드 간격, 날짜 입력, 프로필 신체 정보와 허브 연동 화면 정리','앱 정보에서 버전별 업데이트 요약과 세부 내역 제공'],['See full-route bests for all time or the selected period','Set counts for additional exercises and carry over Part rep counts','Use a seconds checkbox for weights and free notes for bouldering','Updated Home spacing, date entry, profile measurements and HUB profile','Grouped release summaries with full patch notes in About']],
  ['3.15.7',['프로필 뒤로 버튼과 중복 사진 제거','프로필 저장 시 연동된 허브 사진 갱신','가입 및 프로필 수정 시 생년월일 입력'],['Simplified profile header','Share profile photo with linked HUB athlete on save','Birth date for sign-up and profile changes']],
  ['3.15.6',['자동 로그인 확인 중 프로필 버튼 유지','로그인 확인이 지연되면 다시 시도 안내'],['Keep the profile button available during sign-in','Offer retry when session checks time out']],
@@ -183,8 +184,8 @@ const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.inn
 // One summary per minor version. Retain DELTA LOG 3.x patch details.
 const groupSummaries={
  '3.15':[
-  ['홈에서 설정을 바로 열고 프로필에서 신체 정보와 기록을 한눈에 볼 수 있어요.','홈에서 오늘의 훈련과 임시저장 기록을 확인하고 선택한 날짜에 훈련을 추가할 수 있어요.','낮잠을 포함한 수면 시간 계산, 주 시작 요일 설정, 자동 로그인 복원을 개선했어요.','스피드 횟수와 세트 복사, 웨이트 초 단위, 볼더링 메모, 기간별 최고기록을 지원해요.','로그와 허브의 화면을 정리하고 프로필 사진 연동과 생년월일 입력을 개선했어요.'],
-  ['Open Settings from Home and view a more compact profile.','Start a workout on the selected date or resume drafts from Home.','Sleep totals include naps. Choose the first weekday and retry stalled sign-in.','Set attempt counts, copy reps, time sets, log bouldering notes and compare period bests.','Updated LOG and HUB layouts, linked portraits and birth date entry.']],
+  ['홈에서 설정을 바로 열고 LOG와 HUB에서 같은 모양의 버튼으로 항목을 선택할 수 있어요.','홈에서 오늘의 훈련과 임시저장 기록을 확인하고 선택한 날짜에 훈련을 추가할 수 있어요.','낮잠을 포함한 수면 시간 계산, 주 시작 요일 설정, 자동 로그인 복원을 개선했어요.','스피드 횟수와 세트 복사, 웨이트 초 단위, 볼더링 메모, 기간별 최고기록을 지원해요.','로그와 허브의 화면을 정리하고 프로필 사진 연동과 생년월일 입력을 개선했어요.'],
+  ['Open Settings from Home and use consistent choices in LOG and HUB.','Start a workout on the selected date or resume drafts from Home.','Sleep totals include naps. Choose the first weekday and retry stalled sign-in.','Set attempt counts, copy reps, time sets, log bouldering notes and compare period bests.','Updated LOG and HUB layouts, linked portraits and birth date entry.']],
  '3.14':[
   ['DELTA HUB에서 국내외 대회 결과, 선수 기록, 시즌 포인트와 세계랭킹을 볼 수 있어요.','선수 프로필을 연결하고 대회 결과를 가져와 캘린더에서 확인하거나 수정할 수 있어요.','모바일 화면 이동과 웨이트·스프린트 입력을 개선하고 오류 제보함을 추가했어요.'],
   ['Browse domestic and international results, athlete profiles, season points and world rankings in HUB.','Link an athlete, import results and review or edit competitions in the calendar.','Improved mobile navigation, weight and sprint entry, and added feedback tools.']],

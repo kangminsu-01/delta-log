@@ -59,3 +59,79 @@ body :is(#workoutForm,#sessionEditor316) :is(#addNextSpeed,#addNextWeight,#addSp
 #deltaChangelog .release-version summary{cursor:pointer;padding:12px 0 4px;color:var(--blue-text,var(--accent));min-height:44px;font-size:14px}
 #deltaChangelog .release-version dt{margin-top:12px;font-weight:600}
 #deltaChangelog .release-version dd{margin:4px 0 0;color:var(--secondary);font-size:13px;overflow-wrap:anywhere}
+
+/* Shared segmented choices. Layered important declarations take priority over
+   the older page-specific important rules, including dynamically added sets. */
+@layer deltaChoices {
+ :root {
+  --choice-bg:#dedee3;
+  --choice-fg:#19191c;
+  --choice-active:#2865d2;
+  --rep-bg:#047857;
+  --rep-fg:#fff;
+ }
+ :root[data-theme="dark"],body.dark {
+  --choice-bg:#353539;
+  --choice-fg:#f5f5f7;
+  --rep-bg:#143933;
+  --rep-fg:#65ddc7;
+ }
+ :where(#deltaAppearance,.week-pair315,#weightDefaultChoices317,.dl-choice,
+     .profile-editor-gender .profile-editor-pair,.record-tabs394,.dl-view,
+     .feed-competition-tabs343,.dl-ath-tabs,.period-selector,#calendarModes,
+     .delta-three-choice,.weight-role-choice,.lane-options,.speed-code-buttons,
+     .pills:has(>.pill),.tabbar[role="tablist"],.region-grid) {
+  gap:6px!important;
+  & > :is(button,label) {
+   /* 36px of visible fill with a 4px transparent hit area above and below.
+      The inner curve is 14px after subtracting the transparent borders. */
+   box-sizing:border-box!important;
+   min-height:44px!important;
+   min-width:44px!important;
+   height:auto!important;
+   padding:2px 5px!important;
+   margin:0!important;
+   border:solid transparent!important;
+   border-width:4px 0!important;
+   border-radius:14px / 18px!important;
+   box-shadow:none!important;
+   background:var(--choice-bg) padding-box!important;
+   color:var(--choice-fg)!important;
+   -webkit-text-fill-color:currentColor!important;
+   font-family:var(--dl-font)!important;
+   font-size:revert!important;
+   font-weight:400!important;
+   line-height:1.2!important;
+   text-align:center!important;
+   word-break:keep-all;
+   overflow-wrap:anywhere;
+   cursor:pointer;
+  }
+  & > label {font-size:13px!important}
+  & > :is(button.active,button[aria-pressed=true],button[aria-selected=true],label:has(input:checked)) {
+   color:#fff!important;
+   background-color:var(--choice-active)!important;
+   font-weight:700!important;
+  }
+  & > :is(button:focus-visible,label:has(input:focus-visible)) {
+   outline:2px solid var(--choice-active)!important;
+   outline-offset:0!important;
+  }
+  & > button:disabled {cursor:default;opacity:.55}
+ }
+ .period-selector {padding:0!important;background:transparent!important}
+ #periods>.period-button {flex:1 1 62px;white-space:normal}
+ .tabbar[role="tablist"] {border-bottom:0}
+ .tabbar[role="tablist"]>.tab,.search-types>.pill,.ranking-modes>.pill {flex:1 1 auto}
+ :is(#calendarModes,.pills,.tabbar[role="tablist"])>button {padding-inline:12px!important}
+ .hub-scope>.pill {min-width:86px!important}
+ .region-grid button b {color:inherit!important;font-weight:inherit!important}
+ /* Repeat actions stay distinct from set/exercise actions. */
+ #workoutForm :is(#partRows [data-add],.rep-add,#addRun,[data-add-rep]):not([hidden]) {
+  background:var(--rep-bg)!important;
+  color:var(--rep-fg)!important;
+  -webkit-text-fill-color:currentColor!important;
+  font-weight:700!important;
+  border-color:transparent!important;
+ }
+}

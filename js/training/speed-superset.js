@@ -120,7 +120,7 @@ function render(d){
   r.forEach((m,ci)=>{
    const c=d.configs[ci],member=element('div','ss-member');member.dataset.col=ci;member.append(element('h4','ss-member-label',letter(ci)+'. '+name(c)));card.append(member);
    const attempts=element('div','ss-attempts');member.append(attempts);m.attempts.forEach((a,ai)=>attemptCard(attempts,c,a,ri,ci,ai,m.attempts.length));
-   member.append(button(c.type==='partial'?'+ REP':t('+ 시도 추가','+ Add attempt'),()=>rerender(next=>next.rounds[ri][ci].attempts.push(blankAttempt())),'speed-add-button'));
+   member.append(button(c.type==='partial'?'+ REP':t('+ 시도 추가','+ Add attempt'),()=>rerender(next=>next.rounds[ri][ci].attempts.push(blankAttempt())),c.type==='partial'?'speed-add-button rep-add':'speed-add-button'));
    const rest=element('input');rest.type='hidden';rest.dataset.ssField='rest';rest.value=m.rest||'';member.append(rest);
   });
  });
@@ -224,7 +224,7 @@ function renderExtra(list){
     if(n!==prev)mutate(x=>{const ar=x.rounds[ri][0].attempts;while(ar.length<n)ar.push(blankAttempt());ar.length=n;});
    };
    m.attempts.forEach((a,ai)=>attemptCard(set,c,a,ri,0,ai,m.attempts.length,mutate));
-   set.append(button(c.type==='partial'?'+ REP':t('+ 시도 추가','+ Add attempt'),()=>mutate(x=>x.rounds[ri][0].attempts.push(blankAttempt())),'speed-add-button'));
+   set.append(button(c.type==='partial'?'+ REP':t('+ 시도 추가','+ Add attempt'),()=>mutate(x=>x.rounds[ri][0].attempts.push(blankAttempt())),c.type==='partial'?'speed-add-button rep-add':'speed-add-button'));
   });
   if(c.type==='partial')card.append(button(t('+ 세트 추가','+ Add SET'),()=>mutate(x=>{const last=x.rounds.at(-1)[0];x.rounds.push([{rest:'',sub:last.sub,attempts:last.attempts.map(()=>blankAttempt())}]);}),'speed-add-button'));
  });
