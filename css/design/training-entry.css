@@ -307,7 +307,6 @@ body :is(#workoutForm,#compFormCard,#entryPage) button:is(.entry-minus,[data-ent
   font-size:13px!important;border-radius:10px;background:var(--icon-bg)!important;
   border:1px solid transparent!important;color:var(--blue-text)!important;
 }
-#workoutForm #weightFields #addNextWeight{min-height:46px!important;width:100%!important;font-size:15px}
 @media(prefers-reduced-motion:no-preference){
   .dl-reorder-peer{transition:translate 160ms ease-out}
   .dl-reorder-peer.dl-moving{position:relative;z-index:3;transition:none;opacity:.96;box-shadow:0 6px 18px #0002}

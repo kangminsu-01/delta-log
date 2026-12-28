@@ -353,24 +353,57 @@ def log_local_ui_checks(browser,base,mobile):
           const start=(c,type='full')=>{openPage('entryPage');resetForm(today(),c,type);syncSleep(false,true)};
           const card=()=>document.querySelector('#speedExtraExercises .speed-extra-card');
           profile={};workouts=[];sleepRecords={};
-          start('Speed','partial');click('addNextSpeed');
-          const root=document.documentElement,theme=root.dataset.theme;
-          try {
-            for(const [mode,bg,fg] of [['light','rgb(4, 120, 87)','rgb(255, 255, 255)'],['dark','rgb(20, 57, 51)','rgb(101, 221, 199)']]){
-              root.dataset.theme=mode;
-              for(const b of [document.querySelector('#partRows [data-add]'),card().querySelector('.rep-add')]){
-                if(!b)throw Error('Missing REP action');
-                const style=getComputedStyle(b);
-                if(style.backgroundColor!==bg||style.color!==fg)throw Error('REP colors '+mode+' '+style.backgroundColor+' '+style.color);
+          function checkActions(first,second){
+            const a=document.getElementById(first),b=document.getElementById(second);
+            const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+            if(!x.width || Math.abs(x.width-y.width)>1 || Math.abs(y.left-x.right-6)>1 ||
+               x.top!==y.top || x.height!==y.height || x.height<44 || y.right>innerWidth+1)
+              throw Error('Exercise actions '+first+' '+JSON.stringify([x,y]));
+            return [a.textContent,b.textContent];
+          }
+          start('Weights');
+          const labels=checkActions('addNextWeight','toggleSuperset');
+          click('addNextWeight');
+          if(!document.querySelector('#dlExercises .dl-exercise'))throw Error('Weight add exercise');
+          checkActions('addNextWeight','toggleSuperset');
+          click('toggleSuperset');
+          const pair=document.getElementById('supersetFields'),toggle=document.getElementById('toggleSuperset');
+          if(pair.hidden||toggle.getAttribute('aria-expanded')!=='true')throw Error('Open weight superset');
+          click('addWeightRow');
+          if(document.getElementById('supersetRows').children.length!==2)throw Error('Pair weight sets');
+          click('toggleSuperset');
+          if(!pair.hidden||toggle.textContent!==labels[1]||!document.querySelector('#dlExercises .dl-exercise'))
+            throw Error('Close weight superset without removing additional exercise');
+          const checkGreen=(...buttons)=>{
+            const root=document.documentElement,theme=root.dataset.theme;
+            try {
+              for(const [mode,bg,fg] of [['light','rgb(7, 132, 95)','rgb(255, 255, 255)'],['dark','rgb(20, 57, 51)','rgb(101, 221, 199)']]){
+                root.dataset.theme=mode;
+                for(const b of buttons){
+                  if(!b)throw Error('Missing REP or attempt action');
+                  const style=getComputedStyle(b);
+                  if(style.backgroundColor!==bg||style.color!==fg)throw Error(b.textContent+' colors '+mode+' '+style.backgroundColor+' '+style.color);
+                }
               }
-            }
-          } finally {root.dataset.theme=theme}
+            } finally {root.dataset.theme=theme}
+          };
+          start('Speed','partial');click('addNextSpeed');
+          const speedLabels=checkActions('addNextSpeed','speedSupersetToggle');
+          if(labels.join('|')!==speedLabels.join('|'))throw Error('Exercise action labels '+[labels,speedLabels]);
+          checkGreen(document.querySelector('#partRows [data-add]'),card().querySelector('.rep-add'));
           change(card().querySelector('[data-rep-count]'),'3');
           card().lastElementChild.click();
           const extra=deltaSpeedExtra.snapshot();
           if(extra[0].rounds.map(r=>r[0].attempts.length).join(',')!=='3,3')throw Error('Part rep carry-over');
           start('Speed');click('addNextSpeed');change(card().querySelector('[data-rep-count]'),'2');
           if(card().querySelectorAll('.ss-attempt').length!==2)throw Error('Additional full-route attempt count');
+          checkGreen(document.getElementById('addSpeedAttempt'),card().querySelector('.rep-add'));
+          card().querySelector('.rep-add').click();
+          if(card().querySelectorAll('.ss-attempt').length!==3)throw Error('Add full-route attempt');
+          start('Speed');click('speedSupersetToggle');
+          const members=document.querySelectorAll('#speedSupersetPanel .ss-member>.rep-add');
+          if(members.length<2)throw Error('Missing superset actions');
+          checkGreen(...members);
           start('Bouldering');
           const note=document.querySelector('[data-boulder=memo]');note.value='45 min';
           let saved=null;const old=persist;

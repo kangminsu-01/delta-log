@@ -1,8 +1,7 @@
 
 (()=>{
- const b=$('addNextWeight');
  function label(){
-    b.textContent=dlText('＋ 종목 추가','＋ Add exercise');
+    paintWeightActions();
     updatePeriodSummaryTitle();
  }
  label();

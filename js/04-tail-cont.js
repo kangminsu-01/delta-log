@@ -23,16 +23,25 @@ function validWeightRow(r){return (r.maxPercent==null||(Number.isFinite(r.maxPer
 function readWeightRow(el){const val=k=>{const v=el.querySelector(`[data-field="${k}"]`)?.value.trim();return v?Number(v):NaN;};return {repUnit:el.querySelector('[data-k=seconds315]').checked?'sec':'rep',weightEA:el.querySelector('[data-ea=weight]').checked,repsEA:el.querySelector('[data-ea=reps]').checked,weight:val('weight'),reps:val('reps'),sets:val('sets'),maxPercent:readRest(el.querySelector('[data-field=percent]')),restSeconds:readRest(el.querySelector('[data-field=rest]')),...(el.querySelector('[data-field=setRpe]')?.value?{rpe:Number(el.querySelector('[data-field=setRpe]').value)}:{})};}
 function makeWeightRow(paired=false){const el=document.createElement('div');el.className='weight-extra';el.innerHTML=`${paired?'':'<div class="weight-set-head"><strong></strong><button type="button" class="secondary-button weight-set-remove" aria-label="Remove set" translate="no" data-entry-minus>−</button></div>'}<div class="row"><label>Weight (kg)<input inputmode="decimal" data-field="weight"></label><label>Reps<input inputmode="numeric" data-field="reps"></label>${paired?'':'<label>Sets<input inputmode="numeric" data-field="sets"></label>'}</div><div class="row"><label>% of 1RM<input type="number" min="0" step="any" inputmode="decimal" data-field="percent"></label>${paired?'':'<input type="hidden" data-field="rest">'}</div>`;for(const k of ['weight','reps'])eaFlag(el.querySelector('[data-field='+k+']'),k);const r=document.createElement('label');r.className='dl-set-rpe';r.innerHTML='RPE (1–10)<select data-field="setRpe"><option value="">—</option>'+Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join('')+'</select>';el.append(r);return el;}
 // 웨이트 추가 입력 초기화
+function paintWeightActions(){
+ const toggle=$('toggleSuperset'),open=!$('supersetFields').hidden;
+ $('addNextWeight').textContent=dlText('+ 운동 추가','+ Add exercise');
+ toggle.textContent=open?dlText('슈퍼세트 취소','Cancel superset'):dlText('+ 슈퍼세트 추가','+ Add superset');
+ toggle.setAttribute('aria-expanded',String(open));
+}
 function clearWeightRows(){
  $('dlExercises').replaceChildren();
  setEA($('weight').closest('.row'),null);
- $('maxPercent').value='';$('restSeconds').value='';$('extraWeightRows').replaceChildren();$('supersetRows').replaceChildren();$('supersetFields').hidden=true;$('supersetExercise').value='';$('partnerRole').value='';$('toggleSuperset').textContent='＋ Add superset exercise';}
+ $('maxPercent').value='';$('restSeconds').value='';$('extraWeightRows').replaceChildren();$('supersetRows').replaceChildren();$('supersetFields').hidden=true;$('supersetExercise').value='';$('partnerRole').value='';paintWeightActions();}
 $('addWeightRow').onclick=()=>{
  const row=makeWeightRow(),partner=makeWeightRow(true);
  copyWeightRow(row,$('extraWeightRows').lastElementChild);
  if(!$('supersetFields').hidden)copyWeightRow(partner,$('supersetRows').lastElementChild);
  $('extraWeightRows').append(row);if(!$('supersetFields').hidden)$('supersetRows').append(partner);row.querySelector('button').onclick=()=>{const i=Array.from($('extraWeightRows').children).indexOf(row);$('supersetRows').children[i+1]?.remove();row.remove();};};
-$('toggleSuperset').onclick=()=>{if(editingId)return alert('Edit existing records individually. Add new supersets in New workout.');const el=$('supersetFields');el.hidden=!el.hidden;$('toggleSuperset').textContent=el.hidden?'＋ Add superset exercise':'Cancel superset';$('supersetRows').replaceChildren();if(!el.hidden)for(let i=0;i<=$('extraWeightRows').children.length;i++)$('supersetRows').append(makeWeightRow(true));};
+$('toggleSuperset').onclick=event=>{if(editingId)return alert('Edit existing records individually. Add new supersets in New workout.');const el=$('supersetFields');el.hidden=!el.hidden;paintWeightActions();$('supersetRows').replaceChildren();if(!el.hidden)for(let i=0;i<=$('extraWeightRows').children.length;i++)$('supersetRows').append(makeWeightRow(true));
+ // A draft restore or session editor may also activate this control programmatically.
+ if(!el.hidden&&event?.isTrusted)el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+};
 
 // 상태 버튼 공통 컴포넌트: 일반 풀루트는 4개, 대회는 3개.
 function addSpeedCodeButtons(input,codes=['F','FS','N','S']){
