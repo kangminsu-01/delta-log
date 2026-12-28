@@ -214,8 +214,13 @@ def log_local_ui_checks(browser,base,mobile):
         p.on('dialog',lambda dialog:dialog.accept())
         p.evaluate("""() => {
           applying=true;activeUser={id:'qa-local-csv',user_metadata:{name:'QA Athlete'}};profile={name:'QA Athlete',speedMeets:[]};workouts=[];sleepRecords={};
-          document.getElementById('addCompetitionDate').click();
         }""")
+        # Use the live calendar tab. Inactive panels are inert and should not receive taps.
+        p.locator('#nav [data-page="home"]').tap()
+        log_active(p,'home')
+        assert p.evaluate('approved && !!activeUser'), 'Lost local UI fixture'
+        p.locator('#addCompetitionDate').tap()
+        assert p.evaluate("!!document.getElementById('compIndependentForm')"), p.evaluate("()=>[approved,!!activeUser,document.querySelector('.page.active')?.id]")
         form=p.locator('#compIndependentForm')
         expect(form).to_be_visible()
         expect(form.locator('[data-date-display=qualificationDate]')).to_have_value('')
