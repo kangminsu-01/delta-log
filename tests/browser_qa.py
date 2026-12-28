@@ -165,6 +165,7 @@ def log_local_ui_checks(browser,base,mobile):
         p.evaluate("""() => {
            approved=true;activeUser=null;document.body.classList.remove('delta-auth-view','delta-guest','auth-checking');document.body.classList.add('authorized');openPage('feed');
         }""")
+        p.on('pageerror',lambda error:print("Local UI page error",error.stack,flush=True))
         log_active(p,'feed')
         p.wait_for_function("deltaLogPager.current==='feed'")
         assert p.locator('.delta-flow-track .page').count()==4
