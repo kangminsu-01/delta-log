@@ -121,7 +121,9 @@ function partRow(w={}){const r=document.createElement('div');r.className='weight
   if(entered&&!confirm(noteT('마지막 REP의 입력 기록을 삭제할까?','Remove the entered records in the last reps?'))){syncRepCount(box);return;}
   resize(n);
  });
- r.querySelector('[data-add]').onclick=()=>repRow(box);r.querySelector('[data-remove-set]').onclick=()=>{if(part.children.length>1)r.remove();renumber(part,'SET');updatePartLabels();};renumber(part,'SET');window.deltaSyncSpeedMode?.();}
+ r.querySelector('[data-add]').onclick=()=>repRow(box);const remove=r.querySelector('[data-remove-set]');
+ remove.removeAttribute('data-entry-minus');remove.textContent='×';r.firstElementChild.after(remove);
+ remove.onclick=()=>{if(part.children.length>1){if([...box.children].some(q=>q.dataset.originalId||val(q,'time')||val(q,'memo').trim()||q.failureErrors?.length)&&!confirm(noteT('세트 기록을 지울까?','Remove set?')))return;r.remove();}renumber(part,'SET');updatePartLabels();};renumber(part,'SET');window.deltaSyncSpeedMode?.();}
 // 같은 스프린트 시도는 거리 및 설정만 이어받고 실측 기록은 복사하지 않는다.
 function nextRunConfig(type,previous){
  if(!previous||type==='RUNNING')return {};

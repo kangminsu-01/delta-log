@@ -131,19 +131,19 @@ const raceLog=(()=>{
    const box=$('pbStats');if(!box)return;
    box.hidden=$('speedFilter').value!=='full'||!['','Speed'].includes($('summarySport').value);
    if(box.hidden)return;
-   const items=recordEntries331(),years=[...new Set([today().slice(0,4),...items.map(x=>x.date.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
+   const limited=!!(period||customRange),items=withinStatsPeriod(recordEntries331()),years=[...new Set([today().slice(0,4),...items.map(x=>x.date.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
    if(!years.includes(statisticsSeason331))statisticsSeason331=years[0];
-   const best=performanceRecords331(items,statisticsSeason331);const signature=JSON.stringify([document.documentElement.lang,statisticsSeason331,years,best]);if(signature===lastStatisticsPB331)return;lastStatisticsPB331=signature;
+   const best=performanceRecords331(items,statisticsSeason331);const signature=JSON.stringify([document.documentElement.lang,period,customRange,statisticsSeason331,years,best]);if(signature===lastStatisticsPB331)return;lastStatisticsPB331=signature;
    const head=document.createElement('div');head.className='pb-stat-heading331';
-   const heading=document.createElement('h3');heading.textContent=t('풀루트 최고기록','Full-route bests');
+   const heading=document.createElement('h3');heading.textContent=limited?t('풀루트 기간 최고기록','Full-route period bests'):t('풀루트 최고기록','Full-route bests');
    const year=document.createElement('select');year.id='pbStatsSeason331';year.setAttribute('aria-label',t('시즌 선택','Season'));
-   year.replaceChildren(...years.map(y=>new Option(y,y)));year.value=statisticsSeason331;year.onchange=()=>{statisticsSeason331=year.value;renderPBStats331();};head.append(heading,year);
+   year.replaceChildren(...years.map(y=>new Option(y,y)));year.value=statisticsSeason331;year.onchange=()=>{statisticsSeason331=year.value;renderPBStats331();};head.append(heading);if(!limited)head.append(year);
    const grid=document.createElement('div');grid.className='pb-stat-tiles331';
-   for(const [k,label] of [['trainingPB','TRAINING PB'],['trainingSB','TRAINING SB'],['officialPB','OFFICIAL PB'],['officialSB','OFFICIAL SB']]){
+   for(const [k,label] of limited?[['trainingPB',t('훈련 최고','Training best')],['officialPB',t('공식 최고','Official best')]]:[['trainingPB','TRAINING PB'],['trainingSB','TRAINING SB'],['officialPB','OFFICIAL PB'],['officialSB','OFFICIAL SB']]){
      const tile=document.createElement('div');tile.className='metric';tile.dataset.recordKind=k;
      const name=document.createElement('small'),number=document.createElement('strong');name.textContent=label;number.textContent=best[k]==null?'—':seconds(best[k]);tile.append(name,number);grid.append(tile);
    }
-   const caption=document.createElement('small');caption.textContent=t('PB · 역대 최고 / SB · 선택 연도 최고','PB · All-time best / SB · Selected season best');caption.className='pb-stat-caption331';box.replaceChildren(head,grid,caption);
+   const caption=document.createElement('small');if(limited)grid.classList.add('selected-range');caption.textContent=limited?(customRange?customRange.join(' – '):t('최근 '+period+'일','Last '+period+' days')):t('PB · 역대 최고 / SB · 선택 연도 최고','PB · All-time best / SB · Selected season best');caption.className='pb-stat-caption331';box.replaceChildren(head,grid,caption);
  }
  function stats(){renderPBStats331();
    const box=$('raceStats');

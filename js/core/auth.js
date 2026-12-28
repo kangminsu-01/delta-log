@@ -92,8 +92,8 @@ async function submitAuthentication(e){
  e.preventDefault(); if(authBusy||recovery)return;
  const email=$('authEmail').value.trim(),password=$('authPassword').value;
  if(!email||!password)return message('Please check your email and password.');
- const ageInput=$('authAge'),age=ageInput.value;
- if(ageInput.validity.badInput||!window.deltaSignupPolicy.validAge(age))return message(dlText('만 나이는 14 이상의 정수로 입력해 주세요.','Enter your age as a whole number of at least 14.'));
+ const birthDate=$('authAge').value;
+ if(signup&&!window.deltaIdentity.birthInfo(birthDate))return message(dlText('생년월일을 YYYY.MM.DD로 입력해 주세요. 만 14세부터 가입할 수 있어요.','Enter a valid birth date (YYYY.MM.DD). Minimum age is 14.'));
  if(signup){const error=window.deltaSignupPolicy.validate(email,password);if(error)return message(error);}
  if(!deltaPreview&&!client)return message('Connection library unavailable. Reopen online.');
  if(!deltaPreview&&!navigator.onLine)return message('Check your internet connection.');
@@ -104,7 +104,7 @@ async function submitAuthentication(e){
  authBusy=true;button.disabled=true;$('authToggle').disabled=true;
  button.textContent=creating?'Creating account…':'Signing in…';message(button.textContent);
  try{
-  const r=creating?await client.auth.signUp({email,password,options:{data:{name,team,deltaIdentity:identity,...(age!==''?{deltaAge:Number(age)}:{}),privacyConsentVersion:window.deltaSignupPolicy.version,privacyConsentAt:new Date().toISOString(),age14Confirmed:true},emailRedirectTo:window.deltaSignupPolicy.redirectURL}}):await client.auth.signInWithPassword({email,password});
+  const r=creating?await client.auth.signUp({email,password,options:{data:{name,team,deltaIdentity:identity,deltaBirthDate:birthDate,privacyConsentVersion:window.deltaSignupPolicy.version,privacyConsentAt:new Date().toISOString(),age14Confirmed:true},emailRedirectTo:window.deltaSignupPolicy.redirectURL}}):await client.auth.signInWithPassword({email,password});
   if(r.error){if(!creating&&r.error.code==='email_not_confirmed'){window.deltaSignupPolicy.showVerification(email);return;}const invalid=!creating&&(r.error.code==='invalid_credentials'||/invalid login credentials|invalid email or password/i.test(r.error.message||''));return message(invalid?'Please check your email and password.':r.error.message);}
   if(creating){
    // 서버의 이메일 확인 설정이 잘못되었을 때 인증을 건너뛰지 않는다.
@@ -114,14 +114,6 @@ async function submitAuthentication(e){
   await enter(r.data.session);
   if(approved){
    $('authPassword').value='';
-   if(age!==''&&activeUser?.id===r.data.session?.user?.id){
-    if(conflict||syncBusy||$('cloudStatus').dataset.sync==='failed'){
-     window.toast?.(dlText('나이는 동기화 후 프로필 수정에서 다시 입력해 주세요.','Update age in Edit Profile after syncing.'));
-    }else{
-     const next={...profile,age:Number(age)};
-     accountStore.setItem('trainingProfile',JSON.stringify(next));profile=next;window.deltaIdentity.refresh();
-    }
-   }
   }
  }catch(err){message('Login failed: '+(err?.message||String(err)));console.error('Authentication error',err);}
  finally{authBusy=false;button.disabled=false;$('authToggle').disabled=false;button.textContent=signup?'Create account':'Sign in';}

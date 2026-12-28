@@ -166,30 +166,6 @@
     return Number.isFinite(value) && value > 0 ? value : null;
   }
 
-  async function prepareImage(file, width, height) {
-    if (file.size > 25_000_000 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Unsupported photo');
-    const url = URL.createObjectURL(file);
-    try {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = height;
-      const context = canvas.getContext('2d');
-      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-      const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, width, height);
-      context.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
-      // Keep the public image within the existing RPC's 600,000-character limit.
-      for(const quality of [.86,.76,.64,.52]){
-        const data=canvas.toDataURL('image/jpeg',quality);
-        if(data.length<=600000)return data;
-      }
-      throw new Error('Image is too large');
-    } finally { URL.revokeObjectURL(url); }
-  }
-
   function renderDialog() {
     const body = node('div', 'athlete-link-dialog-body');
     const heading = node('div', 'athlete-link-dialog-head');
@@ -238,8 +214,8 @@
             verify.textContent=t('대회 이력','Results');
             const pick=button(t('연결 신청','Request link'),'athlete-link-primary');
             pick.onclick=()=>run(async()=>{
-              const accepted=confirm(t(row.name+' 선수의 기록이 본인 것인가요? 관리자 확인을 요청합니다.',
-                'Is '+row.name+' your athlete record? Request administrator verification.'));
+              const accepted=confirm(t(row.name+' 선수의 기록이 본인 것인가요? 관리자 승인 후 프로필을 저장하면 사진, 만 나이, 출생연도가 공개됩니다.',
+                'Is '+row.name+' your athlete record? After approval, saving your profile shares your photo, age and birth year.'));
               if(!accepted)return;
               link=await api.change('claim',{athleteId:row.athlete});
               renderTile();renderDialog();
@@ -257,7 +233,11 @@
     dialog.replaceChildren(body);
   }
 
-  // The editor keeps the private account photo and the public Hub photo separate.
+  // Only approved links can mirror a LOG portrait. Never send the private birth date to HUB.
+  function logPortrait(editor){
+    if(editor.photo!==undefined)return editor.photo;
+    const img=$('memberAvatar');return img.hidden?null:img.getAttribute('src');
+  }
   function mount(form,editor){
     if(!connected()||editor.owner!==owner)return null;
     const id=link.athleteId;
@@ -265,47 +245,27 @@
     body.translate=false;
     const status=node('p','athlete-link-status');
     status.id='preview-link-status';status.setAttribute('role','status');
-    const draft=editor.hub??={photo:link.photo,cover:link.cover,
+    const draft=editor.hub??={
       height:link.height!=null,weight:link.weight!=null,changed:false,loading:0};
     const profileArea=node('section');
-    profileArea.append(node('h3','',t('DELTA HUB 공개 프로필','DELTA HUB public profile')));
+    profileArea.append(node('h3','',t('DELTA HUB 연동','DELTA HUB link')),
+      node('p','',t('저장하면 프로필 사진, 만 나이, 출생연도가 허브에 공개됩니다. 생일의 월과 일은 공개되지 않습니다.','Saving shares your photo, age and birth year on HUB. Your birth month and day stay private.')));
     const candidate=athlete(athleteId());
     const sample=view.card({name:candidate.name||window.deltaIdentity.display(editor,document.documentElement.lang==='ko')||editor.name||window.deltaIdentity.legacy()},draft,t);
-    const files=node('div','athlete-link-file-row');
+
     function preview(){
-      const fields={...draft};
+      const fields={photo:logPortrait(editor),...window.deltaIdentity.birthInfo(editor.birthDate)};
       for(const key of ['height','weight'])fields[key]=draft[key]&&Number(editor[key])>0?Number(editor[key]):null;
       sample.update(fields);
     }
-    for(const [key,label,w,h] of [['cover',t('배경 이미지','Cover image'),1200,430],['photo',t('공개 사진','Public photo'),360,360]]){
-      const box=node('div'),input=node('input');
-      input.id='preview-'+key;input.type='file';input.accept='image/jpeg,image/png,image/webp';input.hidden=true;
-      const choose=button(label+' '+t('변경','Change'));
-      choose.onclick=()=>input.click();
-      const remove=button(t('삭제','Remove'));
-      remove.setAttribute('aria-label',label+' '+t('삭제','remove'));
-      let request=0;
-      remove.onclick=()=>{request++;draft[key]=null;draft.changed=true;input.value='';preview();};
-      input.onchange=async()=>{
-        const file=input.files[0];if(!file)return;
-        input.value='';const current=++request;draft.loading++;choose.disabled=true;
-        try{
-          const data=await prepareImage(file,w,h);
-          if(current===request){draft[key]=data;draft.changed=true;preview();status.textContent='';}
-        }catch{
-          if(current===request)status.textContent=t('JPG, PNG 또는 WebP 사진을 다시 선택해 주세요.','Choose a JPG, PNG, or WebP image.');
-        }finally{draft.loading--;choose.disabled=false;}
-      };
-      box.append(input,choose,remove);files.append(box);
-    }
-    profileArea.append(sample.card,files);
+    profileArea.append(sample.card);
     for(const [key,label] of [['height',t('키 공개','Share height')],['weight',t('몸무게 공개','Share weight')]]){
       const option=node('label','athlete-link-option'),toggle=node('input');
       toggle.type='checkbox';toggle.id='preview-show-'+key;toggle.checked=draft[key];
       toggle.onchange=()=>{draft[key]=toggle.checked;draft.changed=true;preview();};
       option.append(node('span','',label),toggle);profileArea.append(option);
     }
-    form.addEventListener('input',e=>{if(['height','weight'].includes(e.target.name)){if(draft[e.target.name])draft.changed=true;preview();}});
+    form.addEventListener('input',e=>{if(['birthDate','height','weight'].includes(e.target.name)){if(draft[e.target.name])draft.changed=true;preview();}});
     preview();
     profileArea.append(publicLink(athleteId()||id));
     const resultsArea = node('section');
@@ -354,11 +314,11 @@
     drawImportList();
     void refreshResults();
     return {
-      get loading(){return draft.loading>0;},
+      preview,get loading(){return draft.loading>0;},
       async save(){
-        if(!draft.changed||!body.isConnected)return;
+        if(!body.isConnected)return;
         if(!connected()||link.athleteId!==id||activeUser?.id!==editor.owner)throw Error('Connection changed');
-        const next={photo:draft.photo,cover:draft.cover,
+        const next={photo:logPortrait(editor),cover:null,...window.deltaIdentity.birthInfo(editor.birthDate),
           height:draft.height?readMeasurement('height'):null,weight:draft.weight?readMeasurement('weight'):null};
         link=await api.change('profile',next);
         draft.changed=false;

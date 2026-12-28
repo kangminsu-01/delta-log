@@ -43,7 +43,9 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['자동 로그인 확인 중 프로필 버튼 유지','로그인 확인이 지연되면 다시 시도 안내'],['Keep the profile button available during sign-in','Offer retry when session checks time out']],
+ [window.deltaLogVersion,['전체 기간과 선택 기간의 풀루트 최고기록을 구분해 표시','추가 운동에서도 시도 횟수 조절과 파트 REP 수 복사 지원','웨이트 초 단위 체크박스와 볼더링 자유 메모 추가','홈 카드 간격, 날짜 입력, 프로필 신체 정보와 허브 연동 화면 정리','앱 정보에서 버전별 업데이트 요약과 세부 내역 제공'],['See full-route bests for all time or the selected period','Set counts for additional exercises and carry over Part rep counts','Use a seconds checkbox for weights and free notes for bouldering','Updated Home spacing, date entry, profile measurements and HUB profile','Grouped release summaries with full patch notes in About']],
+ ['3.15.7',['프로필 뒤로 버튼과 중복 사진 제거','프로필 저장 시 연동된 허브 사진 갱신','가입 및 프로필 수정 시 생년월일 입력'],['Simplified profile header','Share profile photo with linked HUB athlete on save','Birth date for sign-up and profile changes']],
+ ['3.15.6',['자동 로그인 확인 중 프로필 버튼 유지','로그인 확인이 지연되면 다시 시도 안내'],['Keep the profile button available during sign-in','Offer retry when session checks time out']],
  ['3.15.5',['웨이트 EA 옆에서 REP와 SEC 전환','초 단위 세트는 볼륨과 자동 1RM 계산에서 제외'],['Switch between REP and SEC beside EA','Exclude timed sets from volume and automatic 1RM']],
  ['3.15.4',['홈에서 임시저장한 훈련·세션 수정·대회 이어서 작성','오늘의 훈련과 DELTA HUB 사이 여백 확대','현재 하단 탭을 다시 누르면 맨 위로 이동','시간 네 자리 입력 후 다음 칸으로 이동'],['Resume drafts from Home','Extra spacing above DELTA HUB','Tap the current tab to scroll to top','Advance after entering four time digits']],
  ['3.15.3',['낮잠 등 수면 구간 추가 및 삭제','구간별 수면시간을 합산해 총수면(HH:MM) 표시'],['Add and remove sleep periods including naps','Automatic total sleep in HH:MM']],
@@ -53,6 +55,12 @@ const releaseNotes=[
  ['3.14.45',['자동 제보에 중단 단계와 해결 방법 표시'],['Show failed steps and troubleshooting advice in automated reports']],
  ['3.14.44',['웨이트 첫 세트와 RPE를 한 카드에 표시','세트 추가와 업데이트 확인 버튼 개선'],['Grouped the first weight set with RPE','Refined set and update buttons']],
  ['3.14.43',['홈에서 오늘 훈련 바로 추가','웨이트 세트 추가 통일과 스프린트 메모 간소화','동기화 상태 안내 및 오류 제보·기능 제안 개선'],['Add today’s workout from Home','Simplified set controls and sprint notes','Clearer sync status, reports and suggestions']],
+ ['3.14.42',['허브 대회 CSV 가져오기와 상대 선수 기록 연결, 연동 대회 수정·삭제'],['Import HUB competition CSVs, match opponents and edit or remove linked competitions']],
+ ['3.14.41',['모바일 탭 전환과 세로 스크롤 개선'],['Smoother mobile tab transitions and vertical scrolling']],
+ ['3.14.40',['탭 전환 시 인접 화면 미리 표시'],['Preview adjacent pages during tab transitions']],
+ ['3.14.39',['모바일 화면 전환과 허브 랭킹 로딩 개선'],['Faster mobile transitions and ranking views']],
+ ['3.14.38',['오류 제보함과 모바일 탭 이동, 선수 별칭 연결'],['Feedback, mobile tab navigation and athlete aliases']],
+ ['3.14.37',['허브 검색·참가자 집계·맞대결과 참고 순위 연결 개선'],['Improved HUB search, participant totals, matchups and historical ranking links']],
  ['3.14.36',['연동한 대회의 순위와 최고 기록을 캘린더에 표시','경기 날짜가 없는 예선·본선 기록도 대회 상세에서 확인'],['Show linked competition ranks and best times on the calendar','Show round results even when individual round dates are unavailable']],
  ['3.14.35',['DELTA HUB 선수 본인 확인 및 공개 프로필 연동','기존 대회 일괄 가져오기와 새 대회 자동 추가','프로필 커버와 모바일 기록 3행 배치','풀루트 시도 수 선택 및 입력란 삭제 버튼 통일'],['Verified DELTA HUB athlete linking and public profiles','Bulk import past competitions and auto-add new results','Profile cover and three-row mobile records','Full-route attempt count and standardized remove buttons']],
  ['3.14.34',['스피드 저항 중량과 밴드의 부하 입력 위치 통일'],['Align speed resistance load inputs below the Weight and Band buttons']],
@@ -205,7 +213,43 @@ const releaseNotes=[
 const card=document.createElement('div');card.className='card';card.id='deltaChangelog';card.innerHTML='<details><summary></summary><div class="release-notes"></div></details>';$('profile').append(card);
 const [currentVersion,currentKo,currentEn]=releaseNotes[0];
 const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V'+currentVersion+'</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
-function renderReleaseNotes(){const ko=document.documentElement.lang==='ko';const notes=releaseNotes.map(([v,k,e])=>'<details class=release-version><summary>V'+v+'</summary><ul>'+ (ko?k:e).map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('');card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V'+currentVersion;card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>2026.12.13 이전 / Before rebrand · 상세 이력 미확인 / Unverified history</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · 상세 이력 미확인 / Unverified history</p></details>';/* 공지는 최신 버전만, 설정의 히스토리는 전체 유지 */dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
+// One summary per minor version. Keep all original notes, including preview and hotfix labels.
+const groupSummaries={
+ '3.15':[
+  ['홈에서 오늘의 훈련과 임시저장 기록을 확인하고 선택한 날짜에 훈련을 추가할 수 있어요.','낮잠을 포함한 수면 시간 계산, 주 시작 요일 설정, 자동 로그인 복원을 개선했어요.','스피드 횟수와 세트 복사, 웨이트 초 단위, 볼더링 메모, 기간별 최고기록을 지원해요.','로그와 허브의 화면을 정리하고 프로필 사진 연동과 생년월일 입력을 개선했어요.'],
+  ['Start a workout on the selected date or resume drafts from Home.','Sleep totals include naps. Choose the first weekday and retry stalled sign-in.','Set attempt counts, copy reps, time sets, log bouldering notes and compare period bests.','Updated LOG and HUB layouts, linked portraits and birth date entry.']],
+ '3.14':[
+  ['DELTA HUB에서 국내외 대회 결과, 선수 기록, 시즌 포인트와 세계랭킹을 볼 수 있어요.','선수 프로필을 연결하고 대회 결과를 가져와 캘린더에서 확인하거나 수정할 수 있어요.','모바일 화면 이동과 웨이트·스프린트 입력을 개선하고 오류 제보함을 추가했어요.'],
+  ['Browse domestic and international results, athlete profiles, season points and world rankings in HUB.','Link an athlete, import results and review or edit competitions in the calendar.','Improved mobile navigation, weight and sprint entry, and added feedback tools.']],
+ '3.13':[
+  ['세션 안에서 운동 순서를 바꾸거나 다른 세션으로 옮기고, 훈련 메모와 시도 메모를 따로 남길 수 있어요.','스프린트를 별도 종목으로 분리하고 스피드 슈퍼세트, 실수 구간과 히트맵을 개선했어요.','훈련 검색, 프로필과 설정, 앱 사용 설명서와 업데이트 확인을 정리했어요.'],
+  ['Reorder or move exercises across sessions and keep workout and attempt notes separate.','Added a sprint category and improved speed supersets, error regions and heatmaps.','Updated search, profile, settings, user guide and update checks.']],
+ '3.12':[['대회 결과 검증과 토너먼트 대진표, 누락 순위 계산, 스피드 훈련 순서 변경을 개선했어요.'],['Improved result checks, tournament brackets, missing ranks and speed exercise ordering.']],
+ '3.11':[['대회와 훈련 입력 흐름을 통일하고 캘린더, 세션 수정, 임시저장 복원을 개선했어요.'],['Unified competition and workout entry and improved the calendar, session edits and draft recovery.']],
+ '3.10':[['훈련·캘린더·통계·프로필 기능을 분리하고 오프라인 캐시와 앱 업데이트를 개선했어요.'],['Separated workout, calendar, statistics and profile modules and improved offline updates.']],
+ '3.9':[['PC 사이드바와 모바일 설정을 다듬고 프로필에서 신체 기록과 개인·시즌 최고기록을 관리할 수 있게 했어요.'],['Updated desktop and mobile navigation and added body measurements and personal and season records to Profile.']],
+ '1.42':[['웨이트 연속 입력과 세트 기록, 최대 중량 대비 비율, 과거 훈련 기록 병합을 개선했어요.'],['Improved weight sets, consecutive exercises, 1RM percentages and merging past records.']]
+};
+const releasesByMinor=new Map();
+for(const entry of releaseNotes){
+ const key=entry[0].split('.').slice(0,2).join('.');
+ if(!releasesByMinor.has(key))releasesByMinor.set(key,[]);
+ releasesByMinor.get(key).push(entry);
+}
+function renderReleaseNotes(){
+ const ko=document.documentElement.lang==='ko',i=ko?1:2;
+ const notes=[...releasesByMinor].map(([key,versions])=>{
+  const oldest=versions.at(-1)[0],latest=versions[0][0];
+  const range=oldest===latest?latest:oldest+' – '+latest;
+  const summary=groupSummaries[key]?.[i-1]||versions.map(v=>v[i].join(' · '));
+  const full=versions.map(v=>'<dt>V'+v[0]+'</dt><dd>'+v[i].join(' · ')+'</dd>').join('');
+  return '<section class="release-version" data-minor="'+key+'"><header><strong>V'+key+'</strong><small>'+range+'</small></header><ul>'+summary.map(line=>'<li>'+line+'</li>').join('')+'</ul>'+
+   (versions.length>1?'<details><summary>'+(ko?'세부 내역':'Patch notes')+' ('+versions.length+')</summary><dl>'+full+'</dl></details>':'')+'</section>';
+ }).join('');
+ card.translate=false;
+ card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V'+currentVersion;
+ card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>'+(ko?'2026.12.13 이전 · 상세 이력 미확인':'Before rebrand · Unverified history')+'</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · '+(ko?'상세 이력 미확인':'Unverified history')+'</p></details>';
+ dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
 renderReleaseNotes();new MutationObserver(renderReleaseNotes).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
 

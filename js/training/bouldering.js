@@ -18,19 +18,24 @@
   panel.querySelector('[data-boulder-title]').textContent=t('훈련 종류','Training type');add.textContent=type.value==='endurance'?t('+ 세트 추가','+ Add set'):t('+ 시도 추가','+ Add attempt');
   panel.classList.toggle('endurance330',type.value==='endurance');
   [...sets.children].forEach((group,i)=>{
-   group.querySelector('.boulder-set-title330').textContent=type.value==='endurance'?'SET '+(i+1):'ATTEMPT '+(i+1);
+   group.querySelector('.boulder-set-title330').textContent=type.value==='endurance'?'SET '+(i+1):t('볼더링 ','Bouldering ')+(i+1);
    group.querySelector('[data-delete]').hidden=sets.children.length===1;
    group.querySelector('[data-add-rep]').hidden=type.value!=='endurance';group.querySelector('[data-add-rep]').textContent=t('+ 횟수 추가','+ Add rep');
    [...group.querySelectorAll('.boulder-rep330')].forEach((row,j)=>{
     row.querySelector('strong').textContent='REP '+(j+1);
     row.querySelector('.boulder-rep-head331').hidden=type.value!=='endurance';
     row.querySelector('[data-remove]').hidden=type.value!=='endurance'||group.querySelector('.boulder-reps330').children.length===1;
-    row.querySelector('[data-label="route"]').textContent=t('루트명','Route');
-    row.querySelector('[data-label="grade"]').textContent=t('난이도','Grade');
+    row.querySelector('[data-label="route"]').textContent=type.value==='endurance'?t('루트명','Route'):t('루트명 (선택)','Route (optional)');
+    row.querySelector('[data-label="grade"]').textContent=type.value==='endurance'?t('난이도','Grade'):t('난이도 (선택)','Grade (optional)');
     row.querySelector('[data-label="holds"]').textContent=t('홀드 갯수','Holds');
     row.querySelector('[data-label="memo"]').textContent=t('시도 메모 (선택)','Attempt note (optional)');
     row.querySelector('.boulder-holds330').hidden=type.value!=='endurance';
-    row.querySelector('.boulder-memo330').hidden=false;
+    const memo=row.querySelector('.boulder-memo330');
+    memo.hidden=false;
+    if(type.value==='boulder'){
+     row.prepend(memo);row.querySelector('[data-label=memo]').textContent=t('자유 메모','Notes');
+     input(row,'memo').placeholder=t('예) 60분 · 슬랩과 오버행 위주','e.g. 60 min on slabs');input(row,'memo').rows=4;
+    }else{row.append(memo);input(row,'memo').placeholder='';input(row,'memo').rows=2;}
    });
   });type.deltaChoicePaint?.();
  }
@@ -59,9 +64,9 @@
  const priorSubmit=form.onsubmit;form.onsubmit=function(e){if($('category').value!=='Bouldering')return priorSubmit.call(this,e);e.preventDefault();
   const d=snapshot(),rows=[],groupId=newWeightId(),endurance=d.type==='endurance';for(const [si,set] of d.sets.entries())for(const [ri,w] of set.entries()){
    const route=w.routeName.trim(),grade=w.grade.trim(),holds=w.holdCount===''?null:Number(w.holdCount);
-   if(!route||!grade||endurance&&(!Number.isInteger(holds)||holds<=0))return alert(t('루트명·난이도'+(endurance?'·홀드 갯수를':'를')+' 확인해 줘.','Check route, grade and hold count.'));
+   if(endurance&&(!route||!grade||!Number.isInteger(holds)||holds<=0))return alert(t('루트명·난이도'+(endurance?'·홀드 갯수를':'를')+' 확인해 줘.','Check route, grade and hold count.'));
    const old=workouts.find(x=>String(x.id)===String(w.id))||{};
-   rows.push({...old,id:w.id||(!rows.length&&editingId?editingId:newWeightId()),date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value,location:$('trainingLocation').value,category:'Bouldering',exercise:route,routeName:route,grade,boulderType:d.type,boulderGroup:old.boulderGroup||groupId,boulderSet:si+1,boulderRep:ri+1,holdCount:endurance?holds:null,memo:w.memo,memoKind:'attempt',weight:0,reps:1,sets:1,time:null,reaction:null,netTime:null,failed:false});
+   rows.push({...old,id:w.id||(!rows.length&&editingId?editingId:newWeightId()),date:$('date').value,sessionNumber:$('sessionNumber').value,sessionPeriod:$('sessionPeriod').value,location:$('trainingLocation').value,category:'Bouldering',exercise:route||'Bouldering',routeName:route,grade,boulderType:d.type,boulderGroup:old.boulderGroup||groupId,boulderSet:si+1,boulderRep:ri+1,holdCount:endurance?holds:null,memo:w.memo,memoKind:'attempt',weight:0,reps:1,sets:1,time:null,reaction:null,netTime:null,failed:false});
   }
   const ids=new Set(rows.map(w=>String(w.id)));if(editingId)ids.add(String(editingId));if(!persist([...rows,...workouts.filter(w=>!ids.has(String(w.id)))]))return;
   selectedDate=$('date').value;currentMonth=new Date(selectedDate+'T12:00:00');resetForm(selectedDate,'Bouldering','full','',$('sessionNumber').value,$('sessionPeriod').value);renderAll();

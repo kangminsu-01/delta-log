@@ -13,19 +13,10 @@
     return b;
   }
 
-  function coverMedia() {
-    const cover = node('div', 'linked-athlete-cover');
-    const image = node('img');
-    image.alt = '';
-    image.hidden = true;
-    cover.append(image);
-    return {cover, image};
-  }
-
   function card(person, publicFields, t) {
     const card = node('section', 'linked-athlete-card');
     card.setAttribute('aria-label', t('델타 로그 공개 프로필', 'Public DELTA LOG profile'));
-    const {cover, image: coverImage} = coverMedia();
+
     const content = node('div', 'linked-athlete-content');
     const avatar = node('div', 'linked-athlete-avatar');
     const initials = node('span', '', person.name.slice(0, 1));
@@ -35,17 +26,24 @@
     identity.append(node('strong', '', person.name), badge(t));
     const stats = node('dl', 'linked-athlete-stats');
     content.append(avatar, identity, stats);
-    card.append(cover, content);
+    card.append(content);
 
     function update(fields) {
-      window.deltaAthleteLink.setImage(coverImage, fields.cover);
+
       initials.hidden = window.deltaAthleteLink.setImage(photo, fields.photo);
       stats.replaceChildren();
+      if(Number.isInteger(fields.age)&&fields.age>=14&&Number.isInteger(fields.birthYear)){
+        for(const [label,value] of [[t('만 나이','Age'),fields.age+t('세','')],[t('출생연도','Birth year'),fields.birthYear+t('년','')]]){
+          const item=node('div');item.append(node('dt','',label),node('dd','',value));stats.append(item);
+        }
+      }
       for (const [key, label, unit] of [['height', t('키', 'Height'), 'cm'], ['weight', t('몸무게', 'Weight'), 'kg']]) {
         if (!Number.isFinite(fields[key])) continue;
         const item = node('div');
         item.dataset.measurement = key;
-        item.append(node('dt', '', label), node('dd', '', fields[key] + ' ' + unit));
+        const value=node('dd','',String(fields[key]));
+        value.append(node('small','measurement-unit',' '+unit));
+        item.append(node('dt','',label),value);
         stats.append(item);
       }
       stats.hidden = stats.childElementCount === 0;
@@ -62,15 +60,8 @@
     const name = info.querySelector('#accountName');
     const stats = account.querySelector('#profileCounts');
     const measurements = account.querySelector('.profile-summary394');
-    const avatar = photoControl.querySelector('.avatar-wrap');
-    const privatePhoto = avatar.querySelector('#memberAvatar');
-    const sharedPhoto = node('img', 'account-linked-portrait');
-    sharedPhoto.alt = '';
-    sharedPhoto.hidden = true;
-    avatar.insertBefore(sharedPhoto, privatePhoto);
-
     const hero = node('div', 'linked-athlete-card account-hero');
-    const {cover, image} = coverMedia();
+
     const content = node('div', 'linked-athlete-content');
     const identity = node('div', 'linked-athlete-identity');
     const badgeSlot = node('span', 'account-link-badge');
@@ -79,7 +70,7 @@
     info.prepend(identity);
     identity.append(name, badgeSlot);
     content.append(photoControl, info);
-    hero.append(cover, content);
+    hero.append(content);
     accountHead.replaceWith(hero);
 
     const records = node('div', 'account-hero-records');
@@ -89,8 +80,8 @@
     account.classList.add('athlete-link-account');
 
     function update(link) {
-      window.deltaAthleteLink.setImage(image, link?.cover);
-      window.deltaAthleteLink.setImage(sharedPhoto, link?.photo);
+
+
       badgeSlot.replaceChildren(...(link ? [badge(t)] : []));
     }
 

@@ -8,7 +8,7 @@ function profileEditValues(current,records,form,day){
     const weight=form.weight===''?'':Number(form.weight);
     const height=form.height===''?'':Number(form.height);
     const identity=window.deltaIdentity.normalize(form);
-    if(!window.deltaSignupPolicy.validAge(form.age??''))throw Error('age');
+    if(!window.deltaIdentity.birthInfo(form.birthDate))throw Error('age');
     if(!window.deltaIdentity.complete(identity))throw Error('identity');
     if(identity.team.length>100)throw Error('team');
     if((height!==''&&(!Number.isFinite(height)||height<=0))||(weight!==''&&(!Number.isFinite(weight)||weight<=0))||!['','female','male'].includes(form.gender))throw Error('invalid');
@@ -16,7 +16,7 @@ function profileEditValues(current,records,form,day){
     if(weight===''&&latest!=='')throw Error('weight');
     const changed=weight!==''&&(latest===''||Number(latest)!==weight);
     return {
-        nextProfile:{...current,...(form.age!==undefined?{age:form.age===''?null:Number(form.age)}:{}),name:window.deltaIdentity.display(identity,true),identity,team:identity.team,height:height===''?'':String(height),weight:weight===''?'':String(weight),gender:form.gender},
+        nextProfile:{...current,birthDate:form.birthDate,age:null,name:window.deltaIdentity.display(identity,true),identity,team:identity.team,height:height===''?'':String(height),weight:weight===''?'':String(weight),gender:form.gender},
         nextRecords:changed?{...records,[day]:{...records[day],weight}}:records,
         changed
     };
@@ -28,7 +28,7 @@ window.deltaProfileEditor=(()=>{
     const button=(text,fn)=>{const b=el('button',text);b.type='button';b.className='secondary-button';b.onclick=fn;return b;};
     function start(){
         const g=String(profile.gender||'').toLowerCase();
-        draft={owner:activeUser?.id,name:window.deltaIdentity.legacy(),...window.deltaIdentity.current(),height:profile.height??'',weight:latestProfileWeight(),age:window.deltaIdentity.age(),gender:['female','male'].includes(g)?g:'',photo:undefined,touched:new Set()};busy=false;
+        draft={owner:activeUser?.id,name:window.deltaIdentity.legacy(),...window.deltaIdentity.current(),height:profile.height??'',weight:latestProfileWeight(),birthDate:window.deltaIdentity.birthDate(),gender:['female','male'].includes(g)?g:'',photo:undefined,touched:new Set()};busy=false;
     }
     function discard(){draft=null;}
     function draw(container,close){
@@ -45,9 +45,9 @@ window.deltaProfileEditor=(()=>{
         const file=el('input');file.type='file';file.accept='image/*';file.hidden=true;
         const controls=el('div');controls.className='profile-photo-buttons';
         const change=button(t('사진 변경','Change Photo'),()=>file.click());
-        const remove=button(t('사진 삭제','Remove Photo'),()=>{d.photo=null;picture();});
+        const remove=button(t('사진 삭제','Remove Photo'),()=>{d.photo=null;picture();publicProfile?.preview();});
         controls.append(change,remove);portrait.append(controls,file);form.append(portrait);
-        file.onchange=async()=>{const choice=file.files?.[0];file.value='';if(!choice)return;await cropProfilePhoto(choice,async data=>{if(draft!==d||d.owner!==activeUser?.id)return true;d.photo=data;picture();return true;});};
+        file.onchange=async()=>{const choice=file.files?.[0];file.value='';if(!choice)return;await cropProfilePhoto(choice,async data=>{if(draft!==d||d.owner!==activeUser?.id)return true;d.photo=data;picture();publicProfile?.preview();return true;});};
         function field(label,key,type){
             const wrapper=el('label',label),input=el('input');input.type=type;input.value=d[key];input.name=key;if(key.endsWith('En')||key.endsWith('Ko'))input.maxLength=80;if(key==='team')input.maxLength=100;if(key.endsWith('En')){input.autocapitalize='words';input.onblur=()=>{input.value=window.deltaIdentity.title(input.value);d[key]=input.value;};}
             if(type==='number'){input.step='any';input.min='0.01';input.inputMode='decimal';}
@@ -59,9 +59,9 @@ window.deltaProfileEditor=(()=>{
         }
         form.append(field(t('소속','Team / affiliation'),'team','text'));
         const measurements=el('div');measurements.className='profile-editor-pair';measurements.append(field(t('신장 (cm)','Height (cm)'),'height','number'),field(t('체중 (kg)','Weight (kg)'),'weight','number'));form.append(measurements);
-        const age=field(t('만 나이 (선택 · 비공개)','Age (optional · private)'),'age','number');
-        Object.assign(age.querySelector('input'),{min:'14',step:'1',inputMode:'numeric'});
-        form.append(age);
+        const birth=field(t('생년월일 (필수)','Date of birth (required)'),'birthDate','text');
+        const birthInput=birth.querySelector('input');birthInput.required=true;window.deltaIdentity.bindBirth(birthInput);
+        form.append(birth);
         const gender=el('fieldset');gender.className='profile-editor-gender';gender.append(el('legend',t('성별','Gender')));const genderRow=el('div');genderRow.className='profile-editor-pair';
         for(const [value,label] of [['female',t('여성','Female')],['male',t('남성','Male')]]){
             const opt=el('label'),radio=el('input');radio.type='radio';radio.name='gender';radio.className='profile-gender-control';radio.value=value;radio.checked=d.gender===value;radio.onchange=()=>{if(radio.checked){d.gender=value;d.touched.add('gender');}};opt.append(radio,el('span',label));genderRow.append(opt);
@@ -75,11 +75,11 @@ window.deltaProfileEditor=(()=>{
             e.preventDefault();if(busy||draft!==d)return;
             const notice=m=>{status.hidden=false;status.textContent=m;};
             if(!approved||!d.owner||d.owner!==activeUser?.id)return notice(t('다시 로그인해 주세요.','Sign in again.'));
-            if(age.querySelector('input').validity.badInput)return notice(t('만 나이를 확인해 주세요.','Check your age.'));
+            d.birthDate=birthInput.value;
             if(publicProfile?.loading)return notice(t('사진을 준비하고 있어요. 잠시 후 저장해 주세요.','Preparing images. Please save again shortly.'));
             let values;
-            try{const formValues={...d,age:d.touched.has('age')?d.age:window.deltaIdentity.age(),weight:d.touched.has('weight')?d.weight:latestProfileWeight(),height:d.touched.has('height')?d.height:(profile.height??''),name:d.touched.has('name')?d.name:(profile.name||'')};values=profileEditValues(profile,sleepRecords,formValues,today());}
-            catch(err){return notice(err.message==='age'?t('만 나이는 14 이상의 정수로 입력해 주세요.','Enter your age as a whole number of at least 14.'):err.message==='identity'?t('한글·영문 성과 이름을 모두 확인해 주세요.','Enter both Korean and English family and given names.'):err.message==='team'?t('소속은 100자 이하로 입력해 주세요.','Use at most 100 characters for affiliation.'):err.message==='weight'?t('기존 체중을 지우지 않으려면 유효한 체중을 입력해 주세요.','Enter a valid weight; existing weight records are kept.'):t('신장·체중과 성별을 확인해 주세요.','Check height, weight and gender.'));}
+            try{const formValues={...d,weight:d.touched.has('weight')?d.weight:latestProfileWeight(),height:d.touched.has('height')?d.height:(profile.height??''),name:d.touched.has('name')?d.name:(profile.name||'')};values=profileEditValues(profile,sleepRecords,formValues,today());}
+            catch(err){return notice(err.message==='age'?t('생년월일을 YYYY.MM.DD로 입력해 주세요. 만 14세 이상이어야 해요.','Enter a valid birth date (YYYY.MM.DD), age 14 or older.'):err.message==='identity'?t('한글·영문 성과 이름을 모두 확인해 주세요.','Enter both Korean and English family and given names.'):err.message==='team'?t('소속은 100자 이하로 입력해 주세요.','Use at most 100 characters for affiliation.'):err.message==='weight'?t('기존 체중을 지우지 않으려면 유효한 체중을 입력해 주세요.','Enter a valid weight; existing weight records are kept.'):t('신장·체중과 성별을 확인해 주세요.','Check height, weight and gender.'));}
             busy=true;for(const b of form.querySelectorAll('button,input'))b.disabled=true;notice(t('저장 중…','Saving…'));
             // 기존 저장 키를 사용한다. 두 로컬 쓰기 중 실패하면 이전 값을 복구한다.
             const previousRecords=accountStore.getItem('athlogSleep');let recordsWritten=false;

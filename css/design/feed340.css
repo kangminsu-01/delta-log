@@ -76,7 +76,11 @@ body.delta-guest:not(.authorized):not(.delta-auth-view) #feedProfile340{align-it
 
 #feed .feed-condition315{display:flex;gap:12px;align-items:center;white-space:nowrap;font-size:14px;margin:0 0 18px}
 #feed .feed-condition315 span{min-width:0;overflow-x:auto;color:var(--secondary);touch-action:pan-x pan-y}
-#feed .feed-training315{margin-bottom:12px}
+#feed .feed-training315{margin-bottom:0}
+#feed .feed-training315 .feed-section-head340{margin-bottom:12px}
+#feed .feed-training315 .feed-today340{margin:0;border-radius:18px;padding:16px}
+#feed #feedContent340 .feed-add-today{margin:12px 0 0;min-height:50px;border-radius:14px}
+#feed .feed-hub343{box-sizing:border-box;padding:16px;margin-bottom:24px}
 #feed .feed-training315 p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #feed .feed-training315 .feed-today340>div{min-width:0}
 
@@ -102,7 +106,7 @@ body.restoring315:not(.authorized) #authGate :is(#authForm,#authLinks,#approvalA
 .sleep-nap315 .sleep-pair315{grid-column:1/-1}
 .sleep-nap315>button{width:44px;height:44px;align-self:end;background:#ef44441a;color:#e05252;border:none;border-radius:12px;font-size:22px}
 
-#feed .feed-add-today+.feed-hub343{margin-top:28px}
+#feed .feed-add-today+.feed-hub343{margin-top:24px}
 #feedDrafts315:empty{display:none}
 #feedDrafts315:not(:empty){display:grid;gap:8px;margin-bottom:22px}
 #feed .feed-resume315{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;min-height:48px;padding:13px 14px;background:var(--card);border:1px solid var(--border);border-radius:15px;color:var(--secondary);font-size:13px;line-height:1.4;cursor:pointer}

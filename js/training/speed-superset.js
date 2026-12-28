@@ -107,7 +107,7 @@ function render(d){
   else {const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value='';card.append(sub);}
   resistanceConfig(card,c,()=>rerender(()=>{}));
   mode.querySelector('select').onchange=()=>rerender(next=>{if(!next.configs[ci].mode)next.configs[ci].kg='';});
-  type.querySelector('select').onchange=()=>rerender(next=>{const cfg=next.configs[ci];cfg.sub=speedGroups[cfg.type]?.[0]||'';for(const r of next.rounds){for(const a of r[ci].attempts){if(cfg.type!=='full'&&a.time==='FS')a.time='';if(cfg.type==='partial'){a.reaction='';a.status='unknown';a.errors=[];}}}});
+  type.querySelector('select').onchange=()=>rerender(next=>{const cfg=next.configs[ci];cfg.sub=speedGroups[cfg.type]?.[0]||'';for(const [m] of x.rounds)m.sub=cfg.sub;for(const r of next.rounds){for(const a of r[ci].attempts){if(cfg.type!=='full'&&a.time==='FS')a.time='';if(cfg.type==='partial'){a.reaction='';a.status='unknown';a.errors=[];}}}});
   card.querySelector('[data-ss-field=sub]')?.addEventListener('change',()=>{const now=data();panel.querySelectorAll('.ss-member[data-col="'+ci+'"] .ss-member-label').forEach(e=>e.textContent=letter(ci)+'. '+name(now.configs[ci]));});
   configurations.append(card);
  });
@@ -120,7 +120,7 @@ function render(d){
   r.forEach((m,ci)=>{
    const c=d.configs[ci],member=element('div','ss-member');member.dataset.col=ci;member.append(element('h4','ss-member-label',letter(ci)+'. '+name(c)));card.append(member);
    const attempts=element('div','ss-attempts');member.append(attempts);m.attempts.forEach((a,ai)=>attemptCard(attempts,c,a,ri,ci,ai,m.attempts.length));
-   member.append(button(c.type==='partial'?t('+ REP 추가','+ Add REP'):t('+ 시도 추가','+ Add attempt'),()=>rerender(next=>next.rounds[ri][ci].attempts.push(blankAttempt())),'speed-add-button'));
+   member.append(button(c.type==='partial'?'+ REP':t('+ 시도 추가','+ Add attempt'),()=>rerender(next=>next.rounds[ri][ci].attempts.push(blankAttempt())),'speed-add-button'));
    const rest=element('input');rest.type='hidden';rest.dataset.ssField='rest';rest.value=m.rest||'';member.append(rest);
   });
  });
@@ -144,7 +144,7 @@ function records(d,base,makeId=groupId,existing=workouts,independent=false){
  for(const [ri,round] of d.rounds.entries()){
   if(round.length!==d.configs.length)fail();
   for(const [ci,m] of round.entries()){
-   const c=d.configs[ci],exercise=c.type==='full'?'FULL RUN':c.sub,sub=c.type==='full'?'':c.sub,rest=numeric(m.rest);
+   const c=independent&&d.configs[ci].type==='partial'&&m.sub?{...d.configs[ci],sub:m.sub}:d.configs[ci],exercise=c.type==='full'?'FULL RUN':c.sub,sub=c.type==='full'?'':c.sub,rest=numeric(m.rest);
    if(!m.attempts?.length||rest!==null&&(!Number.isInteger(rest)||rest<0))fail();
    const memberId=makeId(),[partStart,partEnd]=sub.split('-');
    for(const [ai,a] of m.attempts.entries()){
@@ -180,6 +180,7 @@ function extraData(){
    const get=k=>a.querySelector('[data-field='+k+']')?.value||'';
    return {originalId:a.dataset.sessionOriginalId||null,time:get('time'),reaction:get('reaction'),memo:get('memo'),status:get('status')||'unknown',errors:[...(a.failureErrors||[])].map(x=>({...x}))};
   })}]);
+  rounds.forEach(([m],j)=>{m.sub=card.querySelectorAll('.ss-round')[j].querySelector('[data-segment]')?.value||c.sub;});
   return {schema:1,configs:[c],rounds};
  });
 }
@@ -197,27 +198,44 @@ function renderExtra(list){
   attachThreeChoices(type.querySelector('select'),[['full','풀루트','Full route'],['partial','파트','Part'],['tempo','템포','Tempo']],['스피드 훈련 종류','Speed training type']);
   config.append(mode,type);
   const subOptions=[...new Set([...(speedGroups[c.type]||[]),c.sub].filter(Boolean))];
-  if(c.type!=='full'){const subField=field(t('세부 구간','Subtype'),'sub',subOptions.map(x=>[x,x]),c.sub||subOptions[0]);if(c.type==='tempo')setTempoChoices331(subField.querySelector('select'),true);config.append(subField);}
-  else{const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value='';config.append(sub);}
+  if(c.type==='tempo'){const subField=field(t('세부 구간','Subtype'),'sub',subOptions.map(x=>[x,x]),c.sub||subOptions[0]);if(c.type==='tempo')setTempoChoices331(subField.querySelector('select'),true);config.append(subField);}
+  else{const sub=element('input');sub.type='hidden';sub.dataset.ssField='sub';sub.value=c.type==='partial'?(c.sub||subOptions[0]):'';config.append(sub);}
   resistanceConfig(config,c,()=>mutate(()=>{}));
   mode.querySelector('select').onchange=()=>mutate(x=>{if(!x.configs[0].mode)x.configs[0].kg='';});
-  type.querySelector('select').onchange=()=>mutate(x=>{const cfg=x.configs[0];cfg.sub=speedGroups[cfg.type]?.[0]||'';if(cfg.type!=='partial'&&x.rounds.length>1)x.rounds=[[{rest:'',attempts:x.rounds.flatMap(r=>r[0].attempts)}]];for(const r of x.rounds)for(const a of r[0].attempts){if(cfg.type!=='full'&&a.time==='FS')a.time='';if(cfg.type==='partial'){a.reaction='';a.errors=[];a.status='unknown';}}});
+  type.querySelector('select').onchange=()=>mutate(x=>{const cfg=x.configs[0];cfg.sub=speedGroups[cfg.type]?.[0]||'';for(const [m] of x.rounds)m.sub=cfg.sub;if(cfg.type!=='partial'&&x.rounds.length>1)x.rounds=[[{rest:'',attempts:x.rounds.flatMap(r=>r[0].attempts)}]];for(const r of x.rounds)for(const a of r[0].attempts){if(cfg.type!=='full'&&a.time==='FS')a.time='';if(cfg.type==='partial'){a.reaction='';a.errors=[];a.status='unknown';}}});
   card.append(config);
   d.rounds.forEach((r,ri)=>{
    const set=element('section','ss-round'),heading=element('div','ss-head');card.append(set);
    if(c.type==='partial'){heading.append(element('strong','','SET '+(ri+1)));if(d.rounds.length>1)heading.append(button('×',()=>mutate(x=>x.rounds.splice(ri,1)),'secondary-button weight-set-remove'));set.append(heading);}
-   const m=r[0];m.attempts.forEach((a,ai)=>attemptCard(set,c,a,ri,0,ai,m.attempts.length,mutate));
-   set.append(button(c.type==='partial'?t('+ REP 추가','+ Add REP'):t('+ 시도 추가','+ Add attempt'),()=>mutate(x=>x.rounds[ri][0].attempts.push(blankAttempt())),'speed-add-button'));
+   const m=r[0],part=c.type==='partial',bar=element('div',part?'part-config-row':'attempt-count');
+   if(part){
+    const segment=field(t('파트 구간','Part section'),'segment',subOptions.map(v=>[v,v]),m.sub||c.sub);
+    segment.querySelector('select').dataset.segment='';bar.append(segment);
+   }
+   const label=element('label','',part?'REP':t('시도 횟수','Attempts')),count=element(part?'input':'select');
+   count.dataset.repCount='';
+   if(part){count.type='number';count.min=1;count.max=100;count.inputMode='numeric';}
+   else for(let k=1;k<=Math.max(100,m.attempts.length);k++)count.add(new Option(k,k));
+   count.value=m.attempts.length;label.append(count);bar.append(label);set.append(bar);
+   count.onchange=()=>{
+    const n=Number(count.value),prev=m.attempts.length;
+    if(!Number.isInteger(n)||n<1||n>Math.max(100,prev)||
+      (extraData()[i].rounds[ri][0].attempts.slice(n).some(a=>a.originalId||a.time||a.reaction||a.memo||a.errors.length)&&!confirm(t('초과한 시도 기록을 삭제할까?','Remove trailing entries?')))){count.value=prev;return;}
+    if(n!==prev)mutate(x=>{const ar=x.rounds[ri][0].attempts;while(ar.length<n)ar.push(blankAttempt());ar.length=n;});
+   };
+   m.attempts.forEach((a,ai)=>attemptCard(set,c,a,ri,0,ai,m.attempts.length,mutate));
+   set.append(button(c.type==='partial'?'+ REP':t('+ 시도 추가','+ Add attempt'),()=>mutate(x=>x.rounds[ri][0].attempts.push(blankAttempt())),'speed-add-button'));
   });
-  if(c.type==='partial')card.append(button(t('+ 세트 추가','+ Add SET'),()=>mutate(x=>x.rounds.push([{rest:'',attempts:[blankAttempt()]}])),'speed-add-button'));
+  if(c.type==='partial')card.append(button(t('+ 세트 추가','+ Add SET'),()=>mutate(x=>{const last=x.rounds.at(-1)[0];x.rounds.push([{rest:'',sub:last.sub,attempts:last.attempts.map(()=>blankAttempt())}]);}),'speed-add-button'));
  });
 }
-addExercise.onclick=()=>{const list=extraData(),cfg=blankConfig($('speedType').value==='partial'?'full':'partial');list.push({schema:1,configs:[cfg],rounds:[blankRound([cfg])]});renderExtra(list);extra.lastElementChild?.scrollIntoView?.({block:'start',behavior:'smooth'});};
+addExercise.onclick=()=>{const list=extraData(),cfg=blankConfig(list.at(-1)?.configs[0].type||$('speedType').value);list.push({schema:1,configs:[cfg],rounds:[blankRound([cfg])]});renderExtra(list);extra.lastElementChild?.scrollIntoView?.({block:'start',behavior:'smooth'});};
 $('category').addEventListener('change',e=>{if(extra.children.length&&$('category').value!=='Speed'){if(!confirm(t('추가한 스피드 운동을 취소할까요?','Discard added speed exercises?'))){$('category').value='Speed';e.stopImmediatePropagation();}else extra.replaceChildren();}},true);
 // 전체 폼의 검증과 저장 경로를 재사용한다. 추가 블록이 유효하지 않으면 첫 종목도 저장하지 않는다.
 function extraRecords(list,base,primary,existing,makeId=groupId){
  const added=[],prior=[...existing,...primary];
  for(const d of list){
+  if(d.configs[0].type==='full'&&d.rounds.some(([m])=>m.attempts.length>1&&m.attempts.some(a=>!String(a.time||'').trim())))throw Error(t('모든 시도의 기록 또는 코드를 입력해 줘.','Complete all attempts.'));
   const rows=records(d,base,makeId,prior,true),w=rows[0];
   if(w.speedType==='full'){
    const offset=Math.max(0,...prior.filter(x=>isFull(x)&&fullKey(x)===fullKey(w)).map(x=>Number(x.fullAttempt)||(typeof fullNumber==='function'?fullNumber(x):0)));

@@ -17,6 +17,9 @@ $('periods').onclick = e => {
 function filtered() { 
     const sport=$('summarySport').value;
     const source=sport?workouts.filter(w=>w.category===sport):workouts;
+    return withinStatsPeriod(source);
+}
+function withinStatsPeriod(source){
     if(customRange)return source.filter(w=>w.date>=customRange[0]&&w.date<=customRange[1]);
     if (!period)
         return source;

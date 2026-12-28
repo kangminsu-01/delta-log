@@ -143,7 +143,9 @@ function refresh(){
    const fields=[[t('키','Height'),profile.height,'cm'],[t('몸무게','Weight'),weight,'kg']];
    summary.replaceChildren(...fields.map(([label,value,unit])=>{
      const item=make('span');
-     item.append(make('span',label),make('strong',value!==''&&value!=null?value+' '+unit:'—'));
+     const filled=value!==''&&value!=null;
+     item.append(make('span',label),make('strong',filled?String(value):'—'));
+     if(filled)item.append(make('small',unit));
      return item;
    }));
  }

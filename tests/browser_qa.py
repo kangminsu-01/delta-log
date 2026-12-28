@@ -131,6 +131,25 @@ def restore_checks(browser,base,mobile):
         p.evaluate("window.late316({data:{session:null}})")
         expect(p.locator('.feed-add-today')).to_be_visible()
         assert p.evaluate("approved && activeUser.id==='qa-restore' && !document.body.classList.contains('auth-checking')")
+        p.evaluate("openPage('profile')")
+        expect(p.locator('#profileBack340')).to_have_count(0)
+        expect(p.locator('#profileBack')).to_be_hidden()
+        expect(p.locator('#accountBox .avatar-wrap img')).to_have_count(1)
+        assert p.evaluate("""()=>{
+          const info=deltaIdentity.birthInfo;
+          if(info('2001.02.29')||info('')||info('2012.12.28','2026-12-27'))return false;
+          const data=info('2000.12.28','2026-12-27');
+          if(data.age!==25||info('2000.12.28','2026-12-28').age!==26)return false;
+          const view=deltaAthleteLinkView.card({name:'QA'},data,(a,b)=>b);
+          return view.card.textContent.includes('2000')&&view.card.textContent.includes('25')&&!view.card.textContent.includes('12.28');
+        }"""
+        )
+        p.evaluate("window.deltaOpenIdentityEdit()")
+        birth=p.locator('#profileEdit313 [name=birthDate]')
+        expect(birth).to_be_visible()
+        birth.fill('20000229')
+        expect(birth).to_have_value('2000.02.29')
+        assert birth.evaluate('x=>x.required')
     finally:
         ctx.close()
 
@@ -153,6 +172,17 @@ def log_local_ui_checks(browser,base,mobile):
         expect(p.locator('.feed-add-today + .feed-hub343')).to_be_visible()
         expect(p.locator('#feedDrafts315')).to_be_hidden()
         assert p.locator('#settingsCategoryList314 .feedback43 button').count()==2
+        # The entire history remains accessible, but only one summary renders per minor.
+        assert p.evaluate("""() => {
+           const cards=[...document.querySelectorAll('#deltaChangelog [data-minor]')];
+           const groups=cards.map(c=>c.dataset.minor);
+           return groups.slice(0,3).join(',')==='3.15,3.14,3.13' &&
+             groups.length===new Set(groups).size &&
+             cards[0].querySelectorAll('dt').length===8 &&
+             cards[1].textContent.includes('3.14.42') &&
+             cards[2].textContent.includes('3.13.32') &&
+             !document.querySelector('#accountBox .linked-athlete-cover');
+        }""")
         assert VERSION in p.locator('#deltaAboutCard').text_content()
         assert p.locator('#deltaUserGuide .guide-topics.card').count()==1
         assert p.locator('#addWeightRow.speed-add-button').count()==1
@@ -222,6 +252,34 @@ def log_local_ui_checks(browser,base,mobile):
         expect(p.locator('#compDelete')).to_be_visible()
         p.locator('#compDelete').click()
         p.wait_for_function("profile.speedMeets.length===1 && profile.speedMeets[0].id==='qa-other' && workouts.length===1 && workouts[0].id==='qa-ordinary' && profile.hubImportedEventIds.includes('qa-event')")
+        # Check entry and saving locally without fetching or uploading a user's data.
+        assert p.evaluate("""() => {
+          const click=id=>document.getElementById(id).click();
+          const change=(el,val)=>{el.value=val;el.dispatchEvent(new Event('change',{bubbles:true}));};
+          const start=(c,type='full')=>{openPage('entryPage');resetForm(today(),c,type);syncSleep(false,true)};
+          const card=()=>document.querySelector('#speedExtraExercises .speed-extra-card');
+          profile={};workouts=[];sleepRecords={};
+          start('Speed','partial');click('addNextSpeed');
+          change(card().querySelector('[data-rep-count]'),'3');
+          card().lastElementChild.click();
+          const extra=deltaSpeedExtra.snapshot();
+          if(extra[0].rounds.map(r=>r[0].attempts.length).join(',')!=='3,3')throw Error('Part rep carry-over');
+          start('Speed');click('addNextSpeed');change(card().querySelector('[data-rep-count]'),'2');
+          if(card().querySelectorAll('.ss-attempt').length!==2)throw Error('Additional full-route attempt count');
+          start('Bouldering');
+          const note=document.querySelector('[data-boulder=memo]');note.value='45 min';
+          let saved=null;const old=persist;
+          try {persist=rows=>{saved=rows;return false;};document.getElementById('workoutForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));}
+          finally {persist=old;}
+          if(!saved?.some(x=>x.category==='Bouldering'&&x.memo==='45 min'&&!x.grade&&!x.routeName))throw Error('Boulder memo submission');
+          profile.speedMarks=[{date:today(),kind:'training',metric:'time',value:5.53},{date:'2020-01-01',kind:'training',metric:'time',value:5.21}];
+          workouts=[];document.getElementById('speedFilter').value='full';document.getElementById('summarySport').value='Speed';
+          const best=()=>document.querySelector('#pbStats [data-record-kind=trainingPB] strong')?.textContent;
+          document.querySelector('#periods [data-period="90"]').click();
+          if(!best()?.startsWith('5.53'))throw Error('Period best');
+          document.querySelector('#periods [data-period="0"]').click();
+          return best()?.startsWith('5.21');
+        }""")
         print('Competition CSV/date/linked deletion checks passed',flush=True)
     finally:ctx.close()
 def flow_pager_checks(browser,base,mobile):

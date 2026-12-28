@@ -61,11 +61,11 @@ function addUnit315(input,ea,main=false){
     for(const node of [...label.childNodes])if(node.nodeType===3)node.remove();
     input.before(title);ea.before(tools);tools.append(ea);
     const toggle=document.createElement('span'),box=document.createElement('input');
-    toggle.className='unit-switch315';
+    toggle.className='unit-switch315 ea-check';toggle.setAttribute('translate','no');
     box.type='checkbox';box.dataset.k='seconds315';
     if(main)box.id='seconds315';
     box.setAttribute('aria-label','SEC (초) / REP');
-    toggle.append(box);toggle.insertAdjacentHTML('beforeend','<span>REP</span><span>SEC</span>');
+    toggle.append(box,'SEC');
     tools.append(toggle);return box;
 }
 function eaFlag(input,key,main=false){
