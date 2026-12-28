@@ -33,7 +33,7 @@
 .profile-weather340 h2{margin:0 0 8px;font-size:17px}.weather-body340{display:flex;align-items:center;gap:13px}.weather-temp340{font-size:29px;color:var(--text);font-weight:800;letter-spacing:-.06em}.weather-place340{font-size:14px;font-weight:650}.weather-status340{color:var(--secondary);font-size:12px;margin:3px 0 0}.weather-meta340{font-size:10px;color:var(--secondary);margin:9px 0 0}.weather-meta340 a{color:inherit}.weather-retry340{margin-left:auto;color:var(--accent);background:none;border:0;padding:8px;font-size:12px;min-height:35px}
 @media(max-width:599px){.feed-heading340{margin-bottom:23px}.feed-news340{grid-template-columns:1fr}.feed-feature340{min-height:190px}.feed-story-stack340{grid-template-columns:1fr 1fr}.feed-story340{padding:13px;min-height:100px}.feed-story340 h3{font-size:15px}.feed-section-head340 h2{font-size:21px}.feed-event340{flex-basis:76%}.feed-section340{margin-bottom:28px}}
 @media not all and (min-width:500px) and (hover:hover) and (pointer:fine){body:is(.authorized,.delta-guest:not(.delta-auth-view)) #nav .nav-button[data-page=profile]{display:none!important}}
-@media(min-width:500px) and (hover:hover) and (pointer:fine){#nav .nav-button[data-page=entryPage]{order:1}#nav .nav-button[data-page=feed]{order:2}#nav .nav-button[data-page=home]{order:3}#nav .nav-button[data-page=statistics]{order:4}#nav .nav-button[data-page=search]{order:5}#nav .nav-button[data-page=profile]{order:6}#desktopSettings396{order:7}.feed-avatar340{display:none!important}}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){#nav .nav-button[data-page=entryPage]{order:1}#nav .nav-button[data-page=feed]{order:2}#nav .nav-button[data-page=home]{order:3}#nav .nav-button[data-page=statistics]{order:4}#nav .nav-button[data-page=search]{order:5}#nav .nav-button[data-page=profile]{order:6}#desktopSettings396{order:7}.feed-avatar340,body.authorized #feedSettings315{display:none!important}}
 
 #profileBack340{width:auto;min-height:36px;margin:0 0 12px;padding:6px 11px}#profile:is(.record-subpage,.settings-open) #profileBack340{display:none!important}
 @media(min-width:500px) and (hover:hover) and (pointer:fine){#profileBack340{display:none!important}}
@@ -111,3 +111,17 @@ body.restoring315:not(.authorized) #authGate :is(#authForm,#authLinks,#approvalA
 #feedDrafts315:not(:empty){display:grid;gap:8px;margin-bottom:22px}
 #feed .feed-resume315{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;min-height:48px;padding:13px 14px;background:var(--card);border:1px solid var(--border);border-radius:15px;color:var(--secondary);font-size:13px;line-height:1.4;cursor:pointer}
 #feed .feed-resume315 strong{font-size:14px;color:var(--accent,#3478ed)}
+
+/* Shortcuts remain separate targets even on 320px wide screens. */
+#feedSettings315 {display:none}
+body.authorized #feedSettings315 {
+ display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+ padding:0;margin:0;border:0;background:transparent;color:var(--text);
+}
+#feedSettings315 svg {width:23px;height:23px}
+body.authorized #feedSettings315:is(:hover,:focus-visible) {background:var(--card)}
+@media(max-width:380px){
+ body.authorized .feed-title340{gap:6px;min-width:0}
+ body.authorized .feed-title340 img{width:32px;height:32px;flex:none}
+ body.authorized #feed .feed-title340 h1{font-size:clamp(18px,6vw,22px)!important;white-space:nowrap}
+}

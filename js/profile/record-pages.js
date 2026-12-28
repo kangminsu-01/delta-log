@@ -37,6 +37,7 @@ refreshHub();
 // 모바일 프로필 메뉴: PC는 사이드바 More에서 동일 핸들러를 사용한다.
 const hamburger=btn('',()=>setActions(actions.hidden));hamburger.id='profileHamburger313';
 hamburger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+$('feedSettings315').append(hamburger.firstElementChild.cloneNode(true));
 hamburger.setAttribute('aria-controls','profileActions313');hamburger.setAttribute('aria-expanded','false');
 const actions=make('div');actions.id='profileActions313';actions.hidden=true;
 a.append(hamburger,actions);actions.append(gear,logoutButton);if(deltaPreview){logoutButton.hidden=false;logoutButton.disabled=false;logoutButton.onclick=()=>alert(t('미리보기에서는 로그아웃을 실행하지 않습니다.','Log out is disabled in preview.'));}

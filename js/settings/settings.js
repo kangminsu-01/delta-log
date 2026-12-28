@@ -266,10 +266,13 @@ function choose(key){
  }
  display(key);
 }
-function show(initial){
+function show(initial,fromFeed=false){
  if(p.classList.contains('settings-open'))return;
  p.classList.add('settings-open');settings.hidden=false;window.scrollTo(0,0);
- const state={...history.state,deltaSettings:true};delete state.deltaSettingsCategory;delete state.record392;delete state.archiveMode317;delete state.archiveSport317;history.pushState(state,'');
+ const state={...history.state,deltaSettings:true};delete state.deltaSettingsCategory;delete state.record392;delete state.archiveMode317;delete state.archiveSport317;
+ // A direct Home shortcut occupies a single history entry. Back returns to Home.
+ if(fromFeed)history.replaceState(state,'');
+ else history.pushState(state,'');
  display(desktop.matches?'account':'');if(typeof initial==='string')choose(initial);window.deltaBulkRenameRefresh?.();refresh();
 }
 window.deltaSettingsClose=(back=true)=>{
@@ -286,17 +289,29 @@ window.addEventListener('popstate',()=>{
  display(history.state.deltaSettingsCategory||'');
 });
 desktop.addEventListener?.('change',()=>{if(p.classList.contains('settings-open'))display(history.state?.deltaSettingsCategory||'');});
+const shortcut=document.createElement('button');
+shortcut.id='feedSettings315';shortcut.type='button';shortcut.setAttribute('aria-controls','deltaSettings');
+shortcut.onclick=()=>{
+ if(!approved||!$('feed').classList.contains('active'))return;
+ openPage('profile');
+ show('',true);
+};
+$('feedProfile340').after(shortcut);
 gear.onclick=()=>show();$('deltaSettingsBack').onclick=()=>window.deltaSettingsClose();$('settingsDetailBack314').onclick=()=>window.deltaSettingsClose();
 $('settingsEditProfile314').onclick=()=>{
  if(!history.state?.deltaSettings)return;
  const steps=history.state.deltaSettingsCategory?2:1;
- const next=()=>{$('profileMenu392')?.firstElementChild?.click();};
+ const next=()=>{
+  if(!p.classList.contains('active'))openPage('profile');
+  $('profileMenu392')?.firstElementChild?.click();
+ };
  window.deltaSettingsClose(false);window.addEventListener('popstate',next,{once:true});history.go(-steps);
 };
 const badge=document.createElement('button');badge.id='deltaSyncBadge';badge.type='button';$('home').prepend(badge);badge.onclick=()=>{openPage('profile');show('data');};
 let ready=false;function refresh(){refreshSpeedLimit();refreshFavorites();const ko=document.documentElement.lang==='ko';
  if(lastLanguage!==document.documentElement.lang){
  lastLanguage=document.documentElement.lang;
+ shortcut.title=local('설정','Settings');shortcut.setAttribute('aria-label',shortcut.title);
  $('deltaSettingsTitle').textContent=local('설정','Settings');$('deltaGearLabel').textContent=local('설정','Settings');
  adminEntry.textContent=local('관리자 패널','Admin Panel')+'  ›';$('deltaAdminTitle').textContent=local('관리자 패널','Admin Panel');
  for(const id of ['deltaSettingsBack','settingsDetailBack314','deltaAdminBack'])window.deltaBackButton($(id),local('뒤로','Back'));

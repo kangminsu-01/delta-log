@@ -43,7 +43,8 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['전체 기간과 선택 기간의 풀루트 최고기록을 구분해 표시','추가 운동에서도 시도 횟수 조절과 파트 REP 수 복사 지원','웨이트 초 단위 체크박스와 볼더링 자유 메모 추가','홈 카드 간격, 날짜 입력, 프로필 신체 정보와 허브 연동 화면 정리','앱 정보에서 버전별 업데이트 요약과 세부 내역 제공'],['See full-route bests for all time or the selected period','Set counts for additional exercises and carry over Part rep counts','Use a seconds checkbox for weights and free notes for bouldering','Updated Home spacing, date entry, profile measurements and HUB profile','Grouped release summaries with full patch notes in About']],
+ [window.deltaLogVersion,['홈 프로필 사진 옆 메뉴에서 설정 바로 열기','프로필과 기록 카드 폭 통일 및 키·몸무게 글자 크기 조정','앱 정보에 DELTA LOG의 3.x 업데이트만 표시'],['Open Settings directly next to the Home avatar','Aligned profile and record cards and reduced height and weight text sizes','Show only DELTA LOG 3.x updates in About']],
+ ['3.15.8',['전체 기간과 선택 기간의 풀루트 최고기록을 구분해 표시','추가 운동에서도 시도 횟수 조절과 파트 REP 수 복사 지원','웨이트 초 단위 체크박스와 볼더링 자유 메모 추가','홈 카드 간격, 날짜 입력, 프로필 신체 정보와 허브 연동 화면 정리','앱 정보에서 버전별 업데이트 요약과 세부 내역 제공'],['See full-route bests for all time or the selected period','Set counts for additional exercises and carry over Part rep counts','Use a seconds checkbox for weights and free notes for bouldering','Updated Home spacing, date entry, profile measurements and HUB profile','Grouped release summaries with full patch notes in About']],
  ['3.15.7',['프로필 뒤로 버튼과 중복 사진 제거','프로필 저장 시 연동된 허브 사진 갱신','가입 및 프로필 수정 시 생년월일 입력'],['Simplified profile header','Share profile photo with linked HUB athlete on save','Birth date for sign-up and profile changes']],
  ['3.15.6',['자동 로그인 확인 중 프로필 버튼 유지','로그인 확인이 지연되면 다시 시도 안내'],['Keep the profile button available during sign-in','Offer retry when session checks time out']],
  ['3.15.5',['웨이트 EA 옆에서 REP와 SEC 전환','초 단위 세트는 볼륨과 자동 1RM 계산에서 제외'],['Switch between REP and SEC beside EA','Exclude timed sets from volume and automatic 1RM']],
@@ -175,49 +176,15 @@ const releaseNotes=[
  ['3.9.1',['프로필, 체중 통계, 인바디 관리, 앱 정보 및 업데이트 이력 보완'],['Profile, weight statistics, InBody management, app information and changelog refinements']],
  ['3.9.0',['PC 사이드바, 신체 기록, 순기록 PB·SB 및 앱 정보'],['Desktop sidebar, body records, net PB/SB and app information']],
  ['3.8.0',['프로필 PB·SB 및 훈련 일괄 수정'],['Profile PB/SB and bulk workout editing']],
- ['1.45.1',['수면 CSV·JSON 병합 및 중복 처리'],['Sleep CSV/JSON merge and duplicate policy']],
- ['1.45.0',['이달의 요약 카드 간소화','풀루트 4열 입력과 PB 수행률','훈련·공식 PB 이력','다일 대회 일정, D-DAY, 라운드별 기록과 연도별 성적'],['Compact monthly cards','Full route time, RT, net and PB %','Training and official PB history','Multi-day events, countdowns, rounds and annual results']],
- ['1.43.3',['세트 카드 통일','요약 번역 개선','사용자 지정 기간'],['Unified set cards','Summary language improvements','Custom date range']],
- ['1.43.2',['수행순서별 메인·보조 표시와 기본 보기 설정','캘린더 아래 해당 월 요약 펼치기'],['Exercise roles and default weight view','Collapsible summary for the displayed calendar month']],
- ['1.43.1',['월별 훈련 요약과 종목 필터','여러 종목 한 번에 저장 · 세트와 EA 복사 및 기억','EA 볼륨 계산 · 운동 순서 변경 · 분류별/수행순서별 보기','종목·세트 합계와 캘린더 색상 개선'],['Monthly workouts and sport filters','Batch exercise entry, set copying and EA memory','EA volume, drag reordering and grouped or chronological views','Exercise and set totals, calendar colors']], ['1.42.17',['웨이트 종목 연속 추가'],['Save and add another weight exercise']],
- ['1.42.16',['날짜 상세 좌우 스와이프 및 날짜 선택'],['Swipe and date picker in daily details']],
- ['1.42.15',['날짜 상세에서 전날·다음날 이동'],['Previous and next day navigation in daily details']],
- ['1.42.14',['설정 위치 및 관리자 화면 복원','데이터 내보내기·불러오기 명칭 변경'],['Restore settings and admin screen','Rename data export and import']],
- ['1.42.13',['날짜별 1RM 이력 및 수동 강도 입력'],['Dated 1RM history and manual intensity']],
- ['1.42.12',['운동별 1RM 등록 및 신규 최고 중량 자동 갱신'],['Register exercise 1RM and automatically update new maximum loads']],
- ['1.42.11',['웨이트 최대 중량 대비 비율 선택 입력 추가'],['Optional weight percentage of 1RM']],
- ['1.42.10',['다크 모드 F/N/S 버튼 글자 대비 및 굵기 개선'],['Improve dark mode F/N/S button contrast and weight']],
- ['1.42.9',['기록 없는 기간에도 그래프 선 연결'],['Connect chart lines across missing periods']],
- ['1.42.8',['평균 반응속도 삭제','차트 범례 정렬 및 단독 기록 표시 개선'],['Remove average reaction time','Align chart legend and improve isolated points']],
- ['1.42.7',['스피드 차트 기간별 집계 및 디자인 개선','최고 반응속도 삭제'],['Responsive grouped speed charts','Remove best reaction time']],
- ['1.42.6',['과거 기록 성공률 집계 제외 및 배지 표시','반응속도 추이 삭제'],['Exclude historical attempts from outcome statistics; add badge','Remove reaction trend']],
- ['1.42.5',['과거 훈련 기록 병합 가져오기'],['Merge historical workouts']],
- ['1.42.4',['설정 버튼 위치 조정','관리자 패널을 설정 하위 화면으로 분리'],['Repositioned settings button','Separate admin screen within settings']],
- ['1.42.3',['웨이트 세트 카드 간소화','기존 훈련에 세트 추가'],['Compact weight set cards','Add sets to existing workouts']],
- ['1.42.2',['로그인 유지 스위치 수정','다크모드 흰색 로고 적용'],['Fix stay signed in switch','White logo in dark mode']],
- ['1.42.1',['업데이트 공지에 현재 버전만 표시'],['Show only the current version in update notices']],
- ['1.42.0',['영문 표시 개선','버전별 업데이트 내역','웨이트 및 슈퍼세트 접이식 표시','프로필 사진 개선'],['English display fixes','Expandable release history','Expandable weights and supersets','Profile photo improvements']],
- ['1.41.0',['오프라인 실행 및 동기화 상태','설정 화면 분리','세트 추가 버튼 개선'],['Offline launch and sync status','Separate settings screen','Improved add-set buttons']],
- ['1.40.0',['라이트·다크·시스템 모드','프로필 스와이프 시트','관리자 및 훈련 기록 가독성 개선','부분 구간 추가 및 정렬','히트맵 및 홈 색상 개선'],['Light, dark and system appearance','Swipe-to-dismiss profile sheet','Improved admin and workout readability','Updated and sorted speed segments','Heatmap and home color improvements']],
- ['1.39.3',['최근 훈련 및 캘린더 상세 기록 가독성 개선'],['Improved recent workout and calendar detail readability']],
- ['1.39.2',['하단 프로필 탭 복원 및 선택 버튼 색상 통일'],['Restored profile tab and unified selected button colors']],
- ['1.39.1',['하단 글라스 내비게이션','프로필 뒤로가기 및 사진 변경 개선'],['Glass navigation','Profile back button and photo picker improvements']],
- ['1.39.0',['새 로고 적용','라이트 모드 및 홈 프로필 버튼'],['New logo','Light mode and home profile button']],
- ['1.38.2',['업데이트 안내 버튼 색상 통일','업데이트 내역 언어별 표시'],['Unified update button color','Language-specific changelog']],
- ['1.38.1',['훈련일수 기간 대비 표시 및 히트맵 범례 개선'],['Training days relative to period length and improved heatmap legend']],
- ['1.38.0',['실수 히트맵 개편: 도달 여부 확인, 실수율, 필터 및 추세 분석'],['Error heatmap: verified reach, error rates, filters and trends']],
- ['1.37.3',['성공 통계 파란색 적용'],['Blue success statistics']],
- ['1.37.2',['선택된 캘린더 탭과 날짜만 파란색 적용'],['Blue selected calendar tab and date only']],
- ['1.37.0',['기간별 훈련 통계','엑셀레이트 및 웨이트 스피드','중량별 통계','업데이트 내역 및 안내'],['Period-based training statistics','Accelerate and weighted speed','Load statistics','Changelog and update notice']]
 ];
 const card=document.createElement('div');card.className='card';card.id='deltaChangelog';card.innerHTML='<details><summary></summary><div class="release-notes"></div></details>';$('profile').append(card);
 const [currentVersion,currentKo,currentEn]=releaseNotes[0];
 const dialog=document.createElement('dialog');dialog.id='deltaUpdate';dialog.innerHTML='<h2>DELTA LOG V'+currentVersion+'</h2><div class="release-notes"></div><button class="primary" type="button"></button>';document.body.append(dialog);
-// One summary per minor version. Keep all original notes, including preview and hotfix labels.
+// One summary per minor version. Retain DELTA LOG 3.x patch details.
 const groupSummaries={
  '3.15':[
-  ['홈에서 오늘의 훈련과 임시저장 기록을 확인하고 선택한 날짜에 훈련을 추가할 수 있어요.','낮잠을 포함한 수면 시간 계산, 주 시작 요일 설정, 자동 로그인 복원을 개선했어요.','스피드 횟수와 세트 복사, 웨이트 초 단위, 볼더링 메모, 기간별 최고기록을 지원해요.','로그와 허브의 화면을 정리하고 프로필 사진 연동과 생년월일 입력을 개선했어요.'],
-  ['Start a workout on the selected date or resume drafts from Home.','Sleep totals include naps. Choose the first weekday and retry stalled sign-in.','Set attempt counts, copy reps, time sets, log bouldering notes and compare period bests.','Updated LOG and HUB layouts, linked portraits and birth date entry.']],
+  ['홈에서 설정을 바로 열고 프로필에서 신체 정보와 기록을 한눈에 볼 수 있어요.','홈에서 오늘의 훈련과 임시저장 기록을 확인하고 선택한 날짜에 훈련을 추가할 수 있어요.','낮잠을 포함한 수면 시간 계산, 주 시작 요일 설정, 자동 로그인 복원을 개선했어요.','스피드 횟수와 세트 복사, 웨이트 초 단위, 볼더링 메모, 기간별 최고기록을 지원해요.','로그와 허브의 화면을 정리하고 프로필 사진 연동과 생년월일 입력을 개선했어요.'],
+  ['Open Settings from Home and view a more compact profile.','Start a workout on the selected date or resume drafts from Home.','Sleep totals include naps. Choose the first weekday and retry stalled sign-in.','Set attempt counts, copy reps, time sets, log bouldering notes and compare period bests.','Updated LOG and HUB layouts, linked portraits and birth date entry.']],
  '3.14':[
   ['DELTA HUB에서 국내외 대회 결과, 선수 기록, 시즌 포인트와 세계랭킹을 볼 수 있어요.','선수 프로필을 연결하고 대회 결과를 가져와 캘린더에서 확인하거나 수정할 수 있어요.','모바일 화면 이동과 웨이트·스프린트 입력을 개선하고 오류 제보함을 추가했어요.'],
   ['Browse domestic and international results, athlete profiles, season points and world rankings in HUB.','Link an athlete, import results and review or edit competitions in the calendar.','Improved mobile navigation, weight and sprint entry, and added feedback tools.']],
@@ -228,7 +195,6 @@ const groupSummaries={
  '3.11':[['대회와 훈련 입력 흐름을 통일하고 캘린더, 세션 수정, 임시저장 복원을 개선했어요.'],['Unified competition and workout entry and improved the calendar, session edits and draft recovery.']],
  '3.10':[['훈련·캘린더·통계·프로필 기능을 분리하고 오프라인 캐시와 앱 업데이트를 개선했어요.'],['Separated workout, calendar, statistics and profile modules and improved offline updates.']],
  '3.9':[['PC 사이드바와 모바일 설정을 다듬고 프로필에서 신체 기록과 개인·시즌 최고기록을 관리할 수 있게 했어요.'],['Updated desktop and mobile navigation and added body measurements and personal and season records to Profile.']],
- '1.42':[['웨이트 연속 입력과 세트 기록, 최대 중량 대비 비율, 과거 훈련 기록 병합을 개선했어요.'],['Improved weight sets, consecutive exercises, 1RM percentages and merging past records.']]
 };
 const releasesByMinor=new Map();
 for(const entry of releaseNotes){
@@ -248,7 +214,7 @@ function renderReleaseNotes(){
  }).join('');
  card.translate=false;
  card.querySelector('summary').textContent=(ko?'업데이트 내역':'Changelog')+' · V'+currentVersion;
- card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 03 · DELTA LOG</summary>'+notes+'</details><details><summary>GEN 02 · KANGPLAYER LOG</summary><p>'+(ko?'2026.12.13 이전 · 상세 이력 미확인':'Before rebrand · Unverified history')+'</p></details><details><summary>GEN 01 · ATHLOG</summary><p>2026.12.05 · '+(ko?'상세 이력 미확인':'Unverified history')+'</p></details>';
+ card.querySelector('.release-notes').innerHTML='<details open><summary>GEN 01 · DELTA LOG</summary>'+notes+'</details>';
  dialog.querySelector('.release-notes').innerHTML='<ul>'+ (ko?currentKo:currentEn).map(t=>'<li>'+t+'</li>').join('')+'</ul>';dialog.querySelector('button').textContent=ko?'확인':'OK';}
 renderReleaseNotes();new MutationObserver(renderReleaseNotes).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 

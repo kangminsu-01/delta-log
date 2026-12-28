@@ -96,15 +96,15 @@
 .linked-athlete-content .athlete-profile-heading h1 { font-size:clamp(25px,4vw,38px); }
 .linked-athlete-content .athlete-profile-heading p { margin-top:4px; font-size:13px; }
 
-/* Keep the Log's existing account controls and personal records below the shared cover layout. */
+/* The account container groups two full-width cards without its own inset. */
 #accountBox.athlete-link-account {
-  display:grid; gap:12px; padding:0; border:0; background:transparent;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:0; margin:0 0 12px; border:0; background:transparent;
   position:relative; overflow:visible;
 }
 #accountBox.athlete-link-account .account-hero .linked-athlete-content {
-  --account-avatar-size:clamp(60px, 13vw, 90px);
+  --account-avatar-size:clamp(52px, 13vw, 80px);
   padding:16px;
-  gap:10px;
+  gap:8px;
 }
 #accountBox.athlete-link-account .account-hero .profile-photo-control {
   position:relative; z-index:1; justify-self:start;
@@ -155,8 +155,8 @@
   grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:6px;
 }
 #accountBox.athlete-link-account #profileHamburger313 {
-  z-index:3; width:40px; height:40px; min-height:40px; background:#101e34c7;
-  border:1px solid #ffffff52; color:#fff; border-radius:11px;
+  z-index:3; width:44px; height:44px; min-height:44px; background:transparent;
+  border:0; color:var(--text); border-radius:14px;
 }
 #accountBox.athlete-link-account #profileActions313 { top:59px; }
 #profile:is(.record-subpage,.settings-open,.admin-open)>#athleteLinkCard { display:none!important; }
@@ -193,12 +193,16 @@
 #accountBox .account-hero .avatar-wrap{position:relative!important;overflow:hidden!important;border-radius:50%!important}
 .linked-profile-editor .athlete-link-file-row{grid-template-columns:1fr}
 
-#accountBox.athlete-link-account .account-hero-records{padding:16px;border-radius:18px;gap:16px}
+#accountBox.athlete-link-account .account-hero-records{padding:16px;border-radius:18px;gap:12px}
 #accountBox.athlete-link-account .account-hero .linked-athlete-content{box-sizing:border-box}
-#accountBox.athlete-link-account .profile-summary394{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0 0 16px;border-bottom:1px solid var(--border)}
+#accountBox.athlete-link-account .profile-summary394{width:100%;margin:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0 0 12px;border-bottom:1px solid var(--border)}
 #accountBox.athlete-link-account .profile-summary394>span{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px}
 #accountBox.athlete-link-account .profile-summary394>span+span{border-left:1px solid var(--border)}
-#accountBox.athlete-link-account .profile-summary394>span>span{width:100%;text-align:center;color:var(--secondary);font:400 13px/1.4 var(--dl-font)}
-#accountBox.athlete-link-account .profile-summary394 strong{font:700 24px/1.2 var(--dl-font)!important;letter-spacing:-.03em;font-variant-numeric:tabular-nums!important}
+#accountBox.athlete-link-account .profile-summary394>span>span{width:100%;text-align:center;color:var(--secondary);font:400 12px/1.35 var(--dl-font)}
+#accountBox.athlete-link-account .profile-summary394 strong{font:600 18px/1.25 var(--dl-font)!important;letter-spacing:-.03em;font-variant-numeric:tabular-nums!important}
 #accountBox.athlete-link-account .profile-summary394 small,.linked-athlete-stats .measurement-unit{font:500 12px/1.3 var(--dl-font);color:var(--link-muted)}
 .linked-athlete-stats [data-measurement] dd{font:700 20px/1.2 var(--dl-font);font-variant-numeric:tabular-nums}
+
+#accountBox.athlete-link-account .account-hero {border-radius:18px;box-sizing:border-box}
+#accountBox.athlete-link-account + #athleteLinkCard {margin-top:0}
+#accountBox.athlete-link-account #profileHamburger313:is(:hover,:focus-visible) {background:var(--border)}

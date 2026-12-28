@@ -9,7 +9,7 @@ body :is(.page-header,.card,dialog) p{font-size:15px;font-weight:400}
 body :is(.page-header p,.card small,.details,.notice,.pb-stat-caption331,.feed-empty340){font-size:13px!important;font-weight:400!important}
 body :is(.unit,.ea-check,.tag,.metric small){font-size:12px!important;font-weight:500!important}
 body :is(main,.page,dialog) :is(.card,.feed-story340,.feed-event340,.profile-panel,.weight-extra,.ss-round,.ss-attempt,.feed-feature340){border-radius:18px!important;box-sizing:border-box;min-width:0}
-body :is(main,.page) .card:not(.event-top,.summary>.card),body #workoutForm :is(#weightFirstSet,#partRows>.weight-extra,.speed-extra-card,.boulder-set330){padding:16px!important}
+body :is(main,.page) .card:not(.event-top,.summary>.card,:where(#accountBox)),body #workoutForm :is(#weightFirstSet,#partRows>.weight-extra,.speed-extra-card,.boulder-set330){padding:16px!important}
 body :is(.section,.feed-section340)+:is(.section,.feed-section340){margin-top:24px!important}
 body :is(.card-grid,.feed-story-stack340,#dlExercises,#partRows,#speedExtraExercises,.pb-stat-tiles331){gap:12px!important}
 body :is(.row,.ss-config,.ss-head,.pills,.date-pair,.part-config-row){gap:8px!important}

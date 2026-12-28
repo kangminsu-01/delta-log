@@ -162,6 +162,7 @@ def log_local_ui_checks(browser,base,mobile):
     try:
         p.goto(base+'/',wait_until='domcontentloaded')
         p.wait_for_function("typeof window.deltaLogPager!=='undefined' && document.readyState==='complete'",timeout=30000)
+        expect(p.locator('#feedSettings315')).to_be_hidden()
         assert p.evaluate("!approved && deltaLogPager.current===null"), 'Guests must not access the authenticated pager'
         p.evaluate("""() => {
            approved=true;activeUser=null;document.body.classList.remove('delta-auth-view','delta-guest','auth-checking');document.body.classList.add('authorized');openPage('feed');
@@ -179,12 +180,57 @@ def log_local_ui_checks(browser,base,mobile):
            const groups=cards.map(c=>c.dataset.minor);
            return groups.slice(0,3).join(',')==='3.15,3.14,3.13' &&
              groups.length===new Set(groups).size &&
-             cards[0].querySelectorAll('dt').length===8 &&
+             cards[0].querySelector('dt').textContent==='V'+window.deltaLogVersion &&
+             cards[0].textContent.includes('3.15.8') &&
              cards[1].textContent.includes('3.14.42') &&
              cards[2].textContent.includes('3.13.32') &&
              !document.querySelector('#accountBox .linked-athlete-cover');
         }""")
-        assert VERSION in p.locator('#deltaAboutCard').text_content()
+        about=p.locator('#deltaAboutCard').text_content()
+        assert VERSION in about and 'GENERATION · 01' in about and 'REBRAND' not in about
+        notes=p.locator('#deltaChangelog').text_content()
+        assert 'GEN 01 · DELTA LOG' in notes and 'GEN 02' not in notes and 'GEN 03' not in notes
+        assert p.evaluate("""() => [...document.querySelectorAll('#deltaChangelog [data-minor]')]
+          .every(card=>card.dataset.minor.startsWith('3.'))""")
+        # Test both shortcuts, their separate history paths, and the actual mobile layout.
+        shortcut=p.locator('#feedProfile340 + #feedSettings315')
+        expect(shortcut).to_be_visible()
+        for width in (320,390,430):
+            p.set_viewport_size({'width':width,'height':844})
+            assert shortcut.evaluate("""button=>{
+              const a=button.previousElementSibling.getBoundingClientRect(),b=button.getBoundingClientRect();
+              return a.right<=b.left && b.width>=44 && b.height>=44 && b.right<=innerWidth &&
+                 document.querySelector('.feed-title340 h1').getBoundingClientRect().right<=a.left+1;
+            }"""), f'Header overlap at {width}px'
+        p.set_viewport_size({'width':390,'height':844})
+        shortcut.tap()
+        expect(p.locator('#deltaSettings')).to_be_visible()
+        p.go_back()
+        log_active(p,'feed')
+        p.locator('#feedProfile340').tap()
+        log_active(p,'profile')
+        expect(p.locator('#accountBox .account-hero')).to_be_visible()
+        layout=p.evaluate("""()=>{
+          const rect=s=>document.querySelector(s).getBoundingClientRect();
+          const hub=document.querySelector('#athleteLinkCard'),hidden=hub.hidden;
+          hub.hidden=false;
+          const h=rect('.account-hero'),r=rect('.account-hero-records'),m=rect('#profileHamburger313'),c=rect('#athleteLinkCard');
+          const size=s=>getComputedStyle(document.querySelector('.profile-summary394 '+s)).fontSize;
+          const metrics=[h.left-c.left,h.right-c.right,r.left-c.left,r.right-c.right,r.top-h.bottom,c.top-r.bottom,
+            m.top>=h.top && m.right<=h.right,size('strong'),size('span > span')];
+          hub.hidden=hidden;
+          return metrics;
+        }""")
+        assert layout[:6]==[0,0,0,0,12,12] and layout[6:]==[True,'18px','12px'],layout
+        p.locator('#profileHamburger313').tap()
+        expect(p.locator('#profileActions313')).to_be_visible()
+        p.locator('#deltaSettingsGear').tap()
+        expect(p.locator('#deltaSettings')).to_be_visible()
+        p.go_back()
+        expect(p.locator('#accountBox')).to_be_visible()
+        p.go_back()
+        log_active(p,'feed')
+        print('Mobile profile spacing, Home shortcut, history and About passed',flush=True)
         assert p.locator('#deltaUserGuide .guide-topics.card').count()==1
         assert p.locator('#addWeightRow.speed-add-button').count()==1
         for target in ['home','statistics','search']:
