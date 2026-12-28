@@ -418,6 +418,83 @@ def log_local_ui_checks(browser,base,mobile):
           document.querySelector('#periods [data-period="0"]').click();
           return best()?.startsWith('5.21');
         }""")
+        # The third exercise must keep its original input and preceding exercise.
+        p.emulate_media(reduced_motion='reduce')
+        p.evaluate("""()=>{
+          openPage('entryPage');resetForm(today(),'Speed','full');syncSleep(false,true);
+          document.getElementById('addNextSpeed').click();
+          document.getElementById('addNextSpeed').click();
+          const [second,third]=document.querySelectorAll('.speed-extra-card');
+          second.querySelector('[data-field=time]').value='5.72';
+          second.querySelector('[data-field=memo]').value='stay';
+          third.querySelector('[data-field=time]').value='5.61';
+          third.querySelector('[data-field=reaction]').value='17';
+        }""")
+        cards=p.locator('#speedExtraExercises .speed-extra-card')
+        third=cards.nth(1)
+        def check_count(control,number):
+            control.evaluate("""b=>{
+                b.scrollIntoView({block:'center',behavior:'instant'});
+                b.focus({preventScroll:true});
+                window.qaCount={field:b,first:document.querySelector('.speed-extra-card'),top:b.getBoundingClientRect().top};
+            }""")
+            if control.evaluate('b=>b.tagName')=='SELECT':
+                control.select_option(str(number))
+            else:
+                control.fill(str(number))
+                control.dispatch_event('change')
+            p.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
+            assert control.evaluate("""b=>b===qaCount.field && b===document.activeElement &&
+                qaCount.first===document.querySelector('.speed-extra-card') &&
+                Math.abs(b.getBoundingClientRect().top-qaCount.top)<3"""), 'Count edit moved to an earlier exercise'
+        def tap_add(button,new_row):
+            button.evaluate("b=>b.scrollIntoView({block:'center',behavior:'instant'})")
+            button.tap()
+            expect(new_row).to_be_visible()
+            new_row.evaluate("""row=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))""")
+            assert new_row.evaluate("""row=>{
+                const top=row.getBoundingClientRect().top;
+                return top>=-2 && top<innerHeight-155;
+            }"""), 'New attempt not in view'
+        count=third.locator('[data-rep-count]').first
+        for n in [5,2,5]:
+            check_count(count,n)
+            expect(third.locator('.ss-attempt')).to_have_count(n)
+        tap_add(third.locator('.rep-add'),third.locator('.ss-attempt').nth(5))
+        expect(count).to_have_value('6')
+        third.locator('.ss-attempt').nth(5).locator('.ss-remove').click()
+        expect(count).to_have_value('5')
+        assert count.evaluate('b=>b===qaCount.field')
+        assert p.evaluate("""()=>{
+          const [a,b]=deltaSpeedExtra.snapshot().map(x=>x.rounds[0][0].attempts);
+          return a.length===1&&a[0].time==='5.72'&&a[0].memo==='stay'&&
+            b.length===5&&b[0].time==='5.61'&&b[0].reaction==='17';
+        }""")
+        third.locator('[data-ss-field=type]').evaluate("""x=>{x.value='partial';x.dispatchEvent(new Event('change',{bubbles:true}))}""")
+        check_count(count,'')
+        expect(count).to_have_value('5')
+        check_count(count,3)
+        tap_add(third.locator('.rep-add'),third.locator('.ss-attempt').nth(3))
+        expect(count).to_have_value('4')
+        third.locator(':scope > .speed-add-button').click()
+        expect(third.locator('[data-rep-count]').nth(1)).to_have_value('4')
+        check_count(third.locator('[data-rep-count]').nth(1),2)
+        expect(count).to_have_value('4')
+        expect(cards.first.locator('[data-field=memo]')).to_have_value('stay')
+        p.evaluate("""()=>{resetForm(today(),'Speed','full');syncSleep(false,true)}""")
+        p.locator('#fullCount').select_option('5')
+        tap_add(p.locator('#addSpeedAttempt'),p.locator('#queuedSpeed > div').nth(4))
+        expect(p.locator('#fullCount')).to_have_value('6')
+        p.evaluate("""()=>{resetForm(today(),'Speed','partial');syncSleep(false,true)}""")
+        tap_add(p.locator('#partRows [data-add]').first,p.locator('#partRows [data-reps] > div').nth(1))
+        p.evaluate("""()=>{resetForm(today(),'Speed','full');syncSleep(false,true);document.getElementById('speedSupersetToggle').click()}""")
+        ss=p.locator('#speedSupersetPanel')
+        ss.locator('.ss-config [data-ss-field=type]').nth(1).evaluate("""x=>{x.value='full';x.dispatchEvent(new Event('change',{bubbles:true}))}""")
+        assert p.evaluate("deltaSpeedSuperset.snapshot().configs[1].type==='full'")
+        member=ss.locator('.ss-member').nth(1)
+        tap_add(member.locator('.rep-add'),member.locator('.ss-attempt').nth(1))
+        expect(ss.locator('.ss-member').first.locator('.ss-attempt')).to_have_count(1)
+        print('Full route and Part counts, exercise 3, set isolation and scrolling to new attempts passed',flush=True)
         print('Competition CSV/date/linked deletion checks passed',flush=True)
     finally:ctx.close()
 def flow_pager_checks(browser,base,mobile):
