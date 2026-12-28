@@ -335,6 +335,24 @@
    openPage('entryPage');form.classList.add('session-editing316');focusGroup(active.index||0);saveDraft(true);
   }finally{opening=false;}
  }
+ // The close button keeps a changed session as a draft. Never modify the original here.
+ window.deltaCloseSessionEditor=()=>{
+  if(!active||opening||active.saving)return;
+  stash();
+  const c=active.shared;
+  const current=active.blocks.map(b=>b.originals.map(w=>String(w.id)));
+  const original=blocks(active.originals).map(b=>b.originals.map(w=>String(w.id)));
+  const changed=c.date!==active.date||c.sessionNumber!==active.session||c.sessionPeriod!==active.initialPeriod||
+   c.trainingLocation!==active.initialLocation||c.entryTrainingNote!==active.initialNote||
+   !same(current,original)||active.blocks.some(b=>!b.originals.length||b.state&&comparable(b.state)!==b.initial);
+  if(changed){
+   if(!confirm(t('수정 내용을 임시저장하고 나갈까? 기존 기록은 그대로 유지돼.','Save an edit draft and leave? The original session will stay unchanged.')))return;
+   if(!saveDraft(true))return;
+  }else clearDraft();
+  const y=entryOrigin?.y||0;
+  leave(true);
+  requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}));
+ };
  window.deltaOpenSessionEditor=open;
  // 신규 입력 진입 전에 수정 초안을 보호한다. 사용자 확인 전에는 resetForm을 호출하지 않는다.
  function discardForNew(){if(active)saveDraft(true);if(!getDraft()&&!active)return true;if(!confirm(t('수정 중인 세션이 있어요. 수정 임시저장을 삭제하고 새 훈련을 입력할까요? 기존 훈련 기록은 유지됩니다.','A session edit is in progress. Discard the edit draft and start a new workout? Saved workouts are retained.')))return false;clearDraft();if(active)leave(false);updateNotice();return true;}

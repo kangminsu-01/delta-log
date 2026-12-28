@@ -72,7 +72,7 @@ const reset=resetForm;resetForm=function(...a){
  // 새 날짜/운동으로 전환할 때 이전 작성본을 초기화하기 전에 저장한다.
  if(!busy&&active()&&mode==='new')save();
  const out=reset(...a);
- if(!busy&&active()&&mode!=='edit'&&!window.deltaSessionWorkspaceActive?.())beginNew();
+ if(!busy&&active()&&mode!=='edit'&&!window.deltaSessionWorkspaceActive?.()){beginNew();queueMicrotask(rememberEntry);}
  return out;
 };
 // 세션 일괄 수정에 진입할 때 신규 훈련 임시저장은 유지하고 편집 모드만 전환한다.
@@ -83,6 +83,41 @@ const submit=form.onsubmit;form.onsubmit=function(e){const wasEdit=!!editingId||
 $('manualDraft').onclick=()=>{if(editingId||mode==='edit')return;if(blocked){if(!confirm(dlText('기존 임시저장을 새 기록으로 교체할까요?','Replace existing draft with this workout?')))return;blocked=false;}owner=key();mode='new';updatePrompt();if(save(true)){show();toast(dlText('임시저장되었습니다.','Draft saved.'));}else if(!active()||!key()||busy){toast(dlText('임시저장할 수 없습니다. 입력 화면을 확인해 주세요.','Draft unavailable. Check the entry screen.'));}};
 for(const event of ['input','change','click'])form.addEventListener(event,()=>queueMicrotask(()=>save()));
 window.addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+// Keep the initial form separate from the moving autosave baseline.
+const page=$('entryPage'),bar=document.createElement('div');
+bar.id='entryBar';bar.setAttribute('translate','no');
+bar.innerHTML='<div><button type="button" id="entryBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button><h2 id="entryHeading"></h2><button type="button" id="entryCommit"></button></div>';
+page.prepend(bar);
+let initialEntry=null;
+function rememberEntry(){
+ if(active()&&!window.deltaSessionWorkspaceActive?.())initialEntry=JSON.stringify(snapshot());
+}
+function syncBar(){
+ if(!active()){initialEntry=null;return;}
+ const session=window.deltaSessionWorkspaceActive?.(),edit=session||!!editingId;
+ if(!session&&initialEntry===null)rememberEntry();
+ $('entryHeading').textContent=session?draftLabel('세션 수정','Edit session'):edit?draftLabel('훈련 수정','Edit workout'):draftLabel('새 기록','New record');
+ $('entryBack').setAttribute('aria-label',draftLabel('뒤로 가기','Back'));
+ const next=!$('sleepGate').hidden;
+ $('entryCommit').textContent=next?draftLabel('다음','Next'):edit?draftLabel('수정 완료','Save'):draftLabel('저장','Save');
+ $('entryCommit').disabled=$(next?'sleepContinue':'saveButton').disabled;
+}
+$('entryCommit').onclick=()=>$($('sleepGate').hidden?'saveButton':'sleepContinue').click();
+$('entryBack').onclick=()=>{
+ if(window.deltaSessionWorkspaceActive?.())return window.deltaCloseSessionEditor();
+ if(initialEntry!==JSON.stringify(snapshot())){
+  const canSave=!editingId&&!blocked&&key()&&owner===key()&&mode==='new';
+  const message=canSave?draftLabel('작성 중인 기록을 임시저장하고 나갈까?','Save a draft and leave?'):
+   draftLabel('저장하지 않은 변경 사항을 버리고 나갈까?','Discard unsaved changes and leave?');
+  if(!confirm(message))return;
+  if(canSave&&!save(true))return;
+ }
+ $('cancelButton').click();
+};
+const barObserver=new MutationObserver(syncBar);
+for(const [node,attribute] of [[page,'class'],[form,'class'],[$('sleepGate'),'hidden'],[$('saveButton'),'disabled'],[$('sleepContinue'),'disabled'],[document.documentElement,'lang']])
+ barObserver.observe(node,{attributes:true,attributeFilter:[attribute]});
+syncBar();
 setInterval(()=>{if(key()!==lastAccount){lastAccount=key();if(owner!==key()){mode='idle';baseline=null;blocked=false;updatePrompt();}show();}save();},1000);
 })();
 // 노트 공통 동작: 줄바꿈, 자동 높이, 명시적인 저장 단축키

@@ -323,3 +323,21 @@ body .unit-switch315 input[type=checkbox]{position:absolute!important;inset:0!im
 .unit-switch315 input:checked~span:last-child{color:var(--accent,#3478ed);background:rgba(52,120,237,.12);border-color:currentColor}
 .rep-field315:not(:has(.unit-switch315 input:checked)) :is(.unit-title315,.unit-switch315)>span:last-child,
 .rep-field315:has(.unit-switch315 input:checked) :is(.unit-title315,.unit-switch315)>span:first-of-type{display:none!important}
+
+/* Keep the same controls accessible from the end of a long session. */
+#entryPage{--entry-top:calc(58px + env(safe-area-inset-top,0px));padding-top:var(--entry-top)}
+#entryPage #formTitle{display:none!important}
+#entryPage #entryBar{position:fixed;inset:0 0 auto;z-index:910;background:var(--background);padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--border);color:var(--text)}
+#entryBar>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:900px;margin:auto;padding:7px 16px}
+#entryPage #entryHeading{margin:0;font-size:17px;font-weight:700;line-height:1.25;text-align:center;color:var(--text)}
+#entryPage #entryBar button{display:inline-flex;align-items:center;justify-content:center;height:44px;min-height:44px;width:auto;min-width:44px;margin:0;border:0;border-radius:24px;background:var(--card);color:var(--text);padding:0;box-shadow:none}
+#entryPage #entryBack{justify-self:start}
+#entryBack svg{display:block;width:23px;height:23px}
+#entryPage #entryBar #entryCommit{justify-self:end;font-size:14px;font-weight:700;padding:0 14px;color:var(--accent);white-space:nowrap}
+#entryPage :is(input,select,textarea,.ss-attempt,.weight-extra,#queuedSpeed>div,.run-card){scroll-margin-top:calc(var(--entry-top) + 10px)}
+@media(max-width:499px),(hover:none),(pointer:coarse){
+ html body:has(#entryPage.active)>nav{display:none!important}
+}
+@media(min-width:500px) and (hover:hover) and (pointer:fine){
+ #entryPage #entryBar{left:72px}
+}

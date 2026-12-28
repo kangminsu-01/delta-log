@@ -293,6 +293,18 @@ def log_local_ui_checks(browser,base,mobile):
         expect(p.locator('#sleepGate .sleep-total315 strong')).to_have_text('07:30')
         p.locator('#sleepDuration').fill('06:55')
         expect(p.locator('#sleepGate .sleep-total315 strong')).to_have_text('06:55')
+        expect(p.locator('#nav')).to_be_hidden()
+        expect(p.locator('#entryHeading')).to_be_visible()
+        assert p.locator('#entryBar').evaluate("x=>getComputedStyle(x).position==='fixed' && Math.abs(x.getBoundingClientRect().top)<2")
+        with p.expect_event('dialog'):
+            p.once('dialog',lambda d:d.dismiss())
+            p.locator('#entryBack').tap()
+        log_active(p,'entryPage')
+        expect(p.locator('#sleepDuration')).to_have_value('06:55')
+        p.once('dialog',lambda d:d.accept())
+        p.locator('#entryBack').tap()
+        log_active(p,'home')
+        expect(p.locator('#nav')).to_be_visible()
         p.locator('#nav [data-page="feed"]').tap()
         log_active(p,'feed')
         p.wait_for_function("deltaLogPager.current==='feed'")
@@ -544,6 +556,32 @@ def log_local_ui_checks(browser,base,mobile):
           assert(deltaSpeedSuperset.snapshot().rounds[0][1].attempts.map(a=>a.memo).join('|')==='superset|','Superset memo');
         }""")
         print('Part set, extra exercise, legacy draft, superset and session note placement checks passed',flush=True)
+        p.evaluate("""()=>{
+          openPage('feed');
+          activeUser={id:'local-bar-check',user_metadata:{name:'QA'}};
+          workouts=[{id:'bar-001',date:today(),category:'Speed',exercise:'FULL RUN',speedType:'full',time:5.81,sessionNumber:'1',sessionPeriod:'Morning',location:'',memo:'original'}];
+          window.qaWarnings=[];window.confirm=msg=>{qaWarnings.push(msg);return false;};
+          deltaOpenSessionEditor(today(),'1');
+        }""")
+        expect(p.locator('#entryHeading')).to_have_text(p.evaluate("document.documentElement.lang==='ko'?'세션 수정':'Edit session'"))
+        expect(p.locator('#nav')).to_be_hidden()
+        p.locator('#entryBack').tap()
+        assert p.evaluate("qaWarnings.length===0 && !deltaSessionWorkspaceActive()"), 'Unchanged session should close silently'
+        p.evaluate("()=>deltaOpenSessionEditor(today(),'1')")
+        p.locator('#entryTrainingNote').fill('unsaved edit')
+        p.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+        assert p.locator('#entryBar').evaluate("x=>Math.abs(x.getBoundingClientRect().top)<2")
+        p.locator('#entryBack').tap()
+        assert p.evaluate("qaWarnings.length===1 && deltaSessionWorkspaceActive()")
+        expect(p.locator('#entryTrainingNote')).to_have_value('unsaved edit')
+        p.evaluate("()=>{window.confirm=()=>true}")
+        p.locator('#entryBack').tap()
+        log_active(p,'feed')
+        expect(p.locator('#nav')).to_be_visible()
+        assert p.evaluate("workouts[0].memo==='original' && !!deltaEditResume315()")
+        p.evaluate("()=>deltaEditResume315().run()")
+        expect(p.locator('#entryTrainingNote')).to_have_value('unsaved edit')
+        print('Fixed top controls, exit confirmation, original record and draft restore passed',flush=True)
         print('Competition CSV/date/linked deletion checks passed',flush=True)
     finally:ctx.close()
 def flow_pager_checks(browser,base,mobile):

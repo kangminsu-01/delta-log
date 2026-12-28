@@ -14,6 +14,9 @@
   return b.parentElement.querySelector('.run-rows330,.boulder-reps330,.compRows')?.lastElementChild;
  }
  let pending=0;
+ // An interaction with the next field supersedes a queued scroll restoration.
+ const cancelPending=()=>{cancelAnimationFrame(pending);pending=0;};
+ for(const type of ['pointerdown','focusin','input','wheel'])document.addEventListener(type,cancelPending,true);
  document.addEventListener('pointerdown',e=>{if(e.target.closest(selector))e.preventDefault();},true);
  document.addEventListener('click',e=>{
   const b=e.target.closest(selector);
