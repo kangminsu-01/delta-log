@@ -158,6 +158,7 @@ def log_local_ui_checks(browser,base,mobile):
     if urlparse(base).hostname not in ('127.0.0.1','localhost'):
         return
     ctx=browser.new_context(**mobile);ctx.route(API+'/**',lambda route:route.abort());p=ctx.new_page()
+    p.on('pageerror',lambda error:print("Local UI page error",error.stack,flush=True))
     try:
         p.goto(base+'/',wait_until='domcontentloaded')
         p.wait_for_function("typeof window.deltaLogPager!=='undefined' && document.readyState==='complete'",timeout=30000)
@@ -165,7 +166,6 @@ def log_local_ui_checks(browser,base,mobile):
         p.evaluate("""() => {
            approved=true;activeUser=null;document.body.classList.remove('delta-auth-view','delta-guest','auth-checking');document.body.classList.add('authorized');openPage('feed');
         }""")
-        p.on('pageerror',lambda error:print("Local UI page error",error.stack,flush=True))
         log_active(p,'feed')
         p.wait_for_function("deltaLogPager.current==='feed'")
         assert p.locator('.delta-flow-track .page').count()==4
@@ -195,6 +195,8 @@ def log_local_ui_checks(browser,base,mobile):
         log_active(p,'home')
         swipe(ctx,p,'left','#calendarGrid');log_active(p,'home')
         p.locator('#nav [data-page="entryPage"]').tap()
+        if not p.locator('#entryPage.active').count():
+            print('Tab state after +',p.evaluate("()=>[approved,document.querySelector('.page.active')?.id,deltaLogPager.current,document.body.className]"),flush=True)
         log_active(p,'entryPage')
         assert p.evaluate('deltaLogPager.current===null'), 'Workout entry must stay outside the pager'
         expect(p.locator('#bedtime')).to_be_visible()

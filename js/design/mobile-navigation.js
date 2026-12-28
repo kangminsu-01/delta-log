@@ -40,12 +40,15 @@
  window.addEventListener('popstate',()=>pager.sync(current(),true));
  // A deliberate touch release jumps instantly even if a swipe is still settling.
  const nav=$('nav');let touch=null,last=null;
- nav.addEventListener('pointerdown',e=>{const b=e.target.closest('.nav-button');touch=e.pointerType==='touch'&&order.includes(b?.dataset.page)?{id:e.pointerId,x:e.clientX,y:e.clientY,b}:null;},{passive:true});
+ nav.addEventListener('pointerdown',e=>{const b=e.target.closest('.nav-button');touch=e.pointerType==='touch'&&(order.includes(b?.dataset.page)||b?.dataset.page==='entryPage')?{id:e.pointerId,x:e.clientX,y:e.clientY,b}:null;},{passive:true});
  nav.addEventListener('pointercancel',()=>{touch=null;},{passive:true});
  nav.addEventListener('pointerup',e=>{
   const t=touch;touch=null;
   if(!t||e.pointerId!==t.id||e.target.closest('.nav-button')!==t.b||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
-  last={b:t.b,t:performance.now()};deltaTabTap(t.b.dataset.page);
+  last={b:t.b,t:performance.now()};
+  // Use the same click path as the Home shortcut, including draft and repeat-tab guards.
+  if(t.b.dataset.page==='entryPage')t.b.click();
+  else deltaTabTap(t.b.dataset.page);
  });
  nav.addEventListener('click',e=>{if(last&&e.detail>0&&e.target.closest('.nav-button')===last.b&&performance.now()-last.t<350){e.preventDefault();e.stopImmediatePropagation();}},true);
 })();

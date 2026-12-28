@@ -66,6 +66,7 @@ function addUnit315(input,ea,main=false){
     if(main)box.id='seconds315';
     box.setAttribute('aria-label','SEC (초) / REP');
     toggle.append(box,'SEC');
+    toggle.onclick=e=>{if(e.target!==box){e.preventDefault();box.click();}};
     tools.append(toggle);return box;
 }
 function eaFlag(input,key,main=false){
