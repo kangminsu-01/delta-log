@@ -341,3 +341,17 @@ body .unit-switch315 input[type=checkbox]{position:absolute!important;inset:0!im
 @media(min-width:500px) and (hover:hover) and (pointer:fine){
  #entryPage #entryBar{left:72px}
 }
+body:has(#entryPage.active) main{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important}
+#entryPage #entryJump{
+ position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));
+ z-index:850;display:grid;border-radius:12px;border:1px solid var(--border);
+ background:color-mix(in srgb,var(--background) 82%,transparent);box-shadow:0 3px 14px #0002;
+ backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
+}
+#entryPage #entryJump button{
+ display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:0;padding:0;
+ border:0;border-radius:11px;background:transparent;box-shadow:none;color:var(--secondary)
+}
+#entryPage #entryJump button:active{background:var(--card);color:var(--accent)}
+#entryPage #entryJump button+button{border-top:1px solid var(--border);border-top-left-radius:0;border-top-right-radius:0}
+#entryPage #entryJump svg{width:23px;height:23px}

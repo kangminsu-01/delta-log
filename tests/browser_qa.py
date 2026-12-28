@@ -520,40 +520,40 @@ def log_local_ui_checks(browser,base,mobile):
             return notes[0];
           };
           const first=()=>find('#partRows [data-reps]'),primary=':scope > .weight-extra';
-          fill(check(first(),primary,1,''),'set one');
+          fill(check(first(),primary,1,''),'첫 세트');
           fill(find('#partRows [data-rep-count]'),'3');
-          check(first(),primary,3,'set one');
+          check(first(),primary,3,'첫 세트');
           find('#addPart').click();
           check(document.querySelectorAll('#partRows [data-reps]')[1],primary,3,'');
           first().querySelector('[data-remove]').click();
-          check(first(),primary,2,'set one');
+          check(first(),primary,2,'첫 세트');
           find('#partRows [data-add]').click();
-          fill(find('#entryTrainingNote'),'session');
+          fill(find('#entryTrainingNote'),'훈련 메모');
           find('#addNextSpeed').click();find('#addNextSpeed').click();
           const third=()=>find('.speed-extra-card:last-child .ss-round');
-          fill(check(third(),'.ss-attempt',1,''),'third');
+          fill(check(third(),'.ss-attempt',1,''),'세 번째');
           third().querySelector('.rep-add').click();third().querySelector('.rep-add').click();
-          check(third(),'.ss-attempt',3,'third');
+          check(third(),'.ss-attempt',3,'세 번째');
           const control=third().querySelector('[data-rep-count]');
           control.value='1';control.dispatchEvent(new Event('change',{bubbles:true}));
-          check(third(),'.ss-attempt',1,'third');
+          check(third(),'.ss-attempt',1,'세 번째');
           const s=deltaDraftFormState.snapshot();
-          assert(s.training.partRows[0].reps.map(q=>q.data.memo).join('|')==='set one||','Duplicate REP memo');
-          assert(s.speedExtras[1].rounds[0][0].attempts[0].memo==='third','Extra memo missing');
+          assert(s.training.partRows[0].reps.map(q=>q.data.memo).join('|')==='첫 세트||','Duplicate REP memo');
+          assert(s.speedExtras[1].rounds[0][0].attempts[0].memo==='세 번째','Extra memo missing');
           s.training.partRows[0].reps[2].data.memo='legacy';
           deltaDraftFormState.hydrate(s);
-          check(first(),primary,3,'REP 1. set one'+String.fromCharCode(10)+'REP 3. legacy');
+          check(first(),primary,3,'REP 1. 첫 세트'+String.fromCharCode(10)+'REP 3. legacy');
           assert(deltaDraftFormState.snapshot().training.partRows[0].reps[2].data.memo==='legacy','Lost original notes');
-          check(third(),'.ss-attempt',1,'third');
+          check(third(),'.ss-attempt',1,'세 번째');
           const note=find('#entryTrainingNote');
-          assert(note.value==='session'&&note.getBoundingClientRect().top>third().getBoundingClientRect().bottom&&
+          assert(note.value==='훈련 메모'&&note.getBoundingClientRect().top>third().getBoundingClientRect().bottom&&
             find('#entrySessionNoteControls').nextElementSibling.matches('.dl-action-bar'),'Session note misplaced');
           resetForm(today(),'Speed','full');syncSleep(false,true);find('#speedSupersetToggle').click();
           const member=document.querySelectorAll('#speedSupersetPanel .ss-member')[1];
-          fill(check(member,'.ss-attempt',1,''),'superset');
+          fill(check(member,'.ss-attempt',1,''),'슈퍼세트');
           member.querySelector('.rep-add').click();
-          check(member,'.ss-attempt',2,'superset');
-          assert(deltaSpeedSuperset.snapshot().rounds[0][1].attempts.map(a=>a.memo).join('|')==='superset|','Superset memo');
+          check(member,'.ss-attempt',2,'슈퍼세트');
+          assert(deltaSpeedSuperset.snapshot().rounds[0][1].attempts.map(a=>a.memo).join('|')==='슈퍼세트|','Superset memo');
         }""")
         print('Part set, extra exercise, legacy draft, superset and session note placement checks passed',flush=True)
         p.evaluate("""()=>{
@@ -568,19 +568,26 @@ def log_local_ui_checks(browser,base,mobile):
         p.locator('#entryBack').tap()
         assert p.evaluate("qaWarnings.length===0 && !deltaSessionWorkspaceActive()"), 'Unchanged session should close silently'
         p.evaluate("()=>deltaOpenSessionEditor(today(),'1')")
-        p.locator('#entryTrainingNote').fill('unsaved edit')
-        p.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+        p.locator('#entryTrainingNote').fill('수정 중')
+        p.locator('#entryBottom').tap()
+        p.wait_for_function("Math.abs(document.scrollingElement.scrollHeight-innerHeight-scrollY)<3")
+        assert p.evaluate("""()=>{
+          const r=document.querySelector('#entryJump').getBoundingClientRect();
+          return r.right<=innerWidth && r.bottom<=innerHeight && r.top>=document.querySelector('#saveButton').getBoundingClientRect().bottom;
+        }"""), 'Jump control overlaps final save button'
+        p.locator('#entryTop').tap()
+        p.wait_for_function("scrollY<2")
         assert p.locator('#entryBar').evaluate("x=>Math.abs(x.getBoundingClientRect().top)<2")
         p.locator('#entryBack').tap()
         assert p.evaluate("qaWarnings.length===1 && deltaSessionWorkspaceActive()")
-        expect(p.locator('#entryTrainingNote')).to_have_value('unsaved edit')
+        expect(p.locator('#entryTrainingNote')).to_have_value('수정 중')
         p.evaluate("()=>{window.confirm=()=>true}")
         p.locator('#entryBack').tap()
         log_active(p,'feed')
         expect(p.locator('#nav')).to_be_visible()
         assert p.evaluate("workouts[0].memo==='original' && !!deltaEditResume315()")
         p.evaluate("()=>deltaEditResume315().run()")
-        expect(p.locator('#entryTrainingNote')).to_have_value('unsaved edit')
+        expect(p.locator('#entryTrainingNote')).to_have_value('수정 중')
         print('Fixed top controls, exit confirmation, original record and draft restore passed',flush=True)
         print('Competition CSV/date/linked deletion checks passed',flush=True)
     finally:ctx.close()

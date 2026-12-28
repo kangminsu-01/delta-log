@@ -88,6 +88,19 @@ const page=$('entryPage'),bar=document.createElement('div');
 bar.id='entryBar';bar.setAttribute('translate','no');
 bar.innerHTML='<div><button type="button" id="entryBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5L19 19M19 5L5 19"/></svg></button><h2 id="entryHeading"></h2><button type="button" id="entryCommit"></button></div>';
 page.prepend(bar);
+const jump=document.createElement('div');
+jump.id='entryJump';jump.setAttribute('translate','no');
+for(const [id,path] of [['entryTop','M5 12L12 5L19 12M12 5V20'],['entryBottom','M5 12L12 19L19 12M12 19V4']]){
+ const button=document.createElement('button');button.type='button';button.id=id;
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+ button.onclick=()=>{
+  const top=id==='entryTop';
+  window.scrollTo({top:top?0:document.scrollingElement.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ };
+ jump.append(button);
+}
+page.append(jump);
+
 let initialEntry=null;
 function rememberEntry(){
  if(active()&&!window.deltaSessionWorkspaceActive?.())initialEntry=JSON.stringify(snapshot());
@@ -97,6 +110,8 @@ function syncBar(){
  const session=window.deltaSessionWorkspaceActive?.(),edit=session||!!editingId;
  if(!session&&initialEntry===null)rememberEntry();
  $('entryHeading').textContent=session?draftLabel('세션 수정','Edit session'):edit?draftLabel('훈련 수정','Edit workout'):draftLabel('새 기록','New record');
+ $('entryTop').setAttribute('aria-label',draftLabel('맨 위로','Go to top'));
+ $('entryBottom').setAttribute('aria-label',draftLabel('맨 아래로','Go to bottom'));
  $('entryBack').setAttribute('aria-label',draftLabel('뒤로 가기','Back'));
  const next=!$('sleepGate').hidden;
  $('entryCommit').textContent=next?draftLabel('다음','Next'):edit?draftLabel('수정 완료','Save'):draftLabel('저장','Save');
