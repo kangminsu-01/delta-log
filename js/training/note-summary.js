@@ -96,7 +96,7 @@ function sessionNoteTexts(rows){
     metrics=[String(result)+(Number(w.time)>0?rt:''),net,rate==='—'?'':rate].filter(Boolean).join(' · ');
    }
    else {const k='speed:'+type,n=(counters.get(k)||0)+1;counters.set(k,n);label=noteT('템포 ','Tempo ')+n;}
-  }else{const k=w.category+'|'+w.exercise,n=(counters.get(k)||0)+1;counters.set(k,n);label=(w.exercise||w.category)+' · '+(w.category==='Bouldering'?(w.boulderType==='endurance'?'SET '+(w.boulderSet||1)+' · REP '+(w.boulderRep||1):'ATTEMPT '+n):(w.category==='Sprint'?'REP ':noteT('세트 ','Set '))+n);}
+  }else{const k=w.category+'|'+w.exercise,n=(counters.get(k)||0)+1;counters.set(k,n);label=(w.exercise||w.category)+' · '+(w.category==='Bouldering'?(['endurance','lead'].includes(w.boulderType)?'SET '+(w.boulderSet||1)+' · REP '+(w.boulderRep||1):'ATTEMPT '+n):(w.category==='Sprint'?'REP ':noteT('세트 ','Set '))+n);}
   const text=trainingNoteText(w.memo).trim();if(text)notes.push({label,text,...(metrics?{metrics}:{})});
  }
  return notes;

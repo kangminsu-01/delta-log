@@ -422,6 +422,17 @@ def log_local_ui_checks(browser,base,mobile):
           try {persist=rows=>{saved=rows;return false;};document.getElementById('workoutForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));}
           finally {persist=old;}
           if(!saved?.some(x=>x.category==='Bouldering'&&x.memo==='45 min'&&!x.grade&&!x.routeName))throw Error('Boulder memo submission');
+          start('Bouldering');
+          const mode=document.getElementById('boulderType330');
+          change(mode,'lead');
+          const climb=document.getElementById('boulderFields330');
+          if(mode.options.length!==3||climb.querySelector('[data-add-rep]').hidden)throw Error('Missing lead controls');
+          for(const [key,value] of Object.entries({route:'RED',grade:'7B',holds:'21'}))climb.querySelector('[data-boulder='+key+']').value=value;
+          climb.querySelector('[data-add-rep]').click();
+          try{saved=null;persist=rows=>{saved=rows;return false;};document.getElementById('workoutForm').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));}finally{persist=old;}
+          if(saved?.filter(w=>w.boulderType==='lead'&&w.holdCount===21).length!==2)throw Error('Lead save');
+          deltaBoulder330.load(saved.filter(w=>w.boulderType==='lead'));
+          if(mode.value!=='lead'||deltaBoulder330.snapshot().sets[0].length!==2)throw Error('Lead load');
           profile.speedMarks=[{date:today(),kind:'training',metric:'time',value:5.53},{date:'2020-01-01',kind:'training',metric:'time',value:5.21}];
           workouts=[];document.getElementById('speedFilter').value='full';document.getElementById('summarySport').value='Speed';
           const best=()=>document.querySelector('#pbStats [data-record-kind=trainingPB] strong')?.textContent;
@@ -483,7 +494,7 @@ def log_local_ui_checks(browser,base,mobile):
             b.length===5&&b[0].time==='5.61'&&b[0].reaction==='17';
         }""")
         third.locator('[data-ss-field=type]').evaluate("""x=>{x.value='partial';x.dispatchEvent(new Event('change',{bubbles:true}))}""")
-        check_count(count,'')
+        assert count.evaluate("b=>b.tagName==='SELECT' && b.options.length===100")
         expect(count).to_have_value('5')
         check_count(count,3)
         tap_add(third.locator('.rep-add'),third.locator('.ss-attempt').nth(3))
@@ -521,7 +532,8 @@ def log_local_ui_checks(browser,base,mobile):
           };
           const first=()=>find('#partRows [data-reps]'),primary=':scope > .weight-extra';
           fill(check(first(),primary,1,''),'첫 세트');
-          fill(find('#partRows [data-rep-count]'),'3');
+          const pick=find('#partRows select[data-rep-count]');
+          pick.value='3';pick.dispatchEvent(new Event('change',{bubbles:true}));
           check(first(),primary,3,'첫 세트');
           find('#addPart').click();
           check(document.querySelectorAll('#partRows [data-reps]')[1],primary,3,'');
@@ -591,7 +603,27 @@ def log_local_ui_checks(browser,base,mobile):
         p.evaluate("()=>deltaEditResume315().run()")
         expect(p.locator('#entryTrainingNote')).to_have_value('수정 중')
         print('Fixed top controls, exit confirmation, original record and draft restore passed',flush=True)
-        print('Competition CSV/date/linked deletion checks passed',flush=True)
+        p.evaluate("""async()=>{
+          const assert=(v,msg)=>{if(!v)throw Error(msg)};
+          const m={id:'fixture-meet',name:'LOCAL TEST',start:'2026-10-16',end:'2026-10-18',rank:1,qualificationRank:3,hubEventId:'sample',hubAthleteId:'qa',hubLocallyEdited:true};
+          assert(competitionCalendarResult(m,m.start,[],null).label==='#1'&&!competitionCalendarResult(m,m.end,[],null).label,'Hub fallback day');
+          m.qualificationDate=m.start;m.finalsDate='2026-10-17';
+          const sample=[{id:'fixture-q',meetId:m.id,category:'Speed',speedType:'full',round:'q1',lane:'B',time:5.42,date:m.start,opponents:[{name:'OPPONENT',time:5.65}]}];
+          assert(competitionCalendarResult(m,m.start,sample,null).label==='Q#3'&&competitionCalendarResult(m,m.finalsDate,sample,null).label==='#1','Round date');
+          document.getElementById('cancelButton').click();
+          workouts=sample;profile={name:'TEST',speedMeets:[m]};selectedDate=m.start;openPage('home');race44.calendar();
+          const meet=document.querySelector('#raceDay details.meet315');
+          meet.open=true;await new Promise(done=>setTimeout(done,80));
+          const phase=meet.querySelector('.meet-phase315');phase.open=true;
+          assert(phase.textContent.includes('OPPONENT')&&phase.textContent.includes('5.65'),'Paired details');
+          const form=document.getElementById('workoutForm');
+          resetForm(today(),'Speed','full');openPage('entryPage');syncSleep(true);
+          document.getElementById('dailyFatigue').value='6';
+          const before=JSON.stringify(workouts);
+          document.getElementById('saveConditionOnly').click();
+          assert(sleepRecords[today()]?.fatigue===6&&JSON.stringify(workouts)===before,'Daily condition only');
+        }""")
+        print('Competition CSV/date/linked deletion, opponent, condition and lead checks passed',flush=True)
     finally:ctx.close()
 def flow_pager_checks(browser,base,mobile):
     ctx=browser.new_context(**mobile);p=ctx.new_page()

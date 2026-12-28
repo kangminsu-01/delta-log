@@ -87,9 +87,11 @@
   function resultFor(meet) {
     if (!meet.hubEventId || !meet.hubAthleteId) return null;
     if (meet.hubLocallyEdited) {
-      const local=workouts.filter(w=>w.meetId===meet.id&&!w.attemptCode&&w.time>0&&/^(q[1-4]|r32|r16|qf|sf|bronze|final)$/.test(w.round));
-      const best=rows=>rows.length?Math.min(...rows.map(w=>w.time)):null;
-      return {rank:rank(meet.rank),qualificationRank:rank(meet.qualificationRank),best:best(local),qualificationBest:best(local.filter(w=>/^q[1-4]$/.test(w.round)))};
+      const readings={...(meet.hubResult?.readings||{})};
+      for(const w of workouts)if(w.meetId===meet.id&&w.round)readings[w.round]=w.attemptCode||w.time;
+      const official=Object.entries(readings).filter(([k])=>/^(q[1-4]|r32|r16|qf|sf|bronze|final)$/.test(k));
+      const minimum=entries=>{const times=entries.map(([,v])=>Number(v)).filter(v=>v>0);return times.length?Math.min(...times):null;};
+      return {rank:rank(meet.rank),qualificationRank:rank(meet.qualificationRank),pairs:meet.hubResult?.pairs,readings,best:minimum(official),qualificationBest:minimum(official.filter(([k])=>/^q[1-4]$/.test(k)))};
     }
     const data = window.deltaHubResultsForLog?.();
     if (!data) return meet.hubResult || null;
@@ -103,6 +105,16 @@
     const id=data.athleteAliases?.[meet.hubAthleteId] || meet.hubAthleteId;
     const rows=(eventResults.get(meet.hubEventId)||[]).filter(r=>r.athlete===id);
     const result=rows.length===1 ? summaryFor(rows[0],eventMatches.get(meet.hubEventId)||[]) : meet.hubResult || null;
+    if(result&&rows.length===1){
+      const e=data.events.find(e=>e.id===meet.hubEventId);
+      if(e){
+       const event={...e,endDate:e.endDate||e.date};
+       const own=knownAttempts(event,rows[0],eventMatches.get(e.id)||[]);
+       result.qualificationDate=knownDate(e.qualificationDate,event);
+       result.finalsDate=own.filter(a=>!/^q[1-4]$/.test(a.round)).map(a=>a.date).sort().at(-1)||knownDate(e.finalsDate,event);
+       result.pairs=pairedAttempts(rows[0],eventMatches.get(e.id)||[]);
+      }
+    }
     summaries.set(meet,{source:data,result});
     return result;
   }
@@ -111,12 +123,26 @@
     return validDate(date) && date >= event.date && date <= event.endDate ? date : null;
   }
 
+  // Only explicit same-heat opponents; a neighbouring rank or bib does not identify a pairing.
+  function pairedAttempts(result,matches){
+    const division=matches.filter(x=>x.event===result.event&&x.gender===result.gender&&x.group===result.group&&x.match);
+    const pairs={};
+    for(const a of division.filter(x=>x.athlete===result.athlete)){
+      const key=rounds[a.round]||(/^q[1-4]$/i.test(a.round)?a.round.toLowerCase():/^예선 ?[1-4]$/.test(a.round)?'q'+a.round.slice(-1):null);
+      if(!key)continue;
+      if(key in pairs){pairs[key]=null;continue;}
+      pairs[key]={lane:lane(a.lane),opponents:division.filter(x=>x.match===a.match&&x.round===a.round&&x.athlete!==a.athlete)
+        .map(x=>({name:x.name,lane:lane(x.lane),time:x.time,attemptCode:x.status}))};
+    }
+    return pairs;
+  }
   function knownAttempts(event, result, matches) {
     const qualDate = knownDate(event.qualificationDate || (event.date === event.endDate ? event.date : null), event);
     const finalsDate = knownDate(event.finalsDate || (event.date === event.endDate ? event.date : null), event);
     const qualification = result.qualificationAttempts || [result.q1, result.q2];
+    const pairs=pairedAttempts(result,matches);
     const list = qualDate ? qualification.slice(0, 4).map((reading, index) => ({
-      round: 'q' + (index + 1), date: qualDate, reading
+      round: 'q' + (index + 1), date: qualDate, reading,...pairs['q'+(index+1)]
     })) : [];
     const related = matches.filter(match => match.event === event.id && match.gender === result.gender && match.group === result.group);
     const ownMatches = related.filter(match => match.athlete === result.athlete && rounds[match.round]);
@@ -156,7 +182,7 @@
       const id = existing?.id || 'hub-' + event.id;
       const attempts = knownAttempts(event, result, dataset.matches);
       const source = resultArchive(event,result,dataset);
-      const meta = {hubResult: summaryFor(result,dataset.matches), name: event.title, start: event.date, end: event.endDate, participated: true,
+      const meta = {hubResult: {...summaryFor(result,dataset.matches),pairs:pairedAttempts(result,dataset.matches)}, name: event.title, start: event.date, end: event.endDate, participated: true,
         type: event.type === '국제대회' ? 'International' : 'Domestic', country: event.country || '',
         region: event.region || '', venue: event.place || '', location: event.place || '',
         rank: result.overallRank, qualificationRank: result.qualificationRank, participants:source.rows.length||null,

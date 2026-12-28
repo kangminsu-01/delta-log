@@ -83,8 +83,7 @@ function bindAttempts(parent,c,initial,host,count=null){
   });
   partNote?.refresh();
   if(!count)return;
-  if(part)count.max=String(Math.max(100,rows.length));
-  else{
+  {
    const limit=Math.max(100,rows.length);
    if(count.length>limit)count.length=limit;
    while(count.length<limit){const n=count.length+1;count.add(new Option(n,n));}
@@ -177,7 +176,12 @@ function render(d){
   r.forEach((m,ci)=>{
    const c=d.configs[ci],member=element('div','ss-member');member.dataset.col=ci;member.append(element('h4','ss-member-label',letter(ci)+'. '+name(c)));card.append(member);
    const attempts=element('div','ss-attempts');member.append(attempts);
-   bindAttempts(attempts,c,m.attempts,member);
+   let repCount=null;
+   if(c.type==='partial'){
+    const label=element('label','attempt-count','REP');
+    repCount=element('select');repCount.dataset.repCount='';label.append(repCount);attempts.before(label);
+   }
+   bindAttempts(attempts,c,m.attempts,member,repCount);
    const rest=element('input');rest.type='hidden';rest.dataset.ssField='rest';rest.value=m.rest||'';member.append(rest);
   });
  });
@@ -294,9 +298,9 @@ function makeExtraCard(d){
    const segment=field(t('파트 구간','Part section'),'segment',subOptions.map(v=>[v,v]),m.sub||c.sub);
    segment.querySelector('select').dataset.segment='';bar.append(segment);
   }
-  const label=element('label','',part?'REP':t('시도 횟수','Attempts')),count=element(part?'input':'select');
+  const label=element('label','',part?'REP':t('시도 횟수','Attempts')),count=element('select');
   count.dataset.repCount='';
-  if(part){count.type='number';count.min=1;count.inputMode='numeric';}
+  count.setAttribute('aria-label',part?'REP':t('시도 횟수','Attempts'));
   label.append(count);bar.append(label);set.append(bar);
   bindAttempts(set,c,m.attempts,set,count);
  }

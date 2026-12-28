@@ -99,7 +99,7 @@ function renderRecentActivity(rows,group,search=false){
         }
         if(!running)title=noteT('스프린트','Sprint')+' · '+({SPRINT:noteT('스프린트','Sprint'),TEMPO:noteT('템포','Tempo'),FLY:noteT('플라이','Fly'),INTERVAL:noteT('인터벌','Interval')}[subtype]||subtype);
     }else if(workout.category==='Bouldering'){
-        const endurance=workout.boulderType==='endurance';title=endurance?noteT('지구력','Endurance'):noteT('볼더링','Bouldering');
+        const endurance=['endurance','lead'].includes(workout.boulderType);title=workout.boulderType==='lead'?noteT('리드','Lead'):endurance?noteT('지구력','Endurance'):noteT('볼더링','Bouldering');
         count=endurance?new Set(rows.map(w=>w.boulderSet||1)).size+' SETS · '+rows.length+' REPS':rows.length+' ATTEMPTS';
     }
     const card=document.createElement('details');

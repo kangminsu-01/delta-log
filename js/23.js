@@ -167,48 +167,74 @@ const raceLog=(()=>{
  }
  function meetDetail(m,parent){
    const d=document.createElement('details'),h=document.createElement('summary');
+   d.className='meet315';d.setAttribute('translate','no');
    const attempts=workouts.filter(w=>w.meetId===m.id).sort((a,b)=>a.date.localeCompare(b.date)||Object.keys(stages()).indexOf(a.round)-Object.keys(stages()).indexOf(b.round));
    const hub=window.deltaAthleteLinkImport?.resultFor(m);
-   const rank=Number(m.rank)||hub?.rank, qual=Number(m.qualificationRank)||hub?.qualificationRank;
-   const best=hub?.best;
-   h.textContent=[m.name,rank?'#'+rank:m.hubEventId&&qual?'Q#'+qual:'',best?seconds(best):''].filter(Boolean).join(' · ');
-   const info=document.createElement('p');
-   info.textContent=[m.start+(m.start===m.end?'':' – '+m.end),m.type,place(m)].filter(Boolean).join(' · ');
-   d.append(h,info);
-   const official=attempts.filter(w=>kind(w)==='official');
-   const valid=official.filter(w=>measured(w,'time')!==null);
-   const summary=document.createElement('p');summary.className='competition-result-summary';
-   const personalBest=valid.length?Math.min(...valid.map(w=>w.time)):null;
-   if(m.hubEventId){
-     summary.textContent=[t('종합 순위 ','Overall ')+(rank?'#'+rank:'—'),
-       t('예선 순위 ','Qualification ')+(qual?'#'+qual:'—'),
-       t('대회 최고 ','Event best ')+seconds(best||personalBest)].join(' · ');
-   }else{
-     summary.textContent=t('연습 ','Practice ')+(attempts.length-official.length)+' · '+t('공식 ','Official ')+official.length+' · '+t('공식 최고 ','Official best ')+seconds(personalBest);
-   }
-   d.append(summary);
-   // Display undated results without adding artificial workout dates or duplicate attempts.
-   const saved=new Set(official.map(w=>w.round));
-   for(const [stage,label] of Object.entries(stages())){
-     const reading=hub?.readings?.[stage];
-     if(reading==null||saved.has(stage))continue;
-     const line=document.createElement('div');
-     line.className='race-line hub-round-result';
-     line.textContent=label+' · '+(typeof reading==='number'?seconds(reading):reading);
-     d.append(line);
-   }
-   for(const w of attempts){
-     const row=document.createElement('button');
-     row.type='button';row.className='race-line';
-     row.textContent=w.date.slice(5)+'  '+(w.roundStart?w.roundStart+' · ':'')+caption(w)+'  '+(w.attemptCode||seconds(w.time))+(w.reaction!=null?' · RT '+seconds(w.reaction):'')+(w.netTime>0?' · NET '+seconds(w.netTime):'');
-     row.onclick=()=>editWorkout(w.id);
-     d.append(row);
-   }
-   const edit=document.createElement('button');
-   edit.type='button';edit.className='secondary-button';edit.textContent=t('대회 수정','Edit event');
-   edit.onclick=()=>window.dlEditCompetition(m.id,parent.id==='raceDay'?selectedDate:null);
-   const heading=document.createElement('div');heading.className='dl-comp-edit-head';heading.append(edit);d.insertBefore(heading,info);
-   window.dlAthletes?.eventResults(m,d);parent.append(d);
+   const rank=Number(m.rank)||hub?.rank,qual=Number(m.qualificationRank)||hub?.qualificationRank;
+   const days=meetDays315(m,attempts,hub);
+   const day=parent.id==='raceDay'?competitionCalendarResult(m,selectedDate,attempts,hub):null;
+   const label=day?day.label:rank?'#'+rank:qual?'Q#'+qual:'';
+   h.textContent=[m.shortName||m.name,label,day?.best?seconds(day.best):!day&&hub?.best?seconds(hub.best):''].filter(Boolean).join(' · ');
+   d.append(h);parent.append(d);
+   d.addEventListener('toggle',()=>{
+    if(!d.open||d.children.length>1)return;
+    const make=(parent,tag,cls,text)=>{
+     const el=document.createElement(tag);el.className=cls;
+     if(text!=null)el.textContent=text;
+     parent.append(el);return el;
+    };
+    const date=v=>v?.replaceAll('-','.')||'';
+    const result=n=>n?n+t('위',''):'—';
+    const clock=v=>Number(v)>0?seconds(v):v||'—';
+    const title=make(d,'div','meet-title315');
+    make(title,'strong','',m.name);
+    if(m.hubEventId)make(title,'small','',m.hubLocallyEdited?t('개인 수정됨','Personal edit'):'DELTA HUB');
+    make(d,'p','meet-info315',[date(m.start)+(m.end!==m.start?' – '+date(m.end):''),place(m),m.participants?m.participants+t('명',' athletes'):''].filter(Boolean).join(' · '));
+    if(days.uncertain&&m.hubEventId)make(d,'p','meet-info315',t('경기일 미확인 · 달력에는 시작일에 순위를 표시해.','Race date unknown · rank shown on the start date.'));
+    const official=attempts.filter(w=>kind(w)==='official'),valid=official.filter(w=>measured(w,'time')!==null);
+    const best=hub?.best||(valid.length?Math.min(...valid.map(w=>w.time)):null);
+    const stats=make(d,'div','meet-stats315');
+    for(const [key,value] of [[t('최종 순위','Overall'),result(rank)],[t('예선 순위','Qualification'),result(qual)],[t('최고 기록','Best'),clock(best)]]){
+     const cell=make(stats,'div','');make(cell,'span','',key);make(cell,'strong','',value);
+    }
+    const all=attempts.slice(),saved=new Set(attempts.map(w=>w.round));
+    for(const [round,v] of Object.entries(hub?.readings||{})){
+     if(v!=null&&!saved.has(round))all.push({round,time:v,date:knockout(round)?days.f:days.q});
+    }
+    const sequence=Object.keys(stages());
+    all.sort((a,b)=>sequence.indexOf(a.round)-sequence.indexOf(b.round));
+    const isQ=w=>/^q[1-4]$/.test(w.round);
+    const groups=[[t('예선','Qualification'),days.q,qual,all.filter(isQ)],[t('본선','Finals'),days.f,rank,all.filter(w=>knockout(w.round))],[t('연습','Practice'),null,null,all.filter(w=>!isQ(w)&&!knockout(w.round))]];
+    for(const [name,when,position,rows] of groups){
+     if(!rows.length&&!position)continue;
+     const section=make(d,'details','meet-phase315'),head=make(section,'summary','');
+     make(head,'strong','',name);make(head,'span','',date(when));make(head,'b','',position?result(position):'');
+     if(!rows.length)make(section,'p','meet-info315',t('시도별 기록 미확인','No attempt details available'));
+     const times=rows.filter(w=>!w.attemptCode&&!w.failed&&w.time>0).map(w=>Number(w.time));
+     for(const w of rows){
+      const card=make(section,w.id?'button':'div','meet-attempt315');
+      if(w.id){card.type='button';card.onclick=()=>window.dlEditCompetition(m.id,w.date);}
+      const pair=hub?.pairs?.[w.round],lane=w.lane||pair?.lane;
+      const opp=w.opponents?.length?w.opponents:pair?.opponents||[];
+      const stage=isQ(w)?t('시도 ','Attempt ')+w.round.slice(1):stages()[w.round]||w.round;
+      make(card,'span','meet-heat315',[stage,w.date&&w.date!==when?date(w.date):'',w.roundStart,w.outcome].filter(Boolean).join(' · '));
+      function line(lane,who,time,best){
+       const r=make(card,'span','meet-player315');
+       make(r,'small','',window.deltaCompetitionRoute.normalize(lane)||'—');
+       make(r,'span','',who);make(r,'b',best?'meet-best315':'',(best?'BEST  ':'')+clock(time));
+      }
+      line(lane,t('나','Me'),w.attemptCode||(w.failed?'F':w.time),!w.attemptCode&&!w.failed&&Number(w.time)===Math.min(...times));
+      for(const a of opp)line(a.lane,a.name||t('상대 선수','Opponent'),a.attemptCode||a.time,false);
+      if(!opp.length&&(isQ(w)||knockout(w.round)))make(card,'span','meet-extra315',t('상대 선수 미확인','Opponent unavailable'));
+      const extra=[w.reaction!=null?'RT '+seconds(w.reaction):'',w.netTime>0?'NET '+seconds(w.netTime):'',w.memo].filter(Boolean);
+      if(extra.length)make(card,'span','meet-extra315',extra.join(' · '));
+     }
+    }
+    if(m.memo)make(d,'p','meet-info315',m.memo);
+    const edit=make(d,'button','secondary-button meet-edit315',t('대회 수정','Edit event'));
+    edit.type='button';edit.onclick=()=>window.dlEditCompetition(m.id,parent.id==='raceDay'?selectedDate:null);
+    window.dlAthletes?.eventResults(m,d);
+   });
  }
  // 기존 대회 일정 편집도 팝업 대신 일반 페이지로 표시한다.
  const oldMeetDialog=$('meetDialog'), meetPage=document.createElement('section');

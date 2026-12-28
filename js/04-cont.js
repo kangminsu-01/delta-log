@@ -53,7 +53,7 @@ function renderWorkouts(list, el) {
         if (w.category === 'Weights')
             d = metric('Weight (kg)', esc(w.weight)+(w.weightEA?' EA':'')) + metric(weightUnit315(w), esc(w.reps)+(w.repsEA?' EA':'')) + metric('Sets', esc(w.sets)) + (w.maxPercent!=null?metric('% of 1RM',esc(w.maxPercent)):'') + (w.restSeconds!=null?metric('Rest (s)',esc(w.restSeconds)):'');
         if(w.category==='Plyometrics') d=metric('Height (cm)',esc(w.height??'--'))+metric('Distance (m)',esc(w.distance??'--'))+metric('Weight (kg)',esc(w.plyoWeight??'--'))+metric('Reps',esc(w.reps))+metric('Sets',esc(w.sets))+metric('Rest (s)',esc(w.restSeconds??'--'));
-        if(w.category==='Bouldering'&&w.boulderType){d=metric(noteT('종류','Type'),w.boulderType==='endurance'?noteT('지구력','Endurance'):noteT('볼더링','Bouldering'))+metric(noteT('난이도','Grade'),esc(w.grade??'—'))+(w.boulderType==='endurance'?metric('SET / REP',esc(w.boulderSet)+' / '+esc(w.boulderRep))+metric(noteT('홀드 갯수','Holds'),esc(w.holdCount??'—')):'');}
+        if(w.category==='Bouldering'&&w.boulderType){d=metric(noteT('종류','Type'),w.boulderType==='lead'?noteT('리드','Lead'):w.boulderType==='endurance'?noteT('지구력','Endurance'):noteT('볼더링','Bouldering'))+metric(noteT('난이도','Grade'),esc(w.grade??'—'))+(['endurance','lead'].includes(w.boulderType)?metric('SET / REP',esc(w.boulderSet)+' / '+esc(w.boulderRep))+metric(noteT('홀드 갯수','Holds'),esc(w.holdCount??'—')):'');}
         if (isRunningCategory(w.category)) {
             const fly=w.runType==='FLY',tempo=w.runType==='TEMPO',hasAccel=fly&&w.flyAccelDistance!=null;
             d=(tempo?metric(noteT('세부 유형','Subtype'),w.runTempoPercent==null?'--':esc(w.runTempoPercent)+'%'):'')
@@ -92,7 +92,7 @@ function renderWorkouts(list, el) {
         const size=Number(w.sets)||1,n=nextNumber(JSON.stringify(scope),size);
         label='SET '+n+(size>1?'–'+(n+size-1):'');values=[String(w.exercise??''),String(w.reps??'—')+' REP'];
       }else if(w.category==='Bouldering'){
-        label=w.boulderType==='endurance'?'SET '+(w.boulderSet||1)+' · REP '+(w.boulderRep||1):'ATTEMPT '+nextNumber(JSON.stringify([w.date,w.sessionNumber,w.category,w.boulderGroup||'']));
+        label=['endurance','lead'].includes(w.boulderType)?'SET '+(w.boulderSet||1)+' · REP '+(w.boulderRep||1):'ATTEMPT '+nextNumber(JSON.stringify([w.date,w.sessionNumber,w.category,w.boulderGroup||'']));
         values=[String(w.routeName||w.exercise||''),w.grade?String(w.grade):'',w.holdCount!=null?String(w.holdCount)+noteT(' 홀드',' holds'):''];
       }else{
         label=noteT('기록 ','RECORD ')+nextNumber(JSON.stringify([w.date,w.sessionNumber,w.category]));values=[String(w.exercise??'')];

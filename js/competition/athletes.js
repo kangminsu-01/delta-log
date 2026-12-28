@@ -105,12 +105,19 @@ function deriveRanks(rows,matches){
 }
 // 대진표: 실제 다음 경기의 선수 일치로 연결하며 레인/승패를 추측하지 않는다.
 function renderBracket(parent,matches,rows,nameFormatter=display){
- const wrap=document.createElement('div');wrap.className='dl-bracket-scroll';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',t('토너먼트 대진표 · 가로 스크롤','Tournament bracket · horizontal scroll'));
- const grid=document.createElement('div');grid.className='dl-bracket-grid';wrap.append(grid);parent.append(wrap);
- const rounds=[...new Set(matches.map(m=>m.round))].sort((a,b)=>stageIndex(a)-stageIndex(b));const cols=rounds.filter(r=>r!=='Small Final');const nodes=[];const labels=['32강','16강','8강','준결승','3·4위전','결승'];const englishLabels=['Round of 32','Round of 16','Quarter-Finals','Semi-Finals','Bronze Medal Race',matches.some(m=>m.round==='Final'&&m.athletes.length===4)?'Final':'Gold Medal Race'];
- for(const round of cols){const col=document.createElement('section');col.className='dl-bracket-col';const title=document.createElement('h3');title.textContent=t(labels[stageIndex(round)]||round,englishLabels[stageIndex(round)]||round);col.append(title);const stack=document.createElement('div');stack.className='dl-bracket-stack';col.append(stack);grid.append(col);const ms=matches.filter(m=>m.round===round||round==='Final'&&m.round==='Small Final').sort((a,b)=>stageIndex(b.round)-stageIndex(a.round));for(const m of ms){const card=document.createElement('div');card.className='dl-bracket-match';if(m.round==='Small Final'){const h=document.createElement('small');h.textContent=t('3·4위전','Bronze Medal Race');card.append(h);}for(const a of m.athletes){const row=document.createElement('div');row.className='dl-bracket-athlete';const next=matches.some(n=>stageIndex(n.round)>stageIndex(m.round)&&n.athletes.some(b=>sameAthlete(a,b)));const win=Number(a.place)===1||(m.athletes.length>2&&next&&m.round!=='Final'&&m.round!=='Small Final');row.innerHTML=`<span>${E(a.lane?window.deltaCompetitionRoute.label(a.lane)+' · ':'')}${E(a.name)}</span><b class="${['F','FS','FALL','FALSE START'].includes(a.time)?'dl-loss':win?'dl-win':''}">${E(a.time||'—')}</b>`;card.append(row);}stack.append(card);nodes.push({m,card,col:cols.indexOf(round)});}}
- const podium=document.createElement('div');podium.className='dl-bracket-podium';for(const r of rows.filter(r=>rankValue(r.rank)<=3)){const line=document.createElement('div');line.textContent=r.rank+' · '+nameFormatter(r);podium.append(line);}if(podium.childElementCount)grid.lastElementChild.prepend(podium);
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('dl-bracket-lines');grid.prepend(svg);function draw(){const g=grid.getBoundingClientRect();svg.setAttribute('width',grid.scrollWidth);svg.setAttribute('height',grid.scrollHeight);svg.replaceChildren();for(const a of nodes)for(const b of nodes){if(b.col!==a.col+1||!a.m.athletes.some(x=>b.m.athletes.some(y=>sameAthlete(x,y))))continue;const x=a.card.getBoundingClientRect(),y=b.card.getBoundingClientRect(),x1=x.right-g.left,x2=y.left-g.left,y1=x.top+x.height/2-g.top,y2=y.top+y.height/2-g.top,mid=(x1+x2)/2;const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',`M${x1} ${y1} H${mid} V${y2} H${x2}`);svg.append(path);}}parent.addEventListener('toggle',()=>requestAnimationFrame(draw));if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!grid.isConnected){ro.disconnect();return;}draw();});ro.observe(grid);}requestAnimationFrame(draw);
+ const labels=['32강','16강','8강','준결승','3·4위전','결승'],english=['Round of 32','Round of 16','Quarterfinal','Semifinal','Bronze medal','Final'];
+ const people=[];
+ const columns=[...new Set(matches.map(m=>m.round))].sort((a,b)=>stageIndex(a)-stageIndex(b)).map(round=>{
+  const k=stageIndex(round);
+  return {title:t(labels[k]||round,english[k]||round),bronze:round==='Small Final',final:round==='Final',
+   cards:matches.filter(m=>m.round===round).map(m=>({unpaired:m.athletes.length<2,entries:m.athletes.map(a=>{
+    let key=people.findIndex(person=>sameAthlete(person,a));
+    if(key<0)key=people.push(a)-1;
+    return {...a,id:key+1,place:Number(a.place)||null};
+   })}))};
+ });
+ parent.insertAdjacentHTML('beforeend',window.deltaCompetitionRoute.bracket(columns,rows.filter(r=>rankValue(r.rank)<=3).map(r=>({rank:r.rank,name:nameFormatter(r)})),t));
+ window.deltaCompetitionRoute.connect(parent);
 }
 function eventResults(m,d){
  const accordion=(parent,label)=>{const box=document.createElement('details');box.className='card dl-history dl-comp-result-section';const h=document.createElement('summary');h.innerHTML='<span>'+E(label)+'</span><span></span><span class="dl-history-arrow">›</span>';box.append(h);parent.append(box);return box;};

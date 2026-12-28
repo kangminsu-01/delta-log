@@ -55,9 +55,11 @@ window.deltaWorkoutResume315=()=>{
  const draft=read();if(!draft||(!draft.common&&!draft.base))return null;
  return {date:draft.common?.date,run:()=>{if(key()&&read())restore();}};
 };
-function restore(){if(busy||!key())return;busy=true;blocked=false;mode='idle';try{hydrate(read());openPage('entryPage');owner=key();baseline=JSON.stringify(snapshot());mode='new';notice.hidden=true;updatePrompt();status(draftLabel('임시저장 복원 완료 · 자동저장 중','Draft restored · autosave enabled'));toast(dlText('임시저장 복원 완료','Draft restored'));
+function restore(){if(busy||!key())return;freshCondition=false;busy=true;blocked=false;mode='idle';try{hydrate(read());openPage('entryPage');owner=key();baseline=JSON.stringify(snapshot());mode='new';notice.hidden=true;updatePrompt();status(draftLabel('임시저장 복원 완료 · 자동저장 중','Draft restored · autosave enabled'));toast(dlText('임시저장 복원 완료','Draft restored'));
 }catch(e){blocked=true;mode='idle';updatePrompt();status(draftLabel('임시저장 복원 실패 · 원본 보존','Draft restore failed · original retained'));console.error('Draft restore',e);alert(dlText('임시저장 복원 실패. 원본은 유지됩니다.','Draft restore failed. Original retained.')+'\n'+e.message);}finally{busy=false;}}
+let freshCondition=false;
 function beginNew(){
+ freshCondition=!hasDraft();
  owner=key();mode='new';blocked=hasDraft();baseline=JSON.stringify(snapshot());updatePrompt();
  if(!blocked)status(draftLabel('자동 임시저장 사용 중','Autosave enabled'));
 }
@@ -83,6 +85,32 @@ const submit=form.onsubmit;form.onsubmit=function(e){const wasEdit=!!editingId||
 $('manualDraft').onclick=()=>{if(editingId||mode==='edit')return;if(blocked){if(!confirm(dlText('기존 임시저장을 새 기록으로 교체할까요?','Replace existing draft with this workout?')))return;blocked=false;}owner=key();mode='new';updatePrompt();if(save(true)){show();toast(dlText('임시저장되었습니다.','Draft saved.'));}else if(!active()||!key()||busy){toast(dlText('임시저장할 수 없습니다. 입력 화면을 확인해 주세요.','Draft unavailable. Check the entry screen.'));}};
 for(const event of ['input','change','click'])form.addEventListener(event,()=>queueMicrotask(()=>save()));
 window.addEventListener('pagehide',()=>save());document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+// Daily metrics use the same validation and account store as Continue.
+const saveCondition=document.createElement('button');
+saveCondition.type='button';saveCondition.id='saveConditionOnly';saveCondition.setAttribute('translate','no');
+$('sleepContinue').before(saveCondition);
+function trainingPart(d){
+ const copy={...d,common:{...d.common}};
+ delete copy.sessionVisible;
+ for(const field of ['date','dailyWeight','dailyFatigue','dailyStress','sleepScore','sleepHours','sleepMinutes','sleepDuration','bedtime','wakeTime','sleepExtras','sessionNumber','sessionPeriod'])delete copy.common[field];
+ return JSON.stringify(copy);
+}
+saveCondition.onclick=()=>{
+ const date=$('date').value;
+ const conditionOnly=initialEntry&&trainingPart(snapshot())===trainingPart(JSON.parse(initialEntry));
+ if(!saveDailyCondition(true))return;
+ if(!editingId&&!window.deltaSessionWorkspaceActive?.()){
+  selectedDate=date;currentMonth=new Date(date+'T12:00:00');
+  if(conditionOnly&&freshCondition&&mode==='new'&&key()&&owner===key()&&!blocked){
+   if(deltaProdLocal.getItem(key())===baseline)deltaProdLocal.removeItem(key());
+   mode='idle';baseline=null;show();
+  }
+  if(conditionOnly&&!editingId){
+   const dest=entryOrigin?.id||'home';entryOrigin=null;openPage(dest);
+  }
+ }
+ toast(draftLabel('컨디션을 저장했어.','Daily metrics saved.'));
+};
 // Keep the initial form separate from the moving autosave baseline.
 const page=$('entryPage'),bar=document.createElement('div');
 bar.id='entryBar';bar.setAttribute('translate','no');
@@ -113,6 +141,7 @@ function syncBar(){
  $('entryTop').setAttribute('aria-label',draftLabel('맨 위로','Go to top'));
  $('entryBottom').setAttribute('aria-label',draftLabel('맨 아래로','Go to bottom'));
  $('entryBack').setAttribute('aria-label',draftLabel('뒤로 가기','Back'));
+ saveCondition.textContent=draftLabel('컨디션만 저장','Save condition only');
  const next=!$('sleepGate').hidden;
  $('entryCommit').textContent=next?draftLabel('다음','Next'):edit?draftLabel('수정 완료','Save'):draftLabel('저장','Save');
  $('entryCommit').disabled=$(next?'sleepContinue':'saveButton').disabled;

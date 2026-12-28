@@ -218,7 +218,7 @@
 
 #boulderFields330 .boulder-fields-row330{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#boulderFields330 .boulder-fields-row330:has(.boulder-holds330[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}#boulderFields330 :is(input,textarea){min-width:0;width:100%;box-sizing:border-box}#boulderFields330 .boulder-rep330,#sprintExercises330 .run-card{min-width:0;max-width:100%}#boulderFields330,#sprintExercises330{display:grid;gap:10px}#boulderFields330[hidden],#sprintExercises330[hidden]{display:none!important}
 
-#boulderFields330 .delta-three-choice{grid-template-columns:repeat(2,minmax(0,1fr))}
+#boulderFields330 .delta-three-choice{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sprintExercises330 .run-distance-fields.run-fly-distances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 
 .save-next-session330{width:100%;margin:8px 0 2px;font-size:.86rem;min-height:34px;padding:7px 12px}.save-next-session330[disabled]{opacity:.45}.save-next-session330[hidden]{display:none!important}
@@ -235,7 +235,7 @@
 
 /* Bouldering and endurance are the same form system as Speed and Weights. */
 #workoutForm #boulderFields330{width:100%;min-width:0;gap:10px}
-#workoutForm #boulderFields330 .delta-three-choice{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#workoutForm #boulderFields330 .delta-three-choice{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #workoutForm #boulderFields330 .delta-three-choice>button{min-height:44px!important;width:100%!important}
 #workoutForm #boulderFields330 label{min-width:0;margin:0}
 #workoutForm #boulderFields330 :is(input,textarea){width:100%;min-width:0;font-size:16px;box-sizing:border-box}

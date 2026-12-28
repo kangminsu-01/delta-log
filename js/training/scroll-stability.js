@@ -22,7 +22,7 @@
   const b=e.target.closest(selector);
   if(!b||!e.isTrusted)return; // Draft restoration also invokes add buttons.
   cancelAnimationFrame(pending);
-  if(b.matches(attempts)&&!(b.id==='addBoulder330'&&$('boulderType330').value==='endurance')){
+  if(b.matches(attempts)&&!(b.id==='addBoulder330'&&$('boulderType330').value!=='boulder')){
    const before=lastRow(b);
    pending=requestAnimationFrame(()=>{
     if(!b.isConnected)return;

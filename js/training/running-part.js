@@ -99,12 +99,15 @@ function refreshRunLayout(box,typeSelect){
 function syncRepCount(box){
  box.partNote.refresh();
  const count=box.parentElement.querySelector('[data-rep-count]');
- if(count)count.value=box.children.length;
+ if(count){
+  while(count.length<Math.max(100,box.children.length)){const n=count.length+1;count.add(new Option(n,n));}
+  count.value=String(box.children.length);
+ }
 }
 // 파트 REP 입력 및 FNS 버튼 생성
 function repRow(box,w={}){const r=document.createElement('div');if(w.id!=null)r.dataset.originalId=String(w.id);r.className='weight-extra';r.innerHTML='<strong></strong>'+number('time','TIME (s)')+'<div class="speed-code-buttons"><button type="button">F</button><button type="button">N</button><button type="button">S</button></div><input type="hidden" data-k="memo"><button type="button" data-remove aria-label="Remove rep" translate="no" data-entry-minus>−</button>';box.append(r);r.dataset.code=w.failed?'F':w.attemptCode||'';set(r,'time',r.dataset.code||w.time||'');set(r,'memo',w.memo||'');attachAttemptErrorPicker(r,w.errors||[]);function update(){r.querySelectorAll('.speed-code-buttons button').forEach(b=>b.classList.toggle('active',b.textContent===r.dataset.code));}r.querySelectorAll('.speed-code-buttons button').forEach(b=>b.onclick=()=>{r.dataset.code=b.textContent;set(r,'time',r.dataset.code);update();});r.oninput=e=>{if(e.target.dataset.k==='time'){const v=e.target.value.toUpperCase();r.dataset.code=['F','N','S'].includes(v)?v:'';update();}};r.querySelector('[data-remove]').onclick=()=>{if(box.children.length>1){box.partNote.beforeRemove([r]);r.remove();}renumber(box,'REP');syncRepCount(box);};update();renumber(box,'REP');syncRepCount(box);}
 // 파트 SET 입력 및 세부 유형 선택
-function partRow(w={}){const r=document.createElement('div');r.className='weight-extra';r.innerHTML='<strong></strong><div class="part-config-row"><label><span translate="no">'+noteT('파트 구간','Part section')+'</span><select data-k="sub"></select></label><label>REP<input data-rep-count type="number" min="1" step="1" inputmode="numeric" value="1"></label></div>'+'<input type="hidden" data-k="rest">'+'<div data-reps></div><button type="button" data-add>＋ REP</button><button type="button" data-remove-set aria-label="Remove set" translate="no" data-entry-minus>−</button>';part.append(r);const sub=r.querySelector('[data-k=sub]');const chosen=w.speedSub||(w.partStart&&w.partEnd?w.partStart+'-'+w.partEnd:(speedGroups.partial.includes($('speedSub').value)?$('speedSub').value:speedGroups.partial[0]));for(const v of new Set([...speedGroups.partial,chosen].filter(Boolean)))sub.add(new Option(v,v));sub.value=chosen||speedGroups.partial[0];set(r,'rest',w.restSeconds);const box=r.querySelector('[data-reps]');box.insertAdjacentHTML('beforebegin','<label data-load-label hidden><span data-load-caption>Added weight (kg)</span><input data-k="loadkg" type="number" min="0" step="any" inputmode="decimal" placeholder="0.0" disabled></label><label data-band-label hidden><span>'+dlText('밴드 저항 강도','Band intensity')+'</span><select data-k="bandlevel" disabled>'+bandOptions()+'</select></label>');set(r,'loadkg',w.speedLoadKg);set(r,'bandlevel',w.speedBandLevel||'medium');box.partNote=bindPartSetNote(()=>[...box.children],'[data-k=memo]');
+function partRow(w={}){const r=document.createElement('div');r.className='weight-extra';r.innerHTML='<strong></strong><div class="part-config-row"><label><span translate="no">'+noteT('파트 구간','Part section')+'</span><select data-k="sub"></select></label><label>REP<select data-rep-count aria-label="REP"></select></label></div>'+'<input type="hidden" data-k="rest">'+'<div data-reps></div><button type="button" data-add>＋ REP</button><button type="button" data-remove-set aria-label="Remove set" translate="no" data-entry-minus>−</button>';part.append(r);const sub=r.querySelector('[data-k=sub]');const chosen=w.speedSub||(w.partStart&&w.partEnd?w.partStart+'-'+w.partEnd:(speedGroups.partial.includes($('speedSub').value)?$('speedSub').value:speedGroups.partial[0]));for(const v of new Set([...speedGroups.partial,chosen].filter(Boolean)))sub.add(new Option(v,v));sub.value=chosen||speedGroups.partial[0];set(r,'rest',w.restSeconds);const box=r.querySelector('[data-reps]');box.insertAdjacentHTML('beforebegin','<label data-load-label hidden><span data-load-caption>Added weight (kg)</span><input data-k="loadkg" type="number" min="0" step="any" inputmode="decimal" placeholder="0.0" disabled></label><label data-band-label hidden><span>'+dlText('밴드 저항 강도','Band intensity')+'</span><select data-k="bandlevel" disabled>'+bandOptions()+'</select></label>');set(r,'loadkg',w.speedLoadKg);set(r,'bandlevel',w.speedBandLevel||'medium');box.partNote=bindPartSetNote(()=>[...box.children],'[data-k=memo]');
  r.refresh=box.partNote.refresh;
  repRow(box,w);
  const count=r.querySelector('[data-rep-count]');
@@ -114,10 +117,7 @@ function partRow(w={}){const r=document.createElement('div');r.className='weight
   while(box.children.length>n)box.lastElementChild.remove();
   renumber(box,'REP');syncRepCount(box);
  }
- count.addEventListener('input',()=>{
-  const n=Number(count.value);
-  if(Number.isSafeInteger(n)&&n>box.children.length&&n<=100)resize(n);
- });
+
  count.addEventListener('change',()=>{
   const n=Number(count.value);
   if(!Number.isSafeInteger(n)||n<1||n>Math.max(100,box.children.length)){syncRepCount(box);return;}

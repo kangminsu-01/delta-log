@@ -46,8 +46,8 @@ function persist(next) {
     }
 }
 const opts = a => a.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-$('category').innerHTML = opts(categories);$('category').querySelector('option[value=Bouldering]').textContent='Bouldering & Endurance';
-$('searchCategory').innerHTML = '<option value="">All categories</option>' + opts(categories);$('searchCategory').querySelector('option[value=Bouldering]').textContent='Bouldering & Endurance';
+$('category').innerHTML = opts(categories);$('category').querySelector('option[value=Bouldering]').textContent='Climbing';
+$('searchCategory').innerHTML = '<option value="">All categories</option>' + opts(categories);$('searchCategory').querySelector('option[value=Bouldering]').textContent='Climbing';
 
 const pages=['feed','home','entryPage','statistics','search','profile'];
 const labels=['Home','Calendar','Add workout','Summary','Search','Profile'];

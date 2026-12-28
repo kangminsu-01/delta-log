@@ -16,15 +16,21 @@ function addSelectedDate() {
 function goToday(){setCalendarAnchor(today());}
 
 // 대회 날짜별 순위 표기. 기록되지 않은 순위를 추측하지 않는다.
-function competitionCalendarResult(event,date,rows,hub){
- const attempts=rows.filter(w=>w.meetId===event.id);
+function meetDays315(event,attempts,hub){
+ const inRange=d=>d>=event.start&&d<=event.end?d:null;
  const latest=matches=>attempts.filter(w=>matches.test(String(w.round||''))).map(w=>w.date).filter(d=>d>=event.start&&d<=event.end).sort().at(-1);
- const q=event.qualificationDate||latest(/^q[1-4]$/i),f=event.finalsDate||latest(/^(r32|r16|qf|sf|bronze|final)$/i);
+ const q=inRange(event.qualificationDate)||latest(/^q[1-4]$/i)||inRange(hub?.qualificationDate);
+ const f=inRange(event.finalsDate)||latest(/^(r32|r16|qf|sf|bronze|final)$/i)||inRange(hub?.finalsDate);
+ const single=event.start===event.end;
+ return {q:q||(single?event.start:null),f:f||(single?event.start:null),resultDay:f||q||event.start,uncertain:!single&&!f&&!q};
+}
+function competitionCalendarResult(event,date,rows,hub){
+ const {q,f,resultDay}=meetDays315(event,rows.filter(w=>w.meetId===event.id),hub);
  const rank=v=>Number.isInteger(Number(v))&&Number(v)>0?Number(v):null;
  const overall=rank(event.rank)||hub?.rank;
  if(event.hubEventId){
   const qual=rank(event.qualificationRank)||hub?.qualificationRank;
-  if(date===(f||event.end)){
+  if(date===resultDay){
    const label=overall?'#'+overall:qual&&(!q||q===date)?'Q#'+qual:'';
    return {label,best:hub?.best};
   }
