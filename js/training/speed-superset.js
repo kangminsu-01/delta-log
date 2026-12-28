@@ -8,7 +8,7 @@ $('speedTypeFields').before(panel);
 const extra= document.createElement('div');extra.id='speedExtraExercises';extra.setAttribute('translate','no');
 const actions=document.createElement('div');actions.id='speedExerciseActions';actions.setAttribute('translate','no');
 const addExercise=document.createElement('button');addExercise.type='button';addExercise.id='addNextSpeed';addExercise.className='secondary-button delta-add';actions.append(addExercise,toggle);
-const anchor=form.querySelector('.dl-action-bar')||$('speedTypeFields');anchor.before(extra,actions);
+const anchor=$('entrySessionNoteControls')||form.querySelector('.dl-action-bar')||$('speedTypeFields');anchor.before(extra,actions);
 let enabled=false, resetInProgress=false, previousNoValidate=form.noValidate, mobilePanelOpen=true, mobileRound=0;
 const groupId=()=>newWeightId(), letter=i=>String.fromCharCode(65+i);
 const blankAttempt=()=>({time:'',reaction:'',memo:'',status:'unknown',errors:[]});
@@ -63,6 +63,7 @@ function readAttempt(row){
 // Keep each input node in place. A count edit only changes the tail of this list.
 function bindAttempts(parent,c,initial,host,count=null){
  const part=c.type==='partial',rows=[];
+ const partNote=part?bindPartSetNote(()=>rows,'[data-field=memo]'):null;
  const add=button(part?'+ REP':t('+ 시도 추가','+ Add attempt'),()=>{
   append(blankAttempt());sync();
  },'speed-add-button rep-add');
@@ -76,9 +77,11 @@ function bindAttempts(parent,c,initial,host,count=null){
    else if(!remove)head.append(button(t('삭제','Remove'),()=>{
     const index=rows.indexOf(row);
     if(index<0||rows.length===1)return;
+    partNote?.beforeRemove([row]);
     rows.splice(index,1);row.remove();sync();
    },'secondary-button ss-remove'));
   });
+  partNote?.refresh();
   if(!count)return;
   if(part)count.max=String(Math.max(100,rows.length));
   else{
@@ -99,6 +102,7 @@ function bindAttempts(parent,c,initial,host,count=null){
   const entered=rows.slice(n).some(row=>row.dataset.sessionOriginalId||row.failureErrors?.length||
    ['time','reaction','memo'].some(k=>row.querySelector('[data-field='+k+']')?.value.trim()));
   if(entered&&!confirm(t('초과한 시도 기록을 삭제할까?','Remove trailing entries?')))return sync();
+  if(rows.length>n)partNote?.beforeRemove(rows.slice(n));
   while(rows.length>n)rows.pop().remove();
   while(rows.length<n)append(blankAttempt());
   sync();
@@ -130,6 +134,9 @@ function attemptCard(c,a){
  failure.innerHTML='<input type="hidden" data-field="location"><select hidden data-field="status"><option value="unknown">Not analyzed</option><option value="clean">No errors</option><option value="recorded">Failure location</option></select><div data-field="errorDetails" class="error-log-expanded"><div class="error-log-heading">'+t('실수 분석','Error log')+' (<span data-field="errorCount">0</span>)</div><div class="error-wall" data-field="wall"></div><ul data-field="errors"></ul></div>';
  row.append(failure);get('status').value=a.status||'unknown';setupQueuedFailure(row);
  row.failureErrors=(a.errors||[]).map(x=>({...x}));row.renderFailure();
+ }
+ if(c.type==='partial'){
+  const saved=element('input');saved.type='hidden';saved.dataset.field='memo';saved.value=a.memo||'';row.append(saved);return row;
  }
  const memo=element('label','',t('시도 메모','Attempt notes')),textarea=element('textarea');textarea.dataset.field='memo';textarea.rows=2;textarea.value=a.memo||'';memo.append(textarea);row.append(memo);return row;
 }

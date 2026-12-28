@@ -43,7 +43,8 @@ const stats=document.createElement('div');stats.className='card';stats.innerHTML
 // 버전별 업데이트 안내 (브라우저당 한 번)
 // 업데이트 내역: 언어별 원문을 분리하고 자동 번역 대상에서 제외한다.
 const releaseNotes=[
- [window.deltaLogVersion,['추가 운동에서 시도 횟수나 REP를 바꿔도 같은 운동에 머물러요.','시도나 REP를 추가하면 새 입력칸으로 이동해요.','슈퍼세트 훈련 구간을 바꿀 때 발생하던 오류를 수정했어요.'],['Keep your place when changing attempt or REP counts in later exercises.','Scroll to the new attempt or REP when adding one.','Fixed switching training sections in a superset.']],
+ [window.deltaLogVersion,['운동을 추가해도 훈련 메모는 맨 아래에 있어요.','스피드 파트는 세트마다 마지막 REP 아래에 시도 메모가 한 칸만 보여요.'],['Training notes stay below all exercises.','Each speed Part set now has a single note below the final REP.']],
+ ['3.15.12',['추가 운동에서 시도 횟수나 REP를 바꿔도 같은 운동에 머물러요.','시도나 REP를 추가하면 새 입력칸으로 이동해요.','슈퍼세트 훈련 구간을 바꿀 때 발생하던 오류를 수정했어요.'],['Keep your place when changing attempt or REP counts in later exercises.','Scroll to the new attempt or REP when adding one.','Fixed switching training sections in a superset.']],
  ['3.15.11',['웨이트도 스피드처럼 운동 추가와 슈퍼세트 추가 버튼을 한 줄에 배치했어요.','라이트 모드에서 REP와 스피드 시도 추가 버튼에 같은 밝은 초록색을 적용했어요.'],['Weight training now places Add exercise and Add superset side by side like Speed.','REP and speed attempt buttons share a lighter green in light mode.']],
  ['3.15.10',['설정, 훈련, 통계와 DELTA HUB 선택 버튼을 통일했어요. 선택한 항목은 파란 바탕에 흰색 굵은 글씨로 표시돼요.','라이트 모드에서 + REP 버튼을 진한 초록색으로 바꿨어요.'],['Unified selection buttons across Settings, workouts, statistics and DELTA HUB. Selected options use bold white text on blue.','Increased contrast for + REP buttons in light mode.']],
  ['3.15.9',['홈 프로필 사진 옆 메뉴에서 설정 바로 열기','프로필과 기록 카드 폭 통일 및 키·몸무게 글자 크기 조정','앱 정보에 DELTA LOG의 3.x 업데이트만 표시'],['Open Settings directly next to the Home avatar','Aligned profile and record cards and reduced height and weight text sizes','Show only DELTA LOG 3.x updates in About']],

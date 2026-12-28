@@ -23,7 +23,7 @@ new MutationObserver(()=>updatePrompt()).observe(document.documentElement,{attri
 const key=()=>approved&&activeUser?'kangplayer:draft:v368:'+activeUser.id:null;
 const hasDraft=()=>!!(key()&&deltaProdLocal.getItem(key()));
 const active=()=> $('entryPage').classList.contains('active');
-const fields=root=>[...root.querySelectorAll('input,select,textarea')].filter(x=>!x.readOnly&&!x.hasAttribute('data-rep-count')&&!['button','submit','file'].includes(x.type));
+const fields=root=>[...root.querySelectorAll('input,select,textarea')].filter(x=>!x.readOnly&&!x.hasAttribute('data-rep-count')&&!x.hasAttribute('data-part-note')&&!['button','submit','file'].includes(x.type));
 const fieldName=x=>x.dataset.field|| (x.dataset.ea?'ea:'+x.dataset.ea:null)||x.dataset.k||x.dataset.plyo||x.dataset.race||x.name||x.id;
 const value=x=>['checkbox','radio'].includes(x.type)?x.checked:x.value;
 const put=(x,v)=>{if(v===undefined)return;if(['checkbox','radio'].includes(x.type))x.checked=!!v;else {if(x.tagName==='SELECT'&&v&&!Array.from(x.options).some(o=>o.value===String(v)))x.add(new Option(String(v),String(v)));x.value=v??'';}};

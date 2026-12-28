@@ -34,6 +34,30 @@ function moveSessionNote(date,session,toDate,toSession){
 }
 function noteT(ko,en){return document.documentElement.lang==='ko'?ko:en;}
 function noteEl(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
+// 파트는 SET마다 입력칸 하나만 이동한다. 수정 전에는 기존 REP별 원문과 연결을 유지한다.
+function bindPartSetNote(getRows,selector){
+ const label=noteEl('label',undefined,'part-set-note'),caption=noteEl('span'),input=noteEl('textarea');
+ label.setAttribute('translate','no');input.rows=2;input.dataset.partNote='';label.append(caption,input);
+ const field=row=>row.querySelector(selector);
+ function store(rows){
+  // 첫 REP에 한 번만 저장하면 뒤쪽 REP 수를 바꿔도 메모가 유지된다.
+  rows.forEach((row,i)=>{field(row).value=i===0?input.value:'';});
+ }
+ input.addEventListener('input',()=>store(getRows()));
+ function refresh(){
+  const rows=getRows(),last=rows.at(-1);
+  if(!last)return;
+  if(label.parentNode!==last)last.append(label);
+  caption.textContent=noteT('시도 메모 (선택)','Attempt note (optional)');
+  const notes=rows.map((row,i)=>({rep:i+1,text:field(row).value})).filter(n=>n.text);
+  const value=notes.length>1?notes.map(n=>'REP '+n.rep+'. '+n.text).join('\n'):notes[0]?.text||'';
+  if(input.value!==value)input.value=value;
+ }
+ function beforeRemove(removed){
+  if(removed.some(row=>field(row).value))store(getRows().filter(row=>!removed.includes(row)));
+ }
+ return {refresh,beforeRemove};
+}
 function noteButton(text,fn,cls='secondary-button'){const b=noteEl('button',text,cls);b.type='button';b.onclick=fn;return b;}
 function noteHeading(kind){return kind==='day'?noteT('일일 메모','Daily note'):noteT('훈련 메모','Training note');}
 function openTrainingNote(date,session,kinds=['session']){
@@ -103,7 +127,7 @@ function refreshTrainingNoteEntry(force=false){
  const wrap=$('recordMemoWrap315'),home=$('recordMemoHome315'),target=fullSpeed?$('timeFields'):home;
  if(wrap&&target&&wrap.parentElement!==target)target.append(wrap);
  if(wrap){wrap.hidden=!fullSpeed;$('memo').disabled=!fullSpeed;if(!fullSpeed)$('memo').value='';}
- for(const label of $('queuedSpeed').querySelectorAll('.attempt-memo-label315')){
+ for(const label of document.querySelectorAll('#queuedSpeed .attempt-memo-label315,#workoutForm .part-set-note > span')){
   const text=noteT('시도 메모 (선택)','Attempt note (optional)');if(label.textContent!==text)label.textContent=text;
  }
 

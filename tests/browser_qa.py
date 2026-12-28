@@ -495,6 +495,55 @@ def log_local_ui_checks(browser,base,mobile):
         tap_add(member.locator('.rep-add'),member.locator('.ss-attempt').nth(1))
         expect(ss.locator('.ss-member').first.locator('.ss-attempt')).to_have_count(1)
         print('Full route and Part counts, exercise 3, set isolation and scrolling to new attempts passed',flush=True)
+        # One note per Part set, always inside the last REP. Keep the session note after every exercise.
+        p.evaluate("""()=>{
+          resetForm(today(),'Speed','partial');syncSleep(false,true);
+          const find=s=>document.querySelector(s);
+          const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+          const fill=(x,v)=>{x.value=v;x.dispatchEvent(new Event('input',{bubbles:true}))};
+          const check=(root,selector,n,value)=>{
+            const rows=root.querySelectorAll(selector),notes=root.querySelectorAll('textarea');
+            assert(rows.length===n&&notes.length===1&&rows[n-1].lastElementChild.contains(notes[0]),'Note outside final REP '+n);
+            assert(notes[0].value===value,'Unexpected note '+notes[0].value);
+            return notes[0];
+          };
+          const first=()=>find('#partRows [data-reps]'),primary=':scope > .weight-extra';
+          fill(check(first(),primary,1,''),'set one');
+          fill(find('#partRows [data-rep-count]'),'3');
+          check(first(),primary,3,'set one');
+          find('#addPart').click();
+          check(document.querySelectorAll('#partRows [data-reps]')[1],primary,3,'');
+          first().querySelector('[data-remove]').click();
+          check(first(),primary,2,'set one');
+          find('#partRows [data-add]').click();
+          fill(find('#entryTrainingNote'),'session');
+          find('#addNextSpeed').click();find('#addNextSpeed').click();
+          const third=()=>find('.speed-extra-card:last-child .ss-round');
+          fill(check(third(),'.ss-attempt',1,''),'third');
+          third().querySelector('.rep-add').click();third().querySelector('.rep-add').click();
+          check(third(),'.ss-attempt',3,'third');
+          const control=third().querySelector('[data-rep-count]');
+          control.value='1';control.dispatchEvent(new Event('change',{bubbles:true}));
+          check(third(),'.ss-attempt',1,'third');
+          const s=deltaDraftFormState.snapshot();
+          assert(s.training.partRows[0].reps.map(q=>q.data.memo).join('|')==='set one||','Duplicate REP memo');
+          assert(s.speedExtras[1].rounds[0][0].attempts[0].memo==='third','Extra memo missing');
+          s.training.partRows[0].reps[2].data.memo='legacy';
+          deltaDraftFormState.hydrate(s);
+          check(first(),primary,3,'REP 1. set one'+String.fromCharCode(10)+'REP 3. legacy');
+          assert(deltaDraftFormState.snapshot().training.partRows[0].reps[2].data.memo==='legacy','Lost original notes');
+          check(third(),'.ss-attempt',1,'third');
+          const note=find('#entryTrainingNote');
+          assert(note.value==='session'&&note.getBoundingClientRect().top>third().getBoundingClientRect().bottom&&
+            find('#entrySessionNoteControls').nextElementSibling.matches('.dl-action-bar'),'Session note misplaced');
+          resetForm(today(),'Speed','full');syncSleep(false,true);find('#speedSupersetToggle').click();
+          const member=document.querySelectorAll('#speedSupersetPanel .ss-member')[1];
+          fill(check(member,'.ss-attempt',1,''),'superset');
+          member.querySelector('.rep-add').click();
+          check(member,'.ss-attempt',2,'superset');
+          assert(deltaSpeedSuperset.snapshot().rounds[0][1].attempts.map(a=>a.memo).join('|')==='superset|','Superset memo');
+        }""")
+        print('Part set, extra exercise, legacy draft, superset and session note placement checks passed',flush=True)
         print('Competition CSV/date/linked deletion checks passed',flush=True)
     finally:ctx.close()
 def flow_pager_checks(browser,base,mobile):
