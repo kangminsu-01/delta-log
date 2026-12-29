@@ -40,7 +40,7 @@
       "sourceName": "경기도산악연맹 · 스피드 종합성적표 및 대진표",
       "status": "published",
       "resultFormat": "round-times",
-      "note": "남녀 도대표 부문. 본선은 대진표의 기록과 승패를 적용. 남자 결승 박석민 IRM(승), 유지한 FS. 종합표 비고 5.23은 별도 기록으로 집계하지 않음."
+      "note": "남녀 도대표 부문. 본선은 대진표의 기록과 승패를 적용. 남자 결승 박석민 IRM(승), 유지한 FS."
     }
   ],
   "results": [
@@ -1766,7 +1766,7 @@
         "결승": "IRM"
       },
       "publishedBest": null,
-      "remark": "5.23"
+      "remark": ""
     },
     {
       "event": "gg-kaf-2026-president-trials",
