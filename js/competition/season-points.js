@@ -23,7 +23,7 @@
   function eventGrade(event,division){
     if(!isNational(event)||!eligibleDivision(division))return null;
     const title=String(event.title||'').replace(/\s+/g,'');
-    return /전국(?:스포츠클라이밍)?선수권대회|전국체육대회/.test(title)&&!/대표선발|선발전/.test(title)?'A':'B';
+    return /전국(?:스포츠클라이밍)?선수권(?:대회)?|전국체육대회|전국체전/.test(title)&&!/대표선발|선발전/.test(title)?'A':'B';
   }
   function internationalGrade(event,division){
     if(!isInternational(event)||division!=='일반')return null;
@@ -40,7 +40,25 @@
     if(!Number.isInteger(rank)||rank<1)return 0;
     return scale[grade]?.[rank-1]||0;
   }
-  function awardedPoints(row,event,rows){
+  // A bracket belongs to a single published division. Never infer it from entry count.
+  function domesticRule(row,event,rows,matches=[]){
+    const grade=eventGrade(event,row.group);
+    if(!grade)return {factor:0,reason:'excluded'};
+    if(Number(event.date?.slice(0,4))<2026)return {factor:1,reason:'legacy'};
+    const title=String(event.title||'').replace(/\s+/g,'');
+    if(grade==='A'||/고미영컵|코오롱(?:스포츠)?컵|(?:^|제?\d+회|대한산악연맹)회장배(?:전국)?(?:청소년|스포츠클라이밍|$)/.test(title))
+      return {factor:1,reason:'protected'};
+    const same=x=>x.event===row.event&&x.gender===row.gender&&x.group===row.group;
+    const stages=new Set();
+    for(const m of matches)if(same(m))stages.add(m.round);
+    for(const r of rows)if(same(r))for(const [round,value] of Object.entries(r.roundRecords||{})){
+      if(value!=null&&!['','-','—'].includes(String(value).trim()))stages.add(round);
+    }
+    for(const [round,factor] of [['64강',1],['32강',1],['16강',1],['8강',0.5],['4강',0.25],['결승',0]])
+      if(stages.has(round))return {factor,reason:'bracket',round};
+    return {factor:0,reason:'pending'};
+  }
+  function awardedPoints(row,event,rows,matches=[],rule){
     const grade=isInternational(event)?internationalGrade(event,row.group):eventGrade(event,row.group);
     if(!grade||row.rankDisputed||!Number.isInteger(row.overallRank))return 0;
     if(isInternational(event)){
@@ -49,16 +67,20 @@
       const ties=peers.filter(r=>r.overallRank===row.overallRank).length||1;
       return Math.floor(Array.from({length:ties},(_,i)=>pointsFor(row.overallRank+i,grade)).reduce((a,b)=>a+b,0)*100/ties)/100;
     }
-    return pointsFor(row.overallRank,grade);
+    return pointsFor(row.overallRank,grade)*(rule||domesticRule(row,event,rows,matches)).factor;
   }
-  function calculate(events,results,{year,gender,division,scope='domestic'}){
+  function calculate(events,results,{year,gender,division,scope='domestic',matches=[]}){
     if(!eligibleDivision(division))return [];
-    const international=scope==='international',eventMap=new Map(events.map(e=>[e.id,e])),standings=new Map();
+    const international=scope==='international',eventMap=new Map(events.map(e=>[e.id,e])),standings=new Map(),rules=new Map();
     for(const row of results){
       if(row.gender!==gender||(international?row.group!==division:rankingDivision(row.group)!==rankingDivision(division)))continue;
       const event=eventMap.get(row.event);
       if(!event||!event.date.startsWith(String(year))||isInternational(event)!==international)continue;
-      const grade=international?internationalGrade(event,row.group):eventGrade(event,row.group),points=awardedPoints(row,event,results);
+      const grade=international?internationalGrade(event,row.group):eventGrade(event,row.group);
+      if(!grade)continue;
+      const key=JSON.stringify([row.event,row.group]);
+      if(!international&&!rules.has(key))rules.set(key,domesticRule(row,event,results,matches));
+      const points=awardedPoints(row,event,results,matches,rules.get(key));
       if(!points)continue;
       if(!standings.has(row.athlete))standings.set(row.athlete,{id:row.athlete,name:row.name,aPoints:0,bPoints:0,points:0,events:[]});
       const athlete=standings.get(row.athlete),prior=athlete.events.find(e=>e.event===row.event);
@@ -74,6 +96,6 @@
     }).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
     let rank=0;return rows.map((r,i)=>{if(i===0||r.points!==rows[i-1].points)rank=i+1;return {...r,rank}});
   }
-  const api={eligibleDivision,rankingDivision,isNational,isInternational,eventGrade,internationalGrade,pointsFor,awardedPoints,calculate};
+  const api={domesticRule,eligibleDivision,rankingDivision,isNational,isInternational,eventGrade,internationalGrade,pointsFor,awardedPoints,calculate};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.deltaSeasonPoints=api;
 })(typeof window!=='undefined'?window:globalThis);

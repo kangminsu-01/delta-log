@@ -12,6 +12,25 @@ function client(overrides={}){
 (async()=>{
  const {W,document,storage}=client(),data=await W.deltaPublicResults.load();
  assert(Object.values(data.loadHealth).every(x=>x==='ok'));
+ // Base points are scaled before the best five are selected. Brackets vary by gender and division.
+ {
+  const api=W.deltaSeasonPoints,options={year:2026,gender:'남자',division:'일반',matches:data.matches};
+  const table=api.calculate(data.events,data.results,options);
+  const geum='clivo-100-speed',win=table.find(a=>a.name==='강민수'),second=table.find(a=>a.name==='최상원');
+  assert.equal(win.allEvents.find(e=>e.event===geum).points,75);
+  assert(!win.events.some(e=>e.event===geum));
+  assert.equal(second.events.find(e=>e.event===geum).points,54.5);
+  const e={id:'cup',title:'전국대회',scope:'national',date:'2026-04-01'};
+  const r={event:'cup',gender:'여자',group:'중등',overallRank:2,roundRecords:{'4강':8.3}};
+  const peers=[r,{...r,gender:'남자',roundRecords:{'16강':7.5}},{...r,group:'고등',roundRecords:{'8강':6.9}}];
+  assert.equal(api.awardedPoints(r,e,peers),27.25);
+  assert.equal(api.awardedPoints(r,{...e,date:'2025-04-01'},peers),109);
+  for(const title of ['전국체전','전국선수권','회장배','고미영컵','제17회 코오롱스포츠컵 전국 청소년 스포츠클라이밍대회'])
+    assert.equal(api.awardedPoints(r,{...e,title},peers),title.startsWith('전국')?805:109);
+  assert.equal(api.awardedPoints(r,{...e,scope:'regional'},peers),0);
+  assert.equal(api.domesticRule(r,e,[]).reason,'pending');
+  assert.equal(api.awardedPoints(r,e,[{...r,roundRecords:{'결승':8.4}}]),0);
+ }
  const archive=files['/data/manual-results.json'];const added=archive.events.filter(e=>e.date.startsWith('2025'));assert.equal(added.length,10);const ids=new Set(added.map(e=>e.id));assert.equal(archive.results.filter(r=>ids.has(r.event)).length,344);
  for(const id of ['gg-kaf-2025-provincial','gb-kaf-2025-pohang-youth','gw-kaf-2025-governor']){assert(data.missingEvents.some(e=>e.id===id));assert(!data.results.some(r=>r.event===id));assert(!data.events.some(e=>e.id===id));}
  const jeju=data.results.find(r=>r.event==='jeju-kaf-2025-governor'&&r.athlete==='clivo-53-134');assert.equal(jeju.overallRank,1);assert.equal(jeju.roundRecords['결승'],5.82);assert.equal(data.events.find(e=>e.id===jeju.event).finalsDate,'2025-03-23');
