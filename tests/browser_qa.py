@@ -518,7 +518,7 @@ def log_local_ui_checks(browser,base,mobile):
         # Test left-side touch scrolling against the original whole-summary drag bug.
         p.evaluate("""()=>{
           const box=document.createElement('div');box.id='qaWeightOrder';
-          box.style.cssText='position:fixed;top:120px;left:12px;width:300px;height:320px;overflow:auto;background:white;z-index:999999';
+          box.style.cssText='position:fixed;top:120px;left:12px;width:300px;height:500px;overflow:auto;background:white;z-index:999999';
           document.body.append(box);
           renderWeightSummary(Array.from({length:20},(_,i)=>({id:'qa-'+i,date:today(),category:'Weights',
             weightRole:'main',exercise:'JUMP '+i,weight:10,reps:4,sets:1})),box);
@@ -526,18 +526,38 @@ def log_local_ui_checks(browser,base,mobile):
         headers=p.locator('#qaWeightOrder .weight-summary > summary')
         assert headers.first.evaluate("""h=>!h.onpointerdown&&!!h.lastElementChild.onpointerdown&&
           h.lastElementChild.getBoundingClientRect().left>h.getBoundingClientRect().left+h.offsetWidth/2""")
-        rect=headers.nth(3).bounding_box()
+        title=headers.nth(1).locator('.weight-exercise-name')
+        expect(title).to_be_in_viewport()
+        assert title.evaluate('''el=>{
+          const b=el.getBoundingClientRect();
+          return document.elementFromPoint(b.left+8,b.top+b.height/2)===el;
+        }''')
+        rect=title.bounding_box()
         touch=ctx.new_cdp_session(p)
         for i in range(7):
             touch.send('Input.dispatchTouchEvent',{'type':'touchStart' if i==0 else 'touchMove',
-              'touchPoints':[{'x':rect['x']+27,'y':rect['y']+15-i*16,'id':1}]})
+              'touchPoints':[{'x':rect['x']+8,'y':rect['y']+rect['height']/2-i*16,'id':1}]})
             if i==0:p.wait_for_timeout(400)
         touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
         touch.detach()
         p.wait_for_function("document.getElementById('qaWeightOrder').scrollTop>0",timeout=2500)
         assert headers.first.locator('.weight-exercise-name').text_content()=='JUMP 0'
-        p.locator('#qaWeightOrder').evaluate('el=>el.remove()')
-        print('Left-side scroll preserved exercise order',flush=True)
+        p.evaluate('''()=>{
+          document.getElementById('qaWeightOrder').scrollTop=0;
+          window.qaPersist=persist;persist=()=>true;
+        }''')
+        try:
+            grip=headers.first.locator('.dl-grip')
+            grip.hover()
+            p.mouse.down()
+            p.wait_for_timeout(400)
+            target=headers.nth(1).locator('.dl-grip').bounding_box()
+            p.mouse.move(target['x']+target['width']/2,target['y']+target['height']/2,steps=8)
+            p.mouse.up()
+            expect(headers.first.locator('.weight-exercise-name')).to_have_text('JUMP 1')
+        finally:
+            p.evaluate("()=>{persist=window.qaPersist;delete window.qaPersist;document.getElementById('qaWeightOrder').remove()}")
+        print('Left-side scroll and right-side reorder passed',flush=True)
         # The third exercise must keep its original input and preceding exercise.
         p.emulate_media(reduced_motion='reduce')
         p.evaluate("""()=>{
