@@ -12,6 +12,12 @@ function client(overrides={}){
 (async()=>{
  const {W,document,storage}=client(),data=await W.deltaPublicResults.load();
  assert(Object.values(data.loadHealth).every(x=>x==='ok'));
+ const archive=files['/data/manual-results.json'];const added=archive.events.filter(e=>e.date.startsWith('2025'));assert.equal(added.length,10);const ids=new Set(added.map(e=>e.id));assert.equal(archive.results.filter(r=>ids.has(r.event)).length,344);
+ for(const id of ['gg-kaf-2025-provincial','gb-kaf-2025-pohang-youth','gw-kaf-2025-governor']){assert(data.missingEvents.some(e=>e.id===id));assert(!data.results.some(r=>r.event===id));assert(!data.events.some(e=>e.id===id));}
+ const jeju=data.results.find(r=>r.event==='jeju-kaf-2025-governor'&&r.athlete==='clivo-53-134');assert.equal(jeju.overallRank,1);assert.equal(jeju.roundRecords['결승'],5.82);assert.equal(data.events.find(e=>e.id===jeju.event).finalsDate,'2025-03-23');
+ const busan=data.results.find(r=>r.event==='busan-kaf-2025-geumjeong'&&r.athlete==='clivo-53-134');assert.equal(busan.overallRank,4);assert.equal(busan.roundRecords['8강'],5.38);assert.equal(busan.roundRecords['3위결정'],'FS');
+ const champ=data.results.find(r=>r.event==='central-2025-championship'&&r.athlete==='clivo-53-134');assert.equal(champ.overallRank,9);assert.equal(W.deltaPublicResults.bestFor(champ),null);
+
  const future=client({'/data/world-speed.json':{...files['/data/world-speed.json'],events:[...files['/data/world-speed.json'].events,{id:'test-future-season',date:'2099-01-01',scope:'international'}]}});assert((await future.W.deltaPublicResults.load()).events.some(e=>e.id==='test-future-season'));
  const fail=client({'/data/world-speed.json':null});assert.equal((await fail.W.deltaPublicResults.load()).loadHealth.world,'failed');
  const blackout=client(Object.fromEntries(Object.keys(files).map(k=>[k,null])));assert(Object.values((await blackout.W.deltaPublicResults.load()).loadHealth).every(x=>x==='failed'));
@@ -39,6 +45,7 @@ function client(overrides={}){
  const suite=`
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
+ hubScope='국내';year='2025';scope='전체';eventDivisionFilter='전체';query='';const archiveList=eventItems();for(const name of ['경기도체육대회','포항 전국 청소년','강원특별자치도지사배'])assert(archiveList.includes(name));assert(archiveList.includes('결과 없음'));year='전체';
  download=(name,rows)=>{exported=rows};
  for(const q of ['강민수','Minsu KANG','KANG MINSU','강 민수']){query=q;assert(athletes.filter(athleteQuery).some(a=>a.name==='강민수'));}
  query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';

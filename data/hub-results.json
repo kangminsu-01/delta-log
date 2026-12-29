@@ -77,8 +77,12 @@
       "endDate": "2025-10-19",
       "place": "부산국제스포츠클라이밍경기장",
       "type": "전국대회",
-      "source": "https://clivo.kr/viewer?discipline=speed&competition_id=49",
-      "status": "preliminary"
+      "source": "https://www.kaf.or.kr/result/?bmode=view&idx=175672736",
+      "status": "published",
+      "clivoSource": "https://clivo.kr/viewer?discipline=speed&competition_id=49",
+      "sourceName": "공식 종합성적표 · CLIVO 대진 교차 확인",
+      "qualificationDate": "2025-10-17",
+      "finalsDate": "2025-10-17"
     }
   ],
   "results": [

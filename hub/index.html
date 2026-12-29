@@ -144,16 +144,16 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 .hub-menu[hidden]{display:none}.hub-menu h2{font-size:13px;margin:3px 8px 7px;color:var(--muted);font-weight:700}.hub-menu button{display:flex;align-items:center;justify-content:space-between;gap:22px;width:100%;font-size:14px;padding:10px 8px;border-radius:8px;text-align:left;white-space:nowrap}.hub-menu button:hover,.hub-menu button:focus-visible{background:var(--soft)}.hub-menu button strong{color:var(--muted);font-size:12px}.hub-menu #themeToggle[aria-pressed="true"] strong{color:var(--blue)}
 .search-toolbar{margin-bottom:10px}.search-section{margin-top:24px!important}.search-types{margin-bottom:6px}.search-more{display:block;margin:12px auto 0}.search-athletes .search-en{display:inline;font-size:12px;font-weight:500;margin-left:4px}.search-athletes b{overflow-wrap:anywhere}.tournament-country{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.head{gap:8px}.head .brand img{width:clamp(113px,37vw,166px)}.head-actions{gap:6px}.head-actions .log-link{font-size:10px;padding:6px;display:inline-flex}.menu-toggle{height:34px;width:34px;border-radius:10px}.head nav{gap:7px}.head nav button{font-size:clamp(11px,3.3vw,13px);padding:0 1px}.table-scroll [data-ranking-table]{font-size:12px}.table-scroll [data-ranking-table] th{font-size:11px}.table-scroll [data-ranking-table] th,.table-scroll [data-ranking-table] td{padding:10px 3px}}
-</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.15.14"></head>
+</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.15.15"></head>
 <body>
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="rankings">랭킹</button><button data-page="teams">소속팀</button><button data-page="search">검색</button></nav><div class="head-actions"><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a><div class="hub-menu-anchor"><button class="icon menu-toggle" id="menuToggle" aria-label="설정 메뉴" aria-expanded="false" aria-controls="hubMenu"><span></span><span></span><span></span></button><div class="hub-menu" id="hubMenu" hidden><h2 id="settingsTitle">설정</h2><button type="button" id="langToggle"><span id="langLabel">언어</span><strong id="langValue">한국어</strong></button><button type="button" id="themeToggle" aria-pressed="false"><span id="themeLabel">다크 모드</span><strong id="themeValue">OFF</strong></button></div></div></div></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
-<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.15.14"></script><script src="/js/competition/teams.js?delta-v=3.15.14"></script><script src="/js/competition/route-labels.js?delta-v=3.15.14"></script><script src="/js/competition/public-results.js?delta-v=3.15.14"></script><script src="/js/competition/season-points.js?delta-v=3.15.14"></script><script src="/js/competition/official-rankings.js?delta-v=3.15.14"></script>
-<script src="/js/core/supabase-config.js?delta-v=3.15.14"></script>
-<script src="/js/profile/hub-link/api.js?delta-v=3.15.14"></script>
-<script src="/js/profile/hub-link/view.js?delta-v=3.15.14"></script>
-<link rel="stylesheet" href="/css/design/pager-v2.css?delta-v=3.15.14"><script src="/js/design/swipe-navigation.js?delta-v=3.15.14"></script><script src="/js/design/pager-v2.js?delta-v=3.15.14"></script><script src="/js/design/flow-pager.js?delta-v=3.15.14"></script><script src="/js/qa/reports.js?delta-v=3.15.14"></script>
+<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.15.15"></script><script src="/js/competition/teams.js?delta-v=3.15.15"></script><script src="/js/competition/route-labels.js?delta-v=3.15.15"></script><script src="/js/competition/public-results.js?delta-v=3.15.15"></script><script src="/js/competition/season-points.js?delta-v=3.15.15"></script><script src="/js/competition/official-rankings.js?delta-v=3.15.15"></script>
+<script src="/js/core/supabase-config.js?delta-v=3.15.15"></script>
+<script src="/js/profile/hub-link/api.js?delta-v=3.15.15"></script>
+<script src="/js/profile/hub-link/view.js?delta-v=3.15.15"></script>
+<link rel="stylesheet" href="/css/design/pager-v2.css?delta-v=3.15.15"><script src="/js/design/swipe-navigation.js?delta-v=3.15.15"></script><script src="/js/design/pager-v2.js?delta-v=3.15.15"></script><script src="/js/design/flow-pager.js?delta-v=3.15.15"></script><script src="/js/qa/reports.js?delta-v=3.15.15"></script>
 <script>
 let publicLinkRequest=0;
 let dataset={events:[],results:[],matches:[]};
@@ -324,10 +324,10 @@ function eventDivisionMatches(row,filter){
   return filter==='전체'||(filter==='일반'?row.group==='일반':row.group!=='일반'&&(international(ev(row.event))||window.deltaSeasonPoints.eligibleDivision(row.group)));
 }
 function archiveMissingEvents(){return (dataset.missingEvents||[]).filter(e=>!ev(e.id))}
-function missingCard(e){return `<a class="card event" href="${esc(e.source)}" target="_blank" rel="noopener noreferrer"><div class="details">${eventDates(e)}</div><h3>${esc(e.title)}</h3><span class="details">${profileText('성적 미확인 · 공식 페이지 ↗','Results unavailable · Source ↗')}</span></a>`}
+function missingCard(e){return `<a class="card event" href="${esc(e.source)}" target="_blank" rel="noopener noreferrer"><div class="details">${eventDates(e)}</div><h3>${esc(e.title)}</h3><span class="details">${profileText(international(e)?'성적 미확인 · 공식 페이지 ↗':'결과 없음 · 성적표 미확보 ↗','Results unavailable · Source ↗')}</span></a>`}
 function eventItems(){
  const known=events.filter(e=>inHubScope(e)&&(year==='전체'||e.date.startsWith(year))&&(hubScope==='국제'||scope==='전체'||e.type===scope)&&(eventDivisionFilter==='전체'||results.some(r=>r.event===e.id&&eventDivisionMatches(r,eventDivisionFilter)))&&matchQuery(e.title+' '+e.place));
- const missing=hubScope==='국제'&&eventDivisionFilter==='전체'?archiveMissingEvents().filter(e=>(year==='전체'||e.date.startsWith(year))&&matchQuery(e.title+' '+e.place)):[];
+ const missing=eventDivisionFilter==='전체'?archiveMissingEvents().filter(e=>inHubScope(e)&&(year==='전체'||e.date.startsWith(year))&&(hubScope==='국제'||scope==='전체'||e.type===scope)&&matchQuery(e.title+' '+e.place)):[];
  return [...known,...missing].sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title)).map(e=>ev(e.id)?cardEvent(e):missingCard(e)).join('')||empty(profileText('검색 결과가 없어.','No search results.'));
 }
 function eventList(){return header('대회 결과','스피드 클라이밍 대회 성적 아카이브')+scopeButtons()+`<div class="card toolbar">${searchBox('대회명, 개최지 검색')}${select(['전체',...years()],year,'year','개최 연도')}${hubScope==='국내'?select(['전체','지역대회','전국대회'],scope,'scope','대회 구분'):''}${select(['전체','일반','청소년'],eventDivisionFilter,'event-division','참가 부문')}</div><div id="list" class="card-grid">${eventItems()}</div>`}
@@ -356,6 +356,7 @@ function fourLanes(){return ev(eventId)?.fourLaneDivisions?.includes(gender+'|'+
 function roundTitle(round){return fourLanes()&&round==='8강'?profileText('8강 · 준결승','Round of 8 · Semifinal'):fourLanes()&&round==='16강'?profileText('16강','Round of 16'):profileLocalized(round)}
 function raceNote(e){
  const t=profileText,s=e.supplementarySources;
+ if(e.resultNote)return '<p class="notice">'+esc(t(e.resultNote,e.resultNoteEn||e.resultNote))+'</p>';
  if(!s){let notes=[];
  if(e.seeded)notes.push(t('시딩 기록은 예선, 예선 대결은 토너먼트 탭에 표시해.','Seeding is shown in Qualification, elimination in Tournament.'));
  if(e.unavailableFinal?.includes(gender+'|'+group))notes.push(t('결선 상세 기록 미확인','Final details unavailable'));
@@ -403,6 +404,7 @@ function tournamentView(){
 }
 function resultTable(){
   if(tab==='points')return eventPointsTable();
+  if(ev(eventId)?.rankOnly){const t=profileText,rows=sortedResults();return `<div class="table-scroll"><table class="rank-table" data-result-table><thead><tr><th>${t('종합순위','Overall rank')}</th><th>${t('선수','Athlete')}</th>${resultIdentityHeaders(false)}<th>${t('배번','Bib')}</th><th>${t('개인기록 순위','Individual rank')}</th><th>${t('토너먼트 순위','Tournament rank')}</th><th>${t('비고','Notes')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.overallRank??'—')}</td><td>${btn('athlete',esc(r.name),'row-button',r.athlete)}</td>${resultIdentityCells(r,false)}<td>${esc(r.bib)}</td><td>${esc(r.individualRecordRank??'—')}</td><td>${esc(r.tournamentRank??'—')}</td><td>${esc(r.remark||'—')}</td></tr>`).join('')}</tbody></table></div>`;}
   if(isPartialDivision())return partialResultTable();
   if(tab==='tournament')return tournamentView();
   const rows=sortedResults();if(!rows.length)return empty('해당 부문에 등록된 결과가 없어.');
@@ -581,6 +583,7 @@ function selectedCSV(){let rows;const intl=international(ev(eventId)),identity=i
   else if(isPartialDivision()){if(tab!=='overall')return;rows=[['순위','선수',...identity,'배번','레인','확인 기록','비고'],...sortedResults().map(r=>[r.overallRank,r.name,...cells(r),r.bib,r.resultLane,r.time,r.remark])]}
   else if(tab==='tournament'){const roster=new Map(resultRows().map(r=>[r.athlete,r]));rows=[['라운드','경기 ID','선수',...(intl?['국가']:[]),'루트','승패 순위','기록','배번','선수 ID',...(!intl?['소속']:[])],...tournamentRounds().flatMap(({round,cards})=>cards.flatMap(card=>card.entries.map(m=>{const r=roster.get(m.athlete)||m;return [round,card.id,ath(m.athlete)?.name||m.name||m.athlete,...(intl?[countryLabel(r)]:[]),m.lane?window.deltaCompetitionRoute.normalize(m.lane):null,m.place,m.time??m.status,r.bib??m.bib,m.athlete,...(!intl?[r.team||m.team]:[])];})))];}
   else if(tab==='qualification'){const list=sortedResults(),meta=window.deltaPublicResults.qualificationSummary(list);rows=[['순위','선수',...identity,'배번',...Array.from({length:meta.count},(_,i)=>fourLanes()?'ABCD'[i]:meta.individual?(i+1)+'차':i===0?'A루트':'B루트'),'예선 결과','선수 ID'],...list.map(r=>{const a=window.deltaPublicResults.attempts(r);return [r.qualificationRank,r.name,...cells(r),r.bib,...Array.from({length:meta.count},(_,i)=>a[i]),r.qualificationResult??best(a)??a[0],r.athlete]})]}
+  else if(ev(eventId)?.rankOnly)rows=[['순위','선수',...identity,'배번','대회 최고','선수 ID','개인기록 순위','토너먼트 순위'],...sortedResults().map(r=>[r.overallRank,r.name,...cells(r),r.bib,null,r.athlete,r.individualRecordRank,r.tournamentRank])];
   else rows=[['순위','선수',...identity,'배번','대회 최고','선수 ID'],...sortedResults().map(r=>[r.overallRank,r.name,...cells(r),r.bib,recordBest(r)??r.q1,r.athlete])];
   if(language==='en'&&rows.length)rows[0]=rows[0].map(profileLocalized);
   download(`DELTA_HUB_${eventId}_${gender}_${group}_${tab}.csv`,rows);
@@ -842,6 +845,6 @@ window.deltaQaReports.mount({app:'HUB',page:()=>page,reportMount:document.queryS
  const {data,error}=await c.auth.getSession();return !error&&data.session?c:null;
  }catch{return null;}
 }});
-</script><link rel="stylesheet" href="/css/design/common.css?delta-v=3.15.14">
-<script src="/js/design/dates.js?delta-v=3.15.14"></script>
+</script><link rel="stylesheet" href="/css/design/common.css?delta-v=3.15.15">
+<script src="/js/design/dates.js?delta-v=3.15.15"></script>
 </body></html>

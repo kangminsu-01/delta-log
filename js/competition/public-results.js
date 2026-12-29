@@ -71,7 +71,7 @@
     };
     // A reviewed official ID no longer needs an identity-review warning after linking.
     const identityReview=[...(federation.identityReview||[]),...(world.identityReview||[])].filter(r=>!r.officialId||canonical('wc-athlete-'+r.officialId)==='wc-athlete-'+r.officialId);
-    return {loadHealth,missingEvents:world.missingEvents||[],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
+    return {loadHealth,missingEvents:[...(world.missingEvents||[]),...(manual.missingEvents||[]).filter(domestic)],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
       results:sourceResults.map(remap),
       matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))].map(remap),
       athleteAliases:aliases,athleteDisplayNames:displayNames,identityReview,schedule:federation.schedule||[]};
@@ -105,7 +105,8 @@
     const timed=[];let failed=0,falseStarts=0;
     for(const row of rows){
       const paired=matches.filter(m=>m.event===row.event&&m.athlete===row.athlete&&m.gender===row.gender&&m.group===row.group);
-      const finals=paired.length?paired.map(m=>m.time):Object.values(row.roundRecords||{});
+      const pairedRounds=new Set(paired.map(m=>m.round));
+      const finals=[...paired.map(m=>m.time),...Object.entries(row.roundRecords||{}).filter(([round])=>!pairedRounds.has(round)).map(([,value])=>value)];
       for(const value of [...attempts(row),...finals]){
         if(valid(value)){timed.push(value);continue;}
         const code=String(value??'').trim().toUpperCase();
