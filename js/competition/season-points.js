@@ -44,7 +44,6 @@
   function domesticRule(row,event,rows,matches=[]){
     const grade=eventGrade(event,row.group);
     if(!grade)return {factor:0,reason:'excluded'};
-    if(Number(event.date?.slice(0,4))<2026)return {factor:1,reason:'legacy'};
     const title=String(event.title||'').replace(/\s+/g,'');
     if(grade==='A'||/고미영컵|코오롱(?:스포츠)?컵|(?:^|제?\d+회|대한산악연맹)회장배(?:전국)?(?:청소년|스포츠클라이밍|$)/.test(title))
       return {factor:1,reason:'protected'};

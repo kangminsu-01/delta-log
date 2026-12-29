@@ -24,7 +24,13 @@ function client(overrides={}){
   const r={event:'cup',gender:'여자',group:'중등',overallRank:2,roundRecords:{'4강':8.3}};
   const peers=[r,{...r,gender:'남자',roundRecords:{'16강':7.5}},{...r,group:'고등',roundRecords:{'8강':6.9}}];
   assert.equal(api.awardedPoints(r,e,peers),27.25);
-  assert.equal(api.awardedPoints(r,{...e,date:'2025-04-01'},peers),109);
+  for(const year of [2022,2023,2024,2025,2026,2027])
+    assert.equal(api.awardedPoints(r,{...e,date:year+'-04-01'},peers),27.25);
+  const archiveTable=api.calculate(data.events,data.results,{...options,year:2025});
+  const athlete=archiveTable.find(a=>a.id==='clivo-53-134');
+  assert.equal(athlete.allEvents.find(e=>e.event==='jeju-kaf-2025-governor').points,37.5);
+  assert.equal(athlete.allEvents.find(e=>e.event==='busan-kaf-2025-geumjeong').points,65);
+  assert.equal(athlete.events.length,Math.min(5,athlete.allEvents.length));
   for(const title of ['전국체전','전국선수권','회장배','고미영컵','제17회 코오롱스포츠컵 전국 청소년 스포츠클라이밍대회'])
     assert.equal(api.awardedPoints(r,{...e,title},peers),title.startsWith('전국')?805:109);
   assert.equal(api.awardedPoints(r,{...e,scope:'regional'},peers),0);
