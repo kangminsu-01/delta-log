@@ -122,18 +122,68 @@ const raceLog=(()=>{
    return [stages()[w.round],w.lane,w.outcome].filter(Boolean).join(' · ');
  }
  let statisticsSeason331=today().slice(0,4),lastStatisticsPB331='';
- function performanceRecords331(entries,year){
-   const value=(kind,season)=>{const valid=entries.filter(x=>x.metric==='time'&&x.kind===kind&&Number.isFinite(Number(x.value))&&Number(x.value)>0&&(!season||String(x.date).startsWith(season+'-'))).map(x=>Number(x.value));return valid.length?Math.min(...valid):null;};
-   return {trainingPB:value('training',null),trainingSB:value('training',year),officialPB:value('official',null),officialSB:value('official',year)};
+ // Imported meets can have published times without any dated workouts.
+ // Include these in bests only. Do not create training rows or change historical PB ratios.
+ function statsEntries331(){
+   const items=recordEntries331(),byMeet=new Map();
+   for(const w of workouts)if(w.meetId){
+     if(!byMeet.has(w.meetId))byMeet.set(w.meetId,[]);
+     byMeet.get(w.meetId).push(w);
+   }
+   for(const meet of meets()){
+     const hub=window.deltaAthleteLinkImport?.resultFor(meet);
+     if(!hub||!validSpeedLimitDate(meet.start))continue;
+     const end=meet.end||meet.start,rows=byMeet.get(meet.id)||[];
+     const {resultDay}=meetDays315(meet,rows,hub);
+     const known=d=>validSpeedLimitDate(d)&&d>=meet.start&&d<=end;
+     const times=[];
+     function add(value,date){
+       value=Number(value);
+       if(!Number.isFinite(value)||value<=0)return;
+       times.push(value);
+       const exact=known(date)?date:meet.start===end?meet.start:null;
+       if((exact||end)>today())return;
+       if(!exact&&withinStatsPeriod([{date:meet.start},{date:end}]).length!==2)return;
+       items.push({date:exact||meet.start,value,kind:'official',metric:'time',
+         ...(!exact?{until:end,target:resultDay}:{})});
+     }
+     const q=meet.qualificationDate||hub.qualificationDate;
+     for(const [round,value] of Object.entries(hub.readings||{})){
+       if(!/^q[1-4]$/.test(round)&&!knockout(round))continue;
+       const local=rows.find(w=>w.round===round&&Number(w.time)===Number(value)&&!w.failed&&!w.attemptCode);
+       const day=local?.date||hub.roundDates?.[round]||(/^q[1-4]$/.test(round)?q:meet.finalsDate||hub.finalsDate);
+       add(value,day);
+     }
+     if(!Object.entries(hub.readings||{}).some(([r,v])=>/^q[1-4]$/.test(r)&&Number(v)===Number(hub.qualificationBest)))add(hub.qualificationBest,q);
+     if(!times.includes(Number(hub.best)))add(hub.best,null);
+   }
+   return withinStatsPeriod(items);
  }
- window.deltaPerformanceRecords331=performanceRecords331;
+ function bestEntries331(entries,year){
+   const best={trainingPB:null,trainingSB:null,officialPB:null,officialSB:null};
+   for(const x of entries){
+     const value=Number(x.value);
+     if(x.metric!=='time'||!['training','official'].includes(x.kind)||!Number.isFinite(value)||value<=0)continue;
+     for(const suffix of ['PB','SB']){
+       if(suffix==='SB'&&(!x.date.startsWith(year+'-')||x.until&&!x.until.startsWith(year+'-')))continue;
+       const key=x.kind+suffix,prev=best[key];
+       if(!prev||value<prev.value||value===prev.value&&
+          (prev.until&&!x.until||!!prev.until===!!x.until&&x.date<prev.date)){
+         best[key]={value,date:x.date,until:x.until,target:x.target||x.date};
+       }
+     }
+   }
+   return best;
+ }
+ window.deltaPerformanceRecords331=(entries,year)=>Object.fromEntries(
+   Object.entries(bestEntries331(entries,year)).map(([k,x])=>[k,x?.value??null]));
  function renderPBStats331(){
    const box=$('pbStats');if(!box)return;
    box.hidden=$('speedFilter').value!=='full'||!['','Speed'].includes($('summarySport').value);
    if(box.hidden)return;
-   const limited=!!(period||customRange),items=withinStatsPeriod(recordEntries331()),years=[...new Set([today().slice(0,4),...items.map(x=>x.date.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
+   const limited=!!(period||customRange),items=statsEntries331(),years=[...new Set([today().slice(0,4),...items.map(x=>x.date.slice(0,4))])].filter(y=>/^\d{4}$/.test(y)).sort().reverse();
    if(!years.includes(statisticsSeason331))statisticsSeason331=years[0];
-   const best=performanceRecords331(items,statisticsSeason331);const signature=JSON.stringify([document.documentElement.lang,period,customRange,statisticsSeason331,years,best]);if(signature===lastStatisticsPB331)return;lastStatisticsPB331=signature;
+   const best=bestEntries331(items,statisticsSeason331);const signature=JSON.stringify([document.documentElement.lang,period,customRange,statisticsSeason331,years,best]);if(signature===lastStatisticsPB331)return;lastStatisticsPB331=signature;
    const head=document.createElement('div');head.className='pb-stat-heading331';
    const heading=document.createElement('h3');heading.textContent=limited?t('풀루트 기간 최고기록','Full-route period bests'):t('풀루트 최고기록','Full-route bests');
    const year=document.createElement('select');year.id='pbStatsSeason331';year.setAttribute('aria-label',t('시즌 선택','Season'));
@@ -141,7 +191,22 @@ const raceLog=(()=>{
    const grid=document.createElement('div');grid.className='pb-stat-tiles331';
    for(const [k,label] of limited?[['trainingPB',t('훈련 최고','Training best')],['officialPB',t('공식 최고','Official best')]]:[['trainingPB','TRAINING PB'],['trainingSB','TRAINING SB'],['officialPB','OFFICIAL PB'],['officialSB','OFFICIAL SB']]){
      const tile=document.createElement('div');tile.className='metric';tile.dataset.recordKind=k;
-     const name=document.createElement('small'),number=document.createElement('strong');name.textContent=label;number.textContent=best[k]==null?'—':seconds(best[k]);tile.append(name,number);grid.append(tile);
+     const entry=best[k],name=document.createElement('small'),number=document.createElement('strong');
+     name.textContent=label;number.textContent=seconds(entry?.value);tile.append(name);
+     if(entry){
+       const link=document.createElement('button'),day=document.createElement('small');
+       link.type='button';link.className='pb-date-link';
+       day.textContent=entry.date.replaceAll('-','/')+(entry.until?' – '+entry.until.replaceAll('-','/'):'');
+       const action=entry.until?t('대회 기간 · 결과 보기','Event dates · View result'):t('날짜로 이동','Go to date');
+       link.setAttribute('aria-label',[label,number.textContent,day.textContent,action].join(' · '));
+       link.append(number,day);
+       link.onclick=()=>{
+         openPage('home');selectDate(entry.target);
+         requestAnimationFrame(()=>$('dayOverview')?.scrollIntoView({block:'start',behavior:'instant'}));
+       };
+       tile.append(link);
+     }else tile.append(number);
+     grid.append(tile);
    }
    const caption=document.createElement('small');if(limited)grid.classList.add('selected-range');caption.textContent=limited?(customRange?customRange.join(' – '):t('최근 '+period+'일','Last '+period+' days')):t('PB · 역대 최고 / SB · 선택 연도 최고','PB · All-time best / SB · Selected season best');caption.className='pb-stat-caption331';box.replaceChildren(head,grid,caption);
  }

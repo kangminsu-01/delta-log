@@ -176,16 +176,15 @@ function render(d){
   r.forEach((m,ci)=>{
    const c=d.configs[ci],member=element('div','ss-member');member.dataset.col=ci;member.append(element('h4','ss-member-label',letter(ci)+'. '+name(c)));card.append(member);
    const attempts=element('div','ss-attempts');member.append(attempts);
-   let repCount=null;
-   if(c.type==='partial'){
-    const label=element('label','attempt-count','REP');
-    repCount=element('select');repCount.dataset.repCount='';label.append(repCount);attempts.before(label);
-   }
+   const countText=c.type==='partial'?'REP':t('시도 횟수','Attempts');
+   const label=element('label','attempt-count',countText);
+   const repCount=element('select');repCount.dataset.repCount='';
+   label.append(repCount);attempts.before(label);
    bindAttempts(attempts,c,m.attempts,member,repCount);
    const rest=element('input');rest.type='hidden';rest.dataset.ssField='rest';rest.value=m.rest||'';member.append(rest);
   });
  });
- body.append(button(t('+ 세트 추가','+ Add SET'),()=>rerender(next=>{const prev=next.rounds.at(-1);next.rounds.push(prev.map(m=>({rest:m.rest,attempts:m.attempts.map(()=>blankAttempt())})));mobileRound=next.rounds.length-1;}),'speed-add-button'));
+ body.append(button(t('+ 세트 추가','+ Add SET'),()=>rerender(next=>{const prev=next.rounds.at(-1);next.rounds.push(prev.map(m=>({rest:m.rest,attempts:m.attempts.map(()=>blankAttempt())})));mobileRound=next.rounds.length-1;}),'speed-add-button speed-add-set'));
  applyCompact();panel.replaceChildren(content);
 }
 function start(){if(enabled){if(!confirm(t('입력한 슈퍼세트 내용을 취소할까요?','Discard the current superset?')))return;setEnabled(false);panel.replaceChildren();return;}const populated=$('time')?.value||$('memo')?.value||$('queuedSpeed')?.children.length||[...($('partRows')?.querySelectorAll('[data-k=time]')||[])].some(x=>x.value);if(populated&&!confirm(t('첫 운동을 슈퍼세트로 전환할까요? 기존 일반 입력은 저장 대상에서 제외됩니다.','Switch the first exercise to a superset? Existing regular inputs will not be saved.')))return;const d=defaultState();setEnabled(true);render(d);panel.scrollIntoView?.({block:'start',behavior:'smooth'});}
@@ -274,7 +273,7 @@ function makeExtraCard(d){
   const sub=last.querySelector('[data-segment]').value;
   appendSet({sub,attempts:Array.from(last.querySelectorAll('.ss-attempt'),()=>blankAttempt())});
   numberSets();
- },'speed-add-button');
+ },'speed-add-button speed-add-set');
  if(part)card.append(addSet);
  function numberSets(){
   if(!part)return;

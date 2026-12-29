@@ -184,3 +184,5 @@ body .meet315 .meet-attempt315{display:block;width:100%;background:var(--backgro
 .meet-days315>div{flex:1 0 76px;text-align:center;background:var(--dl-neutral);padding:9px 4px;border-radius:14px;font-size:14px}
 .meet-days315 span{display:block;font-size:12px}
 .meet-days315 .race-day315{background:var(--dl-accent);color:white;font-weight:700}
+
+.race315-row.race315-unknown{color:var(--dl-muted);font-size:12px}

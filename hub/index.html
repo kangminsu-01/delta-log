@@ -144,22 +144,23 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 .hub-menu[hidden]{display:none}.hub-menu h2{font-size:13px;margin:3px 8px 7px;color:var(--muted);font-weight:700}.hub-menu button{display:flex;align-items:center;justify-content:space-between;gap:22px;width:100%;font-size:14px;padding:10px 8px;border-radius:8px;text-align:left;white-space:nowrap}.hub-menu button:hover,.hub-menu button:focus-visible{background:var(--soft)}.hub-menu button strong{color:var(--muted);font-size:12px}.hub-menu #themeToggle[aria-pressed="true"] strong{color:var(--blue)}
 .search-toolbar{margin-bottom:10px}.search-section{margin-top:24px!important}.search-types{margin-bottom:6px}.search-more{display:block;margin:12px auto 0}.search-athletes .search-en{display:inline;font-size:12px;font-weight:500;margin-left:4px}.search-athletes b{overflow-wrap:anywhere}.tournament-country{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.head{gap:8px}.head .brand img{width:clamp(113px,37vw,166px)}.head-actions{gap:6px}.head-actions .log-link{font-size:10px;padding:6px;display:inline-flex}.menu-toggle{height:34px;width:34px;border-radius:10px}.head nav{gap:7px}.head nav button{font-size:clamp(11px,3.3vw,13px);padding:0 1px}.table-scroll [data-ranking-table]{font-size:12px}.table-scroll [data-ranking-table] th{font-size:11px}.table-scroll [data-ranking-table] th,.table-scroll [data-ranking-table] td{padding:10px 3px}}
-</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.15.15"></head>
+</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.15.16"></head>
 <body>
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="rankings">랭킹</button><button data-page="teams">소속팀</button><button data-page="search">검색</button></nav><div class="head-actions"><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a><div class="hub-menu-anchor"><button class="icon menu-toggle" id="menuToggle" aria-label="설정 메뉴" aria-expanded="false" aria-controls="hubMenu"><span></span><span></span><span></span></button><div class="hub-menu" id="hubMenu" hidden><h2 id="settingsTitle">설정</h2><button type="button" id="langToggle"><span id="langLabel">언어</span><strong id="langValue">한국어</strong></button><button type="button" id="themeToggle" aria-pressed="false"><span id="themeLabel">다크 모드</span><strong id="themeValue">OFF</strong></button></div></div></div></div></header>
 <main class="wrap" id="main" tabindex="-1"></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
-<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.15.15"></script><script src="/js/competition/teams.js?delta-v=3.15.15"></script><script src="/js/competition/route-labels.js?delta-v=3.15.15"></script><script src="/js/competition/public-results.js?delta-v=3.15.15"></script><script src="/js/competition/season-points.js?delta-v=3.15.15"></script><script src="/js/competition/official-rankings.js?delta-v=3.15.15"></script>
-<script src="/js/core/supabase-config.js?delta-v=3.15.15"></script>
-<script src="/js/profile/hub-link/api.js?delta-v=3.15.15"></script>
-<script src="/js/profile/hub-link/view.js?delta-v=3.15.15"></script>
-<link rel="stylesheet" href="/css/design/pager-v2.css?delta-v=3.15.15"><script src="/js/design/swipe-navigation.js?delta-v=3.15.15"></script><script src="/js/design/pager-v2.js?delta-v=3.15.15"></script><script src="/js/design/flow-pager.js?delta-v=3.15.15"></script><script src="/js/qa/reports.js?delta-v=3.15.15"></script>
+<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.15.16"></script><script src="/js/competition/teams.js?delta-v=3.15.16"></script><script src="/js/competition/route-labels.js?delta-v=3.15.16"></script><script src="/js/competition/public-results.js?delta-v=3.15.16"></script><script src="/js/competition/season-points.js?delta-v=3.15.16"></script><script src="/js/competition/official-rankings.js?delta-v=3.15.16"></script>
+<script src="/js/core/supabase-config.js?delta-v=3.15.16"></script>
+<script src="/js/profile/hub-link/api.js?delta-v=3.15.16"></script>
+<script src="/js/profile/hub-link/view.js?delta-v=3.15.16"></script>
+<link rel="stylesheet" href="/css/design/pager-v2.css?delta-v=3.15.16"><script src="/js/design/swipe-navigation.js?delta-v=3.15.16"></script><script src="/js/design/pager-v2.js?delta-v=3.15.16"></script><script src="/js/design/flow-pager.js?delta-v=3.15.16"></script><script src="/js/qa/reports.js?delta-v=3.15.16"></script>
 <script>
 let publicLinkRequest=0;
 let dataset={events:[],results:[],matches:[]};
 let officialRanking=null,officialRankingLoading=true,historicalRanking=null,historicalRankingLoading=true;
 let language='ko';try{if(localStorage.getItem('kangplayerDisplayLanguage')==='en')language='en'}catch{}
 let events=[], results=[], matches=[], athletes=[];
+let eventFromList=false;
 let page='home',eventId='',athleteId='',gender='남자',group='일반',year='전체',scope='전체',season='',tab='overall',query='',homeGender='남자';
 let rankingMode='points',eventDivisionFilter='전체',hubScope='국내',rankingCountry='전체';
 let searchType='전체',searchLimit=40,searchReturn={query:'',type:'전체'};
@@ -390,30 +391,83 @@ function tournamentRounds(){
     return {round,cards};
   }).filter(round=>round.cards.length);
 }
+// Display only. Leave published match IDs, CSV, points and head-to-head records intact.
+// IFSC 2024 Rules, Annex 4. Check modeled advancement against the actual standings.
+function displayRounds(rounds,rows){
+  if(!rounds.length||fourLanes()||ev(eventId)?.seeded||international(ev(eventId)))return rounds;
+  const first=rounds[0].round;
+  const order={'16강':[1,16,8,9,4,13,5,12,2,15,7,10,3,14,6,11],'8강':[1,8,4,5,2,7,3,6],'4강':[1,4,2,3]}[first];
+  const roster=new Map(rows.map(r=>[r.athlete,r]));
+  const competitors=rows.filter(r=>Object.keys(r.roundRecords||{}).length);
+  const ranks=competitors.every(r=>valid(r.qualificationRank));
+  const seed=r=>ranks?r.qualificationRank:r.qualificationResult;
+  const seeded=competitors.slice().sort((a,b)=>seed(a)-seed(b));
+  const complete=order&&order.length===seeded.length&&seeded.every((r,i)=>valid(seed(r))&&
+    (ranks?seed(r)===i+1:!i||seed(r)>seed(seeded[i-1])));
+  let slots=complete?order.map(i=>seeded[i-1]):null;
+  const out=[];
+  for(const column of rounds){
+    const {round,cards}=column;
+    if(cards.some(c=>c.id!=null)){out.push(column);slots=null;continue;}
+    const entries=new Map(cards.flatMap(c=>c.entries.map(r=>[r.athlete,r])));
+    const medal=round==='결승'||round==='3위결정';
+    const n=medal?2:Number.parseInt(round,10);
+    const low=round==='3위결정'?3:1;
+    const advanced=r=>r.overallRank>=low&&r.overallRank<low+n/2;
+    const participants=rows.filter(r=>r.overallRank>=low&&r.overallRank<low+n);
+    let pairs=medal?participants:slots;
+    // A qualifier with FS and no time may appear in standings but not the semifinal.
+    const singleSemi=round==='4강'&&entries.size===2&&competitors.length===3&&
+      participants.every(r=>competitors.includes(r)||r.qualificationResult==='FS');
+    if(!pairs&&singleSemi)pairs=[...entries.keys()].map(id=>roster.get(id));
+    if(!pairs||pairs.length!==(singleSemi?2:n)||new Set(pairs.map(r=>r.overallRank)).size!==pairs.length||
+       pairs.some(r=>!participants.includes(r))||[...entries.keys()].some(id=>!pairs.includes(roster.get(id)))){
+      out.push(column);slots=null;continue;
+    }
+    const grouped=[],next=[];
+    for(let i=0;i<pairs.length;i+=2){
+      const pair=pairs.slice(i,i+2);
+      if(pair.filter(advanced).length!==1||!pair.some(r=>entries.has(r.athlete)))break;
+      const [winner,loser]=advanced(pair[0])?pair:[pair[1],pair[0]];
+      const a=entries.get(winner.athlete)?.time,b=entries.get(loser.athlete)?.time;
+      if(!medal&&valid(b)&&(valid(a)&&a>b||['F','FS','DNS','DSQ'].includes(a)))break;
+      next.push(winner);
+      grouped.push({derived:true,entries:[winner,loser].map((r,j)=>({
+        ...entries.get(r.athlete),athlete:r.athlete,name:r.name,place:j+1
+      }))});
+    }
+    if(grouped.length*2!==pairs.length){out.push(column);slots=null;continue;}
+    out.push({round,cards:grouped});slots=next;
+  }
+  return out;
+}
 function tournamentView(){
-  const t=profileText,rounds=tournamentRounds();
+  const t=profileText,rounds=displayRounds(tournamentRounds(),resultRows());
   if(!rounds.length)return empty(t('등록된 토너먼트 기록이 없어.','No tournament results are published.'));
-  const hasIndividual=rounds.some(round=>round.cards.some(card=>card.id==null));
+  const reconstructed=rounds.some(column=>column.cards.some(c=>c.derived));
+  const hasIndividual=rounds.some(column=>column.cards.some(c=>c.id==null&&!c.derived));
   const missing=ev(eventId)?.missingRounds?.[gender+'|'+group]||[];
-  const notice=hasIndividual?`<p class="notice">${t('상대 선수·레인이 공개되지 않은 라운드는 선수별 기록으로 표시해.','Rounds with unpublished pairings or lanes show individual results.')}</p>`:'';
+  const notice=(reconstructed?'<p class="notice">'+t('대진 재구성 · 예선 순위 또는 예선 기록과 종합 순위를 바탕으로 구성했어. 미공개 기록은 —로 표시해.','Reconstructed bracket using qualification ranks or times and final standings. Unpublished times appear as —.')+'</p>':'')
+    +(hasIndividual?'<p class="notice">'+t('상대를 확인할 수 없는 경기는 상대 칸을 비워 뒀어.','Unconfirmed opponents are left blank.')+'</p>':'');
   const roster=new Map(resultRows().map(r=>[r.athlete,r]));
   const columns=rounds.map(({round,cards})=>({
     title:round==='4강'?t('준결승','Semifinal'):round==='3위결정'?t('3·4위전','Bronze medal'):roundTitle(round),
     final:round==='결승',bronze:round==='3위결정',
-    cards:cards.map(card=>({unpaired:card.id==null,entries:card.entries.map(r=>({...r,id:r.athlete,name:ath(r.athlete)?.name||r.name||r.athlete,
+    cards:cards.map(card=>({unpaired:card.id==null&&!card.derived,entries:card.entries.map(r=>({...r,id:r.athlete,name:ath(r.athlete)?.name||r.name||r.athlete,
       country:international(ev(eventId))?countryLabel(roster.get(r.athlete)||r):'',time:r.time==null?r.status:fmt(r.time)}))}))
   }));
   const podium=resultRows().filter(r=>r.overallRank>0&&r.overallRank<=3).map(r=>{
    const match=selectedMatches().find(m=>m.athlete===r.athlete&&m.round===(r.overallRank===3&&!fourLanes()?'3위결정':'결승'));
-   return {rank:r.overallRank,name:r.name,time:match?.time!=null?fmt(match.time):''};
+   const finish=r.overallRank===3&&!fourLanes()?'3위결정':'결승';
+   return {rank:r.overallRank,name:r.name,time:fmt(match?.time??match?.status??r.roundRecords?.[finish])};
   });
   return notice+missing.map(r=>'<p class="notice">'+esc(roundTitle(r))+' · '+t('기록 미확인','Results unavailable')+'</p>').join('')+window.deltaCompetitionRoute.bracket(columns,podium,t);
 }
 function resultTable(){
   if(tab==='points')return eventPointsTable();
+  if(tab==='tournament')return tournamentView();
   if(ev(eventId)?.rankOnly){const t=profileText,rows=sortedResults();return `<div class="table-scroll"><table class="rank-table" data-result-table><thead><tr><th>${t('종합순위','Overall rank')}</th><th>${t('선수','Athlete')}</th>${resultIdentityHeaders(false)}<th>${t('배번','Bib')}</th><th>${t('개인기록 순위','Individual rank')}</th><th>${t('토너먼트 순위','Tournament rank')}</th><th>${t('비고','Notes')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.overallRank??'—')}</td><td>${btn('athlete',esc(r.name),'row-button',r.athlete)}</td>${resultIdentityCells(r,false)}<td>${esc(r.bib)}</td><td>${esc(r.individualRecordRank??'—')}</td><td>${esc(r.tournamentRank??'—')}</td><td>${esc(r.remark||'—')}</td></tr>`).join('')}</tbody></table></div>`;}
   if(isPartialDivision())return partialResultTable();
-  if(tab==='tournament')return tournamentView();
   const rows=sortedResults();if(!rows.length)return empty('해당 부문에 등록된 결과가 없어.');
   const qual=tab==='qualification',meta=window.deltaPublicResults.qualificationSummary(rows);
   const headers=qual?Array.from({length:meta.count},(_,i)=>fourLanes()?'ABCD'[i]:meta.individual?(i+1)+'차':window.deltaCompetitionRoute.label(i===0?'A':'B',language)):[];
@@ -720,7 +774,7 @@ function render(scroll=true,fast=false,prepared=null,navigating=false){
   if(scroll)window.scrollTo({top:0,behavior:'instant'});else saveHubState();
   scheduleHubPreviews();
 }
-function hubState(){return {page,eventId,athleteId,gender,group,year,scope,season,tab,query,homeGender,rankingMode,eventDivisionFilter,hubScope,rankingCountry,searchType,searchLimit,searchReturn,officialProfileYear,worldRankingYear,athleteProfileYear,athleteProfileScope,athleteProfilePoint,athleteOpponent,athleteH2HYear,athleteH2HScope,scroll:window.scrollY};}
+function hubState(){return {page,eventFromList,eventId,athleteId,gender,group,year,scope,season,tab,query,homeGender,rankingMode,eventDivisionFilter,hubScope,rankingCountry,searchType,searchLimit,searchReturn,officialProfileYear,worldRankingYear,athleteProfileYear,athleteProfileScope,athleteProfilePoint,athleteOpponent,athleteH2HYear,athleteH2HScope,scroll:window.scrollY};}
 function hubUrl(){
  const url=new URL(location.href);url.search='';url.hash='';
  if(page==='event'){url.searchParams.set('event',eventId);url.searchParams.set('tab',tab);url.searchParams.set('gender',gender==='여자'?'women':'men');url.searchParams.set('division',group);}
@@ -738,7 +792,7 @@ let hubReady=false;
 function saveHubState(){if(hubReady)history.replaceState({deltaHub:hubState()},'',hubUrl());}
 function pushHubState(){if(hubReady)history.pushState({deltaHub:hubState()},'',hubUrl());}
 function assignHubState(state){
- ({page,eventId,athleteId,gender,group,year,scope,season,tab,query,homeGender,rankingMode,eventDivisionFilter,hubScope='국내',rankingCountry='전체',searchType='전체',searchLimit=40,searchReturn={query:'',type:'전체'},officialProfileYear='current',worldRankingYear='current',athleteProfileYear,athleteProfileScope,athleteProfilePoint,athleteOpponent,athleteH2HYear,athleteH2HScope}=state);
+ ({page,eventFromList=false,eventId,athleteId,gender,group,year,scope,season,tab,query,homeGender,rankingMode,eventDivisionFilter,hubScope='국내',rankingCountry='전체',searchType='전체',searchLimit=40,searchReturn={query:'',type:'전체'},officialProfileYear='current',worldRankingYear='current',athleteProfileYear,athleteProfileScope,athleteProfilePoint,athleteOpponent,athleteH2HYear,athleteH2HScope}=state);
  if(page==='athletes'){page='search';searchType='선수'}
 }
 function restoreHubState(state){
@@ -750,6 +804,8 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveHubState,160);},{passive:true});
 function setHubPage(p,v){const previous=page;if(previous==='search')searchReturn={query,type:searchType};query='';page=p;if(p==='search'){query=previous==='athlete'?searchReturn.query:'';searchType=v==='athletes'?'선수':previous==='athlete'?searchReturn.type:'전체';searchLimit=40;}if(p==='events'){year='전체';scope='전체';eventDivisionFilter='전체'}if(p==='rankings'){gender='남자';group='일반';worldRankingYear='current';rankingMode=v==='record'?'record':v==='points'?'points':hubScope==='국제'?'official':'points';}if(p==='event'){hubScope=international(ev(v))?'국제':'국내';eventId=v;tab='overall';if(previous==='events'&&eventDivisionFilter!=='전체'){const selected=eventDivisions().filter(r=>eventDivisionMatches(r,eventDivisionFilter));const preferred=selected.find(r=>r.gender===gender)||selected[0];if(preferred){gender=preferred.gender;group=preferred.group;}}ensureEventDivision()}if(p==='athlete'){athleteId=canonicalAthleteId(v);officialProfileYear=previous==='rankings'&&rankingMode==='official'&&hubScope==='국제'?worldRankingYear:'current';athleteProfileYear='전체';athleteProfileScope='전체';athleteProfilePoint='';athleteOpponent='';athleteH2HYear='전체';athleteH2HScope='전체'}}
 function go(p,v,fast=false,focusSearch=!fast){hubFlow?.cancel();if(p==='athletes'){p='search';v='athletes'}const samePage=p===page&&(p!=='event'||v===eventId)&&(p!=='athlete'||canonicalAthleteId(v)===athleteId);if(samePage&&hubReady&&!(p==='search'&&v==='athletes'&&searchType!=='선수'))return;saveHubState();
+ // The previous history entry contains all list filters, search and scroll position.
+ eventFromList=hubReady&&page==='events'&&p==='event';
  setHubPage(p,v);
  const prepared=fast&&v===undefined&&hubTabs.includes(p)?hubPreviews.get(p):null;
  const valid=prepared?.key===previewKey()?prepared:null;
@@ -760,6 +816,9 @@ function go(p,v,fast=false,focusSearch=!fast){hubFlow?.cancel();if(p==='athletes
 document.addEventListener('click',e=>{
   const point=e.target.closest('[data-profile-point]');if(point&&page==='athlete'){athleteProfilePoint=point.dataset.profilePoint;render(false);return}
   const b=e.target.closest('button');if(!b)return;if(b.dataset.page){window.deltaSwipeNavigation.runFast(()=>go(b.dataset.page,undefined,hubTabs.includes(b.dataset.page),true));return}const {action,value}=b.dataset;
+  if(action==='events'&&page==='event'&&eventFromList&&b.classList.contains('back')){
+   saveHubState();history.back();return;
+  }
   if(['home','events','event','athletes','athlete','rankings','search'].includes(action)){go(action,value);return}
   if(action==='retry-load'){location.reload();return}
   if(action==='favorite-toggle'){toggleFavorite(value);render(false);return}
@@ -852,6 +911,6 @@ window.deltaQaReports.mount({app:'HUB',page:()=>page,reportMount:document.queryS
  const {data,error}=await c.auth.getSession();return !error&&data.session?c:null;
  }catch{return null;}
 }});
-</script><link rel="stylesheet" href="/css/design/common.css?delta-v=3.15.15">
-<script src="/js/design/dates.js?delta-v=3.15.15"></script>
+</script><link rel="stylesheet" href="/css/design/common.css?delta-v=3.15.16">
+<script src="/js/design/dates.js?delta-v=3.15.16"></script>
 </body></html>

@@ -21,8 +21,9 @@
     const rows=card.entries.map(r=>{
      const win=r.place===1||r.advanced===true;
      const meta=[normalize(r.lane),r.country,card.entries.length>2&&r.place?'#'+r.place:''].filter(Boolean).join(' · ');
-     return '<div class="race315-row" data-person="'+esc(card.unpaired?'':r.id)+'"><span><small>'+esc(meta)+'</small>'+esc(r.name)+'</span><b class="'+(win?'race315-win':'')+'">'+esc(r.time||'—')+'</b></div>';
+     return '<div class="race315-row" data-person="'+esc(r.id)+'"><span><small>'+esc(meta)+'</small>'+esc(r.name)+'</span><b class="'+(win?'race315-win':'')+'">'+esc(r.time||'—')+'</b></div>';
     });
+    if(card.unpaired&&rows.length===1)rows.push('<div class="race315-row race315-unknown"><span>'+t('상대 미확인','Unknown opponent')+'</span><b>—</b></div>');
     return '<div class="race315-match"'+(c.bronze?' data-bronze="true"':'')+'>'+rows.join('')+'</div>';
    }).join('');
    return '<section class="race315-col"><h3>'+esc(column.title)+'</h3><div class="race315-stack">'+cards(column)+(column.final&&bronze?'<div><h3>'+esc(bronze.title)+'</h3>'+cards(bronze)+'</div>':'')+'</div></section>';

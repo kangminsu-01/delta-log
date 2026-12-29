@@ -93,12 +93,48 @@ function client(overrides={}){
  const log=read('js/competition/athletes.js');
  const parserSource=log.slice(log.indexOf('const t=dlText'),log.indexOf('// 한글 이름의 영문 표기'))+log.slice(log.indexOf('const stageOrder='),log.indexOf('function deriveRanks'))+log.slice(log.indexOf('function parseMatches('),log.indexOf('function resolveMatchAthlete'));
  const parser=new Function('window','dlText','esc',parserSource+';return {parse,parseMatches,roundCode,sameAthlete}')(W,(ko,en)=>ko,String);
+ const navigation=body.slice(body.indexOf('function assignHubState'),body.indexOf("window.addEventListener('popstate'"))+
+  body.slice(body.indexOf('function setHubPage'),body.indexOf("document.addEventListener('click'",body.indexOf('function setHubPage')));
  const suite=`
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
  hubScope='국내';year='2025';scope='전체';eventDivisionFilter='전체';query='';const archiveList=eventItems();for(const name of ['경기도체육대회','포항 전국 청소년','강원특별자치도지사배'])assert(archiveList.includes(name));assert(archiveList.includes('결과 없음'));year='2024';
  const events24=eventItems();for(const name of ['김홍빈컵','고미영컵','서울특별시장기','한옥마을배','포항 전국 청소년'])assert(events24.includes(name),name);
  assert(events24.includes('결과 없음'));year='전체';
+ // Detail navigation must preserve the list's original scope and query.
+ {
+   page='events';year='2024';scope='전국대회';eventDivisionFilter='일반';query='전국';
+   const list=eventItems();window.scrollY=473;
+   const saved=hubState();
+   setHubPage('event','central-2024-championship');tab='tournament';
+   assert(eventDetail().includes('class="back" data-action="events"'));
+   assignHubState(saved);assert.equal(eventItems(),list);
+   assert.deepEqual([year,scope,eventDivisionFilter,query,saved.scroll],['2024','전국대회','일반','전국',473]);
+   year=scope=eventDivisionFilter='전체';query='';
+ }
+ {
+   let count=0,pairs=0;
+   for(const e of events.filter(e=>!international(e)&&e.date.startsWith('2024'))){
+     eventId=e.id;tab='tournament';
+     for(const div of new Set(byEvent.get(e.id).map(r=>r.gender+'|'+r.group))){
+       [gender,group]=div.split('|');
+       const source=tournamentRounds(),snapshot=JSON.stringify(source);
+       const columns=displayRounds(source,resultRows());
+       assert.equal(JSON.stringify(source),snapshot);
+       if(!columns.length)continue;
+       count++;
+       for(const {cards} of columns)for(const card of cards){
+         if(!card.derived)continue;
+         assert.equal(card.entries.length,2);
+         assert.equal(new Set(card.entries.map(r=>r.athlete)).size,2);
+         pairs++;
+       }
+       const html=tournamentView();assert(html.includes('race315-grid'));assert(html.includes('race315-podium'));
+     }
+   }
+   assert(count>=28);
+   console.log('2024 divisions, reconstructed pairs',count,pairs);
+ }
  download=(name,rows)=>{exported=rows};
  for(const q of ['강민수','Minsu KANG','KANG MINSU','강 민수']){query=q;assert(athletes.filter(athleteQuery).some(a=>a.name==='강민수'));}
  query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';
@@ -116,6 +152,6 @@ function client(overrides={}){
  assert.equal(legacy[0].round,'Round of 16');assert.equal(legacy[0].athletes[1].time,'5.50');assert.equal(legacy[1].athletes.length,1);assert.equal(legacy[1].athletes[0].place,null);
  assert(parser.sameAthlete({name:'Test Athlete',bib:'12'},legacy[0].athletes[0]));assert(!parser.sameAthlete({name:'Test Athlete',athleteId:'a'},{name:'Test Athlete',athleteId:'b'}));
  const en=parser.parseMatches('Round,Match ID,Athlete,Route,Match position,Time,Bib,Athlete ID\n16강,H1,Test Athlete,A,1,5.25,12,a\n16강,H1,Opponent,B,2,5.50,13,b');assert.equal(en[0].athletes[0].athleteId,'a');
- const result=new Function('window','document','localStorage','location','input','official','historical','assert','parser',definitions+suite)(W,document,storage,{href:'https://fixture.local/hub/',protocol:'https:'},data,official,historical,assert,parser);
+ const result=new Function('window','document','localStorage','location','input','official','historical','assert','parser',definitions+navigation+suite)(W,document,storage,{href:'https://fixture.local/hub/',protocol:'https:'},data,official,historical,assert,parser);
  console.log('DELTA HUB regression checks passed:',result);
 })().catch(e=>{console.error(e);process.exitCode=1});

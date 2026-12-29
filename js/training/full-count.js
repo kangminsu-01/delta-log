@@ -1,7 +1,7 @@
 (()=>{
  const form=$('workoutForm'),queue=$('queuedSpeed'),row=$('fullCountRow'),count=$('fullCount');
  const total=()=>queue.childElementCount+1;
- const enabled=()=>$('category').value==='Speed'&&$('speedType').value==='full'&&!$('meetChoice').value&&!$('timeFields').hidden&&!$('speedBatch').hidden&&!form.classList.contains('speed-superset-active');
+ const enabled=()=>$('category').value==='Speed'&&['full','tempo'].includes($('speedType').value)&&!$('meetChoice').value&&!$('timeFields').hidden&&!$('speedBatch').hidden&&!form.classList.contains('speed-superset-active');
  function sync(){
   row.hidden=!enabled();
   const label=noteT('시도 횟수','Attempts');

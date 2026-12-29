@@ -110,6 +110,7 @@
       if(e){
        const event={...e,endDate:e.endDate||e.date};
        const own=knownAttempts(event,rows[0],eventMatches.get(e.id)||[]);
+       result.roundDates=Object.fromEntries(own.map(a=>[a.round,a.date]));
        result.qualificationDate=knownDate(e.qualificationDate,event);
        result.finalsDate=own.filter(a=>!/^q[1-4]$/.test(a.round)).map(a=>a.date).sort().at(-1)||knownDate(e.finalsDate,event);
        result.pairs=pairedAttempts(rows[0],eventMatches.get(e.id)||[]);
