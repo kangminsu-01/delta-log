@@ -45,10 +45,21 @@ function client(overrides={}){
 
  const domestic24=data.events.filter(e=>e.date.startsWith('2024')&&!W.deltaSeasonPoints.isInternational(e));
  const ids24=new Set(domestic24.map(e=>e.id)),rows24=data.results.filter(r=>ids24.has(r.event));
- assert.equal(ids24.size,9);assert.equal(rows24.length,317);
+ assert.equal(ids24.size,10);assert.equal(rows24.length,345);
  const missing24=data.missingEvents.filter(e=>e.date.startsWith('2024')&&!W.deltaSeasonPoints.isInternational(e));
- assert.equal(missing24.length,6);assert(missing24.every(e=>!ids24.has(e.id)&&!data.results.some(r=>r.event===e.id)));
- assert.equal(new Set(rows24.map(r=>r.event+'|'+r.athlete)).size,317);
+ assert.equal(missing24.length,5);assert(missing24.every(e=>!ids24.has(e.id)&&!data.results.some(r=>r.event===e.id)));
+ assert.equal(new Set(rows24.map(r=>r.event+'|'+r.athlete)).size,345);
+ const hanok24=rows24.filter(r=>r.event==='jb-kaf-2024-hanok');
+ for(const [gender,count] of [['남자',16],['여자',12]]){
+  const division=hanok24.filter(r=>r.gender===gender).sort((a,b)=>a.overallRank-b.overallRank);
+  assert.equal(division.length,count);
+  assert.equal(division.filter(r=>'8강' in r.roundRecords).length,8);
+  assert.equal(W.deltaSeasonPoints.domesticRule(division[0],domestic24.find(e=>e.id===division[0].event),division).factor,0.5);
+ }
+ assert.equal(hanok24.find(r=>r.bib==='185').roundRecords['8강'],'IRM');
+ assert.equal(hanok24.find(r=>r.bib==='088').roundRecords['8강'],'DNS');
+ assert.equal(hanok24.find(r=>r.bib==='099').roundRecords['3위결정'],11.99);
+ assert.equal(hanok24.find(r=>r.bib==='180').time,null);
  const season24=W.deltaSeasonPoints.calculate(data.events,data.results,{year:2024,gender:'남자',division:'일반',matches:data.matches});
  const sample24=season24.find(a=>a.id==='clivo-53-134');
  assert.equal(sample24.events.find(e=>e.event==='gj-kaf-2024-kimhongbin').points,41.5);
