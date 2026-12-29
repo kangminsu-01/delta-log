@@ -290,13 +290,40 @@ window.addEventListener('popstate',()=>{
 });
 desktop.addEventListener?.('change',()=>{if(p.classList.contains('settings-open'))display(history.state?.deltaSettingsCategory||'');});
 const shortcut=document.createElement('button');
-shortcut.id='feedSettings315';shortcut.type='button';shortcut.setAttribute('aria-controls','deltaSettings');
-shortcut.onclick=()=>{
- if(!approved||!$('feed').classList.contains('active'))return;
+const feedActions=document.createElement('div');
+feedActions.id='feedActions315';feedActions.hidden=true;feedActions.translate=false;
+const feedSettings=document.createElement('button'),feedLogout=document.createElement('button');
+feedSettings.type=feedLogout.type=shortcut.type='button';
+feedActions.append(feedSettings,feedLogout);
+shortcut.id='feedSettings315';shortcut.setAttribute('aria-controls',feedActions.id);
+$('feedProfile340').after(shortcut,feedActions);
+const canUseMenu=()=>approved&&$('feed').classList.contains('active')&&document.body.classList.contains('authorized');
+function toggleFeedMenu(open=false){
+ feedActions.hidden=!(open&&canUseMenu());
+ shortcut.setAttribute('aria-expanded',String(!feedActions.hidden));
+}
+toggleFeedMenu();
+shortcut.onclick=()=>toggleFeedMenu(feedActions.hidden);
+feedSettings.onclick=()=>{
+ toggleFeedMenu();
+ if(!canUseMenu())return;
  openPage('profile');
  show('',true);
 };
-$('feedProfile340').after(shortcut);
+feedLogout.onclick=()=>{
+ toggleFeedMenu();
+ if(canUseMenu())$('accountLogout').click();
+};
+function dismissFeedMenu(e){
+ if(!feedActions.hidden&&!feedActions.contains(e.target)&&!shortcut.contains(e.target))toggleFeedMenu();
+}
+document.addEventListener('pointerdown',dismissFeedMenu);
+document.addEventListener('focusin',dismissFeedMenu);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!feedActions.hidden){toggleFeedMenu();shortcut.focus();}
+});
+const menuObserver=new MutationObserver(()=>{if(!feedActions.hidden&&!canUseMenu())toggleFeedMenu();});
+for(const node of [$('feed'),document.body])menuObserver.observe(node,{attributeFilter:['class']});
 gear.onclick=()=>show();$('deltaSettingsBack').onclick=()=>window.deltaSettingsClose();$('settingsDetailBack314').onclick=()=>window.deltaSettingsClose();
 $('settingsEditProfile314').onclick=()=>{
  if(!history.state?.deltaSettings)return;
@@ -311,7 +338,8 @@ const badge=document.createElement('button');badge.id='deltaSyncBadge';badge.typ
 let ready=false;function refresh(){refreshSpeedLimit();refreshFavorites();const ko=document.documentElement.lang==='ko';
  if(lastLanguage!==document.documentElement.lang){
  lastLanguage=document.documentElement.lang;
- shortcut.title=local('설정','Settings');shortcut.setAttribute('aria-label',shortcut.title);
+ feedSettings.textContent=local('설정','Settings');feedLogout.textContent=local('로그아웃','Log out');
+ shortcut.title=local('메뉴','Menu');shortcut.setAttribute('aria-label',shortcut.title);
  $('deltaSettingsTitle').textContent=local('설정','Settings');$('deltaGearLabel').textContent=local('설정','Settings');
  adminEntry.textContent=local('관리자 패널','Admin Panel')+'  ›';$('deltaAdminTitle').textContent=local('관리자 패널','Admin Panel');
  for(const id of ['deltaSettingsBack','settingsDetailBack314','deltaAdminBack'])window.deltaBackButton($(id),local('뒤로','Back'));

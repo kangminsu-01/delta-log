@@ -70,7 +70,7 @@
 #sessionEditor316[hidden]{display:none!important}
 #sessionEditor316{display:grid;gap:7px;margin:0 0 16px;min-width:0}
 .session-edit-head316{display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px}
-.session-edit-line316{display:grid;grid-template-columns:36px minmax(0,1fr) 32px;gap:7px;align-items:center}
+.session-edit-line316{display:grid;grid-template-columns:minmax(0,1fr) 36px 32px;gap:7px;align-items:center}
 #sessionEditor316 .session-drag-handle332{display:flex;justify-content:center;align-items:center;box-sizing:border-box;min-height:38px;width:36px;padding:0;border:1px solid var(--border);border-radius:9px;background:var(--surface,var(--card));color:var(--secondary);font-size:21px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #sessionEditor316 .session-drag-handle332:active{cursor:grabbing}
 #sessionEditor316 .session-drag-handle332[aria-disabled=true]{opacity:.4;cursor:default}
@@ -355,3 +355,15 @@ body:has(#entryPage.active) main{padding-bottom:calc(116px + env(safe-area-inset
 #entryPage #entryJump button:active{background:var(--card);color:var(--accent)}
 #entryPage #entryJump button+button{border-top:1px solid var(--border);border-top-left-radius:0;border-top-right-radius:0}
 #entryPage #entryJump svg{width:23px;height:23px}
+
+/* Reserve touch gestures for the grip, leaving the title available for scrolling. */
+.speed-input-head>.dl-grip,summary>.dl-grip,#partRows>.weight-extra>.dl-grip{
+  min-width:36px;justify-content:center;flex:none;margin-left:auto;box-sizing:border-box;
+}
+#workoutForm #partRows>.weight-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#workoutForm #partRows>.weight-extra>:is(strong,label,[data-reps],.part-config-row){grid-column:1/-1}
+#workoutForm #partRows>.weight-extra>.dl-grip{grid-row:1;grid-column:1/-1;justify-self:end;align-self:center;margin-right:50px;z-index:1}
+#workoutForm #plyoRows .plyo-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:6px;min-width:0}
+#workoutForm #plyoRows .plyo-field>label{min-width:0;margin:0}
+#workoutForm #plyoRows .plyo-field input[type=number]{width:100%;margin-bottom:0}
+#workoutForm #plyoRows .plyo-field>.ea-check{display:flex;align-items:center;gap:3px;min-height:44px}

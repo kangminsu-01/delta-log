@@ -26,9 +26,11 @@
   if(has('date')){if(!validDate(edits.date))throw Error(t('날짜를 확인해 주세요.','Check the date.'));next.date=edits.date;}
   if(has('sessionNumber'))next.sessionNumber=edits.sessionNumber;
   if(original.category==='Speed'&&has('regionErrors')){next.errors=validErrors(JSON.parse(edits.regionErrors));next.errorStatus=next.errors.length?'recorded':'clean';}
+  if(['Weights','Plyometrics'].includes(original.category)){
+   for(const k of ['weightEA','repsEA'])if(has(k))next[k]=!!edits[k];
+  }
   if(original.category==='Weights'){
    setNum('weight',{min:0});setNum('reps',{min:1,integer:true});setNum('sets',{min:1,integer:true});setNum('restSeconds',{integer:true,optional:true});setNum('maxPercent',{optional:true});
-   for(const k of ['weightEA','repsEA'])if(has(k))next[k]=!!edits[k];
    if(has('rpe')){const n=parseNum(edits.rpe,{min:1,integer:true,optional:true});if(n!=null&&n>10)throw Error('RPE 1–10');next.rpe=n;}
   }else if(original.category==='Speed'){
    // 상태 또는 시간 변경 시 이미 존재하는 오류분석 정보는 보존하고 기록·반응·순기록만 동기화한다.

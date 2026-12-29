@@ -16,7 +16,7 @@ html body #calendarGrid .day.selected{background:#2563eb!important;border-color:
 body .weight-summary>summary:has(.dl-role){flex-wrap:nowrap;gap:6px}
 body .weight-summary>summary:has(.dl-role) .weight-exercise-name{min-width:0;line-height:1.35}
 .dl-role{font-size:11px;font-weight:700;line-height:1.45;color:var(--text);background:var(--control);padding:3px 6px;border-radius:6px;max-width:62px;text-align:center}
-.weight-summary>summary:has(.dl-role)>span:last-child{white-space:nowrap}
+.weight-summary>summary:has(.dl-role)>span:is(:last-child,:has(+.dl-grip)){white-space:nowrap}
 @media(max-width:480px){
  body .weight-summary>summary:has(.dl-role){gap:4px;flex-wrap:wrap}
  body .weight-summary>summary:has(.dl-role) .weight-exercise-name{flex:1 1 66px;font-size:13px}

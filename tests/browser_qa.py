@@ -243,7 +243,25 @@ def log_local_ui_checks(browser,base,mobile):
                  document.querySelector('.feed-title340 h1').getBoundingClientRect().right<=a.left+1;
             }"""), f'Header overlap at {width}px'
         p.set_viewport_size({'width':390,'height':844})
+        menu=p.locator('#feedActions315')
         shortcut.tap()
+        expect(menu).to_be_visible()
+        expect(p.locator('#deltaSettings')).to_be_hidden()
+        assert menu.locator('button').count()==2
+        p.keyboard.press('Escape')
+        expect(menu).to_be_hidden()
+        shortcut.tap()
+        p.locator('.feed-title340 h1').tap()
+        expect(menu).to_be_hidden()
+        p.evaluate('''()=>document.querySelector('#accountLogout').addEventListener('click',e=>{
+          e.preventDefault();e.stopImmediatePropagation();window.qaLogout=true;
+        },{capture:true,once:true})''')
+        shortcut.tap()
+        menu.locator('button').last.tap()
+        assert p.evaluate('window.qaLogout===true')
+        expect(menu).to_be_hidden()
+        shortcut.tap()
+        menu.locator('button').first.tap()
         expect(p.locator('#deltaSettings')).to_be_visible()
         p.locator('button[aria-controls="settingsPanelAppearance"]').tap()
         expect(p.locator('#settingsPanelAppearance')).to_be_visible()
@@ -458,6 +476,68 @@ def log_local_ui_checks(browser,base,mobile):
           document.querySelector('#periods [data-period="0"]').click();
           return best()?.startsWith('5.21');
         }""")
+        p.evaluate("""()=>{
+          openPage('entryPage');resetForm(today(),'Plyometrics');syncSleep(false,true);
+          document.getElementById('exercise').value='JUMP';
+        }""")
+        plyo=p.locator('#plyoRows > .weight-extra')
+        for width in (320,390):
+            p.set_viewport_size({'width':width,'height':844})
+            assert plyo.first.evaluate("""r=>[...r.querySelectorAll('.plyo-field')].every(field=>{
+              const a=field.querySelector('input[type=number]').getBoundingClientRect();
+              const b=field.querySelector('.ea-check').getBoundingClientRect();
+              return a.width>0 && b.width>0 && a.right<=b.left+1 && b.right<=innerWidth;
+            })"""),f'Plyo EA layout at {width}px'
+        for i,flags in enumerate([(True,False),(False,True),(True,True),(False,False)]):
+            if i:p.locator('#addPlyo').tap()
+            row=plyo.nth(i)
+            row.locator('[data-plyo=plyoWeight]').fill('12.5')
+            row.locator('[data-plyo=reps]').fill('5')
+            for field,on in zip(('weight','reps'),flags):
+                box=row.locator(f'[data-ea={field}]')
+                expect(box).not_to_be_checked()
+                if on:box.tap()
+                assert box.is_checked()==on
+        assert p.evaluate("""()=>{
+          const draft=deltaDraftFormState.snapshot();
+          deltaDraftFormState.hydrate(draft);
+          const original=persist;let saved;
+          try{persist=next=>{saved=next.slice(0,4);return false;};savePlyo({preventDefault(){}});}
+          finally{persist=original;}
+          const expected='10,01,11,00',flags=rows=>rows.map(w=>Number(w.weightEA)+''+Number(w.repsEA)).join(',');
+          if(flags(saved)!==expected||!saved.every(w=>w.reps===5&&w.plyoWeight===12.5&&w.sets===1))throw Error('Plyo save');
+          const box=document.getElementById('plyoRows');box.replaceChildren();
+          saved.forEach(plyoRecordRows);
+          if(flags([...box.children].map(plyoEA))!==expected)throw Error('Plyo edit');
+          const legacy=draft.training.plyoRows[0].data;
+          delete legacy['ea:weight'];delete legacy['ea:reps'];legacy.sets='2';
+          draft.training.plyoRows.length=1;deltaDraftFormState.hydrate(draft);
+          return flags([...box.children].map(plyoEA))==='00,00'&&box.lastChild.querySelector('[data-plyo=reps]').value==='5';
+        }""")
+        print('Plyometrics EA layout, save, edit and draft restoration passed',flush=True)
+        # Test left-side touch scrolling against the original whole-summary drag bug.
+        p.evaluate("""()=>{
+          const box=document.createElement('div');box.id='qaWeightOrder';
+          box.style.cssText='position:fixed;top:120px;left:12px;width:300px;height:320px;overflow:auto;background:white;z-index:999999';
+          document.body.append(box);
+          renderWeightSummary(Array.from({length:20},(_,i)=>({id:'qa-'+i,date:today(),category:'Weights',
+            weightRole:'main',exercise:'JUMP '+i,weight:10,reps:4,sets:1})),box);
+        }""")
+        headers=p.locator('#qaWeightOrder .weight-summary > summary')
+        assert headers.first.evaluate("""h=>!h.onpointerdown&&!!h.lastElementChild.onpointerdown&&
+          h.lastElementChild.getBoundingClientRect().left>h.getBoundingClientRect().left+h.offsetWidth/2""")
+        rect=headers.nth(3).bounding_box()
+        touch=ctx.new_cdp_session(p)
+        for i in range(7):
+            touch.send('Input.dispatchTouchEvent',{'type':'touchStart' if i==0 else 'touchMove',
+              'touchPoints':[{'x':rect['x']+27,'y':rect['y']+15-i*16,'id':1}]})
+            if i==0:p.wait_for_timeout(400)
+        touch.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        touch.detach()
+        p.wait_for_function("document.getElementById('qaWeightOrder').scrollTop>0",timeout=2500)
+        assert headers.first.locator('.weight-exercise-name').text_content()=='JUMP 0'
+        p.locator('#qaWeightOrder').evaluate('el=>el.remove()')
+        print('Left-side scroll preserved exercise order',flush=True)
         # The third exercise must keep its original input and preceding exercise.
         p.emulate_media(reduced_motion='reduce')
         p.evaluate("""()=>{
@@ -537,6 +617,15 @@ def log_local_ui_checks(browser,base,mobile):
         new_set=p.locator('#partRows > div').nth(1)
         expect(new_set.locator('input[data-k=time]')).to_have_count(2)
         expect(new_set.locator('input[data-k=time]').first).to_be_focused()
+        grip=new_set.locator(':scope > .dl-grip')
+        assert grip.evaluate('''g=>{
+          const r=g.getBoundingClientRect(),p=g.parentElement.getBoundingClientRect();
+          const remove=g.parentElement.querySelector('[data-remove-set]').getBoundingClientRect();
+          return r.left>p.left+p.width/2 && r.right<=remove.left+1 && r.bottom>=remove.top && r.top<=remove.bottom;
+        }''')
+        new_set.evaluate("row=>row.dataset.qaOrder='second'")
+        grip.press('ArrowUp')
+        expect(p.locator('#partRows > div').first).to_have_attribute('data-qa-order','second')
         p.evaluate("""()=>{resetForm(today(),'Speed','full');syncSleep(false,true);document.getElementById('speedSupersetToggle').click()}""")
         ss=p.locator('#speedSupersetPanel')
         ss.locator('.ss-config [data-ss-field=type]').nth(1).evaluate("""x=>{x.value='full';x.dispatchEvent(new Event('change',{bubbles:true}))}""")

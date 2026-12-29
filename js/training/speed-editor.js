@@ -50,7 +50,7 @@
  }
  // 같은 카드에 있는 그립만 이동. 짧게 눌러도 상세가 열린다거나 폼이 제출되지 않는다.
  // 이동 중에는 실제 순서와 입력값을 유지하고, 놓을 때만 기존 저장 함수를 실행한다.
- function bindReorder(grip,item,peers,onMove,{immediateMouse=false,scrollBox=null,delay=260,keyHandle=grip}={}){
+ function bindReorder(grip,item,peers,onMove,{immediateMouse=false,scrollBox=null,delay=260}={}){
    const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
    function moveTo(cards,target,positions){
      const from=cards.indexOf(item),to=cards.indexOf(target);
@@ -67,7 +67,7 @@
        if(Math.abs(offset)>1)c.animate([{translate:'0 '+offset+'px'},{translate:'0 0'}],{duration:180,easing:'ease-out'});
      });
    }
-   keyHandle.onkeydown=e=>{
+   grip.onkeydown=e=>{
      if(!['ArrowUp','ArrowDown'].includes(e.key))return;
      e.preventDefault();e.stopPropagation();
      const cards=peers(),i=cards.indexOf(item);
@@ -77,8 +77,7 @@
      if(e.button!==0||e.isPrimary===false)return;
      const cards=peers(),from=cards.indexOf(item);
      if(cards.length<2||from<0)return;
-     const direct=e.target.closest('.dl-grip')||grip===keyHandle;
-     if(direct){e.preventDefault();e.stopPropagation();}
+     e.preventDefault();e.stopPropagation();
      let target=item,active=false,done=false,timer;
      const start=e.clientY,scroll=()=>scrollBox?scrollBox.scrollTop:window.scrollY;
      const origin=scroll(),bounds=cards.map(c=>c.getBoundingClientRect());
@@ -92,7 +91,7 @@
      };
      if(immediateMouse&&e.pointerType==='mouse')begin();else timer=setTimeout(begin,delay);
      grip.onpointermove=ev=>{
-       if(!active&&Math.abs(ev.clientY-start)>7){if(!direct){finish(ev);return;}begin();}
+       if(!active&&Math.abs(ev.clientY-start)>7)begin();
        if(!active)return;
        const dy=ev.clientY-start+scroll()-origin;
        const center=centers[from]+dy;
@@ -115,18 +114,15 @@
        grip.onpointermove=grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=null;
        const positions=new Map(cards.map(c=>[c,c.getBoundingClientRect().top]));
        cards.forEach(c=>{c.classList.remove('dl-target','dl-reorder-peer','dl-moving');c.style.removeProperty('translate');});
-       if(active&&ev.type==='pointerup'){
-         if(grip!==keyHandle)grip.addEventListener('click',event=>event.preventDefault(),{once:true});
-         moveTo(cards,target,positions);
-       }
+       if(active&&ev.type==='pointerup')moveTo(cards,target,positions);
      }
      grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=finish;
    };
  }
- function handle(item,header,peers,onMove,label='=',before=null,immediateMouse=false){
+ function handle(item,header,peers,onMove,label='=',after=null,immediateMouse=false){
    const h=document.createElement('span');h.className='dl-grip speed-inline-grip';h.textContent=label;h.tabIndex=0;h.setAttribute('role','button');
    h.title=t('길게 눌러 순서 변경','Hold to reorder');h.setAttribute('aria-label',h.title);
-   if(before)before.before(h);else header.prepend(h);
+   if(after)after.after(h);else header.append(h);
    h.onclick=e=>{e.preventDefault();e.stopPropagation();};
    bindReorder(h,item,peers,onMove,{immediateMouse});
    item._speedGripHeader=header;return h;
