@@ -43,6 +43,21 @@ function client(overrides={}){
  const busan=data.results.find(r=>r.event==='busan-kaf-2025-geumjeong'&&r.athlete==='clivo-53-134');assert.equal(busan.overallRank,4);assert.equal(busan.roundRecords['8강'],5.38);assert.equal(busan.roundRecords['3위결정'],'FS');
  const champ=data.results.find(r=>r.event==='central-2025-championship'&&r.athlete==='clivo-53-134');assert.equal(champ.overallRank,9);assert.equal(W.deltaPublicResults.bestFor(champ),null);
 
+ const domestic24=data.events.filter(e=>e.date.startsWith('2024')&&!W.deltaSeasonPoints.isInternational(e));
+ const ids24=new Set(domestic24.map(e=>e.id)),rows24=data.results.filter(r=>ids24.has(r.event));
+ assert.equal(ids24.size,9);assert.equal(rows24.length,317);
+ const missing24=data.missingEvents.filter(e=>e.date.startsWith('2024')&&!W.deltaSeasonPoints.isInternational(e));
+ assert.equal(missing24.length,6);assert(missing24.every(e=>!ids24.has(e.id)&&!data.results.some(r=>r.event===e.id)));
+ assert.equal(new Set(rows24.map(r=>r.event+'|'+r.athlete)).size,317);
+ const season24=W.deltaSeasonPoints.calculate(data.events,data.results,{year:2024,gender:'남자',division:'일반',matches:data.matches});
+ const sample24=season24.find(a=>a.id==='clivo-53-134');
+ assert.equal(sample24.events.find(e=>e.event==='gj-kaf-2024-kimhongbin').points,41.5);
+ assert.equal(sample24.events.find(e=>e.event==='central-2024-festival').points,495);
+ assert.equal(sample24.points,1231.5);
+ for(const division of ['유스A','유스B','주니어'])for(const gender of ['남자','여자']){
+  const youth=W.deltaSeasonPoints.calculate(data.events,data.results,{year:2024,gender,division,matches:data.matches});
+  assert.equal(youth[0].points,150);
+ }
  const future=client({'/data/world-speed.json':{...files['/data/world-speed.json'],events:[...files['/data/world-speed.json'].events,{id:'test-future-season',date:'2099-01-01',scope:'international'}]}});assert((await future.W.deltaPublicResults.load()).events.some(e=>e.id==='test-future-season'));
  const fail=client({'/data/world-speed.json':null});assert.equal((await fail.W.deltaPublicResults.load()).loadHealth.world,'failed');
  const blackout=client(Object.fromEntries(Object.keys(files).map(k=>[k,null])));assert(Object.values((await blackout.W.deltaPublicResults.load()).loadHealth).every(x=>x==='failed'));
@@ -70,7 +85,9 @@ function client(overrides={}){
  const suite=`
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
- hubScope='국내';year='2025';scope='전체';eventDivisionFilter='전체';query='';const archiveList=eventItems();for(const name of ['경기도체육대회','포항 전국 청소년','강원특별자치도지사배'])assert(archiveList.includes(name));assert(archiveList.includes('결과 없음'));year='전체';
+ hubScope='국내';year='2025';scope='전체';eventDivisionFilter='전체';query='';const archiveList=eventItems();for(const name of ['경기도체육대회','포항 전국 청소년','강원특별자치도지사배'])assert(archiveList.includes(name));assert(archiveList.includes('결과 없음'));year='2024';
+ const events24=eventItems();for(const name of ['김홍빈컵','고미영컵','서울특별시장기','한옥마을배','포항 전국 청소년'])assert(events24.includes(name),name);
+ assert(events24.includes('결과 없음'));year='전체';
  download=(name,rows)=>{exported=rows};
  for(const q of ['강민수','Minsu KANG','KANG MINSU','강 민수']){query=q;assert(athletes.filter(athleteQuery).some(a=>a.name==='강민수'));}
  query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';
