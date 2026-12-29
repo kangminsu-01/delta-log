@@ -113,6 +113,23 @@ def hub_checks(browser,base,mobile):
         p.locator('header nav [data-page="events"]').click()
         hub_active(p,'events')
         expect(p.locator('.delta-flow-moving')).to_have_count(0)
+        if urlparse(base).hostname in ('127.0.0.1','localhost'):
+            filters={'year':'2024','scope':'전국대회','event-division':'일반'}
+            for key,value in filters.items():
+                p.locator(f'#main select[data-select="{key}"]').select_option(value)
+            event=p.locator('#list [data-value="central-2024-championship"]')
+            event.evaluate("b=>b.scrollIntoView({block:'center',behavior:'instant'})")
+            pos=p.evaluate('scrollY')
+            event.tap()
+            p.locator('#main [data-action="tab"][data-value="tournament"]').tap()
+            expect(p.locator('#main .race315-match')).to_have_count(16)
+            expect(p.locator('#main .race315-row')).to_have_count(32)
+            p.wait_for_function("document.querySelectorAll('#main .race315-grid path').length>0")
+            p.locator('#main .back[data-action="events"]').tap()
+            for key,value in filters.items():
+                expect(p.locator(f'#main select[data-select="{key}"]')).to_have_value(value)
+            p.wait_for_function("y=>Math.abs(scrollY-y)<4",arg=pos,timeout=3000)
+            print('Archive filters, return position and 2024 bracket passed',flush=True)
         p.locator('header nav [data-page="home"]').click()
         hub_active(p,'home')
         p.locator('#menuToggle').click()
@@ -474,6 +491,7 @@ def log_local_ui_checks(browser,base,mobile):
             button.evaluate("b=>b.scrollIntoView({block:'center',behavior:'instant'})")
             button.tap()
             expect(new_row).to_be_visible()
+            expect(new_row.locator('input[data-field=time],input[data-k=time]').first).to_be_focused()
             new_row.evaluate("""row=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))""")
             assert new_row.evaluate("""row=>{
                 const top=row.getBoundingClientRect().top;
@@ -501,6 +519,7 @@ def log_local_ui_checks(browser,base,mobile):
         expect(count).to_have_value('4')
         third.locator(':scope > .speed-add-button').click()
         expect(third.locator('[data-rep-count]').nth(1)).to_have_value('4')
+        expect(third.locator('.ss-round').nth(1).locator('input[data-field=time]').first).to_be_focused()
         check_count(third.locator('[data-rep-count]').nth(1),2)
         expect(count).to_have_value('4')
         expect(cards.first.locator('[data-field=memo]')).to_have_value('stay')
@@ -508,8 +527,16 @@ def log_local_ui_checks(browser,base,mobile):
         p.locator('#fullCount').select_option('5')
         tap_add(p.locator('#addSpeedAttempt'),p.locator('#queuedSpeed > div').nth(4))
         expect(p.locator('#fullCount')).to_have_value('6')
+        p.evaluate("""()=>{resetForm(today(),'Speed','tempo','80%');syncSleep(false,true)}""")
+        p.locator('#fullCount').select_option('3')
+        tap_add(p.locator('#addSpeedAttempt'),p.locator('#queuedSpeed > div').nth(2))
+        expect(p.locator('#fullCount')).to_have_value('4')
         p.evaluate("""()=>{resetForm(today(),'Speed','partial');syncSleep(false,true)}""")
         tap_add(p.locator('#partRows [data-add]').first,p.locator('#partRows [data-reps] > div').nth(1))
+        p.locator('#addPart').tap()
+        new_set=p.locator('#partRows > div').nth(1)
+        expect(new_set.locator('input[data-k=time]')).to_have_count(2)
+        expect(new_set.locator('input[data-k=time]').first).to_be_focused()
         p.evaluate("""()=>{resetForm(today(),'Speed','full');syncSleep(false,true);document.getElementById('speedSupersetToggle').click()}""")
         ss=p.locator('#speedSupersetPanel')
         ss.locator('.ss-config [data-ss-field=type]').nth(1).evaluate("""x=>{x.value='full';x.dispatchEvent(new Event('change',{bubbles:true}))}""")
@@ -517,6 +544,8 @@ def log_local_ui_checks(browser,base,mobile):
         member=ss.locator('.ss-member').nth(1)
         tap_add(member.locator('.rep-add'),member.locator('.ss-attempt').nth(1))
         expect(ss.locator('.ss-member').first.locator('.ss-attempt')).to_have_count(1)
+        ss.locator('.speed-add-set').tap()
+        expect(ss.locator('.ss-round').nth(1).locator('input[data-field=time]').first).to_be_focused()
         print('Full route and Part counts, exercise 3, set isolation and scrolling to new attempts passed',flush=True)
         # One note per Part set, always inside the last REP. Keep the session note after every exercise.
         p.evaluate("""()=>{
@@ -635,6 +664,20 @@ def log_local_ui_checks(browser,base,mobile):
           assert(sleepRecords[today()]?.fatigue===6&&JSON.stringify(workouts)===before,'Daily condition only');
         }""")
         print('Competition CSV/date/linked deletion, opponent, condition and lead checks passed',flush=True)
+        p.evaluate("""()=>{
+          workouts=[];profile={speedMeets:[{id:'fixture',hubEventId:'fixture',hubAthleteId:'fixture',
+            name:'QA',start:'2024-05-18',end:'2024-05-19',qualificationDate:'2024-05-18',finalsDate:'2024-05-19',
+            hubResult:{readings:{q1:6.14,qf:5.42,final:'FS'},best:5.42}}]};
+          document.getElementById('speedFilter').value='full';document.getElementById('summarySport').value='Speed';
+          period=0;customRange=null;openPage('statistics');renderStatistics();
+        }""")
+        link=p.locator('#pbStats [data-record-kind=officialPB] button')
+        expect(link).to_contain_text('5.420')
+        expect(link).to_contain_text('2024/05/19')
+        link.tap()
+        log_active(p,'home')
+        assert p.evaluate("selectedDate==='2024-05-19'")
+        print('Imported official best and calendar link passed',flush=True)
     finally:ctx.close()
 def flow_pager_checks(browser,base,mobile):
     ctx=browser.new_context(**mobile);p=ctx.new_page()
