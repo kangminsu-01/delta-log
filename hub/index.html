@@ -145,7 +145,7 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 .menu-toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.menu-toggle span{width:17px;height:2px;background:currentColor;border-radius:2px}
 .hub-menu{position:absolute;top:calc(100% + 9px);right:0;min-width:210px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:15px;padding:11px;box-shadow:0 10px 30px #0002;z-index:25}
 .hub-menu[hidden]{display:none}.hub-menu h2{font-size:13px;margin:3px 8px 7px;color:var(--muted);font-weight:700}.hub-menu button{display:flex;align-items:center;justify-content:space-between;gap:22px;width:100%;font-size:14px;padding:10px 8px;border-radius:8px;text-align:left;white-space:nowrap}.hub-menu button:hover,.hub-menu button:focus-visible{background:var(--soft)}.hub-menu button strong{color:var(--muted);font-size:12px}.hub-menu #themeToggle[aria-pressed="true"] strong{color:var(--blue)}
-.search-toolbar{margin-bottom:10px}.search-section{margin-top:24px!important}.search-types{margin-bottom:6px}.search-more{display:block;margin:12px auto 0}.search-athletes .search-en{display:inline;font-size:12px;font-weight:500;margin-left:4px}.search-athletes b{overflow-wrap:anywhere}.tournament-country{font-variant-numeric:tabular-nums}
+.search-toolbar{margin-bottom:10px}.search-section{margin-top:24px!important}.search-types{margin-bottom:6px;flex-wrap:wrap}.search-more{display:block;margin:12px auto 0}.search-athletes .search-en{display:inline;font-size:12px;font-weight:500;margin-left:4px}.search-athletes b{overflow-wrap:anywhere}.tournament-country{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.head{gap:8px}.head .brand img{width:clamp(113px,37vw,166px)}.head-actions{gap:6px}.head-actions .log-link{font-size:10px;padding:6px;display:inline-flex}.menu-toggle{height:34px;width:34px;border-radius:10px}.head nav{gap:7px}.head nav button{font-size:clamp(11px,3.3vw,13px);padding:0 1px}.table-scroll [data-ranking-table]{font-size:12px}.table-scroll [data-ranking-table] th{font-size:11px}.table-scroll [data-ranking-table] th,.table-scroll [data-ranking-table] td{padding:10px 3px}}
 </style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.15.15"></head>
 <body>
@@ -165,7 +165,7 @@ let language='ko';try{if(localStorage.getItem('kangplayerDisplayLanguage')==='en
 let events=[], results=[], matches=[], athletes=[];
 let page='home',eventId='',athleteId='',gender='남자',group='일반',year='전체',scope='전체',season='',tab='overall',query='',homeGender='남자';
 let rankingMode='points',eventDivisionFilter='전체',hubScope='국내',rankingCountry='전체';
-let searchType='전체',searchLimit=40,searchReturn={query:'',type:'전체'};
+let searchType='전체',searchLimit={},searchReturn={query:'',type:'전체'};
 let officialProfileYear='current',worldRankingYear='current';
 const favoritesKey='deltaHubAthleteFavoritesV1';let favoriteIds=new Set(),favoriteSaveFailed=false;
 try{const saved=JSON.parse(localStorage.getItem(favoritesKey)||'[]');if(Array.isArray(saved))favoriteIds=new Set(saved.filter(x=>typeof x==='string'&&x));}catch{}
@@ -460,12 +460,18 @@ function profileBest(rows){return best(rows.map(recordBest))}
 function profilePercent(value){return value===null?'—':`${value.toFixed(1)}%`}
 function profileTime(value,sign=false){return valid(value)||sign&&typeof value==='number'&&Number.isFinite(value)?`${sign&&value>0?'+':''}${value.toFixed(3)} s`:'—'}
 function profileAffiliations(history){
-  const periods=[];
+  // profileRows is chronological. Keep the last appearance of each team per year.
+  const latest=new Map(),periods=[];
   for(const r of history){
     if(!r.team||r.team===r.region)continue;
-    const date=ev(r.event).date,previous=periods.at(-1);
-    if(previous?.team===r.team)previous.end=date;
-    else periods.push({team:r.team,start:date,end:date});
+    const year=ev(r.event).date.slice(0,4),key=year+'|'+r.team;
+    latest.delete(key);
+    latest.set(key,{team:r.team,year});
+  }
+  for(const {team,year} of latest.values()){
+    const previous=periods.at(-1);
+    if(previous?.team===team)previous.end=year;
+    else periods.push({team,start:year,end:year});
   }
   return periods.reverse();
 }
@@ -600,14 +606,24 @@ function rankingPage(){
   const subtitle=pointMode?(intl?season+t(' 국제 시즌 포인트 · 참고 랭킹',' international season points · reference ranking'):t('국내 대회 상위 5개 포인트','Best five domestic event scores')):(intl?season+t(' 국제대회 시즌 최고 기록',' international season bests'):t('한국 선수 · 국내 및 국제대회 최고 기록','Korean athletes · domestic and international best times'));
   return header(t('시즌 랭킹','Season rankings'),subtitle)+scopeButtons()+`${modes}<div class="card toolbar">${select(seasonYears,season,'season',t('시즌','Season'))}${select(['남자','여자'],gender,'gender',t('성별','Gender'))}${select(available.length?available:['일반'],group,'group',t('부문','Division'))}${control}<span class="details">${list.length}${t('명',' athletes')}</span></div><section class="card ranking-result-card">${preliminaryNotice(source)}${pointMode?pointsTable(list,list.length,hubScope):rankTable(list,list.length,hubScope)}</section>${pointMode?pointRules():''}`;
 }
+function searchDomestic(a){return a.rankingOnly?a.country==='KOR':korean(a.id)}
 function searchMarkup(){
   const t=profileText,fav=searchType==='즐겨찾기',ee=[...events,...archiveMissingEvents()].filter(e=>matchQuery(e.title+' '+e.place)).sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title)),aa=athletes.filter(a=>(!query.trim()||athleteQuery(a))&&(!fav||isFavorite(a.id))).sort((a,b)=>a.name.localeCompare(b.name));
-  const athleteSection=searchType!=='대회'?`<section class="section search-section"><div class="section-head"><h2>${fav?t('즐겨찾기','Favorites'):t('선수','Athletes')} (${aa.length})</h2>${fav?`<span class="details">${t('이 기기에 저장','Saved on this device')}</span>`:''}</div>${favoriteNotice()}<div class="card quick search-athletes">${aa.length?aa.slice(0,searchLimit).map(a=>`<div class="search-athlete-row">${btn('athlete',`<span><b>${esc(a.name)}${a.englishName&&a.englishName!==a.name?` <small class="search-en">${esc(a.englishName)}</small>`:''}</b><small>${esc(a.team||a.country||countryFor(a.id))} · ${timeText(a.pb)}</small></span><i>→</i>`,'search-athlete-open',a.id)}${favoriteButton(a.id)}</div>`).join(''):empty(fav?t('즐겨찾기한 선수가 없습니다.','No favorite athletes.'):t('선수 검색 결과 없음','No athlete results'))}</div>${aa.length>searchLimit?`<button class="secondary search-more" data-action="search-more">${t('더 보기','Show more')}</button>`:''}</section>`:'';
-  const eventSection=!fav&&searchType!=='선수'?`<section class="section search-section"><div class="section-head"><h2>${t('대회','Competitions')} (${ee.length})</h2></div><div class="card-grid">${ee.slice(0,searchLimit).map(e=>ev(e.id)?cardEvent(e):missingCard(e)).join('')||empty(t('대회 검색 결과 없음','No competition results'))}</div>${ee.length>searchLimit?`<button class="secondary search-more" data-action="search-more">${t('더 보기','Show more')}</button>`:''}</section>`:'';
+  const domestic=[],foreign=[];
+  if(searchType!=='대회')for(const a of aa)(searchDomestic(a)?domestic:foreign).push(a);
+  function groupSection(type,title,list){
+    if(searchType==='대회'||(searchType==='국내 선수'||searchType==='국외 선수')&&searchType!==type)return '';
+    if(!list.length&&aa.length&&searchType!==type)return '';
+    return `<section class="section search-section"><div class="section-head"><h2>${title} (${list.length})</h2></div><div class="card quick search-athletes">${list.length?list.slice(0,searchLimit[type]||40).map(a=>`<div class="search-athlete-row">${btn('athlete',`<span><b>${esc(a.name)}${a.englishName&&a.englishName!==a.name?` <small class="search-en">${esc(a.englishName)}</small>`:''}</b><small>${esc(a.team||a.country||countryFor(a.id))} · ${timeText(a.pb)}</small></span><i>→</i>`,'search-athlete-open',a.id)}${favoriteButton(a.id)}</div>`).join(''):empty(t('선수 검색 결과 없음','No athlete results'))}</div>${list.length>(searchLimit[type]||40)?`<button class="secondary search-more" data-action="search-more" data-value="${type}">${t('더 보기','Show more')}</button>`:''}</section>`;
+  }
+  const athleteSection=searchType==='대회'?'':favoriteNotice()+(fav?`<span class="details">${t('이 기기에 저장','Saved on this device')}</span>`:'')+
+    (!aa.length?(fav?empty(t('즐겨찾기한 선수가 없습니다.','No favorite athletes.')):empty(t('선수 검색 결과 없음','No athlete results'))):
+    groupSection('국내 선수',t('국내 선수','Korean athletes'),domestic)+groupSection('국외 선수',t('국외 선수','International athletes'),foreign));
+  const eventSection=(searchType==='전체'||searchType==='대회')?`<section class="section search-section"><div class="section-head"><h2>${t('대회','Competitions')} (${ee.length})</h2></div><div class="card-grid">${ee.slice(0,searchLimit.대회||40).map(e=>ev(e.id)?cardEvent(e):missingCard(e)).join('')||empty(t('대회 검색 결과 없음','No competition results'))}</div>${ee.length>(searchLimit.대회||40)?`<button class="secondary search-more" data-action="search-more">${t('더 보기','Show more')}</button>`:''}</section>`:'';
   return athleteSection+eventSection;
 }
 function globalResults(){const t=profileText;
-  return header(t('검색','Search'),t('선수 이름, 소속 또는 대회를 찾아봐.','Find athletes, teams or competitions.'))+`<div class="card toolbar search-toolbar"><div class="search"><span>⌕</span><input id="hubSearchInput" aria-label="${t('통합 검색어','Search query')}" placeholder="${t('선수명, 소속, 대회명 검색','Search athlete, team or competition')}" value="${esc(query)}"><button data-action="search-clear" aria-label="${t('검색어 지우기','Clear search')}">×</button></div></div><div class="pills search-types" aria-label="${t('검색 유형','Search type')}">${[['전체',t('전체','All')],['선수',t('선수','Athletes')],['대회',t('대회','Competitions')],['즐겨찾기',t('즐겨찾기','Favorites')]].map(([v,l])=>`<button class="pill" data-action="search-type" data-value="${v}" aria-pressed="${searchType===v}">${l}</button>`).join('')}</div><div id="hubSearchResults">${searchMarkup()}</div>`;
+  return header(t('검색','Search'),t('선수 이름, 소속 또는 대회를 찾아봐.','Find athletes, teams or competitions.'))+`<div class="card toolbar search-toolbar"><div class="search"><span>⌕</span><input id="hubSearchInput" aria-label="${t('통합 검색어','Search query')}" placeholder="${t('선수명, 소속, 대회명 검색','Search athlete, team or competition')}" value="${esc(query)}"><button data-action="search-clear" aria-label="${t('검색어 지우기','Clear search')}">×</button></div></div><div class="pills search-types" aria-label="${t('검색 유형','Search type')}">${[['전체',t('전체','All')],['선수',t('선수','Athletes')],['국내 선수',t('국내 선수','Korean athletes')],['국외 선수',t('국외 선수','International athletes')],['대회',t('대회','Competitions')],['즐겨찾기',t('즐겨찾기','Favorites')]].map(([v,l])=>`<button class="pill" data-action="search-type" data-value="${v}" aria-pressed="${searchType===v}">${l}</button>`).join('')}</div><div id="hubSearchResults">${searchMarkup()}</div>`;
 }
 function csvString(rows){return '\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')}
 function download(name,rows){const url=URL.createObjectURL(new Blob([csvString(rows)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -764,7 +780,7 @@ let hubReady=false;
 function saveHubState(){if(hubReady)history.replaceState({deltaHub:hubState()},'',hubUrl());}
 function pushHubState(){if(hubReady)history.pushState({deltaHub:hubState()},'',hubUrl());}
 function assignHubState(state){
- ({page,eventId,athleteId,gender,group,year,scope,season,tab,query,homeGender,rankingMode,eventDivisionFilter,hubScope='국내',rankingCountry='전체',searchType='전체',searchLimit=40,searchReturn={query:'',type:'전체'},officialProfileYear='current',worldRankingYear='current',athleteProfileYear,athleteProfileScope,athleteProfilePoint,athleteOpponent,athleteH2HYear,athleteH2HScope}=state);
+ ({page,eventId,athleteId,gender,group,year,scope,season,tab,query,homeGender,rankingMode,eventDivisionFilter,hubScope='국내',rankingCountry='전체',searchType='전체',searchLimit={},searchReturn={query:'',type:'전체'},officialProfileYear='current',worldRankingYear='current',athleteProfileYear,athleteProfileScope,athleteProfilePoint,athleteOpponent,athleteH2HYear,athleteH2HScope}=state);
  if(page==='athletes'){page='search';searchType='선수'}
 }
 function restoreHubState(state){
@@ -774,7 +790,7 @@ function restoreHubState(state){
 window.addEventListener('popstate',e=>{if(hubReady&&e.state?.deltaHub)restoreHubState(e.state.deltaHub);});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveHubState,160);},{passive:true});
-function setHubPage(p,v){const previous=page;if(previous==='search')searchReturn={query,type:searchType};query='';page=p;if(p==='search'){query=previous==='athlete'?searchReturn.query:'';searchType=v==='athletes'?'선수':previous==='athlete'?searchReturn.type:'전체';searchLimit=40;}if(p==='events'){year='전체';scope='전체';eventDivisionFilter='전체'}if(p==='rankings'){gender='남자';group='일반';worldRankingYear='current';rankingMode=v==='record'?'record':v==='points'?'points':hubScope==='국제'?'official':'points';}if(p==='event'){hubScope=international(ev(v))?'국제':'국내';eventId=v;tab='overall';if(previous==='events'&&eventDivisionFilter!=='전체'){const selected=eventDivisions().filter(r=>eventDivisionMatches(r,eventDivisionFilter));const preferred=selected.find(r=>r.gender===gender)||selected[0];if(preferred){gender=preferred.gender;group=preferred.group;}}ensureEventDivision()}if(p==='athlete'){athleteId=canonicalAthleteId(v);officialProfileYear=previous==='rankings'&&rankingMode==='official'&&hubScope==='국제'?worldRankingYear:'current';athleteProfileYear='전체';athleteProfileScope='전체';athleteProfilePoint='';athleteOpponent='';athleteH2HYear='전체';athleteH2HScope='전체'}}
+function setHubPage(p,v){const previous=page;if(previous==='search')searchReturn={query,type:searchType};query='';page=p;if(p==='search'){query=previous==='athlete'?searchReturn.query:'';searchType=v==='athletes'?'선수':previous==='athlete'?searchReturn.type:'전체';searchLimit={};}if(p==='events'){year='전체';scope='전체';eventDivisionFilter='전체'}if(p==='rankings'){gender='남자';group='일반';worldRankingYear='current';rankingMode=v==='record'?'record':v==='points'?'points':hubScope==='국제'?'official':'points';}if(p==='event'){hubScope=international(ev(v))?'국제':'국내';eventId=v;tab='overall';if(previous==='events'&&eventDivisionFilter!=='전체'){const selected=eventDivisions().filter(r=>eventDivisionMatches(r,eventDivisionFilter));const preferred=selected.find(r=>r.gender===gender)||selected[0];if(preferred){gender=preferred.gender;group=preferred.group;}}ensureEventDivision()}if(p==='athlete'){athleteId=canonicalAthleteId(v);officialProfileYear=previous==='rankings'&&rankingMode==='official'&&hubScope==='국제'?worldRankingYear:'current';athleteProfileYear='전체';athleteProfileScope='전체';athleteProfilePoint='';athleteOpponent='';athleteH2HYear='전체';athleteH2HScope='전체'}}
 function go(p,v,fast=false,focusSearch=!fast){hubFlow?.cancel();if(p==='athletes'){p='search';v='athletes'}const samePage=p===page&&(p!=='event'||v===eventId)&&(p!=='athlete'||canonicalAthleteId(v)===athleteId);if(samePage&&hubReady&&!(p==='search'&&v==='athletes'&&searchType!=='선수'))return;saveHubState();
  setHubPage(p,v);
  const prepared=fast&&v===undefined&&hubTabs.includes(p)?hubPreviews.get(p):null;
@@ -790,7 +806,7 @@ document.addEventListener('click',e=>{
   if(action==='retry-load'){location.reload();return}
   if(action==='favorite-toggle'){toggleFavorite(value);render(false);return}
   if(action==='hub-scope'){if(page==='rankings'&&hubScope!==value)rankingMode=value==='국제'?'official':'points';hubScope=value;query='';scope='전체';group=page==='athletes'?'전체':'일반';year='전체';render(false)}if(action==='homegender'){homeGender=value;render(false)}if(action==='ranking-mode'){rankingMode=value;render(false)}if(action==='tab'){tab=value;render(false)}if(action==='csv')selectedCSV();
-  if(action==='search-type'){searchType=value;searchLimit=40;render(false)}if(action==='search-more'){searchLimit+=40;$('#hubSearchResults').innerHTML=searchMarkup();translate();saveHubState()}if(action==='search-clear'){query='';searchLimit=40;$('#hubSearchInput').value='';$('#hubSearchResults').innerHTML=searchMarkup();translate();$('#hubSearchInput').focus();saveHubState()}
+  if(action==='search-type'){searchType=value;searchLimit={};render(false)}if(action==='search-more'){searchLimit={...searchLimit,[value||'대회']:(searchLimit[value||'대회']||40)+40};$('#hubSearchResults').innerHTML=searchMarkup();translate();saveHubState()}if(action==='search-clear'){query='';searchLimit={};$('#hubSearchInput').value='';$('#hubSearchResults').innerHTML=searchMarkup();translate();$('#hubSearchInput').focus();saveHubState()}
   if(action==='clear'){query='';$('#filterInput').value='';$('#list').innerHTML=page==='events'?eventItems():athleteItems();translate();$('#filterInput').focus();saveHubState()}
 
 });
@@ -799,7 +815,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('keydown',e=>{const point=e.target.closest('[data-profile-point]');if(point&&page==='athlete'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();athleteProfilePoint=point.dataset.profilePoint;render(false);document.querySelector('[data-profile-point].selected')?.focus()}});
 const profileMobile=matchMedia('(max-width:600px)');profileMobile.addEventListener('change',()=>{if(page==='athlete')render(false)});
-document.addEventListener('input',e=>{if(e.target.id==='hubSearchInput'){query=e.target.value;searchLimit=40;$('#hubSearchResults').innerHTML=searchMarkup();translate();saveHubState()}if(e.target.id==='filterInput'){query=e.target.value;$('#list').innerHTML=page==='events'?eventItems():athleteItems();translate();saveHubState()}});
+document.addEventListener('input',e=>{if(e.target.id==='hubSearchInput'){query=e.target.value;searchLimit={};$('#hubSearchResults').innerHTML=searchMarkup();translate();saveHubState()}if(e.target.id==='filterInput'){query=e.target.value;$('#list').innerHTML=page==='events'?eventItems():athleteItems();translate();saveHubState()}});
 function closeHubMenu(){const menu=$('#hubMenu');if(menu){menu.hidden=true;$('#menuToggle').setAttribute('aria-expanded','false')}}
 $('#menuToggle').onclick=()=>{const menu=$('#hubMenu');const open=menu.hidden;menu.hidden=!open;$('#menuToggle').setAttribute('aria-expanded',String(open));if(open)$('#langToggle').focus()};
 document.addEventListener('click',e=>{if(!e.target.closest('.hub-menu-anchor'))closeHubMenu()});

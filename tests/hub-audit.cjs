@@ -114,7 +114,7 @@ function client(overrides={}){
   ["박정제", "clivo-49-189-197", ["kaf-athlete-0d802fab1a041f3c60"]],
   ["박현채", "clivo-46-163-171", ["kaf-athlete-4bb841aea16d785b64"]],
   ["서현우", "clivo-49-189-172", ["kaf-athlete-29d60575407c0a73d2", "kaf-athlete-f26d455f5103a518cc"]],
-  ["안준서", "kaf-athlete-76090e01522e232162", ["kaf-athlete-2d7f1d16011603a7aa"]],
+  ["안준서", "kaf-athlete-86e1825090e160aaa8", ["kaf-athlete-2d7f1d16011603a7aa"]],
   ["이민준", "kaf-athlete-da47167fac7f551355", ["kaf-athlete-5da30b68860666eee7"]],
   ["이상진", "kaf-athlete-dcf0db27d90b468391", ["kaf-athlete-b789997b87d08b38c0"]],
   ["이연정", "clivo-49-190-364", ["kaf-athlete-a9d0169c13a74505c1"]],
@@ -122,12 +122,36 @@ function client(overrides={}){
   ["임지연", "clivo-49-190-301", ["kaf-athlete-0f5513ea8ac322279d", "kaf-athlete-f586188314c41ae780"]],
   ["정채승", "clivo-47-173-529", ["kaf-athlete-9f6886c90444591cf4"]],
   ["정호영", "kaf-athlete-4a03242cc7c4c2eece", ["kaf-athlete-e297872dd76ce4b5d6"]],
-  ["진민승", "kaf-athlete-a54707dc1df82615a8", ["kaf-athlete-c8bac17bc25f4838ee"]],
+  ["진민승", "clivo-47-175-714", ["kaf-athlete-c8bac17bc25f4838ee"]],
   ["채성준", "kaf-athlete-114987191018164aa4", ["kaf-athlete-657cc390b302fb6487"]],
   ["최수혁", "kaf-athlete-6ab2f3be56f0f5f5ef", ["kaf-athlete-2988337319b4977940"]],
   ["하승민", "clivo-49-189-189", ["kaf-athlete-334d12ce1aaebc41b8", "kaf-athlete-b15280d2afdcae1956"]],
   ["하은호", "clivo-53-128", ["kaf-athlete-2eb31760a9e73227e8"]],
   ["황동자", "kaf-athlete-7798b7aaf074e881a5", ["kaf-athlete-c3d81d2b61c67ef8c3"]]];
+ const schoolTransfers=[["하은호", "clivo-53-128", ["kaf-athlete-be9247a9cb63914060"]],
+  ["안상현", "clivo-53-129", ["kaf-athlete-d5e139d7eb4a4a5377", "kaf-athlete-7e3a47499e65a18183"]],
+  ["서현우", "clivo-49-189-172", ["kaf-athlete-ee8ffe2e5e57f68b82"]],
+  ["문태웅", "clivo-53-101", ["kaf-athlete-4bec07d1ded4158eb9"]],
+  ["노희주", "clivo-53-215", ["kaf-athlete-d26b4bf5a05c588858"]],
+  ["정의연", "clivo-53-212", ["kaf-athlete-50a8363f9eda683a89", "kaf-athlete-e97be0de6d49354cce"]],
+  ["심규찬", "kaf-athlete-46c0f217ecee625e40", ["kaf-athlete-4f6c5fab02da2b8340"]],
+  ["조상현", "kaf-athlete-a7583fa7ef8d1687a3", ["kaf-athlete-c96848455134d45689"]],
+  ["이효주", "kaf-athlete-13c88e7ba664ae0e66", ["kaf-athlete-e2b645ceb8af92ea61"]]];
+ schoolTransfers.push(["강성현", "clivo-47-175-704", ["kaf-athlete-deee6c4fc48222974b"]],
+  ["박나은", "clivo-47-176-803", ["kaf-athlete-675fe1855f911b888d"]],
+  ["박연우", "clivo-69-260-512", ["kaf-athlete-53b8d3920e1e54e22c"]],
+  ["박지우", "clivo-69-260-501", ["kaf-athlete-38c7e8a88b60336352"]],
+  ["손준혁", "clivo-46-163-176", ["kaf-athlete-1c794f613ee611ddc8"]],
+  ["유인우", "clivo-69-259-218", ["kaf-athlete-6d3677fe606f3af357"]],
+  ["유지한", "clivo-69-259-217", ["kaf-athlete-4b0f098b5fc544ec2b"]],
+  ["최시온", "kaf-athlete-079c36e54ccccd3a78", ["kaf-athlete-8bc8230bc66fa8e4e8"]],
+  ["허은우", "clivo-46-163-160", ["kaf-athlete-8aa5c8bb5a73498b9e"]],
+  ["김동균", "clivo-53-122", ["kaf-athlete-f3228c578f691c9db0"]],
+  ["박현채", "clivo-46-163-171", ["kaf-athlete-071b60ed9af8b3aa43"]],
+  ["안준서", "kaf-athlete-86e1825090e160aaa8", ["kaf-athlete-76090e01522e232162"]],
+  ["진민승", "clivo-47-175-714", ["kaf-athlete-a54707dc1df82615a8"]]);
+ for(const [name] of schoolTransfers)assert.equal(new Set(data.results.filter(r=>r.name===name).map(r=>r.athlete)).size,1,name);
+ reviewedGroups.push(...schoolTransfers);
  for(const [name,id,oldIds] of reviewedGroups){
   for(const old of oldIds){
    assert.equal(data.athleteAliases[old],id);
@@ -138,7 +162,7 @@ function client(overrides={}){
   assert(domesticRows.length>0&&domesticRows.every(r=>r.name===name));
   assert.equal(new Set(domesticRows.map(r=>r.event+'|'+r.group)).size,domesticRows.length);
  }
- for(const [name,count] of [['김현빈',4],['이민준',4],['서현우',2],['김동준',1],['임지연',1]]){
+ for(const [name,count] of [['김현빈',4],['이민준',4],['서현우',1],['김동준',1],['임지연',1]]){
   assert.equal(new Set(data.results.filter(r=>r.name===name&&!r.event.startsWith('world-')).map(r=>r.athlete)).size,count);
  }
  const mergePairs=[['11366','13563'],['18439','16565'],['2217','14613'],['14470','11377'],['14121','10798']];
@@ -161,6 +185,12 @@ function client(overrides={}){
  const parser=new Function('window','dlText','esc',parserSource+';return {parse,parseMatches,roundCode,sameAthlete}')(W,(ko,en)=>ko,String);
  const suite=`
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
+ const teamHistory=profileAffiliations(profileRows('clivo-53-212'));
+ assert(teamHistory.every(p=>/^[0-9]{4}$/.test(p.start)&&/^[0-9]{4}$/.test(p.end)));
+ assert.equal(teamHistory[0].team,'월출마당산악회');
+ assert.equal(teamHistory[1].team,'조선대학교(광주)');
+ assert.equal(teamHistory[2].team,'조선대학교 산악회');
+ assert.equal(teamHistory[1].end,'2025');assert.equal(teamHistory[2].end,'2025');
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
  hubScope='국내';year='2025';scope='전체';eventDivisionFilter='전체';query='';const archiveList=eventItems();for(const name of ['경기도체육대회','포항 전국 청소년','강원특별자치도지사배'])assert(archiveList.includes(name));assert(archiveList.includes('결과 없음'));year='2024';
  const sbHistory=personRows('clivo-53-134'),sbChart=profileTrend(sbHistory);
@@ -176,6 +206,15 @@ function client(overrides={}){
  assert(events24.includes('결과 없음'));year='전체';
  download=(name,rows)=>{exported=rows};
  for(const q of ['강민수','Minsu KANG','KANG MINSU','강 민수']){query=q;assert(athletes.filter(athleteQuery).some(a=>a.name==='강민수'));}
+ assert(searchDomestic({rankingOnly:true,country:'KOR'}));assert(!searchDomestic({rankingOnly:true,country:'JPN'}));
+ query="";const koreaCount=athletes.filter(searchDomestic).length;
+ assert(koreaCount>0&&koreaCount<athletes.length);
+ for(const type of ['국내 선수','국외 선수']){
+  searchType=type;const html=searchMarkup();
+  assert(html.includes(type+' ('+(type==='국내 선수'?koreaCount:athletes.length-koreaCount)+')'));
+  assert(!html.includes(type==='국내 선수'?'국외 선수 (':'국내 선수 ('));assert(!html.includes('대회 ('));
+ }
+ searchType='전체';query='강민수';assert(searchMarkup().includes('국내 선수 ('));query='';
  query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';
  const gg=events.find(e=>e.id==='gg-kaf-2026-sports-council');assert(cardEvent(gg).includes(new Set(byEvent.get(gg.id).map(r=>r.athlete)).size+'명'));
  dataset.loadHealth={world:'failed'};assert(dataHealthNotice().includes('국제대회 성적'));dataset.loadHealth={};
