@@ -341,9 +341,21 @@ function client(overrides={}){
  const sbYears=html=>Array.from(html.matchAll(/class="profile-sb-year">([0-9]{4})/g),m=>m[1]);
  const yearsFound=sbYears(sbChart);
  assert.equal(yearsFound.join(','),'2026,2025,2024,2023,2022,2021,2020');
- assert.equal(sbYears(sbChart.split('<details')[0]).length,3);
- assert(!profileTrend(sbHistory.filter(r=>ev(r.event).date>='2024')).includes('<details'));
+ assert.equal(sbYears(sbChart.split('class="profile-sb-extra')[0]).length,3);
+ assert(!profileTrend(sbHistory.filter(r=>ev(r.event).date>='2024')).includes('profile-sb-more'));
  assert(!profileTrend(sbHistory.filter(r=>['2024','2026'].includes(ev(r.event).date.slice(0,4)))).includes('profile-sb-delta'));
+ assert(sbChart.lastIndexOf('profile-sb-year')<sbChart.indexOf('profile-sb-more'));
+ {
+  ${teamCode.slice(0,teamCode.indexOf('// Name keys'))}
+  const original=JSON.stringify(results);
+  setupTeams();syncTeams();
+  const directory=teamGroups();
+  for(const [region,name] of [['경기','더클라임'],['경기','에스트로맨'],['경기','손상원클라이밍짐'],['경기','MOVE ON 클라이밍'],['부산','부산빌라알파인클럽'],['충북','충주시스포츠클럽'],['충북','타기클라이밍센터']]){
+   assert(directory.some(t=>t.region===region&&t.name===name),name);
+  }
+  assert(!teamRows.some(x=>x.directory.region==='미확인'&&['gg-kaf-2022-president-trials','gg-kaf-2023-president-trials','gj-kaf-2023-kimhongbin','clivo-71-speed'].includes(x.r.event)&&['더 클라임','에스트로맨','손상원클라이밍짐','MOVE ON 클라이밍팀','부산빌라알파인클럽','충주시스포츠클럽','타기클라이밍'].includes(x.raw)));
+  assert.equal(JSON.stringify(results),original);
+ }
  const savedNotices=dataset.notices;dataset.notices=[{id:'sclty-123',title:'테스트 스피드 대회',date:'2099-03-15',endDate:'2099-03-16',place:'서울',scope:'regional',type:'지역대회',source:'https://blog.naver.com/sclty/123',status:'scheduled'}];
  year='2099';assert(resultYears().includes(year));assert(eventItems().includes('개최 예정'));hubScope='국제';assert(!eventItems().includes('테스트 스피드 대회'));hubScope='국내';dataset.notices=savedNotices;year='2024';
  const events24=eventItems();for(const name of ['김홍빈컵','고미영컵','서울특별시장기','한옥마을배','포항 전국 청소년'])assert(events24.includes(name),name);

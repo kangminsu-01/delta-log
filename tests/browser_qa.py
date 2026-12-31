@@ -169,6 +169,17 @@ def identity_review_checks(browser,base,mobile):
         expect(split.locator('[data-split=export]')).to_be_enabled()
         preview.locator('button').click()
         expect(split.locator('[data-split=export]')).to_be_disabled()
+        p.goto(base+'/hub/?athlete=clivo-53-134',wait_until='domcontentloaded')
+        toggle=p.locator('.profile-sb-more')
+        seasons=p.locator('.profile-sb-row:visible')
+        expect(seasons).to_have_count(3)
+        toggle.click()
+        expect(toggle.locator('span:visible')).to_have_text('접기')
+        expect(toggle).to_have_attribute('aria-expanded','true')
+        expect(seasons).to_have_count(7)
+        assert toggle.bounding_box()['y']>=seasons.last.bounding_box()['y']+seasons.last.bounding_box()['height']-1
+        toggle.click()
+        expect(seasons).to_have_count(3)
     finally:ctx.close()
 
 def restore_checks(browser,base,mobile):

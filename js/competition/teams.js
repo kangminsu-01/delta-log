@@ -1,9 +1,21 @@
 const regions='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주 미확인'.split(' ');
 let teamRegion='',teamSearch='',teamEdit=false,teamAccess=false,teamMap=new Map(),teamHistory=[],teamSelected=new Set(),teamRows=[];
 const teamRegionOf=r=>regions.includes(r.region)?r.region:
+ r.region==='충주'?'충북':
  '김해 창원 진주 거제 통영 사천'.split(' ').includes(r.region)?'경남':
  '경산 경주 구미 상주 김천 안동 포항 문경 영천'.split(' ').includes(r.region)?'경북':
  '원주 평창 강릉 영월 화천'.split(' ').includes(r.region)?'강원':'미확인';
+// Directory labels only. Retain the source key for administrator edits and exports.
+const directoryLabels=new Map([
+ ['부산|부산빌라알파인','부산빌라알파인클럽'],
+ ['충북|충주시 스포츠클럽','충주시스포츠클럽'],
+ ['충북|타기클라이밍','타기클라이밍센터'],
+ ['충북|타기클라이밍 센터','타기클라이밍센터'],
+ ['충북|청주타기클라이밍센터','타기클라이밍센터'],
+ ['경기|MOVE ON클라이밍','MOVE ON 클라이밍'],
+ ['경기|MOVE ON 클라이밍팀','MOVE ON 클라이밍'],
+ ['경기|더 클라임','더클라임']
+]);
 function setupTeams(){
  teamRows=[];
  for(const r of results){
@@ -12,6 +24,25 @@ function setupTeams(){
   if(!raw||raw===r.region||regions.includes(raw)||/^(개인|무소속|미상|학교밖청소년|없음|—|-|미등록)$/.test(raw))continue;
   const region=r.schoolRegion||teamRegionOf(r);
   teamRows.push({r,region,raw,originalRegion:r.region,key:JSON.stringify([region,raw])});
+ }
+ // Infer only from the same athlete and team, never from the competition venue.
+ const keyFor=x=>JSON.stringify([x.r.athlete,x.raw.replace(/\s/g,'').toLowerCase().replace(/^moveon클라이밍팀$/,'moveon클라이밍')]);
+ const known=new Map();
+ for(const x of teamRows){
+  if(x.region==='미확인')continue;
+  const key=keyFor(x);
+  if(!known.has(key))known.set(key,new Set());
+  known.get(key).add(x.region);
+ }
+ for(const x of teamRows){
+  let region=x.region;
+  if(region==='미확인'){
+   const candidates=known.get(keyFor(x));
+   if(candidates?.size===1)region=[...candidates][0];
+   // KAF 37th national championships, men's lead results. Team region only.
+   else if(x.raw==='손상원클라이밍짐'&&x.r.event==='gg-kaf-2022-president-trials')region='경기';
+  }
+  x.directory={region,display:directoryLabels.get(region+'|'+x.raw)||x.raw};
  }
 }
 function teamValue(key,map=teamMap){
@@ -28,7 +59,7 @@ function syncTeams(){
 function teamChanges(keys,name,target){
  const next=new Map(teamMap);
  for(const k of keys){
-  const prior=teamValue(k),[region,original]=JSON.parse(k);
+  const prior=teamMap.get(k)||teamRows.find(x=>x.key===k)?.directory||teamValue(k),[region,original]=JSON.parse(k);
   const v={region:target||prior.region,display:name.trim()||prior.display};
   if(!regions.includes(v.region)||v.display.length>70)throw Error();
   if(region===v.region&&original===v.display)next.delete(k);else next.set(k,v);
@@ -51,7 +82,7 @@ function parseTeams(data){
 function teamGroups(){
  const groups=new Map();
  for(const x of teamRows){
-  const {display:name,region}=teamValue(x.key),key=JSON.stringify([region,name]);
+  const {display:name,region}=teamMap.get(x.key)||x.directory,key=JSON.stringify([region,name]);
   if(!groups.has(key))groups.set(key,{region,name,ids:new Set(),keys:new Set()});
   const a=groups.get(key);a.ids.add(x.r.athlete);a.keys.add(x.key);
  }

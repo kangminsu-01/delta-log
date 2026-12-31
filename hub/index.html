@@ -68,9 +68,9 @@ body.dark{color-scheme:dark;--bg:#0b0b0c;--paper:#151516;--ink:#f3f3f4;--muted:#
 .profile-metric strong{font-size:clamp(19px,2.8vw,29px);font-weight:800;line-height:1.15;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .profile-metric-primary{background:#eaf2ff}.profile-metric-primary strong{color:#176bce}.profile-metric-primary small{color:#345c91}
 .profile-source-note{font-size:12px;color:var(--muted);margin:10px 1px 0;line-height:1.45}
- .profile-sb-more>summary{list-style:none;cursor:pointer;text-align:center;border-radius:12px;background:var(--soft);color:var(--blue);font-size:13px;font-weight:650;line-height:44px;margin-top:10px}
-.profile-sb-more>summary::-webkit-details-marker{display:none}
-.profile-sb-more:not([open])>summary span:last-child,.profile-sb-more[open]>summary span:first-child{display:none}
+.profile-sb-extra[hidden]{display:none}
+.profile-sb-more{display:block;width:100%;border:0;padding:0;cursor:pointer;text-align:center;border-radius:12px;background:var(--soft);color:var(--blue);font-size:13px;font-weight:650;line-height:44px;margin-top:10px}
+.profile-sb-more[aria-expanded="false"] span:last-child,.profile-sb-more[aria-expanded="true"] span:first-child{display:none}
 .profile-sb-bars{display:grid;gap:10px;margin-top:8px}
 .profile-sb-row{display:grid;grid-template-columns:46px minmax(0,1fr) 78px;align-items:center;gap:12px;background:none;border:0;padding:5px 0;width:100%;text-align:left;color:var(--ink);font:inherit;min-height:34px}
 button.profile-sb-row{cursor:pointer;border-radius:8px}button.profile-sb-row:hover{background:var(--soft)}button.profile-sb-row:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
@@ -516,7 +516,7 @@ function profileTrend(scopeHistory){
     const label=esc(s.year+' · '+(valid(s.time)?value+(change?' · '+t('전년 대비','Year over year')+' '+change:'')+' · '+ev(s.row.event).title:t('기록 없음','No record')));
     return s.row?`<button type="button" class="profile-sb-row" data-action="event" data-value="${esc(s.row.event)}" aria-label="${label}" title="${label}">${inner}</button>`:`<div class="profile-sb-row profile-sb-empty" aria-label="${label}">${inner}</div>`;
   });
-  const more=bars.length>3?`<details class="profile-sb-more"><summary><span>${t('더보기','Show more')}</span><span>${t('접기','Show less')}</span></summary><div class="profile-sb-bars">${bars.slice(3).join('')}</div></details>`:'';
+  const more=bars.length>3?`<div class="profile-sb-extra profile-sb-bars" hidden>${bars.slice(3).join('')}</div><button class="profile-sb-more" type="button" data-action="season-more" aria-expanded="false"><span>${t('더보기','Show more')}</span><span>${t('접기','Show less')}</span></button>`:'';
   return `<section class="card profile-panel profile-season-best"><div class="profile-section-head"><h2>${t('시즌 베스트','Season Best')}</h2><span class="profile-panel-count">${seasons.length}${t('시즌',' seasons')}</span></div><div class="profile-sb-bars">${bars.slice(0,3).join('')}</div>${more}<p class="profile-source-note">${t('막대가 짧을수록 빠른 기록 · ± 전년 대비 변화','Shorter bars are faster · ± Year-over-year change')}</p></section>`;
 }
 function profileHeadToHead(athlete){
@@ -812,6 +812,12 @@ document.addEventListener('click',e=>{
   const point=e.target.closest('[data-profile-point]');if(point&&page==='athlete'){athleteProfilePoint=point.dataset.profilePoint;render(false);return}
   const b=e.target.closest('button');if(!b)return;if(b.dataset.page){window.deltaSwipeNavigation.runFast(()=>go(b.dataset.page,undefined,hubTabs.includes(b.dataset.page),true));return}const {action,value}=b.dataset;
   if(['home','events','event','athletes','athlete','rankings','search'].includes(action)){go(action,value);return}
+  if(action==='season-more'){
+    const extra=b.previousElementSibling;
+    extra.hidden=!extra.hidden;
+    b.setAttribute('aria-expanded',String(!extra.hidden));
+    return;
+  }
   if(action==='retry-load'){location.reload();return}
   if(action==='favorite-toggle'){toggleFavorite(value);render(false);return}
   if(action==='hub-scope'){if(page==='rankings'&&hubScope!==value)rankingMode=value==='국제'?'official':'points';hubScope=value;query='';scope='전체';group=page==='athletes'?'전체':'일반';year='전체';render(false)}if(action==='homegender'){homeGender=value;render(false)}if(action==='ranking-mode'){rankingMode=value;render(false)}if(action==='tab'){tab=value;render(false)}if(action==='csv')selectedCSV();
