@@ -74,7 +74,7 @@ const names=[profile.name,profile.englishName,activeUser?.user_metadata?.name,ac
 const stageOrder=['Round of 32','Round of 16','Quarterfinal','Semifinal','Small Final','Final'];
 const roundCode=r=>{
  const v=String(r??'').normalize('NFKC').toLowerCase().replace(/[\s._·-]+/g,'');
- return ({'32강':'r32','roundof32':'r32','r32':'r32','16강':'r16','roundof16':'r16','1/8':'r16','r16':'r16','8강':'qf','quarterfinal':'qf','quarterfinals':'qf','1/4':'qf','qf':'qf','4강':'sf','준결승':'sf','semifinal':'sf','semifinals':'sf','1/2':'sf','sf':'sf','3/4위':'bronze','34위전':'bronze','3위결정':'bronze','3위결정전':'bronze','smallfinal':'bronze','bronzemedalrace':'bronze','bronze':'bronze','결승':'final','1/2위':'final','final':'final','goldmedalrace':'final'})[v]||'';
+ return ({'32강':'r32','roundof32':'r32','r32':'r32','16강':'r16','roundof16':'r16','1/8':'r16','r16':'r16','8강':'qf','quarterfinal':'qf','quarterfinals':'qf','1/4':'qf','qf':'qf','4강':'sf','2,3위전':'sf','2ndvs3rd':'sf','준결승':'sf','semifinal':'sf','semifinals':'sf','1/2':'sf','sf':'sf','3/4위':'bronze','34위전':'bronze','3위결정':'bronze','3위결정전':'bronze','smallfinal':'bronze','bronzemedalrace':'bronze','bronze':'bronze','결승':'final','1/2위':'final','final':'final','goldmedalrace':'final'})[v]||'';
 };
 const stageIndex=r=>keys.slice(4).indexOf(roundCode(r));
 const canonicalRound=r=>stageOrder[stageIndex(r)]||'';

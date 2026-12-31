@@ -2,7 +2,7 @@
 // Read-only full-dataset/template checks and deterministic regression fixtures.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),json=p=>JSON.parse(read(p));
-const files=Object.fromEntries(['hub-results','federation-results','manual-results','athlete-aliases','world-speed'].map(n=>['/data/'+n+'.json',json('data/'+n+'.json')]));
+const files=Object.fromEntries(['hub-results','federation-results','manual-results','athlete-aliases','world-speed','world-speed-2020-2021'].map(n=>['/data/'+n+'.json',json('data/'+n+'.json')]));
 function client(overrides={}){
  const W={},document={querySelector:()=>null,documentElement:{lang:'ko'}},storage={getItem:()=>null,setItem:()=>{}};
  new Function('window','location','localStorage','fetch','AbortController','setTimeout','clearTimeout',read('js/competition/public-results.js'))(W,{hostname:'fixture.local'},storage,async url=>{const data=url in overrides?overrides[url]:files[url];return {ok:!!data,json:async()=>data}},AbortController,setTimeout,clearTimeout);
@@ -12,6 +12,11 @@ function client(overrides={}){
 (async()=>{
  const {W,document,storage}=client(),data=await W.deltaPublicResults.load();
  assert(Object.values(data.loadHealth).every(x=>x==='ok'));
+ const past=data.events.filter(e=>e.date<'2024'&&e.scope!=='international'),oldWorld=data.events.filter(e=>e.date<'2022'&&e.scope==='international');
+ assert.equal(past.length,27);assert.equal(oldWorld.length,17);
+ assert.equal(data.results.filter(r=>past.some(e=>e.id===r.event)).length,897);
+ assert.equal(data.results.filter(r=>oldWorld.some(e=>e.id===r.event)).length,1174);
+ for(const e of data.missingEvents)assert(!data.results.some(r=>r.event===e.id));
  const fixture={id:'sclty-123',title:'테스트 스피드 대회',date:'2099-03-15',endDate:'2099-03-16',place:'서울',scope:'regional',source:'https://blog.naver.com/sclty/123',status:'scheduled'};
  const feed=client({'/data/blog-notices.json':{notices:[fixture,{...fixture,source:'javascript:void(0)'}]}});
  const withFeed=await feed.W.deltaPublicResults.load();
@@ -28,7 +33,7 @@ function client(overrides={}){
   const r={event:'cup',gender:'여자',group:'중등',overallRank:2,roundRecords:{'4강':8.3}};
   const peers=[r,{...r,gender:'남자',roundRecords:{'16강':7.5}},{...r,group:'고등',roundRecords:{'8강':6.9}}];
   assert.equal(api.awardedPoints(r,e,peers),27.25);
-  for(const year of [2022,2023,2024,2025,2026,2027])
+  for(const year of [2020,2021,2022,2023,2024,2025,2026,2027])
     assert.equal(api.awardedPoints(r,{...e,date:year+'-04-01'},peers),27.25);
   const archiveTable=api.calculate(data.events,data.results,{...options,year:2025});
   const athlete=archiveTable.find(a=>a.id==='clivo-53-134');

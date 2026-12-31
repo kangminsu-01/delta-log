@@ -36,16 +36,22 @@
   async function load({strict=false}={}){
     const source=async(request,value)=>{try{return {data:await request,status:'ok'}}catch(error){if(strict)throw error;return {data:value,status:'failed'}}};
     const reviewedPromise=source(get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null),{});
-    const [baseLoad,fedLoad,manualLoad,worldLoad,reviewedLoad,noticeLoad]=await Promise.all([source(get('/data/hub-results.json'),empty),loadFederation(strict),source(get('/data/manual-results.json'),empty),source(get('/data/world-speed.json'),empty),reviewedPromise,
+    const [baseLoad,fedLoad,manualLoad,worldLoad,reviewedLoad,archiveLoad,noticeLoad]=await Promise.all([source(get('/data/hub-results.json'),empty),loadFederation(strict),source(get('/data/manual-results.json'),empty),source(get('/data/world-speed.json'),empty),reviewedPromise,
+      source(get('/data/world-speed-2020-2021.json'),empty),
       get('/data/blog-notices.json',d=>Array.isArray(d?.notices)).catch(()=>({notices:[]}))]);
-    const {data:base}=baseLoad,{data:fed}=fedLoad,{data:manual}=manualLoad,{data:world}=worldLoad,{data:reviewed}=reviewedLoad;
+    const {data:base}=baseLoad,{data:fed}=fedLoad,{data:manual}=manualLoad,{data:current}=worldLoad,{data:reviewed}=reviewedLoad;
     const notices=noticeLoad.notices.filter(e=>e&&domestic(e)&&typeof e.title==='string'&&typeof e.place==='string'&&/^sclty-\d+$/.test(e.id)&&/^https:\/\/blog\.naver\.com\/sclty\/\d+$/.test(e.source)&&[e.date,e.endDate].every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))&&e.date<=e.endDate&&['scheduled','cancelled','postponed'].includes(e.status)).map(e=>({...e,type:e.scope==='regional'?'지역대회':'전국대회'}));
-    const loadHealth={clivo:baseLoad.status,federation:fedLoad.status,manual:manualLoad.status,world:worldLoad.status,identities:reviewedLoad.status};
+    const archive=archiveLoad.data,existingWorldIds=new Set(current.events.map(e=>e.id));
+    const world={...current};
+    for(const field of ['events','results','matches','missingEvents']){
+      world[field]=[...(current[field]||[]),...(archive[field]||[]).filter(r=>!existingWorldIds.has(r.event||r.id))];
+    }
+    const loadHealth={clivo:baseLoad.status,federation:fedLoad.status,manual:manualLoad.status,world:worldLoad.status==='ok'?archiveLoad.status:worldLoad.status,identities:reviewedLoad.status};
     const fedIds=new Set(fed.events.map(e=>e.id));
     const federation={...fed,events:[...fed.events,...manual.events.filter(e=>!fedIds.has(e.id))],results:[...fed.results,...manual.results.filter(r=>!fedIds.has(r.event))],matches:[...fed.matches,...manual.matches.filter(r=>!fedIds.has(r.event))],schedule:[...(fed.schedule||[]),...(manual.schedule||[])]};
     const domesticBase=domesticResults(base),known=new Set(domesticBase.events.map(e=>e.id));
     // Federation and CLIVO source IDs remain stable; a repeated import replaces its own source event.
-    const internationalEvents=world.events.filter(e=>e.scope==='international'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number(e.date.slice(0,4))>=2022);
+    const internationalEvents=world.events.filter(e=>e.scope==='international'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number(e.date.slice(0,4))>=2020);
     const internationalIds=new Set(internationalEvents.map(e=>e.id));
     const internationalResults=world.results.filter(r=>internationalIds.has(r.event));
     const aliases={...(world.athleteAliases||{}),...(federation.athleteAliases||{}),...(domesticBase.athleteAliases||{}),...(reviewed.athleteAliases||{})};
@@ -78,8 +84,8 @@
       matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))].map(remap),
       athleteAliases:aliases,athleteDisplayNames:displayNames,identityReview,schedule:federation.schedule||[]};
   }
-  const order=['예선 대결','32강','16강','8강','4강','3위결정','결승'];
-  const en={'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','3위결정':'Bronze match','결승':'Final'};
+  const order=['예선 대결','32강','16강','8강','4강','2,3위전','3위결정','결승'];
+  const en={'32강':'Round of 32','16강':'Round of 16','8강':'Quarterfinal','4강':'Semifinal','2,3위전':'2nd vs 3rd','3위결정':'Bronze match','결승':'Final'};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const valid=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
   const best=values=>{const times=values.filter(valid);return times.length?Math.min(...times):null};
