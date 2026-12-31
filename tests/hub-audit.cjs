@@ -293,7 +293,7 @@ function client(overrides={}){
 
  for(const link of json('data/historical-world-ranking-links.json').links)assert(historical.history[link.year][link.gender].some(r=>r.id===link.id&&r.name===link.name&&r.country===link.country));
  const body=read('hub/index.html').split('<script>').at(-1).split('</script>')[0];new Function(body);
- const definitions=body.slice(0,body.indexOf('function fitCompactTables'))+body.slice(body.indexOf('function dataHealthNotice'),body.indexOf('function render(scroll'))+body.slice(body.indexOf('function hubState'),body.indexOf('let hubReady=false'))+body.slice(body.lastIndexOf('const labels={'),body.indexOf('function translate('));
+ const definitions=body.slice(body.indexOf('function setHubPage('),body.indexOf('function go(p,'))+body.slice(0,body.indexOf('function fitCompactTables'))+body.slice(body.indexOf('function dataHealthNotice'),body.indexOf('function render(scroll'))+body.slice(body.indexOf('function hubState'),body.indexOf('let hubReady=false'))+body.slice(body.lastIndexOf('const labels={'),body.indexOf('function translate('));
  // Exercise the same parsers used by the personal competition entry UI, not a parallel implementation.
  const log=read('js/competition/athletes.js');
  const parserSource=log.slice(log.indexOf('const t=dlText'),log.indexOf('// 한글 이름의 영문 표기'))+log.slice(log.indexOf('const stageOrder='),log.indexOf('function deriveRanks'))+log.slice(log.indexOf('function parseMatches('),log.indexOf('function resolveMatchAthlete'));
@@ -377,6 +377,22 @@ function client(overrides={}){
   assert.equal(searchFromUrl(new URL(hubUrl(),location.href).searchParams.get('type')),type);
   assert.equal(globalResults().split('data-action="search-type"').length-1,4);
  }
+ for(const type of ['국내 선수','국외 선수']){
+  searchType=type;
+  for(const sex of ['남자','여자']){
+   searchGender=sex;
+   const list=athletes.filter(a=>a.gender===sex&&searchDomestic(a)===(type==='국내 선수'));
+   assert(list.length>0&&searchMarkup().includes(type+' ('+list.length+')'));
+   assert.equal(searchGenderFromUrl(new URL(hubUrl(),location.href).searchParams.get('gender')),sex);
+   query=list[0].name;assert(searchMarkup().includes(query));
+   setHubPage('athlete',list[0].id);setHubPage('search');
+   assert.equal(searchGender,sex);assert.equal(searchType,type);assert.equal(query,list[0].name);query='';
+  }
+ }
+ for(const type of ['대회','즐겨찾기']){
+  searchType=type;assert.equal(searchGenderButtons(),'');assert(!new URL(hubUrl(),location.href).searchParams.has('gender'));
+ }
+ searchGender='전체';
  searchType='국내 선수';query='강민수';assert(searchMarkup().includes('국내 선수 ('));query='';
  searchType='대회';query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';
  const gg=events.find(e=>e.id==='gg-kaf-2026-sports-council');assert(cardEvent(gg).includes(new Set(byEvent.get(gg.id).map(r=>r.athlete)).size+'명'));
