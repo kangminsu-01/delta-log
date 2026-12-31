@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4aJ8p32fKs02cgHG8/ZwvswXlEc8ooU5S5GAq6/Tujo='; connect-src https://gvdtazabgrrefbzsrmfh.supabase.co; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>내 훈련 조회 · DELTA LOG</title>
+<style>
+:root{color-scheme:light dark;--ink:#16181e;--sub:#586373;--page:#f5f7fa;--paper:white;--line:#dfe4ec;--blue:#135bce}
+@media(prefers-color-scheme:dark){:root{--ink:#f1f4fb;--sub:#b2bbc8;--page:#0d0d0f;--paper:#18191e;--line:#323640;--blue:#84b4ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:780px;margin:auto;padding:32px 18px 72px}header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+header{font-weight:800;font-size:16px}header span{color:var(--blue);font-size:13px}
+h1{font-size:28px;letter-spacing:-1px;margin:28px 0 12px}h2{font-size:17px;margin:0 0 12px}
+section,article{padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--paper);margin-bottom:14px}
+p,footer{color:var(--sub);font-size:14px}p{margin:8px 0 16px}a{color:var(--blue);font-weight:600;text-underline-offset:4px}
+button,input{font:inherit;color:inherit;border-radius:10px;background:var(--paper);padding:9px 12px;border:1px solid var(--line);min-height:44px}
+button{font-weight:600;cursor:pointer}button.primary{color:white;background:#155ed7;border-color:#155ed7}
+label{display:grid;gap:3px;font-size:13px;flex:1;min-width:128px;color:var(--sub)}input{width:100%;font-size:16px;color:var(--ink)}
+nav{align-items:end;margin-bottom:12px}small{color:var(--sub)}.row{padding:10px 0;display:grid;grid-template-columns:minmax(110px,1fr) 1.4fr;gap:12px;border-top:1px solid var(--line);overflow-wrap:anywhere}.row span{text-align:right}
+[hidden]{display:none!important}#status{overflow-wrap:anywhere}footer button{font-size:13px}
+@media(max-width:470px){nav button{width:100%}.row{font-size:14px}section,article{padding:14px}}
+</style>
+<main>
+<header>DELTA LOG <span>읽기 전용</span></header>
+<h1>내 훈련 조회</h1>
+<section>
+<p id="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어.</p>
+<div id="gate" hidden>
+<p>이 브라우저에서 위 계정만 연결해. 로그인 중에 이 화면을 열면 동기화된 훈련이 보여. 연결을 해제해도 훈련 기록은 그대로 남아. 이 브라우저를 사용하는 사람도 볼 수 있으니 개인 기기에서만 연결해 줘.</p>
+<button id="allow" class="primary">내 계정으로 연결</button>
+</div>
+<div id="retry" hidden><a href="/login/">델타로그 로그인</a>　<button id="reload">다시 확인</button></div>
+<div id="filters" hidden>
+<nav><label>시작일<input type="date" id="from"></label><label>종료일<input type="date" id="to"></label><button id="read" class="primary">조회</button></nav>
+<button id="week">이번 주</button> <button id="month">최근 28일</button>
+</div>
+</section>
+<div id="records"></div>
+<footer><span>서버에 저장된 훈련만 표시해. 프로필·수면·장소·메모는 표시하지 않아.</span><button id="remove" hidden>이 기기 연결 해제</button></footer>
+<p>외부로 자동 전송하지 않아. ChatGPT가 이 브라우저를 사용할 수 있을 때만 화면을 확인할 수 있어.</p>
+</main>
+<script src="/js/core/supabase-config.js"></script>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const origin = 'https://gvdtazabgrrefbzsrmfh.supabase.co';
+  const accountKey = 'delta.trainingReader.v1.owner';
+  const authKey = 'sb-gvdtazabgrrefbzsrmfh-auth-token';
+  const config = window.deltaSupabaseConfig;
+  const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+  let revision = 0, timer, active, pending = null;
+  const locked = '델타로그에 로그인하고 이 화면으로 돌아와 줘. 로그인 유지가 꺼져 있다면 같은 탭을 사용해 줘.';
+  const changed = '연결한 계정과 달라서 조회를 중단했어. 처음 연결한 계정으로 로그인해 줘.';
+  const retry = '서버에서 본인 기록을 확인하지 못했어. 연결 상태와 로그인을 확인해 줘.';
+  function clear(message) {
+    revision++;
+    active?.abort();
+    clearTimeout(timer);
+    pending = null;
+    el('records').replaceChildren();
+    for (const key of ['gate','retry','filters','remove']) el(key).hidden = true;
+    el('status').textContent = message;
+  }
+  function stop(message) {
+    clear(message);
+    el('retry').hidden = false;
+  }
+  function current() {
+    // Only the first-party DELTA session, never an offline or preview identity.
+    const store = localStorage.getItem('deltaStaySignedIn') === '0' ? sessionStorage : localStorage;
+    const session = JSON.parse(store.getItem(authKey) || 'null');
+    if (!session || !uuid.test(session.user?.id) || typeof session.access_token !== 'string'
+       || !session.access_token || !(Number(session.expires_at) * 1000 > Date.now())) return null;
+    return session;
+  }
+  const iso = d => d.toISOString().slice(0,10);
+  function range(days) {
+    const d = new Date(Date.now() + 9*3600000);
+    el('to').value = iso(d);
+    d.setUTCDate(d.getUTCDate() - (days ? days-1 : (d.getUTCDay()+6)%7));
+    el('from').value = iso(d);
+  }
+  function show(rows, start, end) {
+    const by = new Map();
+    const clean = v => typeof v === 'string' ? v.slice(0,100) : '';
+    const num = v => (typeof v === 'number' || (typeof v === 'string' && v.trim())) && Number.isFinite(Number(v)) ? Number(v) : null;
+    const positive = v => num(v)>0 ? num(v) : null;
+    const types = new Map(Object.entries({Speed:'스피드',Weights:'웨이트',Sprint:'스프린트',Running:'러닝',Plyometrics:'플라이오메트릭',Bouldering:'클라이밍',Climbing:'클라이밍',Other:'기타'}));
+    for (const w of rows) {
+      if (!w || !/^\d{4}-\d\d-\d\d$/.test(w.date) || w.date < start || w.date > end) continue;
+      const cat = types.get(w.category) || clean(w.category);
+      const key = w.date + ' · ' + (positive(w.sessionNumber) ? w.sessionNumber+'세션 · ' : '') + cat;
+      if (!by.has(key)) by.set(key,[]);
+      by.get(key).push(w);
+    }
+    const box = document.createDocumentFragment();
+    for (const [heading, group] of [...by].sort(([a],[b])=> b.slice(0,10).localeCompare(a.slice(0,10)) || a.localeCompare(b))) {
+      const card = document.createElement('article'), title = document.createElement('h2');
+      title.textContent = heading;
+      card.append(title);
+      for (const w of group) {
+        const item=document.createElement('div'), name=document.createElement('b'), value=document.createElement('span');
+        item.className='row';
+        const details=[];
+        name.textContent=clean(w.exercise) || '운동';
+        if (['Speed','스피드'].includes(w.category)) {
+          const kind = new Map([['full','풀루트'],['tempo','템포'],['partial','파트']]).get(w.speedType);
+          name.textContent = [...new Set([kind,clean(w.speedSub),clean(w.exercise)].filter(Boolean))].join(' · ') || '스피드';
+          const code = ['F','FS','S','N'].includes(w.attemptCode) ? w.attemptCode : w.failed ? 'F' : '';
+          if (code) details.push(code);
+          if (!['F','FS','N'].includes(code) && positive(w.time)) details.push(num(w.time)+'초');
+          if (positive(w.reaction)) details.push('반응 '+num(w.reaction)+'초');
+          if (positive(w.netTime)) details.push('Net '+num(w.netTime)+'초');
+          if (w.speedResistanceType==='band') details.push('밴드 '+clean(w.speedBandLevel));
+          else if (positive(w.speedLoadKg)) details.push((w.speedLoadMode==='accelerate'?'보조 ':'저항 ')+num(w.speedLoadKg)+'kg');
+        } else {
+          if (positive(w.distance)) details.push(num(w.distance)+'m');
+          if (positive(w.time)) details.push(num(w.time)+'초');
+          if (positive(w.weight) || (num(w.weight)===0 && ['Weights','웨이트'].includes(w.category))) details.push(num(w.weight)+'kg'+(w.weightEA?' EA':''));
+          if (positive(w.reps)) details.push(num(w.reps)+(w.repUnit==='sec'?'초':'회')+(w.repsEA?' EA':''));
+          if (positive(w.sets)) details.push(num(w.sets)+'세트');
+        }
+        if (positive(w.rpe) && num(w.rpe)<=10) details.push('RPE '+num(w.rpe));
+        if (positive(w.restSeconds)) details.push('휴식 '+num(w.restSeconds)+'초');
+        value.textContent=details.join(' · ') || '기록값 없음';
+        item.append(name,value);
+        card.append(item);
+      }
+      box.append(card);
+    }
+    el('records').replaceChildren(box);
+    return by.size;
+  }
+  async function read(consent = null) {
+    clear('로그인과 연결 상태를 확인하고 있어.');
+    const ticket = revision;
+    try {
+      if (window.self !== window.top || location.origin !== 'https://delta-log.org' || location.search || location.hash ||
+          config?.url !== origin || !config.publishableKey) return stop('델타로그의 내 훈련 조회 주소를 직접 열어 줘.');
+      const session = current();
+      if (!session) return stop(locked);
+      const id = session.user.id;
+      let pinned = localStorage.getItem(accountKey);
+      if ((pinned !== null && pinned !== id) || (consent && consent !== id)) return stop(changed);
+      active = new AbortController();
+      const signal = active.signal;
+      timer = setTimeout(()=>stop(locked),Math.min(2147483647,session.expires_at*1000-Date.now()));
+      function valid() {
+        if (ticket !== revision || document.hidden) return false;
+        const live = current();
+        if (live?.user?.id !== id || live.access_token !== session.access_token || localStorage.getItem(accountKey)!==pinned) {
+          stop('로그인이 변경됐어. 다시 확인해 줘.'); return false;
+        }
+        return true;
+      }
+      async function get(path) {
+        if (!valid()) throw Error();
+        const res = await fetch(origin+path,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',
+          referrerPolicy:'no-referrer',signal,headers:{apikey:config.publishableKey,Authorization:'Bearer '+session.access_token}});
+        if (!res.ok || !valid()) throw Error();
+        return res.json();
+      }
+      const user = await get('/auth/v1/user');
+      if (!valid()) return;
+      if (user?.id!==id || user.is_anonymous || !user.email_confirmed_at || !user.email) return stop(locked);
+      if (!pinned && !consent) {
+        pending=id;
+        el('status').textContent='로그인 계정  '+user.email.slice(0,2)+'•••@'+user.email.split('@').pop();
+        el('gate').hidden=false;
+        return;
+      }
+      const onlyMe = '&user_id=eq.'+id+'&limit=2';
+      const member = await get('/rest/v1/members?select=user_id,status'+onlyMe);
+      if (!valid()) return;
+      if (!Array.isArray(member) || member.length!==1 || member[0]?.user_id!==id || member[0]?.status!=='approved')
+        return stop('승인된 본인 계정에서만 조회할 수 있어.');
+      if (!pinned) {
+        localStorage.setItem(accountKey,id);
+        pinned=id;
+      }
+      if (!valid()) return;
+      el('remove').hidden=false;
+      el('filters').hidden=false;
+      const start=el('from').value, end=el('to').value;
+      if (!start || !end || start>end || (Date.parse(end)-Date.parse(start))>30*86400000) {
+        el('status').textContent='한 번에 최대 31일까지 조회할 수 있어. 날짜를 확인해 줘.';return;
+      }
+      el('status').textContent='내 훈련을 불러오고 있어.';
+      const data = await get('/rest/v1/training_data?select=user_id,updated_at,workouts:data-%3Eworkouts'+onlyMe);
+      if (!valid()) return;
+      if (!Array.isArray(data) || data.length>1 || data.some(row=>row?.user_id!==id || !Array.isArray(row.workouts))) throw Error();
+      const count=show(data[0]?.workouts||[],start,end);
+      const stamp=data[0]?.updated_at;
+      const when=stamp && Number.isFinite(Date.parse(stamp)) ? new Date(stamp).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}) : '';
+      const dirty=localStorage.getItem('kangplayer:v19:'+id+':dirty')==='1';
+      el('status').textContent=(count?'내 계정 연결됨':'이 기간에 동기화된 훈련이 없어.')+
+        (when?' · 서버 저장 '+when+' (한국시간)':'')+(dirty?' · 이 기기에 동기화 전 변경이 있어.':'');
+    } catch {
+      if (ticket===revision) stop(retry);
+    }
+  }
+  el('allow').onclick=()=>{if(pending)read(pending)};
+  el('remove').onclick=()=>{
+    clear('이 기기 연결을 해제했어.');
+    try {localStorage.removeItem(accountKey)} catch {return stop('저장소를 사용할 수 없어. 연결 상태를 확인해 줘.')}
+    el('retry').hidden=false;
+  };
+  for (const key of ['read','reload']) el(key).onclick=()=>read();
+  el('week').onclick=()=>{range();read()};
+  el('month').onclick=()=>{range(28);read()};
+  for(const key of ['from','to']) el(key).oninput=()=>{
+    el('records').replaceChildren();
+    if (active) active.abort();
+    revision++;
+    el('status').textContent='날짜를 선택한 뒤 조회를 눌러 줘.';
+  };
+  addEventListener('storage',e=>{
+    if(!e.key || [accountKey,authKey,'deltaStaySignedIn'].includes(e.key)) stop('로그인 또는 연결 상태가 변경됐어. 다시 확인해 줘.');
+  });
+  addEventListener('pagehide',()=>clear('조회 종료'));
+  addEventListener('pageshow',e=>{if(e.persisted) read()});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) clear('조회 일시 중지');
+    else read();
+  });
+  range();
+  if (!document.hidden) read();
+})();
+</script>
+</html>
