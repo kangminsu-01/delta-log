@@ -106,6 +106,13 @@ function client(overrides={}){
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
  hubScope='국내';year='2025';scope='전체';eventDivisionFilter='전체';query='';const archiveList=eventItems();for(const name of ['경기도체육대회','포항 전국 청소년','강원특별자치도지사배'])assert(archiveList.includes(name));assert(archiveList.includes('결과 없음'));year='2024';
+ const sbHistory=personRows('clivo-53-134'),sbChart=profileTrend(sbHistory);
+ const sbYears=html=>Array.from(html.matchAll(/class="profile-sb-year">([0-9]{4})/g),m=>m[1]);
+ const yearsFound=sbYears(sbChart);
+ assert.equal(yearsFound.join(','),'2026,2025,2024,2023,2022,2021,2020');
+ assert.equal(sbYears(sbChart.split('<details')[0]).length,3);
+ assert(!profileTrend(sbHistory.filter(r=>ev(r.event).date>='2024')).includes('<details'));
+ assert(!profileTrend(sbHistory.filter(r=>['2024','2026'].includes(ev(r.event).date.slice(0,4)))).includes('profile-sb-delta'));
  const savedNotices=dataset.notices;dataset.notices=[{id:'sclty-123',title:'테스트 스피드 대회',date:'2099-03-15',endDate:'2099-03-16',place:'서울',scope:'regional',type:'지역대회',source:'https://blog.naver.com/sclty/123',status:'scheduled'}];
  year='2099';assert(resultYears().includes(year));assert(eventItems().includes('개최 예정'));hubScope='국제';assert(!eventItems().includes('테스트 스피드 대회'));hubScope='국내';dataset.notices=savedNotices;year='2024';
  const events24=eventItems();for(const name of ['김홍빈컵','고미영컵','서울특별시장기','한옥마을배','포항 전국 청소년'])assert(events24.includes(name),name);
