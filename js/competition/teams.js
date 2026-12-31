@@ -64,11 +64,116 @@ function applyTeams(next,save=true){
  syncTeams();
  rebuild();render(false)
 }
+// Name keys are suggestions for admin review only. Never apply them as aliases.
+function reviewKeys(a){
+ const clean=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^a-z가-힣]/g,'');
+ const keys=new Set();
+ const add=s=>{
+  const k=clean(s);
+  if(!k)return;
+  keys.add(k);
+  if(/^[a-z]+$/.test(k))keys.add(k.replace(/hyun/g,'hyeon').replace(/young/g,'yeong').replace(/yool/g,'yul'));
+ };
+ for(const s of [a.name,a.englishName]){
+  if(!s)continue;
+  add(s);
+  const parts=s.trim().split(/[\s,]+/);
+  if(parts.length>1){add(parts.at(-1)+parts.slice(0,-1).join(''));add(parts.slice(1).join('')+parts[0])}
+ }
+ if(/^[가-힣]{2,}$/.test(a.name)){
+  const surnames={강:'Kang',김:'Kim',이:'Lee',박:'Park',최:'Choi',정:'Jung',조:'Cho',윤:'Yoon',장:'Jang',임:'Lim',한:'Han',오:'Oh',서:'Seo',신:'Shin',권:'Kwon',황:'Hwang',안:'Ahn',송:'Song',류:'Ryu',유:'Yoo',홍:'Hong'};
+function roman(s){const l=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'],v=['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'],f=['','k','k','k','n','n','n','t','l','k','m','l','l','l','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];return [...s].map(c=>{const n=c.charCodeAt(0)-44032;return n<0||n>=11172?c:l[Math.floor(n/588)]+v[Math.floor(n%588/28)]+f[n%28];}).join('');}
+  const given=roman(a.name.slice(1)),last=a.name[0];
+  for(const family of [roman(last),surnames[last],{고:'Ko',정:'Jeong',노:'Noh',유:'Yu',이:'Yi',조:'Jo',임:'Im'}[last]]){
+   if(family){add(given+family);add(family+given)}
+  }
+ }
+ return keys;
+}
+function reviewPairs(people,rowsFor){
+ const byName=new Map(),pairs=new Map(),histories=new Map();
+ function history(id){
+  if(!histories.has(id))histories.set(id,[...rowsFor(id)].sort((a,b)=>ev(b.event).date.localeCompare(ev(a.event).date)));
+  return histories.get(id)
+ }
+ for(const a of people){
+  for(const key of reviewKeys(a)){
+   const k=a.gender+'|'+key;
+   if(!byName.has(k))byName.set(k,[]);
+   const group=byName.get(k);
+   for(const b of group){
+    const id=JSON.stringify([a.id,b.id].sort());
+    if(pairs.has(id))continue;
+    const left=history(a.id),right=history(b.id);
+    const common=new Set(left.filter(x=>right.some(y=>x.event===y.event)).map(x=>x.event));
+    const latest=[left[0],right[0]].filter(Boolean).map(x=>ev(x.event).date).sort().at(-1)||'';
+    const type=common.size?'동일 대회':/[a-z]/i.test(key)?'영문 대조':'한글 동명';
+    const signature=JSON.stringify([...left,...right].map(x=>[x.athlete,x.event,x.group,x.team]).sort());
+    pairs.set(id,{id,a,b,left,right,latest,type,common,signature});
+   }
+   group.push(a);
+  }
+ }
+ return [...pairs.values()].sort((a,b)=>b.latest.localeCompare(a.latest)||a.a.name.localeCompare(b.a.name));
+}
+const reviewStorage='delta.hub.reviewedPairs.v1';
+function reviewedPairs(){
+ try{return new Map(JSON.parse(localStorage.getItem(reviewStorage)||'[]'))}catch{return new Map()}
+}
+function reviewPanel(){
+ if(!teamAccess||!teamEdit)return '';
+ const pairs=reviewPairs(athletes.filter(searchDomestic),id=>personRows(id).filter(r=>r.athlete===id));
+ const saved=reviewedPairs();
+ const profile=(a,rows,common)=>`<article><b>${btn('athlete',esc(a.name),'link-button',a.id)}</b>
+  <small>${esc(a.id)} · ${rows.length}건</small>
+  ${rows.map(r=>`<p>${common.has(r.event)?'<strong>동일 대회 · </strong>':''}${esc(ev(r.event).date)} · ${esc(r.team||r.country||'소속 미기재')}<br>${btn('event',esc(ev(r.event).title),'link-button',r.event)} · ${esc(r.group)} · ${r.bib?'#'+esc(r.bib)+' · ':''}${r.overallRank?esc(r.overallRank)+'위':'순위 미상'} · ${timeText(recordBest(r))}</p>`).join('')||'랭킹에만 등록'}</article>`;
+ const cards=pairs.map(p=>{
+  const done=saved.get(p.id)===p.signature;
+  const teams=rows=>[...new Set(rows.map(r=>r.team||r.country).filter(Boolean))].join(' · ')||'소속 미기재';
+  return `<details data-kind="${p.type}" data-done="${done}" ${done?'hidden':''}>
+   <summary>${esc(p.a.name)} / ${esc(p.b.name)} · ${esc(p.a.gender)} · ${p.type} · ${p.latest||'랭킹'}<small>${esc(teams(p.left))} / ${esc(teams(p.right))}</small></summary>
+   ${p.common.size?'<p><strong>같은 대회 출전 기록이 있어. 배번과 순위를 먼저 확인해 줘.</strong></p>':''}
+   <div class="review-columns">${profile(p.a,p.left,p.common)}${profile(p.b,p.right,p.common)}</div>
+   <div class="team-tools"><button type="button" data-review-id="${esc(p.id)}" data-signature="${esc(p.signature)}">${done?'다시 검토':'검토 완료'}</button></div></details>`
+ }).join('');
+ return `<details class="card identity-review"><summary>선수 중복 검토 · <span data-pending>${pairs.filter(p=>saved.get(p.id)!==p.signature).length}</span>쌍 미검토</summary>
+ <p>최신 대회순 · 이름과 성별이 일치하거나 영문 표기가 비슷한 국내 선수야. 검토 표시는 이 기기에만 저장돼. 새 기록이 들어오면 다시 표시되고, 선수는 자동으로 합쳐지지 않아.</p>
+ <div class="team-tools"><input type="search" aria-label="후보 검색" placeholder="선수, 소속, 대회 검색"><select aria-label="후보 유형"><option value="">전체 유형</option><option>한글 동명</option><option>영문 대조</option><option>동일 대회</option></select><label><input type="checkbox"> 검토 완료 포함</label><output aria-live="polite"></output></div>
+ ${cards}<p data-no-match ${pairs.some(p=>saved.get(p.id)!==p.signature)?'hidden':''}>표시할 후보가 없어.</p></details>`;
+}
+function filterReviews(panel){
+ const normalize=s=>s.toLowerCase().replace(/\s/g,'');
+ const query=normalize(panel.querySelector('input[type=search]').value),kind=panel.querySelector('select').value,all=panel.querySelector('input[type=checkbox]').checked;
+ let shown=0,pending=0;
+ for(const card of panel.querySelectorAll('[data-kind]')){
+  const done=card.dataset.done==='true';
+  if(!done)pending++;
+  card.hidden=(!all&&done)||(kind&&kind!==card.dataset.kind)||!normalize(card.textContent).includes(query);
+  if(!card.hidden)shown++;
+ }
+ panel.querySelector('[data-pending]').textContent=pending;
+ panel.querySelector('output').textContent=shown+'쌍';
+ panel.querySelector('[data-no-match]').hidden=shown>0;
+}
+document.addEventListener('input',e=>{
+ const panel=e.target.closest?.('.identity-review');
+ if(panel&&teamAccess&&teamEdit)filterReviews(panel)
+});
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-review-id]');
+ if(!button||!teamAccess||!teamEdit||page!=='teams')return;
+ const card=button.closest('[data-kind]'),done=card.dataset.done!=='true',saved=reviewedPairs();
+ if(done)saved.set(button.dataset.reviewId,button.dataset.signature);else saved.delete(button.dataset.reviewId);
+ try{localStorage.setItem(reviewStorage,JSON.stringify([...saved]))}catch{alert('기기에 검토 상태를 저장할 수 없어.');return}
+ card.dataset.done=String(done);button.textContent=done?'다시 검토':'검토 완료';
+ filterReviews(button.closest('.identity-review'))
+});
 function teamPage(){
  const all=teamGroups(),list=all.filter(a=>(!teamRegion||a.region===teamRegion)&&[a.name,...a.keys].some(v=>v.toLowerCase().includes(teamSearch.toLowerCase())));
  const editing=teamEdit&&teamAccess;
  return header(editing?'설정 · 소속팀 관리':'소속팀','국내 대회 출전 이력 기준 · '+all.length+'팀')+
  '<div class="team-pane">'+(teamAccess?'<div class="team-tools"><button data-team="edit">'+(editing?'미리보기':'설정 · 소속팀 관리')+'</button>'+(editing?'<button data-team="undo" '+(teamHistory.length?'':'disabled')+'>실행 취소</button><button data-team="save">수정 파일 저장</button><label>불러오기<input type="file" accept=".json" id="team-file" hidden></label>':'')+'</div>':'')+
+ (editing?reviewPanel():'')+
  '<div class="region-grid">'+['',...regions].map(v=>'<button data-team="region" data-region="'+v+'" aria-pressed="'+(v===teamRegion)+'">'+(v||'전체')+' <b>'+(v?all.filter(a=>a.region===v).length:all.length)+'</b></button>').join('')+'</div>'+
  '<form id="team-find" class="team-tools"><input name="q" aria-label="소속팀 검색" placeholder="팀 이름 검색" value="'+esc(teamSearch)+'"><button>검색</button><button type="button" data-team="clear">초기화</button></form>'+
  (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>미리 적용</button><small>지역만 지정하려면 팀명은 비워 둬. 지역과 표시명이 같으면 한 팀으로 합쳐져. 변경 후 수정 파일을 저장해 줘.</small></form>':'')+

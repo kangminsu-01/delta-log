@@ -41,7 +41,7 @@
     "wc-athlete-11366": "wc-athlete-13563",
     "wc-athlete-18439": "wc-athlete-16565",
     "wc-athlete-2217": "wc-athlete-14613",
-    "wc-athlete-14470": "wc-athlete-11377",
+    "wc-athlete-14470": "kaf-athlete-7516c74b7fad66d987",
     "wc-athlete-14121": "wc-athlete-10798",
     "kaf-athlete-c90d3591a2bb20f933": "clivo-49-189-209",
     "kaf-athlete-54a6b95617a32ea07a": "clivo-53-122",
@@ -108,7 +108,30 @@
     "kaf-athlete-f3228c578f691c9db0": "clivo-53-122",
     "kaf-athlete-071b60ed9af8b3aa43": "clivo-46-163-171",
     "kaf-athlete-76090e01522e232162": "kaf-athlete-86e1825090e160aaa8",
-    "kaf-athlete-a54707dc1df82615a8": "clivo-47-175-714"
+    "kaf-athlete-a54707dc1df82615a8": "clivo-47-175-714",
+    "wc-athlete-13560": "kaf-athlete-ecaa7888743d05f5e6",
+    "wc-athlete-2079": "kaf-athlete-a7583fa7ef8d1687a3",
+    "wc-athlete-2105": "kaf-athlete-5b7bfd37ad1228ca8f",
+    "kaf-athlete-d96cbba41ac0ea80d8": "kaf-athlete-5b7bfd37ad1228ca8f",
+    "kaf-athlete-069b46aa2b0b23f5d4": "kaf-athlete-5b7bfd37ad1228ca8f",
+    "wc-athlete-11819": "kaf-athlete-a26fdeb0071bdf5c9d",
+    "wc-athlete-11377": "kaf-athlete-7516c74b7fad66d987",
+    "wc-athlete-14028": "kaf-athlete-c51fe05301544d58dc",
+    "wc-athlete-14018": "kaf-athlete-872dc6d6b81081ef12",
+    "wc-athlete-13160": "kaf-athlete-13c88e7ba664ae0e66",
+    "wc-athlete-14025": "kaf-athlete-be7146911e46300d9e",
+    "wc-athlete-13556": "kaf-athlete-dec72f7f9ef2626d53",
+    "wc-athlete-15022": "kaf-athlete-e04b606d073328cab1",
+    "wc-athlete-15031": "kaf-athlete-9b22e4b8542f98b34e",
+    "wc-athlete-15024": "kaf-athlete-ad3d92c3f6837cee2c",
+    "wc-athlete-16219": "kaf-athlete-0a7263be7991090694",
+    "wc-athlete-16496": "kaf-athlete-4a03242cc7c4c2eece",
+    "kaf-athlete-4a2464466108133553": "clivo-46-163-159",
+    "kaf-athlete-78b89017cd37c90065": "clivo-49-189-174",
+    "kaf-athlete-850280bf76c99980c3": "clivo-49-189-203",
+    "kaf-athlete-c5601f3c95f8b96aa4": "clivo-49-189-185",
+    "kaf-athlete-96c145432ca00de8e7": "clivo-49-189-132",
+    "kaf-athlete-29e161d52a25894424": "kaf-athlete-bb8db78fdc4c4bc178"
   },
   "athleteDisplayNames": {
     "clivo-53-127": {
@@ -242,6 +265,66 @@
     "clivo-53-212": {
       "ko": "정의연",
       "en": "Uiyeon JEUNG"
+    },
+    "kaf-athlete-ecaa7888743d05f5e6": {
+      "ko": "송현우",
+      "en": "Hyeonu SONG"
+    },
+    "kaf-athlete-a7583fa7ef8d1687a3": {
+      "ko": "조상현",
+      "en": "Sanghyun CHO"
+    },
+    "kaf-athlete-5b7bfd37ad1228ca8f": {
+      "ko": "박서연",
+      "en": "Seoyeon PARK"
+    },
+    "kaf-athlete-a26fdeb0071bdf5c9d": {
+      "ko": "김혜빈",
+      "en": "Hyebin KIM"
+    },
+    "kaf-athlete-7516c74b7fad66d987": {
+      "ko": "정예진",
+      "en": "Ye Jin JUNG"
+    },
+    "kaf-athlete-c51fe05301544d58dc": {
+      "ko": "고홍구",
+      "en": "Hong Gu KO"
+    },
+    "kaf-athlete-872dc6d6b81081ef12": {
+      "ko": "송윤찬",
+      "en": "Yunchan SONG"
+    },
+    "kaf-athlete-13c88e7ba664ae0e66": {
+      "ko": "이효주",
+      "en": "Hyoju LEE"
+    },
+    "kaf-athlete-be7146911e46300d9e": {
+      "ko": "박민지",
+      "en": "Minji PARK"
+    },
+    "kaf-athlete-dec72f7f9ef2626d53": {
+      "ko": "오가영",
+      "en": "Gayeong OH"
+    },
+    "kaf-athlete-e04b606d073328cab1": {
+      "ko": "강도연",
+      "en": "Doyeon KANG"
+    },
+    "kaf-athlete-9b22e4b8542f98b34e": {
+      "ko": "노현승",
+      "en": "Hyunseung NOH"
+    },
+    "kaf-athlete-ad3d92c3f6837cee2c": {
+      "ko": "원종은",
+      "en": "Jong Eun WON"
+    },
+    "kaf-athlete-0a7263be7991090694": {
+      "ko": "이하율",
+      "en": "Hayool LEE"
+    },
+    "kaf-athlete-4a03242cc7c4c2eece": {
+      "ko": "정호영",
+      "en": "Hoyoung JUNG"
     }
   },
   "athleteAffiliationOverrides": [

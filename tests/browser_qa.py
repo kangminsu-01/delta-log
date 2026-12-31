@@ -120,6 +120,34 @@ def hub_checks(browser,base,mobile):
         p.locator('#menuToggle').click()
         expect(p.locator('header nav [data-page="search"]')).to_have_text('Search',ignore_case=True)
     finally:ctx.close()
+def identity_review_checks(browser,base,mobile):
+    if urlparse(base).hostname not in ('127.0.0.1','localhost'):
+        return
+    ctx=browser.new_context(**mobile,service_workers='block')
+    try:
+        ctx.route('**/js/competition/team-access.js*',lambda route:route.fulfill(
+            content_type='application/javascript',body='window.verifyTeamAdmin=async()=>true;'))
+        p=ctx.new_page()
+        p.goto(base+'/hub/?view=teams',wait_until='domcontentloaded')
+        p.wait_for_function('typeof hubReady !== "undefined" && hubReady && teamAccess',timeout=30000)
+        panel=p.locator('.identity-review')
+        expect(panel).to_have_count(0)
+        p.locator('[data-team="edit"]').click()
+        panel.locator('summary').first.click()
+        panel.locator('input[type=search]').fill('김혜성')
+        card=panel.locator('details[data-kind]:not([hidden])')
+        expect(card).to_have_count(1)
+        expect(card).to_have_attribute('data-kind','동일 대회')
+        card.locator('summary').click()
+        expect(card.locator('article')).to_have_count(2)
+        card.locator('[data-review-id]').click()
+        expect(card).to_have_count(0)
+        panel.locator('input[type=checkbox]').check()
+        expect(card).to_have_count(1)
+        card.locator('[data-review-id]').click()
+        expect(card).to_have_attribute('data-done','false')
+    finally:ctx.close()
+
 def restore_checks(browser,base,mobile):
     if urlparse(base).hostname not in ('127.0.0.1','localhost'):
         return
@@ -934,6 +962,7 @@ def main():
             record_failure('public',None,'HUB','navigation/search',e);failed+=1;public_error=e
             if not args.authenticated:raise
         if not args.authenticated:
+            identity_review_checks(browser,base,mobile);print('HUB identity review passed',flush=True)
             pager_preview_checks(browser,base,mobile);print('Persistent pager preview old/new, gestures and taps passed',flush=True)
             flow_pager_checks(browser,base,mobile);print('Production flow pager scroll and state checks passed',flush=True)
             restore_checks(browser,base,mobile);print('Session timeout and retry passed',flush=True)
