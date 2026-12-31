@@ -126,7 +126,7 @@
  function handle(item,header,peers,onMove,label='=',before=null,immediateMouse=false){
    const h=document.createElement('span');h.className='dl-grip speed-inline-grip';h.textContent=label;h.tabIndex=0;h.setAttribute('role','button');
    h.title=t('길게 눌러 순서 변경','Hold to reorder');h.setAttribute('aria-label',h.title);
-   if(before)before.before(h);else header.prepend(h);
+   if(before)before.after(h);else header.append(h);
    h.onclick=e=>{e.preventDefault();e.stopPropagation();};
    bindReorder(h,item,peers,onMove,{immediateMouse});
    item._speedGripHeader=header;return h;
@@ -153,7 +153,7 @@
  function relocate(box,item,target){const a=[...box.children],i=a.indexOf(item),j=a.indexOf(target);if(i<0||j<0||i===j)return;box.insertBefore(item,i<j?target.nextSibling:target);}
  function inputPart(){
    const box=$('partRows'),rows=[...box.children];
-   for(const r of rows){const strong=r.querySelector('strong');if(!strong)continue;const head=strong.parentElement;let h=head.querySelector('.speed-inline-grip');
+   for(const r of rows){const strong=r.querySelector('strong');if(!strong)continue;let head=strong.parentElement;if(!head.classList.contains('speed-part-head')){head=document.createElement('div');head.className='speed-part-head';strong.before(head);head.append(strong);}let h=head.querySelector('.speed-inline-grip');
      if(!h)h=handle(r,head,()=>[...box.children],to=>{relocate(box,r,to);updatePartLabels();},'=',strong);h.hidden=rows.length<2;}
  }
  // 첫 시도는 고정 입력 필드이므로 카드 순서 변경 시 모든 시도 값을 함께 옮긴다.

@@ -223,7 +223,7 @@ function weightOrderView(parent,groups,draw){
                 handle.textContent=String(i+1).padStart(2,'0')+' =';
                 handle.title=dlText('길게 눌러 순서 변경','Hold to reorder');
                 handle.tabIndex=0;
-                head.prepend(handle);
+                handle.setAttribute('role','button');handle.setAttribute('aria-label',handle.title);handle.onclick=e=>{e.preventDefault();e.stopPropagation();};
                 if(!grouped){
                     // 슈퍼세트는 조합 순서에 맞춰 각 운동의 분류도 표시한다.
                     const labels=items=>{
@@ -243,6 +243,7 @@ function weightOrderView(parent,groups,draw){
                         parts.forEach((part,j)=>addRole(part,r.filter(w=>w.exercise===names[j])));
                     }
                 }
+                head.append(handle);
                 function move(to){
                     if(to===i||to<0||to>=selected.length)return;
                     const next=selected.slice();
@@ -259,7 +260,7 @@ function weightOrderView(parent,groups,draw){
                     }
                 }
                 const peers=()=>[...list.querySelector('[data-weight-order="'+type+'"]').children];
-                window.deltaSpeedInline.bindReorder(head,card,peers,
+                window.deltaSpeedInline.bindReorder(handle,card,peers,
                     target=>move([...section.children].indexOf(target)),{keyHandle:handle,delay:360});
 
             });

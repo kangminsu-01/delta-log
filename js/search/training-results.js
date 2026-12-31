@@ -60,10 +60,10 @@
     const labelEl=element('p','search-speed-label',label),b=element('div','search-speed-group');b.dataset.searchChild='1';parent.append(labelEl,b);renderWorkouts(rs,b);
    }else if(isPartRecord(w)){
     const count=new Set(rs.map(partSetKey)).size;
-    const {b}=detail(parent,'weight-summary search-speed-part',label,t(count+'세트 · '+rs.length+'회',count+' SETS · '+rs.length+' REPS'),bulkMode);renderWorkouts(rs,b);
+    const {b,h}=detail(parent,'weight-summary search-speed-part',label,t(count+'세트 · '+rs.length+'회',count+' SETS · '+rs.length+' REPS'),bulkMode);h.querySelector('.search-card-meta').append(speedFailureBadge(rs));renderWorkouts(rs,b);
    }else{
     // 템포 및 초기 데이터도 개별 시도 항목이 항상 보이게 구성.
-    const {b}=detail(parent,'weight-summary search-speed-other',label,t(rs.length+'회',rs.length+' ATTEMPTS'),bulkMode);
+    const {b,h}=detail(parent,'weight-summary search-speed-other',label,t(rs.length+'회',rs.length+' ATTEMPTS'),bulkMode);if(['tempo','partial'].includes(typeOf(w)))h.querySelector('.search-card-meta').append(speedFailureBadge(rs));
     if(typeOf(w)==='tempo')renderWorkouts(rs,b);else rs.forEach((x,i)=>{const result=x.failed?'F':x.attemptCode|| (x.time==null?'N':fmt(x.time));const {b:inner}=detail(b,'compact-set search-speed-attempt','ATTEMPT '+(i+1),result);renderWorkouts([x],inner);});
    }
   }

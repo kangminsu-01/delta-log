@@ -26,8 +26,8 @@
 .error-region-row{padding:2px 0 4px;gap:4px;align-items:stretch}
 .error-region-wall:not(#errorHeatWall) .error-region-button,.session-error-picker .error-region-button{box-shadow:none!important;filter:none!important;background-image:none!important;border:1px solid var(--border)!important;border-radius:7px;min-height:36px;padding:5px 6px}
 .error-region-wall:not(#errorHeatWall) .error-region-button.active,.session-error-picker .error-region-button.active{background:var(--accent)!important;color:#fff!important;border-color:var(--accent)!important}
-.region-config-row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 30px;gap:6px}
-.region-config-single{grid-template-columns:28px minmax(0,1fr) 30px}
+.region-config-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 30px 28px;gap:6px}
+.region-config-single{grid-template-columns:minmax(0,1fr) 30px 28px}
 .region-config-columns{margin:10px 0 5px;font-size:13px;color:var(--secondary);text-align:center}
 .region-grip{touch-action:none;cursor:grab;user-select:none;min-width:0;box-shadow:none!important;font-size:20px!important;padding:0!important;background:transparent!important;border:0!important;color:var(--secondary)!important}
 .region-config-row.dl-moving{opacity:.65}

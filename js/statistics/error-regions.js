@@ -29,7 +29,7 @@ function openErrorRegionSettings(){
   const input=regionElement('input');input.dataset.name='label';input.value=r.name;input.type='text';input.maxLength=24;input.placeholder=errorT('구간 이름','Region name');input.setAttribute('aria-label',input.placeholder+' '+(i+1));
   const grip=regionGrip(row,list,(from,to)=>{read();moveRegionDraft(draft,from,to);draw();});
   const del=regionButton('×',()=>{read();draft.splice(i,1);draw();});del.setAttribute('aria-label',errorT('삭제','Remove'));
-  row.append(grip,input,del);list.append(row);
+  row.append(input,del,grip);list.append(row);
  });counter.textContent=draft.length+' / 10';add.disabled=draft.length>=10;}
  const save=regionButton(errorT('저장','Save'),()=>{
   read();if(!draft.length)return alert(errorT('구간을 하나 이상 추가해 줘.','Add at least one region.'));
@@ -78,7 +78,7 @@ function openPartSegmentSettings(){
   for(const [input,key,val,label] of [[a,'start',start,errorT('시작 구간','Start')],[b,'end',end,errorT('종료 구간','End')]]){input.type='text';input.dataset.part=key;input.value=val;input.placeholder=label;input.maxLength=40;input.setAttribute('aria-label',label+' '+(i+1));}
   const grip=regionGrip(row,list,(from,to)=>{read();moveRegionDraft(draft,from,to);draw();});
   const del=regionButton('×',()=>{read();draft.splice(i,1);draw();});del.setAttribute('aria-label',errorT('삭제','Remove'));
-  row.append(grip,a,b,del);list.append(row);
+  row.append(a,b,del,grip);list.append(row);
  });}
  const add=regionButton(errorT('+ 구간 추가','+ Add segment'),()=>{read();draft.push(['','']);draw();list.lastElementChild?.querySelector('input')?.focus();});
  const reset=regionButton(errorT('기본 구간 복원','Restore defaults'),()=>{if(confirm(errorT('현재 설정 목록을 기본값으로 되돌릴까요?','Restore the default list?'))){draft=defaultPartSegments().map(v=>v.split('-'));draw();}});
@@ -89,6 +89,6 @@ function openPartSegmentSettings(){
   const next={...profile,partSegments:nextSegments};try{accountStore.setItem('trainingProfile',JSON.stringify(next));}catch{return alert(errorT('파트 구간을 저장하지 못했어.','Could not save part segments.'));}
   profile=next;d.close();renderStatistics();
  },'primary');
- const columns=regionElement('div',undefined,'region-config-row region-config-columns');columns.append(regionElement('span'),regionElement('strong',errorT('시작 지점','Start point')),regionElement('strong',errorT('끝 지점','End point')),regionElement('span'));
+ const columns=regionElement('div',undefined,'region-config-row region-config-columns');columns.append(regionElement('strong',errorT('시작 지점','Start point')),regionElement('strong',errorT('끝 지점','End point')),regionElement('span'),regionElement('span'));
  d.append(regionElement('p',errorT('시작과 종료를 설정하면 파트·슈퍼세트·추가 운동에서 선택할 수 있어. 과거 기록은 변경하지 않아.','Set start and end for Part, supersets and added exercises. Past results are unchanged.')),columns,list,add,reset,save,regionButton(errorT('취소','Cancel'),()=>d.close(),'cancel-button'));draw();d.showModal();
 }

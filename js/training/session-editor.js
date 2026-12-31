@@ -203,10 +203,10 @@
    line._sessionExercise=b;
    const grip=window.deltaSpeedInline.attachReorderHandle(line,line,()=>[...editor.querySelectorAll('.session-edit-line316')],target=>{
     if(line.isConnected&&target.isConnected)moveSessionBlock(b,target._sessionExercise);
-   },'=',openButton,true);
+   },'=',null,true);
    grip.classList.add('session-drag-handle332');grip.setAttribute('aria-label',t('운동 순서 변경: ','Reorder exercise: ')+b.label);
    if(active.blocks.length<2){grip.tabIndex=-1;grip.setAttribute('aria-disabled','true');}
-   line.append(button('×',()=>{if(!confirm(t('이 운동을 수정본에서 제거할까요? 원본은 수정 완료 전까지 유지됩니다.','Remove this exercise from the draft? Saved records are retained until final save.')))return;stash();const was=active.blocks[active.index];active.blocks.splice(i,1);if(!active.blocks.length){active.blocks.push({id:newWeightId(),label:t('새 운동','New exercise'),category:b.category,originals:[],state:null,initial:null});focusGroup(0);}else if(was===b)focusGroup(Math.min(i,active.blocks.length-1));else{active.index=active.blocks.indexOf(was);paint();}saveDraft();}));editor.append(line);});
+   line.append(button('×',()=>{if(!confirm(t('이 운동을 수정본에서 제거할까요? 원본은 수정 완료 전까지 유지됩니다.','Remove this exercise from the draft? Saved records are retained until final save.')))return;stash();const was=active.blocks[active.index];active.blocks.splice(i,1);if(!active.blocks.length){active.blocks.push({id:newWeightId(),label:t('새 운동','New exercise'),category:b.category,originals:[],state:null,initial:null});focusGroup(0);}else if(was===b)focusGroup(Math.min(i,active.blocks.length-1));else{active.index=active.blocks.indexOf(was);paint();}saveDraft();}));line.append(grip);editor.append(line);});
   editor.append(button(t('+ 운동 추가','+ Add exercise'),()=>{stash();active.blocks.push({id:newWeightId(),label:t('새 운동','New exercise'),category:$('category').value,originals:[],state:null,initial:null});focusGroup(active.blocks.length-1);saveDraft();},'secondary-button session-add316'));
   const moveExercise=button(t('선택 운동 세션 이동','Move selected exercise to session'),()=>{
    stash();const block=active.blocks[active.index];if(!block.originals.length){status.textContent=t('저장된 운동을 선택해 줘.','Choose a saved exercise.');return;}

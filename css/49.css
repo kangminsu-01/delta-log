@@ -19,3 +19,13 @@
 .speed-input-head .attempt-number{flex:1}
 .speed-inline-grip[hidden]{display:none!important}
 .speed-inline-grip{user-select:none;-webkit-user-select:none;flex-shrink:0}
+
+/* Preview: F count beside attempts, right-side reorder control only. */
+.speed-failure-count{display:inline-block;white-space:nowrap;margin-inline-start:5px;font-size:.9em;font-weight:650;color:var(--secondary)}
+.speed-input-head > :is(.attempt-number,#firstAttemptNumber){flex:1;min-width:0}
+.speed-inline-grip:not([hidden]),.weight-summary>summary>.dl-grip{margin-inline-start:auto;flex-shrink:0}
+.weight-summary>summary:has(>.dl-grip)>span:nth-last-child(2){margin-inline-start:auto;color:var(--blue-text);font-size:12px}
+.weight-summary>summary>.dl-grip:last-child{color:var(--secondary);font-size:inherit;margin-inline-start:4px}
+.compact-set>summary:has(>.speed-inline-grip)>.speed-inline-grip{order:2}
+.compact-set>summary:has(>.speed-inline-grip)::after{order:1;margin-left:0!important}
+.ss-saved-round .compact-set>summary{flex-wrap:wrap!important}

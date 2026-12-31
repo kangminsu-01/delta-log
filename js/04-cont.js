@@ -8,6 +8,10 @@ let bulkMode=false; const selectedRecords=new Set();
 function loadMode(){return $("speedLoadMode")?.value||null;}
 function fullKey(w){return JSON.stringify([w.meetId||'',...speedLoadSignature(w),w.date,String(w.sessionNumber||'1'),w.sessionPeriod||'Morning',String(w.speedSub||w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase(),String(w.exercise||'').trim().replace(/\s+/g,' ').toUpperCase(),w.speedSupersetId||'',w.speedSupersetOrder||0]);}
 function isFull(w){return w.category==='Speed'&&typeOf(w)==='full';}
+// Count the actual F result only (not N/S/FS or historical summary placeholders).
+function speedFailureCount(rows){return rows.filter(w=>w.category==='Speed'&&!isHistorical(w)&&(String(w.attemptCode||'').toUpperCase()==='F'||(!w.attemptCode&&w.failed===true))).length;}
+function speedFailureBadge(rows){const badge=document.createElement('span');badge.className='speed-failure-count';badge.textContent='(F '+speedFailureCount(rows)+' TIMES)';return badge;}
+function speedFailureMarkup(rows){return speedFailureBadge(rows).outerHTML;}
 function fullMembers(w){return workouts.filter(x=>isFull(x)&&fullKey(x)===fullKey(w));}
 function fullNumber(w){const rows=fullMembers(w);return Number(w.fullAttempt)||Math.max(1,rows.length-rows.findIndex(x=>String(x.id)===String(w.id)));}
 function partTrainingKey(w){return JSON.stringify([...speedLoadSignature(w),w.date,String(w.sessionNumber||"1"),w.sessionPeriod||"Morning",String(w.speedSub||w.exercise||"").trim().replace(/\s+/g,' ').toUpperCase(),String(w.partStart||String(w.speedSub||w.exercise||"").split("-")[0]||"").trim().replace(/\s+/g,' ').toUpperCase(),String(w.partEnd||String(w.speedSub||w.exercise||"").split("-")[1]||"").trim().replace(/\s+/g,' ').toUpperCase(),w.speedSupersetId||'',w.speedSupersetOrder||0]);}
