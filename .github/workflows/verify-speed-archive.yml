@@ -1,0 +1,19 @@
+name: Verify public speed archive
+on:
+  push:
+    branches: [archive/speed-2020-2023]
+    paths: ['scripts/archive/**', '.github/workflows/verify-speed-archive.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify public archive sources
+        run: |
+          cd scripts/archive
+          python3 collect.py
