@@ -48,3 +48,23 @@ const productionV2=require('../js/design/pager-v2.js');
 assert.equal(productionV2.destination(1,4,-42,0,390),2);
 assert(Math.abs(productionV2.spring(0,-390,-500,180).position+390)<5,'Faster production settling');
 console.log('Production pager physics passed.');
+
+// A synthesized click from a swipe is suppressed. A fresh press is a new gesture.
+{
+ const listeners={},root={performance:{now:()=>100},document:{querySelector:()=>null},
+  matchMedia:()=>({matches:true}),innerWidth:390,addEventListener:(k,f)=>{listeners[k]=f},
+  requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{}};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../js/design/pager-v2.js'),'utf8'),root);
+ const viewport={clientWidth:390,addEventListener:root.addEventListener};
+ const track={parentElement:viewport,style:{},children:[{},{}]};
+ root.DeltaPagerV2.create({viewport,track,manageAccessibility:false,allowMouse:false});
+ const ev={isPrimary:true,button:0,pointerId:2,pointerType:'touch',target:{closest:()=>null},clientX:300,clientY:20};
+ listeners.pointerdown(ev);
+ listeners.pointermove({...ev,clientX:120});
+ listeners.pointerup({...ev,clientX:120});
+ let blocked=0;
+ const click={preventDefault:()=>blocked++,stopImmediatePropagation:()=>{}};
+ listeners.click(click);assert.equal(blocked,1);
+ listeners.pointerdown({...ev,pointerType:'mouse'});
+ listeners.click(click);assert.equal(blocked,1,'New filter tap after swipe must work immediately');
+}

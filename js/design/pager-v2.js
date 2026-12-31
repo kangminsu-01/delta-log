@@ -87,6 +87,8 @@
    return false;
   }
   function down(e){
+   // Do not swallow a new tap during the previous swipe's click guard.
+   if(e.isPrimary&&e.button===0)suppressClickUntil=0;
    if(destroyed||!enabled()||!e.isPrimary||e.button!==0||(!allowMouse&&e.pointerType==='mouse')||blocked(e.target))return;
    if(e.pointerType==='touch'&&(e.clientX<24||e.clientX>root.innerWidth-24))return;
    if(drag)stopDrag();
