@@ -92,6 +92,55 @@ function client(overrides={}){
  assert.equal(W.deltaPublicResults.directMatches('wc-athlete-13034','wc-athlete-14963',data.matches).find(m=>m.event==='world-1483'&&m.round==='결승').winner,'wc-athlete-13034');
  const official=json('data/official-world-ranking.json'),historical=json('data/historical-world-ranking.json');
  assert(W.deltaOfficialRanking.valid(official));assert(W.deltaOfficialRanking.referenceValid(historical));
+ // Approved domestic identity groups. Keep unrelated namesakes separate.
+ const reviewedGroups=[["권상혁", "clivo-49-189-209", ["kaf-athlete-c90d3591a2bb20f933"]],
+  ["김동균", "clivo-53-122", ["kaf-athlete-54a6b95617a32ea07a"]],
+  ["김동준", "clivo-53-131", ["kaf-athlete-6cfa07260b3a68f1b9", "kaf-athlete-7c2772d321ade385ea", "kaf-athlete-be7b3a50a04023f4f2"]],
+  ["김상욱", "kaf-athlete-b92622fc0c93cde215", ["kaf-athlete-40a7062d39ba439888"]],
+  ["김세현", "clivo-53-135", ["kaf-athlete-ecc797f4ec23bf3ac9"]],
+  ["김수엽", "clivo-69-259-202", ["kaf-athlete-0725a868d6be989789"]],
+  ["김애경", "kaf-athlete-f03c0d299891b5c1d7", ["kaf-athlete-d251158b7fccae2098"]],
+  ["김지혜", "kaf-athlete-d634beaa97be509e3f", ["kaf-athlete-7ab8c2122477c4ffeb"]],
+  ["김진아", "kaf-athlete-0fde3915faf35952ee", ["kaf-athlete-d1ebf2f282b6c6e8f8"]],
+  ["김현빈", "kaf-athlete-d1218f45d8aed5ba21", ["kaf-athlete-90683dd2b1ab99f357"]],
+  ["김현빈", "kaf-athlete-386d464a60cbc9395b", ["kaf-athlete-db94e9414e1c2330fa"]],
+  ["노윤서", "clivo-47-174-608", ["kaf-athlete-ad6eece57a72b4f65f"]],
+  ["노희주", "clivo-53-215", ["kaf-athlete-11bf52c57c89aa212e"]],
+  ["류영기", "clivo-46-163-159", ["kaf-athlete-62bf8cc334811c938c", "kaf-athlete-af9d3467c9771c3c05", "kaf-athlete-f22f0c34b4e71ca0c5"]],
+  ["문태웅", "clivo-53-101", ["kaf-athlete-ba1c52c14a5ac40049"]],
+  ["박민지", "kaf-athlete-be7146911e46300d9e", ["kaf-athlete-4912ef9ca288beddbb"]],
+  ["박성은", "kaf-athlete-46be2704929272f424", ["kaf-athlete-667f2ce14f5c9d5a5b"]],
+  ["박은송", "clivo-47-174-601", ["kaf-athlete-89f3f92d689a4eaa66"]],
+  ["박정제", "clivo-49-189-197", ["kaf-athlete-0d802fab1a041f3c60"]],
+  ["박현채", "clivo-46-163-171", ["kaf-athlete-4bb841aea16d785b64"]],
+  ["서현우", "clivo-49-189-172", ["kaf-athlete-29d60575407c0a73d2", "kaf-athlete-f26d455f5103a518cc"]],
+  ["안준서", "kaf-athlete-76090e01522e232162", ["kaf-athlete-2d7f1d16011603a7aa"]],
+  ["이민준", "kaf-athlete-da47167fac7f551355", ["kaf-athlete-5da30b68860666eee7"]],
+  ["이상진", "kaf-athlete-dcf0db27d90b468391", ["kaf-athlete-b789997b87d08b38c0"]],
+  ["이연정", "clivo-49-190-364", ["kaf-athlete-a9d0169c13a74505c1"]],
+  ["이효주", "kaf-athlete-13c88e7ba664ae0e66", ["kaf-athlete-93c45017ebe7db9eb6"]],
+  ["임지연", "clivo-49-190-301", ["kaf-athlete-0f5513ea8ac322279d", "kaf-athlete-f586188314c41ae780"]],
+  ["정채승", "clivo-47-173-529", ["kaf-athlete-9f6886c90444591cf4"]],
+  ["정호영", "kaf-athlete-4a03242cc7c4c2eece", ["kaf-athlete-e297872dd76ce4b5d6"]],
+  ["진민승", "kaf-athlete-a54707dc1df82615a8", ["kaf-athlete-c8bac17bc25f4838ee"]],
+  ["채성준", "kaf-athlete-114987191018164aa4", ["kaf-athlete-657cc390b302fb6487"]],
+  ["최수혁", "kaf-athlete-6ab2f3be56f0f5f5ef", ["kaf-athlete-2988337319b4977940"]],
+  ["하승민", "clivo-49-189-189", ["kaf-athlete-334d12ce1aaebc41b8", "kaf-athlete-b15280d2afdcae1956"]],
+  ["하은호", "clivo-53-128", ["kaf-athlete-2eb31760a9e73227e8"]],
+  ["황동자", "kaf-athlete-7798b7aaf074e881a5", ["kaf-athlete-c3d81d2b61c67ef8c3"]]];
+ for(const [name,id,oldIds] of reviewedGroups){
+  for(const old of oldIds){
+   assert.equal(data.athleteAliases[old],id);
+   assert(!data.results.some(r=>r.athlete===old));
+   assert(!data.matches.some(m=>m.athlete===old));
+  }
+  const domesticRows=data.results.filter(r=>r.athlete===id&&!r.event.startsWith('world-'));
+  assert(domesticRows.length>0&&domesticRows.every(r=>r.name===name));
+  assert.equal(new Set(domesticRows.map(r=>r.event+'|'+r.group)).size,domesticRows.length);
+ }
+ for(const [name,count] of [['김현빈',4],['이민준',4],['서현우',2],['김동준',1],['임지연',1]]){
+  assert.equal(new Set(data.results.filter(r=>r.name===name&&!r.event.startsWith('world-')).map(r=>r.athlete)).size,count);
+ }
  const mergePairs=[['11366','13563'],['18439','16565'],['2217','14613'],['14470','11377'],['14121','10798']];
  for(const [alias,canonical] of mergePairs){
   const a='wc-athlete-'+alias,c='wc-athlete-'+canonical;
