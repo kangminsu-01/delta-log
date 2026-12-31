@@ -95,6 +95,23 @@ function applyTeams(next,save=true){
  syncTeams();
  rebuild();render(false)
 }
+function schoolTeam(name){
+ const base=name.replace(/\s/g,'').replace(/\([^()]*\)$/,'');
+ return /(?:학교|대학|대학교사범대|대(?:학교|학)?산악(?:부|회)|HighSchool)$/i.test(base)
+  ||['서울항공비지니스','겨자씨크리스챤스쿨','홈스쿨','홈스쿨링'].includes(base);
+}
+function teamList(list,editing){
+ return '<div class="card team-list">'+list.map(a=>'<details><summary><span>'+esc(a.region)+'</span><strong>'+esc(a.name)+'</strong><span>'+a.ids.size+'명</span></summary><div class="team-tools">'+[...a.ids].map(id=>btn('athlete',esc(ath(id)?.name||id),'row-button',id)).join('')+'</div></details>'+(editing?'<div class="team-tools">'+[...a.keys].map(k=>'<label><input type="checkbox" data-team-key="'+esc(k)+'" '+(teamSelected.has(k)?'checked':'')+'> '+esc(JSON.parse(k)[1])+'</label>').join('')+'</div>':'')).join('')+(list.length?'':empty('표시할 팀이 없어.'))+'</div>';
+}
+function teamDirectory(list,editing){
+ if(!teamRegion)return teamList(list,editing);
+ const regular=[],schools=[];
+ for(const team of list)(schoolTeam(team.name)?schools:regular).push(team);
+ const t=profileText;
+ return [[regular,t('실업팀·일반팀','Professional teams & clubs'),'regular'],[schools,t('학교팀','School teams'),'school']].map(([teams,label,kind])=>
+  `<section class="team-category" data-team-category="${kind}"><div class="section-head"><h2>${label}</h2><span class="details">${teams.length}${t('팀',' teams')}</span></div>${teamList(teams,editing)}</section>`
+ ).join('');
+}
 // Name keys are suggestions for admin review only. Never apply them as aliases.
 function reviewKeys(a){
  const clean=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^a-z가-힣]/g,'');
@@ -275,7 +292,7 @@ function teamPage(){
  '<form id="team-find" class="team-tools"><input name="q" aria-label="소속팀 검색" placeholder="팀 이름 검색" value="'+esc(teamSearch)+'"><button>검색</button><button type="button" data-team="clear">초기화</button></form>'+
  (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>미리 적용</button><small>지역만 지정하려면 팀명은 비워 둬. 지역과 표시명이 같으면 한 팀으로 합쳐져. 변경 후 수정 파일을 저장해 줘.</small></form>':'')+
  (editing&&teamMap.size?'<details class="card changes"><summary>변경 내역 '+teamMap.size+'건</summary>'+[...teamMap].map(([key,n])=>'<p>'+esc(JSON.parse(key).join(' · '))+' → '+esc(n.region+' · '+n.display)+'</p>').join('')+'</details>':'')+
- '<div class="card team-list">'+list.map(a=>'<details><summary><span>'+esc(a.region)+'</span><strong>'+esc(a.name)+'</strong><span>'+a.ids.size+'명</span></summary><div class="team-tools">'+[...a.ids].map(id=>btn('athlete',esc(ath(id)?.name||id),'row-button',id)).join('')+'</div></details>'+(editing?'<div class="team-tools">'+[...a.keys].map(k=>'<label><input type="checkbox" data-team-key="'+esc(k)+'" '+(teamSelected.has(k)?'checked':'')+'> '+esc(JSON.parse(k)[1])+'</label>').join('')+'</div>':'')).join('')+(list.length?'':empty('표시할 팀이 없어.'))+'</div></div>'
+ teamDirectory(list,editing)+'</div>'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-team]');if(!b||page!=='teams')return;

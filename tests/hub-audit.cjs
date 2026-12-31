@@ -350,6 +350,17 @@ function client(overrides={}){
   const original=JSON.stringify(results);
   setupTeams();syncTeams();
   const directory=teamGroups();
+  for(const name of ['한국체육대학교(서울)','JN Burnett High School','서울항공비지니스','원광대 산악부','조선대학교 산악회','겨자씨크리스챤스쿨(광주)'])assert(schoolTeam(name),name);
+  for(const name of ['서울시청','노원클라이밍','은빛산악회','대구클라이밍스쿨'])assert(!schoolTeam(name),name);
+  teamRegion='서울';
+  const seoul=directory.filter(a=>a.region===teamRegion),categories=teamDirectory(seoul,false);
+  assert.equal(categories.split('<details>').length-1,seoul.length);
+  const [regular,schools]=categories.split('data-team-category="school"');
+  assert(regular.includes('서울시청')&&!regular.includes('한국체육대학교'));
+  assert(schools.includes('한국체육대학교')&&!schools.includes('서울시청'));
+  teamRegion='';
+  assert(!teamDirectory(seoul,false).includes('data-team-category'));
+
   for(const [region,name] of [['경기','더클라임'],['경기','에스트로맨'],['경기','손상원클라이밍짐'],['경기','MOVE ON 클라이밍'],['부산','부산빌라알파인클럽'],['충북','충주시스포츠클럽'],['충북','타기클라이밍센터']]){
    assert(directory.some(t=>t.region===region&&t.name===name),name);
   }
