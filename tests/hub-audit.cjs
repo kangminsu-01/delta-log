@@ -12,6 +12,26 @@ function client(overrides={}){
 (async()=>{
  const {W,document,storage}=client(),data=await W.deltaPublicResults.load();
  assert(Object.values(data.loadHealth).every(x=>x==='ok'));
+ assert(!data.splitDraft);
+ const draft=(await W.deltaPublicResults.load({strict:true,splitReview:true})).splitDraft;
+ const park='wc-athlete-2105',original=files['/data/athlete-aliases.json'];
+ assert.equal(draft.options.get(park).rows.length,4);
+ assert.equal(draft.options.get(park).group.length,13);
+ assert.throws(()=>draft.exportDraft(new Set(['unknown'])));
+ assert.deepEqual(draft.exportDraft(new Set()),original);
+ const separated=draft.exportDraft(new Set([park]));
+ const preview=await client({'/data/athlete-aliases.json':separated}).W.deltaPublicResults.load();
+ assert.equal(preview.results.filter(r=>r.athlete===park).length,4);
+ assert.equal(preview.results.filter(r=>r.athlete===original.athleteAliases[park]).length,9);
+ assert.equal(data.results.filter(r=>r.athlete===original.athleteAliases[park]).length,13);
+ for(const key of ['results','matches']){
+  assert.equal(preview[key].length,data[key].length);
+  preview[key].forEach((row,i)=>{
+   const before=data[key][i];
+   assert.equal(row.athlete===park?original.athleteAliases[park]:row.athlete,before.athlete);
+   for(const field of ['time','overallRank','team','event','round','group'])assert.equal(row[field],before[field]);
+  });
+ }
  const schools=data.results.filter(r=>r.schoolRegion);
  assert(schools.length>1000);
  assert(schools.every(r=>r.team.endsWith('('+r.schoolRegion+')')&&r.teamRaw));
@@ -100,22 +120,22 @@ function client(overrides={}){
   ["김세현", "clivo-53-135", ["kaf-athlete-ecc797f4ec23bf3ac9"]],
   ["김수엽", "clivo-69-259-202", ["kaf-athlete-0725a868d6be989789"]],
   ["김애경", "kaf-athlete-f03c0d299891b5c1d7", ["kaf-athlete-d251158b7fccae2098"]],
-  ["김지혜", "kaf-athlete-d634beaa97be509e3f", ["kaf-athlete-7ab8c2122477c4ffeb"]],
-  ["김진아", "kaf-athlete-0fde3915faf35952ee", ["kaf-athlete-d1ebf2f282b6c6e8f8"]],
-  ["김현빈", "kaf-athlete-d1218f45d8aed5ba21", ["kaf-athlete-90683dd2b1ab99f357"]],
-  ["김현빈", "kaf-athlete-386d464a60cbc9395b", ["kaf-athlete-db94e9414e1c2330fa"]],
+  ["김지혜", "clivo-71-290-206", ["kaf-athlete-7ab8c2122477c4ffeb"]],
+  ["김진아", "kaf-athlete-d711352915237aa529", ["kaf-athlete-d1ebf2f282b6c6e8f8"]],
+  ["김현빈", "clivo-71-289-106", ["kaf-athlete-90683dd2b1ab99f357"]],
+  ["김현빈", "clivo-71-289-106", ["kaf-athlete-db94e9414e1c2330fa"]],
   ["노윤서", "clivo-47-174-608", ["kaf-athlete-ad6eece57a72b4f65f"]],
   ["노희주", "clivo-53-215", ["kaf-athlete-11bf52c57c89aa212e"]],
   ["류영기", "clivo-46-163-159", ["kaf-athlete-62bf8cc334811c938c", "kaf-athlete-af9d3467c9771c3c05", "kaf-athlete-f22f0c34b4e71ca0c5"]],
   ["문태웅", "clivo-53-101", ["kaf-athlete-ba1c52c14a5ac40049"]],
   ["박민지", "kaf-athlete-be7146911e46300d9e", ["kaf-athlete-4912ef9ca288beddbb"]],
-  ["박성은", "kaf-athlete-46be2704929272f424", ["kaf-athlete-667f2ce14f5c9d5a5b"]],
+  ["박성은", "clivo-53-123", ["kaf-athlete-667f2ce14f5c9d5a5b"]],
   ["박은송", "clivo-47-174-601", ["kaf-athlete-89f3f92d689a4eaa66"]],
   ["박정제", "clivo-49-189-197", ["kaf-athlete-0d802fab1a041f3c60"]],
   ["박현채", "clivo-46-163-171", ["kaf-athlete-4bb841aea16d785b64"]],
   ["서현우", "clivo-49-189-172", ["kaf-athlete-29d60575407c0a73d2", "kaf-athlete-f26d455f5103a518cc"]],
   ["안준서", "kaf-athlete-86e1825090e160aaa8", ["kaf-athlete-2d7f1d16011603a7aa"]],
-  ["이민준", "kaf-athlete-da47167fac7f551355", ["kaf-athlete-5da30b68860666eee7"]],
+  ["이민준", "clivo-47-175-721", ["kaf-athlete-5da30b68860666eee7"]],
   ["이상진", "kaf-athlete-dcf0db27d90b468391", ["kaf-athlete-b789997b87d08b38c0"]],
   ["이연정", "clivo-49-190-364", ["kaf-athlete-a9d0169c13a74505c1"]],
   ["이효주", "kaf-athlete-13c88e7ba664ae0e66", ["kaf-athlete-93c45017ebe7db9eb6"]],
@@ -124,7 +144,7 @@ function client(overrides={}){
   ["정호영", "kaf-athlete-4a03242cc7c4c2eece", ["kaf-athlete-e297872dd76ce4b5d6"]],
   ["진민승", "clivo-47-175-714", ["kaf-athlete-c8bac17bc25f4838ee"]],
   ["채성준", "kaf-athlete-114987191018164aa4", ["kaf-athlete-657cc390b302fb6487"]],
-  ["최수혁", "kaf-athlete-6ab2f3be56f0f5f5ef", ["kaf-athlete-2988337319b4977940"]],
+  ["최수혁", "clivo-53-104", ["kaf-athlete-2988337319b4977940"]],
   ["하승민", "clivo-49-189-189", ["kaf-athlete-334d12ce1aaebc41b8", "kaf-athlete-b15280d2afdcae1956"]],
   ["하은호", "clivo-53-128", ["kaf-athlete-2eb31760a9e73227e8"]],
   ["황동자", "kaf-athlete-7798b7aaf074e881a5", ["kaf-athlete-c3d81d2b61c67ef8c3"]]];
@@ -173,6 +193,80 @@ function client(overrides={}){
   ["박민수", "clivo-49-189-185", ["kaf-athlete-c5601f3c95f8b96aa4"]],
   ["이승찬", "clivo-49-189-132", ["kaf-athlete-96c145432ca00de8e7"]],
   ["황예준", "kaf-athlete-bb8db78fdc4c4bc178", ["kaf-athlete-29e161d52a25894424"]]);
+ reviewedGroups.push(
+  ["임재준", "kaf-athlete-b0d041c1236c920550", ["kaf-athlete-7eb4078bc8c590d6cc"]],
+  ["박지향", "clivo-49-190-343", ["kaf-athlete-c492034ff550bdccd1"]],
+  ["이어진", "kaf-athlete-484f09d1c74151b9cb", ["kaf-athlete-8392ddad5d8ebb8333"]],
+  ["조윤서", "clivo-47-176-809", ["kaf-athlete-17f7cfe8b3a467d3b0"]],
+  ["조예성", "clivo-53-102", ["kaf-athlete-fa362b1d5a762bc4de"]],
+  ["최수혁", "clivo-53-104", ["kaf-athlete-0ad355a1bc8c82ac0f"]],
+  ["김민재", "kaf-athlete-9dd930c58fd08b0d0c", ["kaf-athlete-b8a29d0fd0ebb3877f"]],
+  ["양희수", "clivo-53-216", ["kaf-athlete-f508aab35e42246165"]],
+  ["성한아름", "clivo-53-214", ["kaf-athlete-c650ca85e425600719"]],
+  ["나종수", "kaf-athlete-5202ed999c6946e69e", ["kaf-athlete-f646f131a1d8499737"]],
+  ["전병인", "kaf-athlete-6b6db5c36f62442ab0", ["kaf-athlete-b4519f68e690d0fd34"]],
+  ["이엄실", "kaf-athlete-36c7df1f29676942fe", ["kaf-athlete-fb3356b7be1841e78d"]],
+  ["진요한", "kaf-athlete-542b574361259a8875", ["kaf-athlete-34805ba74277080761"]],
+  ["김류강", "kaf-athlete-c9fd57d9238bb898d7", ["kaf-athlete-a6cd140c3b10af0696"]],
+  ["허유미", "kaf-athlete-7b8f7e20ed7d9a0ff3", ["kaf-athlete-da9d310b8126850665"]]);
+ const separateEntries=[
+  ["clivo-47-176-805", "clivo-49-190-376"],
+  ["clivo-102-480-403", "clivo-71-316-236"],
+  ["clivo-102-480-403", "kaf-athlete-1842248f0edc33e9cf"],
+  ["kaf-athlete-20cdd95f5f42bdede8", "kaf-athlete-b83ef76cf3ee30c3cc"],
+  ["clivo-47-175-717", "clivo-46-163-177"],
+  ["clivo-49-189-132", "kaf-athlete-7aa4878dac77a61938"]];
+ for(const [a,b] of separateEntries){
+  assert.notEqual(data.athleteAliases[a]||a,data.athleteAliases[b]||b);
+  const eventsA=new Set(data.results.filter(r=>r.athlete===a).map(r=>r.event));
+  assert(data.results.some(r=>r.athlete===b&&eventsA.has(r.event)));
+ }
+ const reviewedTransfers=[
+  ["조윤서", "clivo-47-176-809", ["kaf-athlete-7ee89714d9a35af4e5"]],
+  ["조예성", "clivo-53-102", ["kaf-athlete-307900e72f61807d4a"]],
+  ["최수혁", "clivo-53-104", ["kaf-athlete-6ab2f3be56f0f5f5ef"]],
+  ["김민재", "kaf-athlete-9dd930c58fd08b0d0c", ["kaf-athlete-82b44584cd451e445c"]],
+  ["양희수", "clivo-53-216", ["kaf-athlete-61dad5814d9862712b", "kaf-athlete-8127bceb0ccb6c41d0"]],
+  ["성한아름", "clivo-53-214", ["kaf-athlete-0bc25dc46e53e6aa90"]],
+  ["권중우", "kaf-athlete-7f2bcbf212827a1e1b", ["kaf-athlete-c42f1cd385dcf46119"]],
+  ["김도혁", "kaf-athlete-616a4d38cb9c224bac", ["kaf-athlete-0c540b9c52752ef5e9"]],
+  ["김소현", "kaf-athlete-5ee57b3855fec302db", ["kaf-athlete-3560f73ba0722b3a79"]],
+  ["박민수", "clivo-49-189-185", ["kaf-athlete-6b7cb854752c3e4218", "kaf-athlete-0b9384f979866b595f"]],
+  ["박지수", "clivo-46-163-175", ["kaf-athlete-b706af4004273ce3dc"]],
+  ["손종석", "clivo-49-189-181", ["kaf-athlete-a0afdb5fe0e5e45fa3"]],
+  ["유재혁", "clivo-47-175-712", ["kaf-athlete-4cb50cdccb05b3813a"]],
+  ["이수예", "kaf-athlete-0c394f362bb5db410e", ["kaf-athlete-bd3d260caf478edee8"]],
+  ["이환", "clivo-46-163-166", ["kaf-athlete-858da9badd1ad525cb"]],
+  ["조재영", "clivo-69-259-240", ["kaf-athlete-cfed29e21373b0961f"]],
+  ["최나우", "clivo-53-206", ["kaf-athlete-c6b75606652e8e7594"]],
+  ["피예나", "clivo-53-201", ["kaf-athlete-bbaf200d0fa12c3259"]],
+  ["한다경", "clivo-53-209", ["kaf-athlete-900ef9339beddb3fda"]],
+  ["황예성", "clivo-102-479-321", ["kaf-athlete-90dadde565343f9862"]],
+  ["김수엽", "clivo-69-259-202", ["kaf-athlete-35d14550da978d502c"]],
+  ["김지혜", "clivo-71-290-206", ["kaf-athlete-d634beaa97be509e3f"]],
+  ["김진아", "kaf-athlete-d711352915237aa529", ["kaf-athlete-0fde3915faf35952ee"]],
+  ["박성은", "clivo-53-123", ["kaf-athlete-46be2704929272f424"]],
+  ["이연정", "clivo-49-190-364", ["kaf-athlete-7f86bf105756b2bc8b"]],
+  ["김서현", "kaf-athlete-370f601e260d7a6eaa", ["kaf-athlete-58605648bf7ab3e475"]],
+  ["김수완", "clivo-53-130", ["kaf-athlete-99360bfbadaf2d653a", "kaf-athlete-1fff5886b0d9875cb3"]],
+  ["김수지", "kaf-athlete-0f824e716fca0ff13b", ["kaf-athlete-7d4687ea2bd5c2b35c"]],
+  ["이도현", "kaf-athlete-508c44ae86632892e4", ["kaf-athlete-0cce4b21c22d86d15c"]],
+  ["이상우", "clivo-53-132", ["kaf-athlete-c6cf339cdaa19389d1", "kaf-athlete-66f4cec97eb157cf2c"]],
+  ["이영재", "clivo-102-479-307", ["kaf-athlete-a6c51fd04e69437a02"]],
+  ["이주영", "kaf-athlete-af19dc1f54cf54869b", ["kaf-athlete-020ceba1956b981bb5"]],
+  ["이현우", "kaf-athlete-132e0d1f0a03028129", ["kaf-athlete-28d3ee6f0ef6145e95"]],
+  ["이호준", "clivo-71-289-127", ["kaf-athlete-14b717a8e2496f4330"]],
+  ["임형섭", "kaf-athlete-113ff06327c52e0056", ["kaf-athlete-e7f0e7516375b64642"]],
+  ["최지민", "clivo-53-103", ["kaf-athlete-4ccc41a05627879ecf"]],
+  ["하희제", "kaf-athlete-aa7027ecb2f4a51c58", ["kaf-athlete-9ff11ab70dac64eba5"]],
+  ["김현빈", "clivo-71-289-106", ["kaf-athlete-3939396cc58cf18a7e", "kaf-athlete-d1218f45d8aed5ba21", "kaf-athlete-386d464a60cbc9395b"]],
+  ["이민준", "clivo-47-175-721", ["kaf-athlete-5d2fc800fca21cefd8", "kaf-athlete-da47167fac7f551355", "kaf-athlete-4e4bbb1b5a8f7829b7"]],
+  ["이상진", "kaf-athlete-dcf0db27d90b468391", ["kaf-athlete-a50dcf20354fbc993b"]]];
+ for(const [name,target] of reviewedTransfers){
+  const entries=data.results.filter(r=>r.name===name);
+  assert(entries.length&&entries.every(r=>r.athlete===target),name);
+ }
+ reviewedGroups.push(...reviewedTransfers);
  for(const [name,id,oldIds] of reviewedGroups){
   for(const old of oldIds){
    assert.equal(data.athleteAliases[old],id);
@@ -183,7 +277,7 @@ function client(overrides={}){
   assert(domesticRows.length>0&&domesticRows.every(r=>r.name===name));
   assert.equal(new Set(domesticRows.map(r=>r.event+'|'+r.group)).size,domesticRows.length);
  }
- for(const [name,count] of [['김현빈',4],['이민준',4],['서현우',1],['박서연',1],['이승찬',3],['박민수',3],['김동준',1],['임지연',1]]){
+ for(const [name,count] of [['김현빈',1],['이민준',1],['김도연',3],['김도현',1],['서현우',1],['박서연',1],['이승찬',3],['박민수',1],['김동준',1],['임지연',1]]){
   assert.equal(new Set(data.results.filter(r=>r.name===name&&!r.event.startsWith('world-')).map(r=>r.athlete)).size,count);
  }
  const mergePairs=[['11366','13563'],['18439','16565'],['2217','14613'],['14470','11377'],['14121','10798']];
@@ -214,7 +308,16 @@ function client(overrides={}){
   teamAccess=true;teamEdit=false;assert.equal(reviewPanel(),'');
   teamEdit=true;
   const panel=reviewPanel();
-  assert(panel.includes('선수 중복 검토')&&panel.includes('김혜성')&&!panel.includes('박서연 / 박서연'));
+  assert(panel.includes('선수 중복 검토')&&!panel.includes('김혜성 / 김혜성')&&!panel.includes('박서연 / 박서연'));
+  assert.equal(dataset.distinctAthletePairs.length,9);
+  const excludedIds=new Set(dataset.distinctAthletePairs.flat());
+  assert.equal(excludedIds.size,12);
+  const known=athletes.filter(a=>excludedIds.has(a.id));
+  assert.equal(known.length,12);
+  assert.equal(reviewPairs(known,personRows,[]).length,9);
+  assert.equal(reviewPairs(known,personRows).length,0);
+  const fresh={...known.find(a=>a.name==='김혜성'),id:'new-homonym'};
+  assert.equal(reviewPairs([...known,fresh],personRows).length,2);
   const sample=[{id:'a',name:'정호영',gender:'남자'},{id:'b',name:'Hoyoung JUNG',gender:'남자'},{id:'c',name:'정호영',gender:'여자'}];
   const pair=reviewPairs(sample,()=>[]);
   assert.equal(pair.length,1);assert.equal(pair[0].type,'영문 대조');

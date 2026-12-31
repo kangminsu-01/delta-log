@@ -130,12 +130,22 @@ def identity_review_checks(browser,base,mobile):
         p=ctx.new_page()
         p.goto(base+'/hub/?view=teams',wait_until='domcontentloaded')
         p.wait_for_function('typeof hubReady !== "undefined" && hubReady && teamAccess',timeout=30000)
-        panel=p.locator('.identity-review')
+        panel=p.locator('.identity-review:not([data-split-panel])')
         expect(panel).to_have_count(0)
+        # Local fixture with two new IDs to exercise the review controls.
+        p.evaluate('''() => {
+          const source=athletes.find(a=>a.name==='김혜성');
+          for(const id of ['fixture-a','fixture-b']){
+            athletes.push({...source,id,name:'테스트동명',englishName:''});
+            byPerson.set(id,personRows(source.id).map(r=>({...r,athlete:id,name:'테스트동명'})));
+          }
+        }''')
         p.locator('[data-team="edit"]').click()
         panel.locator('summary').first.click()
         panel.locator('input[type=search]').fill('김혜성')
         card=panel.locator('details[data-kind]:not([hidden])')
+        expect(card).to_have_count(0)
+        panel.locator('input[type=search]').fill('테스트동명')
         expect(card).to_have_count(1)
         expect(card).to_have_attribute('data-kind','동일 대회')
         card.locator('summary').click()
@@ -146,6 +156,19 @@ def identity_review_checks(browser,base,mobile):
         expect(card).to_have_count(1)
         card.locator('[data-review-id]').click()
         expect(card).to_have_attribute('data-done','false')
+        split=p.locator('[data-split-panel]')
+        split.locator('summary').first.click()
+        split.locator('input').fill('wc-athlete-2105')
+        split.locator('[data-split=find]').click()
+        preview=split.locator('details')
+        expect(preview).to_have_count(1,timeout=15000)
+        preview.locator('summary').click()
+        expect(preview).to_contain_text('분리할 기록 4건')
+        expect(preview).to_contain_text('남을 기록 9건')
+        preview.locator('button').click()
+        expect(split.locator('[data-split=export]')).to_be_enabled()
+        preview.locator('button').click()
+        expect(split.locator('[data-split=export]')).to_be_disabled()
     finally:ctx.close()
 
 def restore_checks(browser,base,mobile):

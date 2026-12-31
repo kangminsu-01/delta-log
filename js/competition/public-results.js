@@ -68,7 +68,41 @@
     }
     return {team:name+'('+region+')',schoolRegion:region};
   }
-  async function load({strict=false}={}){
+// Split only a reviewed link. All underlying source results remain immutable.
+function makeSplitDraft(reviewed,aliases,rawRows,rawMatches,internationalIds){
+ const options=new Map();
+ const sources=new Map();
+ for(const row of rawRows){
+  const root=aliases[row.athlete]||row.athlete;
+  if(!sources.has(root))sources.set(root,[]);
+  sources.get(root).push(row);
+ }
+ for(const [id,target] of Object.entries(reviewed.athleteAliases)){
+  if(aliases[id]!==target)continue;
+  const group=sources.get(target)||[];
+  const moved=new Set([id]);
+  for(const [key,parent] of Object.entries(reviewed.athleteAliases)){
+   if(parent===id)moved.add(key);
+  }
+  const rows=group.filter(r=>moved.has(r.athlete));
+  if(!rows.length||rows.length===group.length)continue;
+  options.set(id,{id,target,rows,group,finals:rawMatches.filter(r=>moved.has(r.athlete)).length});
+ }
+ function exportDraft(selection){
+  const doc=JSON.parse(JSON.stringify(reviewed));
+  for(const id of selection){
+   if(!options.has(id))throw Error('Unknown split source');
+   const {target,group}=options.get(id);
+   delete doc.athleteAliases[id];
+   const remaining=group.filter(r=>!selection.has(r.athlete));
+   if(!remaining.length)throw Error('Empty profile');
+   if(!remaining.some(r=>internationalIds.has(r.event))&&group.some(r=>internationalIds.has(r.event)))delete doc.athleteDisplayNames[target];
+  }
+  return doc;
+ }
+ return {options,exportDraft};
+}
+  async function load({strict=false,splitReview=false}={}){
     const source=async(request,value)=>{try{return {data:await request,status:'ok'}}catch(error){if(strict)throw error;return {data:value,status:'failed'}}};
     const reviewedPromise=source(get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null),{});
     const [baseLoad,fedLoad,manualLoad,worldLoad,reviewedLoad,archiveLoad,noticeLoad]=await Promise.all([source(get('/data/hub-results.json'),empty),loadFederation(strict),source(get('/data/manual-results.json'),empty),source(get('/data/world-speed.json'),empty),reviewedPromise,
@@ -115,9 +149,12 @@
     };
     // A reviewed official ID no longer needs an identity-review warning after linking.
     const identityReview=[...(federation.identityReview||[]),...(world.identityReview||[])].filter(r=>!r.officialId||canonical('wc-athlete-'+r.officialId)==='wc-athlete-'+r.officialId);
+    const sourceMatches=[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))];
     return {loadHealth,notices,missingEvents:[...(world.missingEvents||[]),...(manual.missingEvents||[]).filter(domestic)],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
       results:sourceResults.map(remap),
-      matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))].map(remap),
+      matches:sourceMatches.map(remap),
+      ...(splitReview?{splitDraft:makeSplitDraft(reviewed,aliases,sourceResults,sourceMatches,internationalIds)}:{}),
+      distinctAthletePairs:Array.isArray(reviewed.distinctAthletePairs)?reviewed.distinctAthletePairs:[],
       athleteAliases:aliases,athleteDisplayNames:displayNames,identityReview,schedule:federation.schedule||[]};
   }
   const order=['예선 대결','32강','16강','8강','4강','2,3위전','3위결정','결승'];

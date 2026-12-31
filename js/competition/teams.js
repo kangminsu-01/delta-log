@@ -90,7 +90,9 @@ function roman(s){const l=['g','kk','n','d','tt','r','m','b','pp','s','ss','','j
  }
  return keys;
 }
-function reviewPairs(people,rowsFor){
+function reviewPairs(people,rowsFor,distinct=dataset.distinctAthletePairs||[]){
+ // Exclude only confirmed ID pairs, including after new appearances under the same ID.
+ const excluded=new Set(distinct.filter(p=>Array.isArray(p)&&p.length===2).map(p=>JSON.stringify(p.map(canonicalAthleteId).sort())));
  const byName=new Map(),pairs=new Map(),histories=new Map();
  function history(id){
   if(!histories.has(id))histories.set(id,[...rowsFor(id)].sort((a,b)=>ev(b.event).date.localeCompare(ev(a.event).date)));
@@ -103,7 +105,7 @@ function reviewPairs(people,rowsFor){
    const group=byName.get(k);
    for(const b of group){
     const id=JSON.stringify([a.id,b.id].sort());
-    if(pairs.has(id))continue;
+    if(excluded.has(id)||pairs.has(id))continue;
     const left=history(a.id),right=history(b.id);
     const common=new Set(left.filter(x=>right.some(y=>x.event===y.event)).map(x=>x.event));
     const latest=[left[0],right[0]].filter(Boolean).map(x=>ev(x.event).date).sort().at(-1)||'';
@@ -137,7 +139,7 @@ function reviewPanel(){
    <div class="team-tools"><button type="button" data-review-id="${esc(p.id)}" data-signature="${esc(p.signature)}">${done?'다시 검토':'검토 완료'}</button></div></details>`
  }).join('');
  return `<details class="card identity-review"><summary>선수 중복 검토 · <span data-pending>${pairs.filter(p=>saved.get(p.id)!==p.signature).length}</span>쌍 미검토</summary>
- <p>최신 대회순 · 이름과 성별이 일치하거나 영문 표기가 비슷한 국내 선수야. 검토 표시는 이 기기에만 저장돼. 새 기록이 들어오면 다시 표시되고, 선수는 자동으로 합쳐지지 않아.</p>
+ <p>확정된 동명이인 조합은 제외돼. 최신 대회순 · 이름과 성별이 일치하거나 영문 표기가 비슷한 국내 선수야. 검토 표시는 이 기기에만 저장돼. 새 기록이 들어오면 다시 표시되고, 선수는 자동으로 합쳐지지 않아.</p>
  <div class="team-tools"><input type="search" aria-label="후보 검색" placeholder="선수, 소속, 대회 검색"><select aria-label="후보 유형"><option value="">전체 유형</option><option>한글 동명</option><option>영문 대조</option><option>동일 대회</option></select><label><input type="checkbox"> 검토 완료 포함</label><output aria-live="polite"></output></div>
  ${cards}<p data-no-match ${pairs.some(p=>saved.get(p.id)!==p.signature)?'hidden':''}>표시할 후보가 없어.</p></details>`;
 }
@@ -156,7 +158,7 @@ function filterReviews(panel){
  panel.querySelector('[data-no-match]').hidden=shown>0;
 }
 document.addEventListener('input',e=>{
- const panel=e.target.closest?.('.identity-review');
+ const panel=e.target.closest?.('.identity-review:not([data-split-panel])');
  if(panel&&teamAccess&&teamEdit)filterReviews(panel)
 });
 document.addEventListener('click',e=>{
@@ -168,12 +170,76 @@ document.addEventListener('click',e=>{
  card.dataset.done=String(done);button.textContent=done?'다시 검토':'검토 완료';
  filterReviews(button.closest('.identity-review'))
 });
+// Local administrator draft. No change to the live dataset or rankings.
+let splitDraft=null;
+const splitSelection=new Set();
+function splitPanel(){
+ if(!teamAccess||!teamEdit)return '';
+ return `<details class="card identity-review" data-split-panel><summary>통합 기록 분리 · 초안</summary>
+ <p>원본 ID 단위로 분리해. 포함된 대회와 본선 기록을 확인하고 분리안을 저장해 줘. 운영 기록은 변경되지 않고 새로고침하면 초안이 초기화돼.</p>
+ <div class="team-tools"><input type="search" aria-label="통합 선수 검색" placeholder="선수명 또는 원본 ID"><button type="button" data-split="find">조회</button>
+ <button type="button" data-split="export" ${splitSelection.size?'':'disabled'}>분리안 저장 (${splitSelection.size})</button></div>
+ <div data-split-results aria-live="polite"></div></details>`;
+}
+function showSplitOptions(panel){
+ const query=panel.querySelector('input').value.trim().toLowerCase();
+ const box=panel.querySelector('[data-split-results]');
+ const save=panel.querySelector('[data-split=export]');
+ save.disabled=!splitSelection.size;
+ save.textContent='분리안 저장 ('+splitSelection.size+')';
+ const cards=[];
+ for(const {id,target,rows,group,finals} of splitDraft.options.values()){
+  const person=ath(target);
+  const chosen=splitSelection.has(id);
+  if(!chosen&&(!query||![id,target,person?.name,person?.englishName,...rows.map(r=>r.name)].some(s=>s?.toLowerCase().includes(query))))continue;
+  const left=group.filter(r=>r.athlete!==id&&!splitSelection.has(r.athlete));
+  const history=list=>list.slice().sort((a,b)=>ev(b.event).date.localeCompare(ev(a.event).date)).map(r=>
+   '<p>'+esc(ev(r.event).date)+' · '+esc(ev(r.event).title)+'<br>'+esc(r.name)+' · '+esc(r.team||r.region||'미기재')+' · '+esc(r.group)+' · '+esc(r.overallRank||'—')+'위</p>').join('');
+  cards.push(`<details ${chosen?'open':''}><summary>${esc(person?.name||target)} · ${esc(rows[0].name)} · ${rows.length}건 ${chosen?'· 분리 예정':''}
+  <small>${esc(id)} · ${esc([...new Set(rows.map(r=>r.team||r.region))].join(' · '))}</small></summary>
+  <div class="review-columns"><article><strong>분리할 기록 ${rows.length}건 · 본선 ${finals}건</strong>${history(rows)}</article>
+  <article><strong>남을 기록 ${left.length}건</strong><small>${esc(target)}</small>${history(left)}</article></div>
+  <div class="team-tools"><button type="button" data-split="toggle" data-id="${esc(id)}">${chosen?'분리 취소':'분리안에 추가'}</button></div></details>`);
+ }
+ box.innerHTML=cards.join('')||empty(query?'분리할 수 있는 연결이 없어.':'선수명이나 원본 ID를 입력해 줘.');
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-split]');
+ if(!b||!teamAccess||!teamEdit||page!=='teams')return;
+ const panel=b.closest('[data-split-panel]'),box=panel.querySelector('[data-split-results]');
+ try{
+  if(!splitDraft){
+   b.disabled=true;box.textContent='원본 기록 확인 중…';
+   const fresh=await window.deltaPublicResults.load({strict:true,splitReview:true});
+   if(!teamAccess||!teamEdit||page!=='teams'||!panel.isConnected)return;
+   if(JSON.stringify(fresh.athleteAliases)!==JSON.stringify(dataset.athleteAliases)||fresh.results.some(r=>!ev(r.event)))throw Error();
+   splitDraft=fresh.splitDraft;
+  }
+  if(b.dataset.split==='export'){
+   if(!splitSelection.size)return;
+   const doc=splitDraft.exportDraft(splitSelection);
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
+   a.download='DELTA_HUB_SPLIT_DRAFT.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);return;
+  }
+  if(b.dataset.split==='toggle'){
+   const id=b.dataset.id;
+   if(splitSelection.has(id))splitSelection.delete(id);
+   else{
+    splitDraft.exportDraft(new Set([...splitSelection,id]));
+    splitSelection.add(id);
+   }
+  }
+  showSplitOptions(panel);
+ }catch{box.textContent='원본 연결과 남을 기록을 확인할 수 없어. 새로고침 후 다시 시도해 줘.'}
+ finally{if(b.dataset.split==='find')b.disabled=false}
+});
 function teamPage(){
  const all=teamGroups(),list=all.filter(a=>(!teamRegion||a.region===teamRegion)&&[a.name,...a.keys].some(v=>v.toLowerCase().includes(teamSearch.toLowerCase())));
  const editing=teamEdit&&teamAccess;
  return header(editing?'설정 · 소속팀 관리':'소속팀','국내 대회 출전 이력 기준 · '+all.length+'팀')+
  '<div class="team-pane">'+(teamAccess?'<div class="team-tools"><button data-team="edit">'+(editing?'미리보기':'설정 · 소속팀 관리')+'</button>'+(editing?'<button data-team="undo" '+(teamHistory.length?'':'disabled')+'>실행 취소</button><button data-team="save">수정 파일 저장</button><label>불러오기<input type="file" accept=".json" id="team-file" hidden></label>':'')+'</div>':'')+
- (editing?reviewPanel():'')+
+ (editing?reviewPanel()+splitPanel():'')+
  '<div class="region-grid">'+['',...regions].map(v=>'<button data-team="region" data-region="'+v+'" aria-pressed="'+(v===teamRegion)+'">'+(v||'전체')+' <b>'+(v?all.filter(a=>a.region===v).length:all.length)+'</b></button>').join('')+'</div>'+
  '<form id="team-find" class="team-tools"><input name="q" aria-label="소속팀 검색" placeholder="팀 이름 검색" value="'+esc(teamSearch)+'"><button>검색</button><button type="button" data-team="clear">초기화</button></form>'+
  (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>미리 적용</button><small>지역만 지정하려면 팀명은 비워 둬. 지역과 표시명이 같으면 한 팀으로 합쳐져. 변경 후 수정 파일을 저장해 줘.</small></form>':'')+

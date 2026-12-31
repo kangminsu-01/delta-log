@@ -8,7 +8,7 @@ window.verifyTeamAdmin=async function(){
   if(!user)return false;
   const {data,error}=await client.rpc('is_admin');
   if(error||data!==true)return false;
-  const revoke=()=>{teamAccess=false;teamEdit=false;teamSelected.clear();teamHistory=[];teamMap.clear();syncTeams();rebuild();if(hubReady)render(false)};
+  const revoke=()=>{teamAccess=false;teamEdit=false;splitDraft=null;splitSelection.clear();teamSelected.clear();teamHistory=[];teamMap.clear();syncTeams();rebuild();if(hubReady)render(false)};
   client.auth.onAuthStateChange((event,s)=>{if(!s||s.user.id!==user.id)revoke()});
   window.addEventListener('offline',revoke);
   return true;
