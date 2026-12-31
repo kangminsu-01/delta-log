@@ -1,30 +1,12 @@
-from fetch import *
-urls={'b'+n:'https://www.kaf.or.kr/result/?bmode=view&idx=175672'+n for n in '796 797 807 816 829 839 845 861 871 878 881 882 884'.split()}
-for k in 'gg2111 gb2158 gj1046 gj1069 jeju1544 jeju1587 uaf3905 uaf3919 uaf3935 uaf3945 uaf3980 jn1066'.split():
- a,n=re.fullmatch('([a-z]+)([0-9]+)',k).groups();urls[k]='https://'+a+('.kaf' if a!='uaf' else '')+'.or.kr/'+('board/forum_01/view/' if a=='gg' else 'member_03/' if a=='gb' else 'forum_01/')+n
-multi([('cat'+str(n),f'https://blog.naver.com/PostTitleListAsync.naver?blogId=sclty&currentPage={n}&categoryNo=10&countPerPage=30') for n in range(5,13)])
-L=sorted([(a,u.unquote_plus(b),c) for f in glob.glob('cat*') for a,b,c in re.findall(r'"logNo":"(\d+)","title":"(.*?)".*?"addDate":"(.*?)"',read(f)) if '2020'<=c<'2024' and not re.search('아이스|드라이툴|빙벽|등산대회|월드컵|볼더링대회|패러|실내볼더|아시아선수권|유럽|세계선수권|산악스키',u.unquote_plus(b))])
-for i,(a,t,c) in enumerate(L):print('POST',i,a,t[:36])
-def pdf(k):
- url=urls[k];get((k,url,'-c',k+'jar'))
- if not os.path.exists(k):return
- ls=[(u.urljoin(url,html.unescape(s)),re.sub('<[^>]+>',' ',t)) for s,t in re.findall(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>',read(k),re.S) if 'download' in s or '.pdf' in s]
- for i,(s,t) in enumerate(ls):
-  if len(ls)>1 and not re.search('속도|스피드|종합성적표전체',t):continue
-  if u.urlparse(s).hostname not in [u.urlparse(url).hostname,'kalpine-homepage-attachments.s3.ap-northeast-2.amazonaws.com']:continue
-  f=f'{k}_{i}.pdf';get((f,s,'-b',k+'jar','-e',url))
-  print(f,Path(f).read_bytes()[:5] if os.path.exists(f) else 'error',flush=True)
-with cf.ThreadPoolExecutor(5) as ex:list(ex.map(pdf,urls))
-import pdfplumber
-Path('pg').mkdir(exist_ok=True)
-for f in glob.glob('*.pdf'):
- if not Path(f).read_bytes().startswith(b'%PDF'):continue
- with pdfplumber.open(f) as pdf:
-  for i,p in enumerate(pdf.pages):
-   a=[(w['text'],round((w['x0']+w['x1'])/2,1),round((w['top']+w['bottom'])/2,1)) for w in p.extract_words()]
-   Path('pg/'+f[:-4]+'_'+str(i)).write_text(json.dumps(a,ensure_ascii=False))
-
-for f in sorted(os.listdir('pg')):
- a=json.loads(read('pg/'+f))
- if not re.search('스피드|속도',''.join(t for t,x,y in a[:90])):continue
- for i in range(0,len(a),60):print('PAGE',f,json.dumps(a[i:i+60],ensure_ascii=False,separators=(',',':')))
+import hashlib,subprocess,time
+expected={"hub/index.html":"8163d7ea7447fe71531c56127b54d3dc8dc59d9f9a7034cba7489df58c8a6c29","js/competition/public-results.js":"ca9709f1a2502926a4ea82b0c9b090a8d4521feeb8e449a2c326fd636f41bcdb","data/world-speed-2020-2021.json":"d5ece3f10ab0d74f069d912d9daee3ca06c3c07f03ff72073aee460eac4c6f0a","data/manual-results.json":"0afd74a2a9577fc64b6430dc0c65c7d4b0249565353b3396d65b889be0d53c2d","js/competition/athletes.js":"28e1e3878a474e88c3d1ae74212aae4d16177641715a9fc82ac91f7b4b0a9dd9","sw.js":"3cbb4a7c9ebdca37e4c04456f4b3a34611d37bcb30636a6936a96b8f2b786b4b","data/blog-notices.json":"f78fc343923c4b554fa96649a27a20d916d101c32f7c7fae0b787a9cccf43acb"}
+for retry in range(9):
+ for path,digest in list(expected.items()):
+  r=subprocess.run(['curl','--max-time','20','-fsSL','https://delta-log.org/'+path+'?check=c710bc1-'+str(retry)],capture_output=True)
+  if r.returncode==0 and hashlib.sha256(r.stdout).hexdigest()==digest:
+   print('Verified',path,len(r.stdout))
+   del expected[path]
+  else:print('Pending',path,r.returncode,r.stderr[:90])
+ if not expected:break
+ time.sleep(12)
+assert not expected, list(expected)
