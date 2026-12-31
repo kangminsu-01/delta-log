@@ -12,6 +12,14 @@ function client(overrides={}){
 (async()=>{
  const {W,document,storage}=client(),data=await W.deltaPublicResults.load();
  assert(Object.values(data.loadHealth).every(x=>x==='ok'));
+ const schools=data.results.filter(r=>r.schoolRegion);
+ assert(schools.length>1000);
+ assert(schools.every(r=>r.team.endsWith('('+r.schoolRegion+')')&&r.teamRaw));
+ for(const team of ['백석고등학교(인천)','신정고등학교(서울)','신정고등학교(부산)','한광고등학교(서울)'])assert(schools.some(r=>r.team===team),team);
+ assert(!schools.some(r=>r.team.startsWith('인천백석고')));
+ const kang=data.results.filter(r=>r.athlete==='clivo-53-134');
+ assert(kang.some(r=>r.team==='원광대 산악부')&&kang.some(r=>r.team==='전주바위오름')&&kang.some(r=>r.team.includes('패밀리')));
+ assert(kang.filter(r=>r.teamRaw?.includes('원광대')).every(r=>r.team==='원광대 산악부'));
  const past=data.events.filter(e=>e.date<'2024'&&e.scope!=='international'),oldWorld=data.events.filter(e=>e.date<'2022'&&e.scope==='international');
  assert.equal(past.length,27);assert.equal(oldWorld.length,17);
  assert.equal(data.results.filter(r=>past.some(e=>e.id===r.event)).length,897);

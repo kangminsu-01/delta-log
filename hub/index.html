@@ -198,7 +198,7 @@ function affiliationFor(id,year=null){
   const domestic=inSeason.filter(r=>!international(ev(r.event)));
   const current=domestic.length?domestic:inSeason;
   // Use the school or confirmed out-of-school status for this season only.
-  const education=current.find(r=>/(초등학교|중학교|고등학교|대학교|대학|High School)$/i.test(r.team)||r.team==='학교밖청소년');
+  const education=current.find(r=>/(초등학교|중학교|고등학교|대학교|대학|High School)(?:\([가-힣]+\))?$/i.test(r.team)||r.team==='학교밖청소년');
   const affiliated=current.find(r=>r.team!==r.region);
   return education?.team||affiliated?.team||current[0]?.team||'';
 }

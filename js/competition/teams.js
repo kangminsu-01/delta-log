@@ -10,7 +10,7 @@ function setupTeams(){
   if(international(ev(r.event)))continue;
   const raw=(r.team||'').trim();
   if(!raw||raw===r.region||regions.includes(raw)||/^(개인|무소속|미상|학교밖청소년|없음|—|-|미등록)$/.test(raw))continue;
-  const region=teamRegionOf(r);
+  const region=r.schoolRegion||teamRegionOf(r);
   teamRows.push({r,region,raw,originalRegion:r.region,key:JSON.stringify([region,raw])});
  }
 }

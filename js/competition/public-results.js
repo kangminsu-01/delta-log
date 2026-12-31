@@ -33,6 +33,41 @@
     if(selected)save(filtered);
     return {data:filtered,status:selected?.status||'failed'};
   }
+  // Use the school region for grouping without changing a competitor's registered province.
+  const areas='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' ');
+  const provinces=new Map();
+  for(const [area,cities] of Object.entries({경남:'창원 김해 사천 통영 진주 거제',경북:'영천 경주 문경 김천 구미 안동 경산 포항 상주',강원:'화천 강릉 영월 평창 원주',충북:'충주'})){
+    for(const city of cities.split(' '))provinces.set(city,area);
+  }
+  const schoolRegion={풍암고:'광주',한국체육대학교:'서울',순천공업고등학교:'전남',임자중학교:'전남',영남공업고등학교:'대구',창원남고등학교:'경남',비슬고등학교:'대구',광양골약중학교:'전남',상현고등학교:'경기',평동중학교:'광주',산들중학교:'경기',별내고등학교:'경기',동남보건대학교:'경기',을지대학교:'경기'};
+  const schoolAliases={김해생명과학고등핟교:'김해생명과학고등학교',광주전남대사범부설고등학교:'전남대학교사범대학부설고등학교',겨자씨크리스찬스쿨:'겨자씨크리스챤스쿨',한국체대:'한국체육대학교',전남과학대학:'전남과학대학교',제주제주관광대:'제주관광대학교',제주관광대:'제주관광대학교',전북원광대학교:'원광대학교',김해건설공고:'김해건설공업고등학교',태백기계공고:'태백기계공업고등학교',서울신정등학교:'신정고등학교',서울항공비지니스학교:'서울항공비지니스고등학교',경기용인중학교:'용인중학교',경기용인상현중학교:'상현중학교','여선중학교(황평주등반교실)':'여선중학교'};
+  const prefixes={
+    서울:'잠실중 강빛중 서운중 한광고 신정고 진관중 염창중 방화중 신도중 수락중 영파중 진관고 동산고',
+    인천:'백석고 이음고 초은중 당하중 문학정보고 마전고 구산중 단봉중 계수중 원당중 안남중 영종중',
+    부산:'모전중 대천리중 부흥중 정관중 장전중 신정고',광주:'살레시오고 평동중 숭의중 풍암고',
+    경기:'이현중 일산중',전남:'화순고',제주:'한림공업고 한림고 표선고'
+  };
+  const cityVariants={김해:'구산중 임호고 서중',나주:'매성중',청주:'흥덕고',용인:'상현중 상현고 성서중',의정부:'송현고',포항:'세화고 장기중',남원:'한빛중',여수:'여선중',구미:'인덕중',당진:'신평고',원주:'대성고 상지여자고 진광고 미래고'};
+  const shortNames=new Map();
+  for(const [prefix,names] of Object.entries({...prefixes,...cityVariants})){
+    for(const name of names.split(' '))shortNames.set(prefix+name,name);
+  }
+  function affiliation(r,athlete){
+    const raw=r.team||'',compact=raw.replace(/\s+/g,'');
+    if(/^원광대(학교)?산악부$/.test(compact))return {team:'원광대 산악부'};
+    if(athlete==='clivo-53-134'&&/^(전북)?원광대(학교)?(산악부)?$/.test(compact))return {team:'원광대 산악부'};
+    let name=schoolAliases[compact]||compact;
+    if(/^(광주)?전(남)?대(학교)?사(범대(학)?)?(대)?(부설|부)고(등학교)?$/.test(name))name='전남대학교사범대학부설고등학교';
+    if(/^(대구가톨릭.*부속)?무학고(등학교)?$/.test(name)&&r.region==='경북')name='대구가톨릭대학교사범대학부속무학고등학교';
+    if(!/(학교|대학|겨자씨크리스챤스쿨|중|고|초)$/.test(name))return {};
+    const region=schoolRegion[name]||provinces.get(r.region)||(areas.includes(r.region)?r.region:'미확인');
+    if(!name.endsWith('대학교')&&!name.endsWith('대학')){
+      const short=name.replace(/([고초])등학교$/,'$1').replace(/중학교$/,'중');
+      const base=shortNames.get(short)||short;
+      if(/[초고중]$/.test(base))name=base+(base.endsWith('중')?'학교':'등학교');
+    }
+    return {team:name+'('+region+')',schoolRegion:region};
+  }
   async function load({strict=false}={}){
     const source=async(request,value)=>{try{return {data:await request,status:'ok'}}catch(error){if(strict)throw error;return {data:value,status:'failed'}}};
     const reviewedPromise=source(get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null),{});
@@ -75,7 +110,8 @@
     const remap=r=>{
       const athlete=canonical(r.athlete),label=displayNames[athlete];
       const correction=affiliationOverrides.find(x=>x.athlete===athlete&&x.event===r.event&&x.from===r.team&&typeof x.team==='string');
-      return {...r,athlete,...(label?.ko?{name:label.ko,englishName:r.englishName||label.en}: {}),...(correction?{team:correction.team,teamRaw:r.teamRaw??r.team}:{})};
+      const mapped=internationalIds.has(r.event)||!r.team?{}:affiliation(r,athlete);
+      return {...r,...(mapped.team?{...mapped,teamRaw:r.teamRaw||r.team}:{}),athlete,...(label?.ko?{name:label.ko,englishName:r.englishName||label.en}: {}),...(correction?{team:correction.team,teamRaw:r.teamRaw??r.team}:{})};
     };
     // A reviewed official ID no longer needs an identity-review warning after linking.
     const identityReview=[...(federation.identityReview||[]),...(world.identityReview||[])].filter(r=>!r.officialId||canonical('wc-athlete-'+r.officialId)==='wc-athlete-'+r.officialId);
