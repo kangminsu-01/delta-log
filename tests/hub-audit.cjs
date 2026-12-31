@@ -370,8 +370,15 @@ function client(overrides={}){
   assert(html.includes(type+' ('+(type==='국내 선수'?koreaCount:athletes.length-koreaCount)+')'));
   assert(!html.includes(type==='국내 선수'?'국외 선수 (':'국내 선수 ('));assert(!html.includes('대회 ('));
  }
- searchType='전체';query='강민수';assert(searchMarkup().includes('국내 선수 ('));query='';
- query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';
+ page='search';
+ assert.equal(searchFromUrl('athletes'),'국내 선수');
+ for(const type of ['국내 선수','국외 선수','대회','즐겨찾기']){
+  searchType=type;
+  assert.equal(searchFromUrl(new URL(hubUrl(),location.href).searchParams.get('type')),type);
+  assert.equal(globalResults().split('data-action="search-type"').length-1,4);
+ }
+ searchType='국내 선수';query='강민수';assert(searchMarkup().includes('국내 선수 ('));query='';
+ searchType='대회';query='European Games Krakow';assert(searchMarkup().includes('European Games Krakow'));query='';
  const gg=events.find(e=>e.id==='gg-kaf-2026-sports-council');assert(cardEvent(gg).includes(new Set(byEvent.get(gg.id).map(r=>r.athlete)).size+'명'));
  dataset.loadHealth={world:'failed'};assert(dataHealthNotice().includes('국제대회 성적'));dataset.loadHealth={};
  page='event';eventId=gg.id;gender='여자';group=groupsFor(byEvent.get(gg.id).filter(r=>r.gender===gender))[0];const shared=new URL(hubUrl(),location.href);assert.equal(shared.searchParams.get('gender'),'women');assert.equal(shared.searchParams.get('division'),group);const expected=group;gender='남자';group='일반';applySharedFilters(shared.searchParams);assert.equal(gender,'여자');assert.equal(group,expected);

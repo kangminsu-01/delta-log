@@ -99,6 +99,10 @@ def hub_checks(browser,base,mobile):
         swipe(ctx,p,'left','#main');hub_active(p,'search')
         assert p.evaluate("document.activeElement.id !== 'hubSearchInput'"), 'Swipe opened search keyboard unexpectedly'
         assert_choice_row(p,'.search-types')
+        tabs=p.locator('.search-types button')
+        expect(tabs).to_have_text(['국내선수','국외 선수','대회','즐겨찾기'])
+        expect(tabs.first).to_have_attribute('aria-pressed','true')
+        tabs.nth(1).click()
         p.locator('#hubSearchInput').fill('Napat DISYABUT')
         expect(p.locator('#hubSearchResults')).to_contain_text(re.compile('Napat',re.I),timeout=12000)
         p.locator('#hubSearchInput').fill('')
@@ -794,6 +798,7 @@ def log_checks(browser,base,mobile,email,role,user_id):
             p.locator('#langToggle').click()
             p.locator('#menuToggle').click()
             p.locator('header nav [data-page="search"]').click()
+            p.locator('.search-types button').nth(1).click()
             p.locator('#hubSearchInput').fill('Chi-Fung AU')
             expect(p.locator('#hubSearchResults')).to_contain_text(re.compile('Chi',re.I))
         else:
