@@ -36,8 +36,10 @@
   async function load({strict=false}={}){
     const source=async(request,value)=>{try{return {data:await request,status:'ok'}}catch(error){if(strict)throw error;return {data:value,status:'failed'}}};
     const reviewedPromise=source(get('/data/athlete-aliases.json',data=>data&&typeof data.athleteAliases==='object'&&data.athleteAliases!==null&&typeof data.athleteDisplayNames==='object'&&data.athleteDisplayNames!==null),{});
-    const [baseLoad,fedLoad,manualLoad,worldLoad,reviewedLoad]=await Promise.all([source(get('/data/hub-results.json'),empty),loadFederation(strict),source(get('/data/manual-results.json'),empty),source(get('/data/world-speed.json'),empty),reviewedPromise]);
+    const [baseLoad,fedLoad,manualLoad,worldLoad,reviewedLoad,noticeLoad]=await Promise.all([source(get('/data/hub-results.json'),empty),loadFederation(strict),source(get('/data/manual-results.json'),empty),source(get('/data/world-speed.json'),empty),reviewedPromise,
+      get('/data/blog-notices.json',d=>Array.isArray(d?.notices)).catch(()=>({notices:[]}))]);
     const {data:base}=baseLoad,{data:fed}=fedLoad,{data:manual}=manualLoad,{data:world}=worldLoad,{data:reviewed}=reviewedLoad;
+    const notices=noticeLoad.notices.filter(e=>e&&domestic(e)&&typeof e.title==='string'&&typeof e.place==='string'&&/^sclty-\d+$/.test(e.id)&&/^https:\/\/blog\.naver\.com\/sclty\/\d+$/.test(e.source)&&[e.date,e.endDate].every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))&&e.date<=e.endDate&&['scheduled','cancelled','postponed'].includes(e.status)).map(e=>({...e,type:e.scope==='regional'?'지역대회':'전국대회'}));
     const loadHealth={clivo:baseLoad.status,federation:fedLoad.status,manual:manualLoad.status,world:worldLoad.status,identities:reviewedLoad.status};
     const fedIds=new Set(fed.events.map(e=>e.id));
     const federation={...fed,events:[...fed.events,...manual.events.filter(e=>!fedIds.has(e.id))],results:[...fed.results,...manual.results.filter(r=>!fedIds.has(r.event))],matches:[...fed.matches,...manual.matches.filter(r=>!fedIds.has(r.event))],schedule:[...(fed.schedule||[]),...(manual.schedule||[])]};
@@ -71,7 +73,7 @@
     };
     // A reviewed official ID no longer needs an identity-review warning after linking.
     const identityReview=[...(federation.identityReview||[]),...(world.identityReview||[])].filter(r=>!r.officialId||canonical('wc-athlete-'+r.officialId)==='wc-athlete-'+r.officialId);
-    return {loadHealth,missingEvents:[...(world.missingEvents||[]),...(manual.missingEvents||[]).filter(domestic)],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
+    return {loadHealth,notices,missingEvents:[...(world.missingEvents||[]),...(manual.missingEvents||[]).filter(domestic)],events:[...domesticBase.events,...federation.events.filter(e=>!known.has(e.id)),...internationalEvents],
       results:sourceResults.map(remap),
       matches:[...domesticBase.matches,...federation.matches.filter(r=>!known.has(r.event)),...world.matches.filter(r=>internationalIds.has(r.event))].map(remap),
       athleteAliases:aliases,athleteDisplayNames:displayNames,identityReview,schedule:federation.schedule||[]};

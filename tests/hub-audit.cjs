@@ -12,6 +12,10 @@ function client(overrides={}){
 (async()=>{
  const {W,document,storage}=client(),data=await W.deltaPublicResults.load();
  assert(Object.values(data.loadHealth).every(x=>x==='ok'));
+ const fixture={id:'sclty-123',title:'테스트 스피드 대회',date:'2099-03-15',endDate:'2099-03-16',place:'서울',scope:'regional',source:'https://blog.naver.com/sclty/123',status:'scheduled'};
+ const feed=client({'/data/blog-notices.json':{notices:[fixture,{...fixture,source:'javascript:void(0)'}]}});
+ const withFeed=await feed.W.deltaPublicResults.load();
+ assert.equal(withFeed.notices.length,1);assert.equal(withFeed.results.length,data.results.length);
  // Base points are scaled before the best five are selected. Brackets vary by gender and division.
  {
   const api=W.deltaSeasonPoints,options={year:2026,gender:'남자',division:'일반',matches:data.matches};
@@ -97,6 +101,8 @@ function client(overrides={}){
  dataset=input;officialRanking=official;historicalRanking=historical;officialRankingLoading=historicalRankingLoading=false;rebuild();
  const summary={screens:0,profiles:0,csv:0,rankings:0};let exported;
  hubScope='국내';year='2025';scope='전체';eventDivisionFilter='전체';query='';const archiveList=eventItems();for(const name of ['경기도체육대회','포항 전국 청소년','강원특별자치도지사배'])assert(archiveList.includes(name));assert(archiveList.includes('결과 없음'));year='2024';
+ const savedNotices=dataset.notices;dataset.notices=[{id:'sclty-123',title:'테스트 스피드 대회',date:'2099-03-15',endDate:'2099-03-16',place:'서울',scope:'regional',type:'지역대회',source:'https://blog.naver.com/sclty/123',status:'scheduled'}];
+ year='2099';assert(resultYears().includes(year));assert(eventItems().includes('개최 예정'));hubScope='국제';assert(!eventItems().includes('테스트 스피드 대회'));hubScope='국내';dataset.notices=savedNotices;year='2024';
  const events24=eventItems();for(const name of ['김홍빈컵','고미영컵','서울특별시장기','한옥마을배','포항 전국 청소년'])assert(events24.includes(name),name);
  assert(events24.includes('결과 없음'));year='전체';
  download=(name,rows)=>{exported=rows};
