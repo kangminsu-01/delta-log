@@ -1,9 +1,10 @@
 {
   "sources": {
     "world-2026": "2026-12-31",
-    "world-2027": "2026-12-31",
+    "world-2027": "2027-01-01",
     "kaf": "2026-12-31",
-    "world-2025": "2026-12-22"
+    "world-2025": "2026-12-22",
+    "world-2028": "2027-01-01"
   },
   "automatic": [
     {
@@ -963,6 +964,17 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-youth-championship-jamshedpur-2027/"
+    },
+    {
+      "id": "world-1492",
+      "title": "Olympic Games LA28",
+      "start": "2028-07-14",
+      "end": "2028-07-30",
+      "place": "Los Angeles, USA",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/olympic-games-la28/"
     }
   ],
   "events": [
@@ -1923,6 +1935,17 @@
       "status": "scheduled",
       "source": "World Climbing",
       "url": "https://www.ifsc-climbing.org/events/world-climbing-youth-championship-jamshedpur-2027/"
+    },
+    {
+      "id": "world-1492",
+      "title": "Olympic Games LA28",
+      "start": "2028-07-14",
+      "end": "2028-07-30",
+      "place": "Los Angeles, USA",
+      "discipline": "speed",
+      "status": "scheduled",
+      "source": "World Climbing",
+      "url": "https://www.ifsc-climbing.org/events/olympic-games-la28/"
     }
   ]
 }
