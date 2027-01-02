@@ -64,7 +64,21 @@ $('nav').innerHTML=pages.map((p,i)=>`<button type="button" class="nav-button ${i
 // 이전 화면의 검색 조건, 펼침 상태 및 스크롤 위치 보존
 let entryOrigin=null;
 function captureOrigin(){const page=document.querySelector('.page.active');if(!page||page.id==='entryPage')return;entryOrigin={id:page.id,y:window.scrollY,selectedDate,currentMonth:new Date(currentMonth),details:[...page.querySelectorAll('details')].map(d=>d.open)};}
-let deltaSwipeRefreshTimer=0,deltaSwipeIdle=0;
+// Tab navigation only refreshes the destination. Data writes still use renderAll.
+function renderDeltaDestination(page) {
+    switch(page) {
+        case 'feed': return window.deltaRenderFeed?.();
+        case 'home': // Calendar and the daily/recent lists share this page.
+            renderRecent();
+            return renderCalendar();
+        case 'statistics': return renderStatistics();
+        case 'search':
+            if (!window.deltaOtherSearchActive?.()) renderSearch();
+            return;
+        case 'entryPage': return window.race44?.syncForm();
+        case 'profile': return renderAll('profile');
+    }
+}
 function repeatTab315(p){
  const page=document.querySelector('.page.active');
  if(window.deltaDesktopProfile?.matches||!page||!(page.id===p||(p==='entryPage'&&page.id==='independentCompetition')))return false;
@@ -95,28 +109,12 @@ function openPage(p) {
     if(p==='entryPage')captureOrigin();
     if(p==='profile' && $('renameExercise')) refreshRename();
     const fast=window.deltaSwipeNavigation?.isSwitching()&&['feed','home','statistics','search'].includes(p);
-    clearTimeout(deltaSwipeRefreshTimer);
-    if(deltaSwipeIdle&&window.cancelIdleCallback)window.cancelIdleCallback(deltaSwipeIdle);
     document.querySelectorAll('.page').forEach(e => e.classList.toggle('active', e.id === p));
     document.querySelectorAll('.nav-button').forEach(e => e.classList.toggle('active', e.dataset.page === p));
     window.deltaLogPager?.sync(p);
-    if(fast){
-        // Every existing tab already has a rendered DOM; reveal it immediately.
-        // Coalesce the expensive all-page refresh after the user stops swiping.
-        const refresh=()=>{
-            if(!approved||document.querySelector('.page.active')?.id!==p)return;
-            if(window.deltaSwipeNavigation?.isInteracting()){deltaSwipeRefreshTimer=setTimeout(refresh,80);return;}
-            renderAll();
-        };
-        deltaSwipeRefreshTimer=setTimeout(()=>{
-            if(window.requestIdleCallback)deltaSwipeIdle=window.requestIdleCallback(refresh,{timeout:750});
-            else refresh();
-        },280);
-        window.scrollTo({top:0,behavior:'instant'});
-    }else{
-        renderAll();
-        window.scrollTo(0, 0);
-    }
+    renderDeltaDestination(p);
+    if(fast) window.scrollTo({top:0,behavior:'instant'});
+    else window.scrollTo(0, 0);
 }
 
 // 한글 조합 중에는 입력값을 변형하지 않는다. 영문명은 기존 대문자 규칙 유지.

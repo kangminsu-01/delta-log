@@ -199,6 +199,7 @@
    }catch{if(id===requestId){weatherState='error';paintWeather();}}
   },error=>{if(id!==requestId)return;weatherState=error.code===1?'denied':'error';paintWeather();},{enableHighAccuracy:false,maximumAge:60000,timeout:10000});
  }
+ window.deltaRenderFeed=renderFeed;
  const oldRender=renderAll;renderAll=function(...args){const result=oldRender.apply(this,args);if($('feed').classList.contains('active'))renderFeed();if($('profile').classList.contains('active'))loadWeather();return result;};
  new MutationObserver(()=>{renderFeed();paintWeather();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  new MutationObserver(()=>{if(!approved&&!document.body.classList.contains('authorized')){requestId++;weather=null;weatherState='idle';paintWeather();}}).observe(document.body,{attributes:true,attributeFilter:['class']});

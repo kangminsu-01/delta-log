@@ -186,7 +186,13 @@ $('importFile').onchange = async (e) => {
 };
 
 // 전체 화면 갱신
-function renderAll() {
+function renderAll(scope) {
+    // Profile extensions wrap this function. Keep those hooks on profile entry.
+    if (scope === 'profile') {
+        renderOneRM();
+        $('profileRecordCount').textContent = `Saved workouts: ${workouts.length}`;
+        return;
+    }
     window.race44?.refresh();
     renderOneRM();
     renderHome();
