@@ -119,7 +119,10 @@ function attemptCard(c,a){
  row.append(timing);
  if(c.type!=='partial'){const labels=timing.querySelectorAll('label');labels[0].firstElementChild.textContent=t('총기록 (초)','Time (s)');labels[1].firstChild.textContent=t('반응 (0.01초)','Reaction (0.01 s)');labels[2].firstChild.textContent=t('순기록 (초)','Net time (s)');}
  const get=k=>row.querySelector('[data-field='+k+']');
- get('time').value=a.time||'';if(get('reaction'))get('reaction').value=a.reaction||'';
+ const timeInput=get('time');
+ timeInput.value=a.time||(c.type==='partial'&&!a.originalId?'N':'');
+ if(c.type==='partial')timeInput.addEventListener('focus',()=>{if(speedCode(timeInput.value))timeInput.select();});
+ if(get('reaction'))get('reaction').value=a.reaction||'';
  const controls=element('div','speed-code-buttons ss-codes');
  for(const v of c.type==='full'?['F','FS','N','S']:['F','N','S']){const b=button(v,()=>{get('time').value=v;get('time').dispatchEvent(new Event('input',{bubbles:true}));},'');b.dataset.ssCode=v;b.setAttribute('aria-pressed','false');controls.append(b);}
  row.append(controls);
