@@ -1,5 +1,5 @@
 const regions='서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주 미확인'.split(' ');
-let teamRegion='',teamSearch='',teamEdit=false,teamAccess=false,teamMap=new Map(),teamHistory=[],teamSelected=new Set(),teamRows=[];
+let teamKind='all',teamRegion='',teamSearch='',teamEdit=false,teamAccess=false,teamMap=new Map(),teamHistory=[],teamSelected=new Set(),teamRows=[];
 const teamRegionOf=r=>regions.includes(r.region)?r.region:
  r.region==='충주'?'충북':
  '김해 창원 진주 거제 통영 사천'.split(' ').includes(r.region)?'경남':
@@ -103,14 +103,15 @@ function schoolTeam(name){
 function teamList(list,editing){
  return '<div class="card team-list">'+list.map(a=>'<details><summary><span>'+esc(a.region)+'</span><strong>'+esc(a.name)+'</strong><span>'+a.ids.size+'명</span></summary><div class="team-tools">'+[...a.ids].map(id=>btn('athlete',esc(ath(id)?.name||id),'row-button',id)).join('')+'</div></details>'+(editing?'<div class="team-tools">'+[...a.keys].map(k=>'<label><input type="checkbox" data-team-key="'+esc(k)+'" '+(teamSelected.has(k)?'checked':'')+'> '+esc(JSON.parse(k)[1])+'</label>').join('')+'</div>':'')).join('')+(list.length?'':empty('표시할 팀이 없어.'))+'</div>';
 }
-function teamDirectory(list,editing){
- if(!teamRegion)return teamList(list,editing);
- const regular=[],schools=[];
- for(const team of list)(schoolTeam(team.name)?schools:regular).push(team);
+function filterTeamKind(list){
+ return teamKind==='all'?list:list.filter(team=>schoolTeam(team.name)===(teamKind==='school'));
+}
+function teamKindButtons(){
  const t=profileText;
- return [[regular,t('실업팀·일반팀','Professional teams & clubs'),'regular'],[schools,t('학교팀','School teams'),'school']].map(([teams,label,kind])=>
-  `<section class="team-category" data-team-category="${kind}"><div class="section-head"><h2>${label}</h2><span class="details">${teams.length}${t('팀',' teams')}</span></div>${teamList(teams,editing)}</section>`
- ).join('');
+ const options=[['all',t('전체','All')],['regular',t('실업팀·일반팀','Pro & clubs')],['school',t('학교팀','Schools')]];
+ return '<div class="team-kinds" role="group" aria-label="'+t('소속팀 분류','Team type')+'">'+options.map(([key,label])=>
+  '<button type="button" data-team="kind" data-team-category="'+key+'" aria-pressed="'+(key===teamKind)+'">'+label+'</button>'
+ ).join('')+'</div>';
 }
 // Name keys are suggestions for admin review only. Never apply them as aliases.
 function reviewKeys(a){
@@ -283,25 +284,36 @@ document.addEventListener('click',async e=>{
  finally{if(b.dataset.split==='find')b.disabled=false}
 });
 function teamPage(){
- const all=teamGroups(),list=all.filter(a=>(!teamRegion||a.region===teamRegion)&&[a.name,...a.keys].some(v=>v.toLowerCase().includes(teamSearch.toLowerCase())));
+ const all=filterTeamKind(teamGroups()),list=all.filter(a=>(!teamRegion||a.region===teamRegion)&&[a.name,...a.keys].some(v=>v.toLowerCase().includes(teamSearch.toLowerCase())));
  const editing=teamEdit&&teamAccess;
  return header(editing?'설정 · 소속팀 관리':'소속팀','국내 대회 출전 이력 기준 · '+all.length+'팀')+
- '<div class="team-pane">'+(teamAccess?'<div class="team-tools"><button data-team="edit">'+(editing?'미리보기':'설정 · 소속팀 관리')+'</button>'+(editing?'<button data-team="undo" '+(teamHistory.length?'':'disabled')+'>실행 취소</button><button data-team="save">수정 파일 저장</button><label>불러오기<input type="file" accept=".json" id="team-file" hidden></label>':'')+'</div>':'')+
+ '<div class="team-pane">'+teamKindButtons()+(teamAccess?'<div class="team-tools"><button data-team="edit">'+(editing?profileText('변경하기','Apply and finish'):'설정 · 소속팀 관리')+'</button>'+(editing?'<button data-team="undo" '+(teamHistory.length?'':'disabled')+'>실행 취소</button><button data-team="save">수정 파일 저장</button><label>불러오기<input type="file" accept=".json" id="team-file" hidden></label>':'')+'</div>':'')+
+ (teamAccess&&!editing&&teamHistory.length?'<div class="team-tools"><small>현재 화면에 적용했어. 전체 사용자에게 반영하려면 수정 파일을 별도로 배포해 줘.</small><button data-team="save">수정 파일 저장</button></div>':'')+
  (editing?reviewPanel()+splitPanel():'')+
  '<div class="region-grid">'+['',...regions].map(v=>'<button data-team="region" data-region="'+v+'" aria-pressed="'+(v===teamRegion)+'">'+(v||'전체')+' <b>'+(v?all.filter(a=>a.region===v).length:all.length)+'</b></button>').join('')+'</div>'+
  '<form id="team-find" class="team-tools"><input name="q" aria-label="소속팀 검색" placeholder="팀 이름 검색" value="'+esc(teamSearch)+'"><button>검색</button><button type="button" data-team="clear">초기화</button></form>'+
- (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>미리 적용</button><small>지역만 지정하려면 팀명은 비워 둬. 지역과 표시명이 같으면 한 팀으로 합쳐져. 변경 후 수정 파일을 저장해 줘.</small></form>':'')+
+ (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>'+profileText('변경','Apply')+'</button><small>지역과 표시명이 같으면 한 팀으로 합쳐져. 변경은 현재 화면에만 적용돼. 모두에게 반영하려면 수정 파일을 저장하고 배포해 줘.</small></form>':'')+
  (editing&&teamMap.size?'<details class="card changes"><summary>변경 내역 '+teamMap.size+'건</summary>'+[...teamMap].map(([key,n])=>'<p>'+esc(JSON.parse(key).join(' · '))+' → '+esc(n.region+' · '+n.display)+'</p>').join('')+'</details>':'')+
- teamDirectory(list,editing)+'</div>'
+ teamList(list,editing)+'</div>'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-team]');if(!b||page!=='teams')return;
  const op=b.dataset.team;
- if(op==='region'){teamRegion=b.dataset.region;teamSelected.clear()}
- else if(op==='clear'){teamSearch='';teamRegion='';teamSelected.clear()}
+ if(op==='kind'){teamKind=b.dataset.teamCategory;teamSelected.clear()}
+ else if(op==='region'){teamRegion=b.dataset.region;teamSelected.clear()}
+ else if(op==='clear'){teamKind='all';teamSearch='';teamRegion='';teamSelected.clear()}
  else if(!teamAccess)return;
- else if(op==='edit'){teamEdit=!teamEdit;teamSelected.clear()}
- else if(op==='undo'&&teamHistory.length){teamRegion='';teamSearch='';return applyTeams(teamHistory.pop(),false)}
+ else if(op==='edit'){
+  if(teamEdit){
+   const form=main.querySelector('#team-rename');
+   if(form&&(form.elements.namedItem('name').value.trim()||form.elements.namedItem('targetRegion').value)){
+    if(!teamSelected.size)return alert('변경할 팀을 선택해 줘.');
+    return changeSelectedTeams(form,true);
+   }
+  }
+  teamEdit=!teamEdit;teamSelected.clear()
+ }
+ else if(op==='undo'&&teamHistory.length){teamKind='all';teamRegion='';teamSearch='';return applyTeams(teamHistory.pop(),false)}
  else if(op==='save'){
  const doc=exportTeams();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));a.download='DELTA_HUB_TEAM_ALIASES.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);return}
@@ -311,13 +323,20 @@ document.addEventListener('submit',e=>{
  if(page!=='teams')return;
  if(e.target.id==='team-find'){e.preventDefault();teamSearch=e.target.elements.q.value.trim();render(false)}
  if(e.target.id==='team-rename'){
- e.preventDefault();if(!teamAccess||!teamSelected.size)return;
- const name=e.target.elements.namedItem('name').value.trim(),target=e.target.elements.namedItem('targetRegion').value;
+  e.preventDefault();changeSelectedTeams(e.target,false);
+ }
+});
+function changeSelectedTeams(form,finish){
+ if(!teamAccess||!teamEdit||!teamSelected.size||page!=='teams')return;
+ const name=form.elements.namedItem('name').value.trim(),target=form.elements.namedItem('targetRegion').value;
  if(!name&&!target)return alert('지역이나 새 팀명을 지정해 줘.');
  const next=teamChanges(teamSelected,name,target);
- if(target){teamRegion=target;teamSearch=''}
- applyTeams(next)}
-});
+ if(target)teamRegion=target;
+ if(name)teamKind='all';
+ teamSearch='';
+ if(finish)teamEdit=false;
+ applyTeams(next);
+}
 document.addEventListener('change',async e=>{
  if(!teamAccess||page!=='teams')return;
  const k=e.target.dataset.teamKey;
