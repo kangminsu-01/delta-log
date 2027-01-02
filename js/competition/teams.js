@@ -113,6 +113,74 @@ function teamKindButtons(){
   '<button type="button" data-team="kind" data-team-category="'+key+'" aria-pressed="'+(key===teamKind)+'">'+label+'</button>'
  ).join('')+'</div>';
 }
+// Compare directory entries, never athlete identities. Keep school levels and branches distinct.
+function teamSignature(team){
+ const clean=team.name.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
+  .replace(/\((서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)\)$/,'')
+  .replace(/[.·,()_-]/g,'');
+ const school=schoolTeam(team.name)||/(?:초등|중|고등)학교$/.test(clean);
+ if(school)return {clean,key:clean,school};
+ const local=clean.startsWith(team.region)&&clean.length>=team.region.length+3?clean.slice(team.region.length):clean;
+ const key=local.replace(/^(up|9)(?=클라이밍)/,x=>x==='up'?'업':'구')
+  .replace(/센타$/,'센터').replace(/(클라이밍)(센터|짐|클럽|팀)$/,'$1');
+ return {clean,key,school};
+}
+function teamOneTypo(a,b){
+ if(Math.min(a.length,b.length)<4||Math.abs(a.length-b.length)>1||a[0]!==b[0]||/\d/.test(a+b))return false;
+ if(a.length>b.length)return teamOneTypo(b,a);
+ let i=0;while(i<a.length&&a[i]===b[i])i++;
+ return i<a.length&&a.slice(i+(a.length===b.length?1:0))===b.slice(i+1);
+}
+function similarTeamGroups(teams){
+ const buckets=new Map(),groups=[],near=[];
+ for(const t of teams){
+  const s=teamSignature(t);
+  if(!s.key)continue;
+  const k=JSON.stringify([t.region,s.school,s.key]);
+  if(!buckets.has(k))buckets.set(k,{...s,region:t.region,items:[]});
+  buckets.get(k).items.push(t);
+ }
+ const rows=[...buckets.values()];
+ for(const [i,g] of rows.entries()){
+  if(g.items.length>1){
+   const exact=g.items.every(t=>teamSignature(t).clean===g.clean);
+   groups.push({items:g.items,reason:exact?'띄어쓰기·기호·대소문자 차이':'지역명·영문·시설명 표기 차이'});
+  }
+  if(g.school)continue;
+  for(let j=0;j<i;j++){
+   const h=rows[j];
+   if(h.school||h.region!==g.region)continue;
+   const stem=k=>k.replace(/(클라이밍|산악회|산악연맹|스포츠클럽|체육회|시청)$/,'');
+   const a=stem(g.key),b=stem(h.key);
+   if(g.key.slice(a.length)===h.key.slice(b.length)&&teamOneTypo(a,b))
+    near.push({items:g.items.concat(h.items),reason:'이름 한 글자 차이 · 확인 필요'});
+  }
+ }
+ return groups.sort((a,b)=>b.items.length-a.items.length).concat(near);
+}
+let similarOpen=false;
+function commonTeamAthletes(items){
+ const seen=new Set(),shared=new Set();
+ for(const t of items)for(const id of t.ids){
+  if(!id)continue;
+  if(seen.has(id))shared.add(id);
+  seen.add(id);
+ }
+ return shared.size;
+}
+function similarTeamPanel(all){
+ if(!teamAccess||!teamEdit)return '';
+ const groups=teamCandidates(all);
+ return '<details class="card similar-teams" '+(similarOpen?'open':'')+'><summary>유사 소속팀 찾기 <b>'+groups.length+'개 묶음</b></summary>'+
+ '<p>선택한 지역과 분류에서 찾아. 같은 팀인 항목만 체크하고 대표명을 골라 줘. 선수 수는 표기별로 중복될 수 있어.</p>'+
+ (groups.length?groups.map(({items,reason},i)=>
+ '<fieldset><legend>'+esc(items[0].region)+' · '+items.length+'개 표기</legend><small>'+reason+' · 공통 선수 '+commonTeamAthletes(items)+'명</small>'+
+ items.map((t,j)=>'<label><input type="checkbox" value="'+j+'"><span>'+esc(t.name)+'</span><small>'+t.ids.size+'명</small></label>').join('')+
+ '<div><select aria-label="대표 소속명"><option value="">대표 소속명 선택</option>'+items.map((t,j)=>'<option disabled value="'+j+'">'+esc(t.name)+'</option>').join('')+'</select>'+
+ '<button type="button" data-similar-apply="'+i+'" disabled>선택 항목 합치기</button></div></fieldset>'
+ ).join(''):'<p>현재 조건에서 유사한 소속팀을 찾지 못했어.</p>')+
+ '<small>합친 뒤 실행 취소할 수 있어. 상단 변경하기를 눌러야 서버에 저장돼.</small></details>';
+}
 // Name keys are suggestions for admin review only. Never apply them as aliases.
 function reviewKeys(a){
  const clean=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[^a-z가-힣]/g,'');
@@ -349,13 +417,52 @@ async function publishTeams(){
   }
  }finally{teamSaving=false;invalidateHubPreviews();if(page==='teams')render(false)}
 }
+document.addEventListener('toggle',e=>{
+ if(e.target.matches?.('.similar-teams')&&e.target.isConnected)similarOpen=e.target.open;
+},true);
+document.addEventListener('change',e=>{
+ const box=e.target.closest('.similar-teams fieldset');
+ if(!box||!teamEdit||!teamAccess||teamSaving||page!=='teams')return;
+ const selected=new Set([...box.querySelectorAll('input:checked')].map(x=>x.value));
+ const select=box.querySelector('select');
+ for(const opt of select.options)opt.disabled=opt.value!==''&&!selected.has(opt.value);
+ if(!selected.has(select.value))select.value='';
+ box.querySelector('button').disabled=selected.size<2||!selected.has(select.value);
+});
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-similar-apply]');
+ if(!button||button.disabled||!teamAccess||!teamEdit||teamSaving||page!=='teams'||!main.contains(button))return;
+ const box=button.closest('fieldset'),selected=[...box.querySelectorAll('input:checked')].map(x=>x.value);
+ const choice=box.querySelector('select').value;
+ if(selected.length<2||!selected.includes(choice))return;
+ const items=teamCandidates(filterTeamKind(teamGroups()))[Number(button.dataset.similarApply)]?.items;
+ if(!items||items.length!==box.querySelectorAll('input').length||items.some((t,i)=>t.name!==box.querySelectorAll('label span')[i].textContent))return;
+ const form=main.querySelector('#team-rename');
+ if(teamSelected.size||form?.elements.namedItem('name').value.trim()||form?.elements.namedItem('targetRegion').value)
+  return alert('먼저 아래에서 선택한 소속팀 변경을 마치거나 선택을 해제해 줘.');
+ const target=items[choice],keys=new Set(selected.flatMap(i=>[...items[i].keys]));
+ if(target.name.length>70)return alert('대표 소속명은 70자 이내로 선택해 줘.');
+ const next=teamChanges(keys,target.name,target.region);
+ similarOpen=true;applyTeams(next);
+ const panel=main.querySelector('.similar-teams');
+ if(panel){
+  const status=document.createElement('p');status.setAttribute('role','status');
+  status.textContent='대표명 ‘'+target.name+'’에 '+selected.length+'개 표기를 합쳤어. 상단 변경하기를 눌러 저장해 줘.';
+  panel.querySelector('summary').after(status);panel.scrollIntoView({block:'start'});
+ }
+});
+function teamCandidates(all){
+ const groups=similarTeamGroups(all.filter(t=>!teamRegion||teamRegion===t.region));
+ const keyword=teamSearch.toLowerCase().replace(/\s/g,'');
+ return keyword?groups.filter(g=>g.items.some(t=>t.name.toLowerCase().replace(/\s/g,'').includes(keyword))):groups;
+}
 function teamPage(){
  const all=filterTeamKind(teamGroups()),list=all.filter(a=>(!teamRegion||a.region===teamRegion)&&[a.name,...a.keys].some(v=>v.toLowerCase().includes(teamSearch.toLowerCase())));
  const editing=teamEdit&&teamAccess;
  return header(editing?'설정 · 소속팀 관리':'소속팀','국내 대회 출전 이력 기준 · '+all.length+'팀')+
  '<div class="team-pane">'+(teamAccess&&teamNotice?'<p class="card" role="status">'+esc(teamNotice)+'</p>':'')+'<div class="team-controls" '+(teamSaving?'inert aria-busy="true"':'')+'>'+teamKindButtons()+(teamAccess?'<div class="team-tools"><button data-team="edit">'+(editing?profileText('변경하기','Apply and finish'):'설정 · 소속팀 관리')+'</button>'+(editing?'<button data-team="undo" '+(teamHistory.length?'':'disabled')+'>실행 취소</button><button data-team="save">수정 파일 저장</button><label>불러오기<input type="file" accept=".json" id="team-file" hidden></label>':'')+'</div>':'')+
  (teamAccess&&editing&&differentTeams()?'<div class="team-tools"><small>미저장 변경이 있어.</small><button data-team="resetDraft">최신 목록 불러오기</button></div>':'')+
- (editing?reviewPanel()+splitPanel():'')+
+ (editing?similarTeamPanel(all)+reviewPanel()+splitPanel():'')+
  '<div class="region-grid">'+['',...regions].map(v=>'<button data-team="region" data-region="'+v+'" aria-pressed="'+(v===teamRegion)+'">'+(v||'전체')+' <b>'+(v?all.filter(a=>a.region===v).length:all.length)+'</b></button>').join('')+'</div>'+
  '<form id="team-find" class="team-tools"><input name="q" aria-label="소속팀 검색" placeholder="팀 이름 검색" value="'+esc(teamSearch)+'"><button>검색</button><button type="button" data-team="clear">초기화</button></form>'+
  (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>'+profileText('변경','Apply')+'</button><small>지역과 표시명이 같으면 한 팀으로 합쳐져. 변경은 이 기기에 임시 저장돼. 위의 변경하기를 누르면 모두에게 적용돼.</small></form>':'')+

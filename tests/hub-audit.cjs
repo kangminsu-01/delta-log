@@ -350,6 +350,14 @@ function client(overrides={}){
   const original=JSON.stringify(results);
   setupTeams();syncTeams();
   const directory=teamGroups();
+  const similarFixture=['업클라이밍','울산UP클라이밍짐','UP 클라이밍','테스트고등학교','테스트중학교','업클라이밍'].map((name,i)=>({name,region:i===5?'경기':'울산'}));
+  const grouped=similarTeamGroups(similarFixture);
+  assert.equal(grouped.length,1);
+  assert.equal(grouped[0].items.length,3);
+  assert.equal(similarTeamPanel(directory),'');
+  assert(teamOneTypo('스포츠센터','스포트센터'));
+  assert(!teamOneTypo('서울1호점','서울2호점'));
+
   for(const name of ['한국체육대학교(서울)','JN Burnett High School','서울항공비지니스','원광대 산악부','조선대학교 산악회','겨자씨크리스챤스쿨(광주)'])assert(schoolTeam(name),name);
   for(const name of ['서울시청','노원클라이밍','은빛산악회','대구클라이밍스쿨'])assert(!schoolTeam(name),name);
   teamRegion='서울';

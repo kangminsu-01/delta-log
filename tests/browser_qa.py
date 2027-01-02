@@ -141,6 +141,7 @@ def identity_review_checks(browser,base,mobile):
         return
     ctx=browser.new_context(**mobile,service_workers='block')
     try:
+        ctx.route('**/rest/v1/rpc/read_hub_teams',lambda route:route.fulfill(json={'version':2,'revision':0,'aliases':[]}))
         ctx.route('**/js/competition/team-access.js*',lambda route:route.fulfill(
             content_type='application/javascript',body='window.verifyTeamAdmin=async()=>true;'))
         p=ctx.new_page()
@@ -165,6 +166,24 @@ def identity_review_checks(browser,base,mobile):
         expect(p.locator('[data-team-category="all"]')).to_have_attribute('aria-pressed','true')
         panel=p.locator('.identity-review:not([data-split-panel])')
         expect(panel).to_have_count(0)
+        expect(p.locator('.similar-teams')).to_have_count(0)
+        p.locator('[data-team="edit"]').click()
+        candidates=p.locator('.similar-teams')
+        candidates.locator('summary').click()
+        pair=candidates.locator('fieldset').filter(has_text='이천 굿클라이밍')
+        merge=pair.locator('button')
+        expect(merge).to_be_disabled()
+        pair.locator('input').nth(0).check()
+        pair.locator('input').nth(1).check()
+        expect(merge).to_be_disabled()
+        pair.locator('select').select_option(label='이천굿클라이밍')
+        merge.click()
+        expect(pair).to_have_count(0)
+        assert p.evaluate('teamEdit && teamHistory.length===1 && teamMap.size===1')
+        p.locator('[data-team="undo"]').click()
+        expect(pair).to_have_count(1)
+        assert p.evaluate('teamMap.size===0')
+        p.locator('[data-team="edit"]').click()
         # Local fixture with two new IDs to exercise the review controls.
         p.evaluate('''() => {
           const source=athletes.find(a=>a.name==='김혜성');
