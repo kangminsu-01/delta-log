@@ -49,9 +49,13 @@ function teamValue(key,map=teamMap){
  const [region,display]=JSON.parse(key);
  return map.get(key)||{region,display};
 }
+// Preserve source labels for competition records while resolving the directory entry for profiles.
+const affiliationDirectory=new WeakMap();
+function directoryTeamFor(row){return affiliationDirectory.get(row)}
 function syncTeams(){
  for(const x of teamRows){
   const v=teamValue(x.key);
+  affiliationDirectory.set(x.r,teamMap.get(x.key)||x.directory);
   x.r.team=v.display;
   x.r.region=v.region===x.region?x.originalRegion:v.region;
  }

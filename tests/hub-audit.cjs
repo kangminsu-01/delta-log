@@ -329,6 +329,15 @@ function client(overrides={}){
   }
   query='';
  }
+ assert.equal(affiliationYears(['2020','2021','2021','2023','2025','2026']),'2020 – 2021, 2023, 2025 – 2026');
+ const chronology=profileRows('clivo-53-212').filter(r=>!international(ev(r.event)));
+
+ const fixtureHistory=['A 팀','B','A팀','A팀'].map((team,i)=>({team,region:'서울',event:i?chronology.at(-1).event:chronology[0].event}));
+ const returning=profileAffiliations(fixtureHistory);
+ assert.equal(returning.length,2);
+ assert.equal(returning[0].team,'A팀');
+ assert.equal(returning[0].period,ev(chronology[0].event).date.slice(0,4)+', 2026');
+ assert.equal(returning[1].team,'B');
  const teamHistory=profileAffiliations(profileRows('clivo-53-212'));
  assert(teamHistory.every(p=>/^[0-9]{4}$/.test(p.start)&&/^[0-9]{4}$/.test(p.end)));
  assert.equal(teamHistory[0].team,'월출마당산악회');

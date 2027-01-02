@@ -57,7 +57,7 @@ body.dark{color-scheme:dark;--bg:#0b0b0c;--paper:#151516;--ink:#f3f3f4;--muted:#
 .profile-affiliation-list{display:grid;gap:12px}.profile-affiliation-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
 .profile-affiliation-dot{width:7px;height:7px;border-radius:50%;background:#a3a8b0}.profile-affiliation-dot.current{background:#1678e8}
 .profile-affiliation-row strong{font-weight:700;font-size:14px;overflow-wrap:anywhere}
-.profile-affiliation-row time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.profile-affiliation-row time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
 .profile-filter-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
 .profile-filter-pair select,.profile-h2h-players select{width:100%;min-width:0;height:44px;border:1px solid var(--line);border-radius:11px;padding:8px 11px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:650}
 .profile-main-filters{margin-top:0}
@@ -172,16 +172,16 @@ body.dark .athlete-history-row:hover,body.dark .profile-head-match:hover{backgro
 .hub-menu[hidden]{display:none}.hub-menu h2{font-size:13px;margin:3px 8px 7px;color:var(--muted);font-weight:700}.hub-menu button{display:flex;align-items:center;justify-content:space-between;gap:22px;width:100%;font-size:14px;padding:10px 8px;border-radius:8px;text-align:left;white-space:nowrap}.hub-menu button:hover,.hub-menu button:focus-visible{background:var(--soft)}.hub-menu button strong{color:var(--muted);font-size:12px}.hub-menu #themeToggle[aria-pressed="true"] strong{color:var(--blue)}
 .search-toolbar{margin-bottom:10px}.search-section{margin-top:24px!important}.search-types{margin-bottom:6px;flex-wrap:wrap}.search-genders{margin:6px 0}.search-genders .pill{flex:1}.search-types .pill{flex:1 0 auto;padding-inline:7px}.search-more{display:block;margin:12px auto 0}.search-athletes .search-en{display:inline;font-size:12px;font-weight:500;margin-left:4px}.search-athletes b{overflow-wrap:anywhere}.tournament-country{font-variant-numeric:tabular-nums}
 @media(max-width:600px){.head{gap:8px}.head .brand img{width:clamp(113px,37vw,166px)}.head-actions{gap:6px}.head-actions .log-link{font-size:10px;padding:6px;display:inline-flex}.menu-toggle{height:34px;width:34px;border-radius:10px}.head nav{gap:7px}.head nav button{font-size:clamp(11px,3.3vw,13px);padding:0 1px}.table-scroll [data-ranking-table]{font-size:12px}.table-scroll [data-ranking-table] th{font-size:11px}.table-scroll [data-ranking-table] th,.table-scroll [data-ranking-table] td{padding:10px 3px}}
-</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.15.23"></head>
+</style><link rel="stylesheet" href="/css/design/hub-link.css?delta-v=3.15.24"></head>
 <body>
 <header><div class="head"><button class="brand" data-page="home" aria-label="Delta Hub 홈"><img alt="" src="/assets/hub-wordmark.png" class="hub-logo-light"><img alt="" src="/assets/hub-wordmark-dark.png" class="hub-logo-dark"></button><nav aria-label="주 메뉴"><button data-page="home" aria-current="page">홈</button><button data-page="events">대회 결과</button><button data-page="rankings">랭킹</button><button data-page="teams">소속팀</button><button data-page="search">검색</button></nav><div class="head-actions"><a class="log-link" href="https://delta-log.org/" target="_blank" rel="noopener">DELTA LOG ↗</a><div class="hub-menu-anchor"><button class="icon menu-toggle" id="menuToggle" aria-label="설정 메뉴" aria-expanded="false" aria-controls="hubMenu"><span></span><span></span><span></span></button><div class="hub-menu" id="hubMenu" hidden><h2 id="settingsTitle">설정</h2><button type="button" id="langToggle"><span id="langLabel">언어</span><strong id="langValue">한국어</strong></button><button type="button" id="themeToggle" aria-pressed="false"><span id="themeLabel">다크 모드</span><strong id="themeValue">OFF</strong></button></div></div></div></div></header>
 <main class="wrap" id="main" tabindex="-1"><p role="status">대회 기록을 불러오는 중…</p></main>
 <footer class="wrap footer"><div><strong>DELTA HUB</strong><br>스피드 클라이밍 기록 아카이브</div><div class="note">공식 연맹 공개 성적 · CLIVO 예비성적</div></footer>
-<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.15.23"></script><script src="/js/competition/teams.js?delta-v=3.15.23"></script><script src="/js/competition/route-labels.js?delta-v=3.15.23"></script><script src="/js/competition/public-results.js?delta-v=3.15.23"></script><script src="/js/competition/season-points.js?delta-v=3.15.23"></script><script src="/js/competition/official-rankings.js?delta-v=3.15.23"></script>
-<script src="/js/core/supabase-config.js?delta-v=3.15.23"></script>
-<script src="/js/profile/hub-link/api.js?delta-v=3.15.23"></script>
-<script src="/js/profile/hub-link/view.js?delta-v=3.15.23"></script>
-<link rel="stylesheet" href="/css/design/pager-v2.css?delta-v=3.15.23"><script src="/js/design/swipe-navigation.js?delta-v=3.15.23"></script><script src="/js/design/pager-v2.js?delta-v=3.15.23"></script><script src="/js/design/flow-pager.js?delta-v=3.15.23"></script><script src="/js/qa/reports.js?delta-v=3.15.23"></script>
+<script data-auth-only src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script data-auth-only src="/js/competition/team-access.js?delta-v=3.15.24"></script><script src="/js/competition/teams.js?delta-v=3.15.24"></script><script src="/js/competition/route-labels.js?delta-v=3.15.24"></script><script src="/js/competition/public-results.js?delta-v=3.15.24"></script><script src="/js/competition/season-points.js?delta-v=3.15.24"></script><script src="/js/competition/official-rankings.js?delta-v=3.15.24"></script>
+<script src="/js/core/supabase-config.js?delta-v=3.15.24"></script>
+<script src="/js/profile/hub-link/api.js?delta-v=3.15.24"></script>
+<script src="/js/profile/hub-link/view.js?delta-v=3.15.24"></script>
+<link rel="stylesheet" href="/css/design/pager-v2.css?delta-v=3.15.24"><script src="/js/design/swipe-navigation.js?delta-v=3.15.24"></script><script src="/js/design/pager-v2.js?delta-v=3.15.24"></script><script src="/js/design/flow-pager.js?delta-v=3.15.24"></script><script src="/js/qa/reports.js?delta-v=3.15.24"></script>
 <script>
 let publicLinkRequest=0;
 let dataset={events:[],results:[],matches:[]};
@@ -228,7 +228,8 @@ function affiliationFor(id,year=null){
   // Use the school or confirmed out-of-school status for this season only.
   const education=current.find(r=>/(초등학교|중학교|고등학교|대학교|대학|High School)(?:\([가-힣]+\))?$/i.test(r.team)||r.team==='학교밖청소년');
   const affiliated=current.find(r=>r.team!==r.region);
-  return education?.team||affiliated?.team||current[0]?.team||'';
+  const row=education||affiliated||current[0];
+  return (typeof directoryTeamFor==='function'&&directoryTeamFor(row)?.display)||row?.team||'';
 }
 function athleteQuery(a){
   const affiliations=personRows(a.id).filter(r=>r.athlete===a.id).flatMap(r=>[r.name,r.englishName,r.team,r.teamRaw]);
@@ -487,21 +488,34 @@ function profileRows(id,selectedYear='전체',selectedScope='전체'){
 function profileBest(rows){return best(rows.map(recordBest))}
 function profilePercent(value){return value===null?'—':`${value.toFixed(1)}%`}
 function profileTime(value,sign=false){return valid(value)||sign&&typeof value==='number'&&Number.isFinite(value)?`${sign&&value>0?'+':''}${value.toFixed(3)} s`:'—'}
+function affiliationYears(values){
+  const runs=[];
+  for(const year of [...new Set(values)].sort()){
+    const last=runs.at(-1);
+    if(last&&Number(last.end)+1===Number(year))last.end=year;
+    else runs.push({start:year,end:year});
+  }
+  return runs.map(r=>r.start===r.end?r.start:r.start+' – '+r.end).join(', ');
+}
 function profileAffiliations(history){
-  // profileRows is chronological. Keep the last appearance of each team per year.
-  const latest=new Map(),periods=[];
+  // profileRows is chronological. A return to a team extends its year list, not its row count.
+  const groups=new Map(),names=new Map();
   for(const r of history){
-    if(!r.team||r.team===r.region)continue;
-    const year=ev(r.event).date.slice(0,4),key=year+'|'+r.team;
-    latest.delete(key);
-    latest.set(key,{team:r.team,year});
+    const event=ev(r.event);
+    if(!r.team||r.team===r.region||international(event))continue;
+    const dir=typeof directoryTeamFor==='function'?directoryTeamFor(r):null;
+    const team=(dir?.display||r.team).trim(),region=dir?.region||r.schoolRegion||r.region||'미확인';
+    const key=JSON.stringify([region,team.replace(/\s+/g,'')]),year=event.date.slice(0,4);
+    if(!team||!/^\d{4}$/.test(year))continue;
+
+    const entry=groups.get(key)||{team,region,start:year,years:new Set()};
+    entry.team=team;entry.years.add(year);entry.end=year;
+    groups.delete(key);groups.set(key,entry);
   }
-  for(const {team,year} of latest.values()){
-    const previous=periods.at(-1);
-    if(previous?.team===team)previous.end=year;
-    else periods.push({team,start:year,end:year});
-  }
-  return periods.reverse();
+  for(const {team} of groups.values())names.set(team,(names.get(team)||0)+1);
+  return [...groups.values()].reverse().map(({team,region,start,end,years})=>({
+    team:names.get(team)>1?team+' ('+region+')':team,start,end,period:affiliationYears(years)
+  }));
 }
 function profileMetric(label,value,highlight=false){
   return `<div class="profile-metric${highlight?' profile-metric-primary':''}"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`;
@@ -566,7 +580,7 @@ function athleteDetail(){
   const affiliation=affiliationFor(a.id)||a.team,identity=[affiliation,profileLocalized(a.gender),profileLocalized(a.group),latest?.region].filter(Boolean).join(' · ');
   const englishName=a.englishName||latest?.englishName||latest?.nameEn;
   const affiliations=profileAffiliations(history);
-  const affiliationPanel=`<section class="card profile-panel profile-affiliations"><div class="profile-section-head"><h2>${t('소속 이력','Affiliation history')}</h2></div>${affiliations.length?`<div class="profile-affiliation-list">${affiliations.map((period,i)=>`<div class="profile-affiliation-row"><span class="profile-affiliation-dot${i===0?' current':''}" aria-hidden="true"></span><strong>${esc(period.team)}</strong><time>${esc(period.start)}${period.end!==period.start?' – '+esc(period.end):''}</time></div>`).join('')}</div>`:empty(t('공개된 소속 이력이 없어.','No published affiliation history.'))}</section>`;
+  const affiliationPanel=`<section class="card profile-panel profile-affiliations"><div class="profile-section-head"><h2>${t('소속 이력','Affiliation history')}</h2></div>${affiliations.length?`<div class="profile-affiliation-list">${affiliations.map((period,i)=>`<div class="profile-affiliation-row"><span class="profile-affiliation-dot${i===0?' current':''}" aria-hidden="true"></span><strong>${esc(period.team)}</strong><time>${esc(period.period)}</time></div>`).join('')}</div>`:empty(t('공개된 소속 이력이 없어.','No published affiliation history.'))}</section>`;
   const historyPanel=`<section class="profile-history"><div class="profile-section-head"><h2>${t('대회 이력','Competition history')}</h2><span class="profile-panel-count">${new Set(visible.map(r=>r.event)).size}${t('회',' events')}</span></div><div class="profile-history-list">${visible.length?[...visible].reverse().map(r=>{
     const e=ev(r.event),detail=[dateLabel(e.date),profileLocalized(e.type),international(e)?countryLabel(r):r.team||'—',profileLocalized(r.group)].join(' · ');
     return `<button class="athlete-history-row" type="button" data-action="event" data-value="${esc(r.event)}"><span class="athlete-history-info"><strong>${esc(e.title)}</strong><small title="${esc(international(e)?countryLabel(r):r.teamRaw??r.team)}">${esc(detail)}</small></span><span class="athlete-history-value"><small>${r.overallRank!=null?'#'+esc(r.overallRank)+(r.rankDisputed?'*':''):'—'}</small><strong>${timeText(recordBest(r))}</strong></span></button>`;
@@ -948,6 +962,6 @@ window.deltaQaReports.mount({app:'HUB',page:()=>page,reportMount:document.queryS
  const {data,error}=await c.auth.getSession();return !error&&data.session?c:null;
  }catch{return null;}
 }});
-</script><link rel="stylesheet" href="/css/design/common.css?delta-v=3.15.23">
-<script src="/js/design/dates.js?delta-v=3.15.23"></script>
+</script><link rel="stylesheet" href="/css/design/common.css?delta-v=3.15.24">
+<script src="/js/design/dates.js?delta-v=3.15.24"></script>
 </body></html>
