@@ -1,4 +1,4 @@
-// Read-only admin check. Drafts are exported locally, never sent to the server.
+// Server checks admin rights again for each directory save.
 window.verifyTeamAdmin=async function(){
  try{
   if(!window.supabase||!navigator.onLine)return false;
@@ -8,9 +8,19 @@ window.verifyTeamAdmin=async function(){
   if(!user)return false;
   const {data,error}=await client.rpc('is_admin');
   if(error||data!==true)return false;
-  const revoke=()=>{teamAccess=false;teamEdit=false;splitDraft=null;splitSelection.clear();teamSelected.clear();teamHistory=[];teamMap.clear();syncTeams();rebuild();if(hubReady)render(false)};
+  window.teamAdminId=user.id;
+  window.writeTeamDirectory=async(expected_revision,changes)=>{
+   const result=await client.rpc('save_hub_teams',{expected_revision,changes}).abortSignal(AbortSignal.timeout(15000));
+   if(result.error)throw result.error;
+   return result.data;
+  };
+  const revoke=()=>{
+   window.writeTeamDirectory=null;window.teamAdminId=null;
+   teamAccess=false;teamEdit=false;splitDraft=null;splitSelection.clear();teamSelected.clear();
+   teamHistory=[];teamMap=new Map(publishedTeams);teamNotice='';syncTeams();rebuild();invalidateHubPreviews();if(hubReady)render(false)
+  };
   client.auth.onAuthStateChange((event,s)=>{if(!s||s.user.id!==user.id)revoke()});
-  window.addEventListener('offline',revoke);
+
   return true;
  }catch{return false}
 }

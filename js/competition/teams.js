@@ -89,9 +89,9 @@ function teamGroups(){
  return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 }
 function applyTeams(next,save=true){
- if(!teamAccess)return;
+ if(!teamAccess||teamSaving)return;
  if(save)teamHistory.push(teamMap);
- teamMap=next;teamSelected.clear();
+ teamMap=next;teamSelected.clear();rememberTeamDraft();
  syncTeams();
  rebuild();render(false)
 }
@@ -283,21 +283,88 @@ document.addEventListener('click',async e=>{
  }catch{box.textContent='원본 연결과 남을 기록을 확인할 수 없어. 새로고침 후 다시 시도해 줘.'}
  finally{if(b.dataset.split==='find')b.disabled=false}
 });
+let teamRevision=null,publishedTeams=new Map(),teamNotice='',teamSaving=false,teamDraftRevision=null;
+function teamDraftKey(){return 'deltaHubTeamDraft2:'+window.teamAdminId}
+function differentTeams(){
+ return teamMap.size!==publishedTeams.size||[...teamMap].some(([k,v])=>{
+  const prior=publishedTeams.get(k);
+  return !prior||prior.display!==v.display||prior.region!==v.region;
+ });
+}
+function rememberTeamDraft(){
+ if(!window.teamAdminId)return;
+ try{
+  if(!differentTeams()){
+   localStorage.removeItem(teamDraftKey());teamDraftRevision=teamRevision;teamNotice='';return;
+  }
+  localStorage.setItem(teamDraftKey(),JSON.stringify({...exportTeams(),revision:teamDraftRevision}));
+  teamNotice=teamRevision===null?'이 기기에 임시 저장됨 · 서버 연결을 확인한 뒤 변경하기를 눌러 줘.':'이 기기에 임시 저장됨 · 변경하기를 누르면 모두에게 공개돼.';
+ }catch{teamNotice='기기에 저장하지 못했어. 수정 파일을 저장해 줘.'}
+}
+function restoreTeamDraft(){
+ if(!window.teamAdminId)return;
+ try{
+  const raw=localStorage.getItem(teamDraftKey());if(!raw)return;
+  const saved=JSON.parse(raw),map=parseTeams(saved);
+  teamMap=map;teamDraftRevision=saved.revision;
+  if(!differentTeams()){rememberTeamDraft();return}
+  teamEdit=true;teamHistory=[new Map(publishedTeams)];
+  teamNotice='이 기기의 미저장 변경을 복구했어. 확인 후 변경하기를 눌러 줘.';
+  syncTeams();rebuild();invalidateHubPreviews();
+ }catch{teamNotice='임시 저장한 수정안을 읽지 못했어.'}
+}
+async function readPublishedTeams(){
+ const {url,publishableKey}=window.deltaSupabaseConfig;
+ const r=await fetch(url+'/rest/v1/rpc/read_hub_teams',{method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(4500)});
+ if(!r.ok)throw Error('READ_FAILED');
+ const doc=await r.json();
+ if(!Number.isSafeInteger(doc.revision)||doc.revision<0)throw Error('INVALID_REVISION');
+ return {map:parseTeams(doc),revision:doc.revision};
+}
+async function publishTeams(){
+ if(!teamAccess||!teamEdit||teamSaving)return;
+ if(!differentTeams()){teamEdit=false;teamSelected.clear();teamNotice='';render(false);return}
+ const owner=window.teamAdminId;
+ teamSaving=true;teamNotice='서버에 저장 중…';render(false);
+ try{
+  if(!owner||!window.writeTeamDirectory||!navigator.onLine)throw Error('OFFLINE');
+  if(teamRevision===null||teamDraftRevision===null){
+   const fresh=await readPublishedTeams();
+   if(!teamAccess||window.teamAdminId!==owner)return;
+   if(fresh.revision!==0||teamDraftRevision>0)throw Error('DIRECTORY_CONFLICT');
+   teamDraftRevision=teamRevision=0;
+  }
+  if(teamRevision!==teamDraftRevision)throw Error('DIRECTORY_CONFLICT');
+  const revision=await window.writeTeamDirectory(teamRevision,exportTeams().aliases);
+  if(!teamAccess||window.teamAdminId!==owner)return;
+  if(revision!==teamRevision+1)throw Error('INVALID_REVISION');
+  publishedTeams=new Map(teamMap);teamRevision=teamDraftRevision=revision;
+  teamEdit=false;teamHistory=[];teamSelected.clear();rememberTeamDraft();
+  teamNotice='서버 저장 완료 · 다른 사용자도 새로 열면 변경된 소속팀이 보여.';
+ }catch(err){
+  if(teamAccess&&window.teamAdminId===owner){
+   teamNotice=String(err?.message).includes('DIRECTORY_CONFLICT')?
+    '서버에 다른 변경이 있어 덮어쓰지 않았어. 수정 파일을 저장하고 최신 목록을 불러와 줘.':
+    '서버에 저장하지 못했어. 수정 내용은 남아 있어. 연결과 권한을 확인하고 다시 시도해 줘.';
+  }
+ }finally{teamSaving=false;invalidateHubPreviews();if(page==='teams')render(false)}
+}
 function teamPage(){
  const all=filterTeamKind(teamGroups()),list=all.filter(a=>(!teamRegion||a.region===teamRegion)&&[a.name,...a.keys].some(v=>v.toLowerCase().includes(teamSearch.toLowerCase())));
  const editing=teamEdit&&teamAccess;
  return header(editing?'설정 · 소속팀 관리':'소속팀','국내 대회 출전 이력 기준 · '+all.length+'팀')+
- '<div class="team-pane">'+teamKindButtons()+(teamAccess?'<div class="team-tools"><button data-team="edit">'+(editing?profileText('변경하기','Apply and finish'):'설정 · 소속팀 관리')+'</button>'+(editing?'<button data-team="undo" '+(teamHistory.length?'':'disabled')+'>실행 취소</button><button data-team="save">수정 파일 저장</button><label>불러오기<input type="file" accept=".json" id="team-file" hidden></label>':'')+'</div>':'')+
- (teamAccess&&!editing&&teamHistory.length?'<div class="team-tools"><small>현재 화면에 적용했어. 전체 사용자에게 반영하려면 수정 파일을 별도로 배포해 줘.</small><button data-team="save">수정 파일 저장</button></div>':'')+
+ '<div class="team-pane">'+(teamAccess&&teamNotice?'<p class="card" role="status">'+esc(teamNotice)+'</p>':'')+'<div class="team-controls" '+(teamSaving?'inert aria-busy="true"':'')+'>'+teamKindButtons()+(teamAccess?'<div class="team-tools"><button data-team="edit">'+(editing?profileText('변경하기','Apply and finish'):'설정 · 소속팀 관리')+'</button>'+(editing?'<button data-team="undo" '+(teamHistory.length?'':'disabled')+'>실행 취소</button><button data-team="save">수정 파일 저장</button><label>불러오기<input type="file" accept=".json" id="team-file" hidden></label>':'')+'</div>':'')+
+ (teamAccess&&editing&&differentTeams()?'<div class="team-tools"><small>미저장 변경이 있어.</small><button data-team="resetDraft">최신 목록 불러오기</button></div>':'')+
  (editing?reviewPanel()+splitPanel():'')+
  '<div class="region-grid">'+['',...regions].map(v=>'<button data-team="region" data-region="'+v+'" aria-pressed="'+(v===teamRegion)+'">'+(v||'전체')+' <b>'+(v?all.filter(a=>a.region===v).length:all.length)+'</b></button>').join('')+'</div>'+
  '<form id="team-find" class="team-tools"><input name="q" aria-label="소속팀 검색" placeholder="팀 이름 검색" value="'+esc(teamSearch)+'"><button>검색</button><button type="button" data-team="clear">초기화</button></form>'+
- (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>'+profileText('변경','Apply')+'</button><small>지역과 표시명이 같으면 한 팀으로 합쳐져. 변경은 현재 화면에만 적용돼. 모두에게 반영하려면 수정 파일을 저장하고 배포해 줘.</small></form>':'')+
+ (editing?'<form id="team-rename" class="team-tools card"><b>'+teamSelected.size+'개 표기 선택</b><select aria-label="소속 지역" name="targetRegion"><option value="">지역 유지</option>'+regions.map(v=>'<option>'+v+'</option>').join('')+'</select><input name="name" maxlength="70" placeholder="이름 유지 또는 새 팀명" aria-label="대표 소속팀 이름"><button '+(teamSelected.size?'':'disabled')+'>'+profileText('변경','Apply')+'</button><small>지역과 표시명이 같으면 한 팀으로 합쳐져. 변경은 이 기기에 임시 저장돼. 위의 변경하기를 누르면 모두에게 적용돼.</small></form>':'')+
  (editing&&teamMap.size?'<details class="card changes"><summary>변경 내역 '+teamMap.size+'건</summary>'+[...teamMap].map(([key,n])=>'<p>'+esc(JSON.parse(key).join(' · '))+' → '+esc(n.region+' · '+n.display)+'</p>').join('')+'</details>':'')+
- teamList(list,editing)+'</div>'
+ teamList(list,editing)+'</div></div>'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-team]');if(!b||page!=='teams')return;
+ if(teamSaving)return;
  const op=b.dataset.team;
  if(op==='kind'){teamKind=b.dataset.teamCategory;teamSelected.clear()}
  else if(op==='region'){teamRegion=b.dataset.region;teamSelected.clear()}
@@ -310,8 +377,21 @@ document.addEventListener('click',e=>{
     if(!teamSelected.size)return alert('변경할 팀을 선택해 줘.');
     return changeSelectedTeams(form,true);
    }
+   return publishTeams();
   }
-  teamEdit=!teamEdit;teamSelected.clear()
+  teamEdit=true;teamSelected.clear();teamNotice=''
+ }
+ else if(op==='resetDraft'){
+  if(!confirm('이 기기의 미저장 변경을 버리고 최신 목록을 불러올까?'))return;
+  teamSaving=true;
+  const owner=window.teamAdminId;
+  readPublishedTeams().then(({map,revision})=>{
+   if(!teamAccess||owner!==window.teamAdminId)return;
+   publishedTeams=map;teamRevision=teamDraftRevision=revision;teamMap=new Map(map);teamHistory=[];teamSelected.clear();
+   rememberTeamDraft();syncTeams();rebuild();invalidateHubPreviews();
+  }).catch(()=>{teamNotice='최신 목록을 불러오지 못했어. 수정 내용은 유지했어.'})
+   .finally(()=>{teamSaving=false;if(page==='teams')render(false)});
+  render(false);return;
  }
  else if(op==='undo'&&teamHistory.length){teamKind='all';teamRegion='';teamSearch='';return applyTeams(teamHistory.pop(),false)}
  else if(op==='save'){
@@ -327,40 +407,44 @@ document.addEventListener('submit',e=>{
  }
 });
 function changeSelectedTeams(form,finish){
- if(!teamAccess||!teamEdit||!teamSelected.size||page!=='teams')return;
+ if(!teamAccess||teamSaving||!teamEdit||!teamSelected.size||page!=='teams')return;
  const name=form.elements.namedItem('name').value.trim(),target=form.elements.namedItem('targetRegion').value;
  if(!name&&!target)return alert('지역이나 새 팀명을 지정해 줘.');
  const next=teamChanges(teamSelected,name,target);
  if(target)teamRegion=target;
  if(name)teamKind='all';
  teamSearch='';
- if(finish)teamEdit=false;
  applyTeams(next);
+ if(finish)return publishTeams();
 }
 document.addEventListener('change',async e=>{
- if(!teamAccess||page!=='teams')return;
+ if(!teamAccess||teamSaving||page!=='teams')return;
  const k=e.target.dataset.teamKey;
  if(k){if(e.target.checked&&teamSelected.size&&teamValue([...teamSelected][0]).region!==teamValue(k).region){e.target.checked=false;alert('같은 지역 안에서 선택해 줘.');return}
  if(e.target.checked)teamSelected.add(k);else teamSelected.delete(k);
  const form=document.querySelector('#team-rename');form.querySelector('b').textContent=teamSelected.size+'개 표기 선택';form.querySelector('button').disabled=!teamSelected.size}
  if(e.target.id==='team-file'&&e.target.files[0])try{
  const next=parseTeams(JSON.parse(await e.target.files[0].text()));
+ if(!teamAccess||teamSaving||!teamEdit)return;
  if(!teamMap.size||confirm('현재 수정안을 불러온 파일로 바꿀까?'))applyTeams(next)
  }catch{alert('수정 파일 형식이나 원본 팀 이름을 확인해 줘.')}
 });
 
 async function checkTeamAccess(){
  teamAccess=await window.verifyTeamAdmin?.()===true;
- if(teamAccess&&page==='teams')render(false)
+ if(teamAccess){if(teamRevision===null)teamNotice='서버 목록을 확인하지 못했어. 수정한 내용은 이 기기에 임시 저장돼.';restoreTeamDraft();if(page==='teams')render(false)}
 }
 
 async function loadTeamAliases(){
  if(location.protocol==='file:')return;
  try{
-  const res=await fetch('/data/team-aliases.json',{cache:'no-store'});
-  if(!res.ok)return;
-  const doc=await res.json();
-  teamMap=parseTeams(doc);syncTeams();
-  rebuild()
- }catch{}
+  const {map,revision}=await readPublishedTeams();
+  teamMap=map;teamRevision=teamDraftRevision=revision;
+ }catch{
+  try{
+   const res=await fetch('/data/team-aliases.json',{cache:'no-store'});
+   if(res.ok)teamMap=parseTeams(await res.json());
+  }catch{}
+ }
+ publishedTeams=new Map(teamMap);syncTeams();rebuild();
 }
