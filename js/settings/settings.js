@@ -256,6 +256,7 @@ function display(key){
  $('settingsDetailTitle314').textContent=group?local(group[1],group[2]):'';
  settings.classList.toggle('settings-detail-open314',!!selected);
  if(selected==='account')window.deltaRefreshAdminAccess?.(false);
+ if(selected==='data')deltaDeviceSync.update();
  p.scrollTop=0;window.scrollTo(0,0);
 }
 function choose(key){
@@ -333,6 +334,13 @@ let ready=false;function refresh(){refreshSpeedLimit();refreshFavorites();const 
  window.deltaAdminRefreshStatus?.();
  paintSync();
 }
+const syncDevices=document.createElement('details');
+const syncDeviceHeading=document.createElement('summary'),syncDeviceList=document.createElement('p');
+syncDevices.append(syncDeviceHeading,syncDeviceList);
+syncDeviceList.style.cssText='white-space:pre-line;line-height:1.65;font-size:13px;font-variant-numeric:tabular-nums';
+syncDeviceHeading.style.cssText='padding:12px 0;cursor:pointer;font-weight:600';
+syncDevices.ontoggle=()=>{if(syncDevices.open)deltaDeviceSync.update();};
+$('deltaSyncDetail').after(syncDevices);
 function paintSync(){
  const el=$('cloudStatus'),btn=$('syncNow'),detail=$('deltaSyncDetail');
  const last=approved&&activeUser?deltaProdLocal.getItem(scoped('lastSync')):null;
@@ -342,7 +350,7 @@ function paintSync(){
  const explanations={
  preview:['미리보기에서는 서버에 저장하지 않아.','Preview does not save to the server.'],
  offline:['인터넷에 연결하면 다시 시도해.','Sync will retry when you reconnect.'],
- conflict:['다른 기기의 기록과 달라. 기기 기록을 백업한 뒤 서버 기록을 확인해.','Versions differ. Back up local changes before loading server records.'],
+ conflict:['기기 기록을 백업한 뒤 차이를 확인해. 직접 선택하기 전에는 충돌한 값을 바꾸지 않아.','Back up this device and review differences before merging.'],
  auth:['로그인 상태와 계정 승인을 확인해.','Check sign-in and account approval.'],
  network:['인터넷 연결을 확인하고 다시 시도해.','Check the connection and retry.'],
  storage:['기기 저장 공간을 확인해.','Check device storage.'],
@@ -351,13 +359,17 @@ function paintSync(){
  const label=local(...messages[key]),why=explanations[key==='failed'?el.dataset.reason||'unknown':key];
  const write=(n,v)=>{if(n.textContent!==v)n.textContent=v};
  syncCard.dataset.state=key;
+ syncDevices.hidden=!approved||deltaPreview;
+ write(syncDeviceHeading,local('기기별 동기화 기록','Sync by device'));
+ write(syncDeviceList,syncDevices.open?deltaDeviceSync.describe(local):'');
  write(badge,'● '+label);write(el,label);
  write(detail,[why?local(...why):'',dirty&&['failed','offline'].includes(key)?local('서버에 반영되지 않은 변경 사항이 있어.','Unsynced changes remain.'):'',local('마지막 동기화  ','Last sync  ')+(last?new Date(last).toLocaleString(document.documentElement.lang==='ko'?'ko-KR':'en-US'):'—')].filter(Boolean).join('\n'));
  write(btn,key==='failed'?local('다시 시도','Retry'):local('지금 동기화','Sync now'));
  btn.disabled=deltaPreview||!approved||!navigator.onLine||conflict||syncBusy;
  btn.hidden=conflict||deltaPreview;
  $('resolveConflict').hidden=!conflict;
- write($('resolveConflict'),local('백업 후 충돌 해결','Back up and resolve'));
+ $('resolveConflict').disabled=syncBusy||!navigator.onLine;
+ write($('resolveConflict'),local('기록 비교 및 병합','Review and merge'));
 }
 window.deltaPaintSync=paintSync;
 syncCard.setAttribute('translate','no');

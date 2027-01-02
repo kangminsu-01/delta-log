@@ -51,6 +51,7 @@
       }catch{localOk=false;}
      }
      del.close();lock();
+     if(!await syncBases.remove(owner))localOk=false;
      try{const out=await client.auth.signOut({scope:'local'});if(out.error)localOk=false;}catch{localOk=false;}
      message(localOk?t('회원탈퇴가 완료되었습니다.','Your account has been deleted.'):t('서버 계정 삭제 완료. 이 기기의 로그인 정보는 별도로 정리해 주세요.','Account deleted on server. Clear remaining sign-in data on this device.'));
 

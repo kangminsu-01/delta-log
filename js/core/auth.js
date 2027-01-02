@@ -30,7 +30,7 @@ async function refreshAdminAccess(loadMembers=false){
 }
 window.deltaRefreshAdminAccess=refreshAdminAccess;
 // 로그인 잠금 및 승인 확인
-function lock(){document.body.classList.remove('restoring315','auth-checking');$('authAge').value=''; window.deltaPasswordVisibility?.hideAuth();window.deltaSignupPolicy?.hideVerification();$('authPassword').value='';$('authPasswordConfirm').value='';$('authForm').hidden=false;$('authLinks').hidden=false;$('approvalActions').hidden=true;epoch++;syncBusy=false;delete $('cloudStatus').dataset.sync;delete $('cloudStatus').dataset.reason;document.body.classList.remove('authorized');approved=false;activeUser=null;resetAdminAccess();workouts=[];profile={};sleepRecords={};clearTimeout(timer);if(channel){client.removeChannel(channel);channel=null;}dirty=false;conflict=false;stamp=null;}
+function lock(){$('deltaSyncReview')?.close();document.body.classList.remove('restoring315','auth-checking');$('authAge').value=''; window.deltaPasswordVisibility?.hideAuth();window.deltaSignupPolicy?.hideVerification();$('authPassword').value='';$('authPasswordConfirm').value='';$('authForm').hidden=false;$('authLinks').hidden=false;$('approvalActions').hidden=true;epoch++;syncBusy=false;delete $('cloudStatus').dataset.sync;delete $('cloudStatus').dataset.reason;document.body.classList.remove('authorized');approved=false;activeUser=null;resetAdminAccess();workouts=[];profile={};sleepRecords={};clearTimeout(timer);if(channel){client.removeChannel(channel);channel=null;}dirty=false;conflict=false;stamp=null;}
 // 인증 성공 후 회원 확인이 끝날 때까지 입력창 유지
 // A stalled SDK request must never keep the guest UI waiting indefinitely.
 function authDeadline316(pending,deadline){
@@ -125,7 +125,7 @@ $('forgotPassword').onclick=async()=>{const email=$('authEmail').value.trim();if
 async function logout(){if(dirty&&!confirm('Unsynced changes remain on this device. Sign out?'))return;deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');lock();await client.auth.signOut({scope:'local'});window.deltaShowGuestHome340?.();message('Signed out.');}
 $('gateLogout').onclick=$('accountLogout').onclick=logout;$('retryAuth').onclick=()=>enter().catch(err=>message('Login failed: '+err.message));$('syncNow').onclick=()=>sync();
 // 동기화 충돌 처리 및 회원 관리
-$('resolveConflict').onclick=async()=>{if(!conflict)return alert(dlText('동기화 충돌이 없어.','No sync conflict.'));const owner=activeUser?.id;if(!confirm(dlText('먼저 이 기기의 기록을 백업할까?','Export a backup of local changes first?')))return;exportData();if(!confirm(dlText('백업 파일을 확인했어? 계속하면 이 기기의 기록을 서버 기록으로 교체해.','Replace local data with the server version? Your exported backup can be restored manually.')))return;const r=await client.from('training_data').select('data,updated_at').eq('user_id',activeUser.id).maybeSingle();if(owner!==activeUser?.id||!approved)return;if(r.error||!r.data?.data||!Array.isArray(r.data.data.workouts))return alert(dlText('서버 기록을 확인할 수 없어. 기기 기록을 유지했어.','Server data unavailable. Local changes retained.'));applyRemote(r.data);conflict=false;deltaProdLocal.setItem(scoped('lastSync'),new Date().toISOString());status('Synced');};
+$('resolveConflict').onclick=()=>{if(conflict&&!syncBusy)sync(true);};
 $('refreshMembers').onclick=async()=>{
  const owner=activeUser?.id,sessionEpoch=epoch;
  if(deltaPreview||!client||!approved||!owner||$('adminPanel').hidden)return;
