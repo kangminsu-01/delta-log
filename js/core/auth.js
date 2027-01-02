@@ -41,7 +41,7 @@ function authDeadline316(pending,deadline){
  return Promise.race([pending,limit]).finally(()=>clearTimeout(timeout));
 }
 function restoreFailed316(){
- lock();
+ lock();window.finishDeltaBoot();
  document.body.classList.add('delta-auth-view');
  $('approvalActions').hidden=false;
  $('gateLogout').hidden=true;
@@ -80,7 +80,7 @@ if(e!==epoch||recovery)return;
 if(!q?.data){
  await authRead315(()=>client.rpc('register_member'),e,deadline);
  if(e!==epoch||recovery)return;
- q=await readMember();
+ q=await authRead315(()=>client.from('members').select('*').eq('user_id',session.user.id).single(),e,deadline);
 }
 if(!q.data)throw Error('Member unavailable');
 if(q.error)throw q.error;member=q.data;if(e!==epoch)return;if(member.status!=='approved'){deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');deltaProdLocal.removeItem(scoped('approved'));return message('Membership status: '+member.status);}deltaProdLocal.setItem(scoped('approved'),JSON.stringify(member));(staySignedIn?deltaProdLocal:deltaProdSession).setItem('deltaOfflineUser',activeUser.id);}catch(err){if(e!==epoch||recovery)return;if(navigator.onLine){if(restoring)return restoreFailed316();return message('Membership check failed: '+err.message);}member=JSON.parse(deltaProdLocal.getItem(scoped('approved'))||'null');if(!member||member.status!=='approved')return message('Connect online to verify approval.');}if(e!==epoch||recovery)return;approved=true;window.deltaIdentity.setMember(member);dirty=deltaProdLocal.getItem(scoped('dirty'))==='1';stamp=JSON.parse(deltaProdLocal.getItem(scoped('stamp'))||'null');refreshData();$('accountName').textContent=member.name;$('avatarFallback').textContent=(member.name||'?').slice(0,1).toUpperCase();$('memberIdentity').textContent=member.team+' · '+member.email;window.deltaIdentity.refresh();$('removePhoto').hidden=!member.avatar;$('resolveConflict').hidden=!conflict;$('memberAvatar').hidden=!member.avatar;if(member.avatar)$('memberAvatar').src=member.avatar;// On first use, load the remote baseline before presenting an empty editable log.
