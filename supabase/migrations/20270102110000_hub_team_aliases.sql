@@ -49,6 +49,7 @@ begin
  if not found then raise exception 'DIRECTORY_CONFLICT'; end if;
  return new_revision;
 end;
+$fn$;
 revoke all on function public.read_hub_teams() from public,anon,authenticated;
 revoke all on function public.save_hub_teams(integer,jsonb) from public,anon,authenticated;
 grant execute on function public.read_hub_teams() to anon,authenticated;
