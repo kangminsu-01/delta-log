@@ -30,7 +30,7 @@ async function refreshAdminAccess(loadMembers=false){
 }
 window.deltaRefreshAdminAccess=refreshAdminAccess;
 // 로그인 잠금 및 승인 확인
-function lock(){$('deltaSyncReview')?.close();document.body.classList.remove('restoring315','auth-checking');$('authAge').value=''; window.deltaPasswordVisibility?.hideAuth();window.deltaSignupPolicy?.hideVerification();$('authPassword').value='';$('authPasswordConfirm').value='';$('authForm').hidden=false;$('authLinks').hidden=false;$('approvalActions').hidden=true;epoch++;syncBusy=false;delete $('cloudStatus').dataset.sync;delete $('cloudStatus').dataset.reason;document.body.classList.remove('authorized');approved=false;activeUser=null;resetAdminAccess();workouts=[];profile={};sleepRecords={};clearTimeout(timer);if(channel){client.removeChannel(channel);channel=null;}dirty=false;conflict=false;stamp=null;}
+function lock(){if(approved)window.finishDeltaBoot();$('deltaSyncReview')?.close();document.body.classList.remove('restoring315','auth-checking');$('authAge').value=''; window.deltaPasswordVisibility?.hideAuth();window.deltaSignupPolicy?.hideVerification();$('authPassword').value='';$('authPasswordConfirm').value='';$('authForm').hidden=false;$('authLinks').hidden=false;$('approvalActions').hidden=true;epoch++;syncBusy=false;delete $('cloudStatus').dataset.sync;delete $('cloudStatus').dataset.reason;document.body.classList.remove('authorized');approved=false;activeUser=null;resetAdminAccess();workouts=[];profile={};sleepRecords={};clearTimeout(timer);if(channel){client.removeChannel(channel);channel=null;}dirty=false;conflict=false;stamp=null;}
 // 인증 성공 후 회원 확인이 끝날 때까지 입력창 유지
 // A stalled SDK request must never keep the guest UI waiting indefinitely.
 function authDeadline316(pending,deadline){

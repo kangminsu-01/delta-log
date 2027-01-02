@@ -68,7 +68,7 @@ html body :is(#recentWorkouts,#dailyWorkouts,#dlMonths) .fitness-icon img,html[d
 #deltaSyncCard #deviceName319{width:100%;font-size:16px;margin-bottom:8px}
 #deltaSyncCard details small{display:block;padding:6px 0}
 body:has(#deltaSyncReview){overflow:hidden!important}
-#deltaSyncReview{position:fixed;inset:0;z-index:2147483600;overflow:auto;overscroll-behavior:contain;background:var(--bg,#f6f7fa);color:var(--text,#17181a);line-height:1.55;overflow-wrap:anywhere}
+#deltaSyncReview{position:fixed;inset:0;z-index:2147483600;overflow:auto;overscroll-behavior:contain;background:var(--background,#f6f7fa);color:var(--text,#17181a);line-height:1.55;overflow-wrap:anywhere}
 #deltaSyncReview>div{max-width:640px;margin:auto;padding:calc(15px + env(safe-area-inset-top)) 18px calc(32px + env(safe-area-inset-bottom))}
 #deltaSyncReview button{display:block;min-height:44px;width:100%;padding:12px;border:1px solid #89899355;border-radius:13px;background:var(--card,#fff);color:inherit;font-weight:600;margin:10px 0}
 #deltaSyncReview button:first-child{text-align:left;background:none;border:none;padding-left:0}
