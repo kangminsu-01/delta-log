@@ -123,13 +123,9 @@ function updateBulkCount(){ const n=selectedRecords.size,ko=document.documentEle
 function setBulkMode(on){bulkMode=on;selectedRecords.clear();$('bulkTools').hidden=!on;renderSearch();updateBulkCount();}
 function selectVisible(on){$('searchResults').querySelectorAll('[data-pick]').forEach(b=>{b.checked=on;if(on)selectedRecords.add(b.dataset.pick);else selectedRecords.delete(b.dataset.pick);});updateBulkCount();}
 function deleteSelected(){if(typeof flushTrainingSearch==='function'&&!flushTrainingSearch())return;const ids=new Set(selectedRecords);if(!ids.size||!confirm(`Delete ${ids.size} selected workout records? This cannot be undone.`))return;if(persist(workouts.filter(w=>!ids.has(String(w.id))))){if(ids.has(String(editingId)))resetForm();selectedRecords.clear();renderAll();updateBulkCount();}}
-function recentGroup(parent,title,open=false){const d=document.createElement('details'),h=document.createElement('summary'),b=document.createElement('div');d.open=open;h.textContent=title;d.append(h,b);parent.append(d);return b;}
-function renderRecent(){const el=$('recentWorkouts');el.replaceChildren();const dates=[...new Set(sorted(workouts).map(w=>w.date))].slice(0,7);if(!dates.length){el.textContent='No workouts recorded.';return;}for(const [i,date] of dates.entries()){const day=workouts.filter(w=>w.date===date),body=recentGroup(el,`${date} · ${day.length} records`,i===0);for(const session of ['1','2','3','4','unassigned']){const rows=day.filter(w=>String(w.sessionNumber||'unassigned')===session);if(!rows.length)continue;const sb=recentGroup(body,session==='unassigned'?'Unassigned session':`Session ${session} · ${[...new Set(rows.map(w=>w.sessionPeriod).filter(Boolean))].join(' / ')}`,i===0);for(const cat of categories){const group=rows.filter(w=>w.category===cat);if(!group.length)continue;const cb=recentGroup(sb,`${cat} · ${group.length} records`);renderWorkouts(group,cb);}}}}
-
 // 홈 화면 갱신
 function renderHome() {
     $('totalDays').textContent = new Set(workouts.map(w => w.date)).size;
     $('totalRecords').textContent = countDays('Weights'); $('runRecords').textContent = countDays('Running'); $('sprintRecords').textContent = countDays('Sprint');
     $('speedRecords').textContent = countDays('Speed');
-    renderRecent();
 }

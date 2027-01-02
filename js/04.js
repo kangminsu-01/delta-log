@@ -68,8 +68,7 @@ function captureOrigin(){const page=document.querySelector('.page.active');if(!p
 function renderDeltaDestination(page) {
     switch(page) {
         case 'feed': return window.deltaRenderFeed?.();
-        case 'home': // Calendar and the daily/recent lists share this page.
-            renderRecent();
+        case 'home':
             return renderCalendar();
         case 'statistics': return renderStatistics();
         case 'search':

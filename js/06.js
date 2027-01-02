@@ -1,7 +1,7 @@
 
 (function(){
 const home=$('home'), entry=document.createElement('section');entry.id='entryPage';entry.className='page';home.after(entry);entry.append($('formCard'));
-const cal=$('calendarPage');for(const card of [...cal.querySelectorAll(':scope > .card')])home.insertBefore(card,$('recentWorkouts').parentElement);cal.hidden=true;
+const cal=$('calendarPage');for(const card of [...cal.querySelectorAll(':scope > .card')])home.append(card);cal.hidden=true;
 const admin=$('adminPanel'), ap=document.createElement('section');ap.id='adminPage';ap.className='page';$('profile').after(ap);ap.innerHTML='<h1>ADMIN PANEL</h1><button type="button" onclick="openPage(\'profile\')">BACK</button>';ap.append(admin);const ab=document.createElement('button');ab.id='deltaAdminEntry';ab.textContent='ADMIN PANEL';ab.onclick=()=>openPage('adminPage');$('profile').prepend(ab);new MutationObserver(()=>ab.hidden=admin.hidden).observe(admin,{attributes:true});ab.hidden=admin.hidden;
 $('profile').insertAdjacentHTML('beforeend','<div class="card"><h2>STRATEGY</h2><textarea id="strategyNotes" placeholder="TRAINING STRATEGY"></textarea><button type="button" id="saveStrategy">SAVE STRATEGY</button></div>');
 $('saveStrategy').onclick=()=>{profile.strategy=$('strategyNotes').value;accountStore.setItem('trainingProfile',JSON.stringify(profile));};
@@ -15,15 +15,7 @@ const approval=$('approvalActions');approval.insertAdjacentHTML('afterbegin','<d
 const workoutIcons={"bouldering": "./assets/category-bouldering.png", "plyometrics": "./assets/category-plyometrics.png", "running": "./assets/category-running.png", "sprint": "./assets/category-sprint.png", "speed": "./assets/category-speed.png", "weights": "./assets/category-weights.png"};
 // 종목별 아이콘 선택
 window.fitnessIcon=function fitnessIcon(category){const k=String(category).toLowerCase();const src=workoutIcons[k]||workoutIcons[({weight:"weights",run:"running",boulder:"bouldering"})[k]];return src?`<img src="${src}" alt="" width="44" height="44">`:"●";}
-// 홈 최근 훈련: 날짜 아래 세션과 종목을 배치하고 스피드는 훈련 순서대로 표시한다.
-// 최근 훈련 다중 선택: 카드 단위로 선택하고 한 번에 삭제한다.
-
-const originalRecent=renderRecent;
-renderRecent=function(){
-    if(typeof renderSpeedSummary!=='function')return originalRecent();
-    renderDayCards($('recentWorkouts'),workouts,5);
-
-};
+// 기간별 요약의 날짜별 훈련 카드
 window.renderDayCards=function(recent,source,limit){
     const days=new Map();
     for(const workout of sorted(source)){

@@ -191,5 +191,5 @@
  const edit=editWorkout;editWorkout=function(...a){const result=edit(...a);refreshInput();return result;};
  refreshInput();
  // 기존 저장 기록도 첫 로딩부터 그립을 표시한다.
- window.addEventListener('DOMContentLoaded',()=>{renderRecent();renderCalendar();},{once:true});
+ window.addEventListener('DOMContentLoaded',()=>{renderCalendar();},{once:true});
 })();

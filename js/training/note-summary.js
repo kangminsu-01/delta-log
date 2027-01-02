@@ -73,7 +73,7 @@ function openTrainingNote(date,session,kinds=['session']){
   if(!approved||activeUser?.id!==owner){status.textContent=noteT('계정을 다시 확인해 줘.','Check your account.');return;}
   const values=Object.fromEntries([...fields].map(([kind,el])=>[kind,el.value]));
   if(!saveTrainingNoteProfile(withTrainingNotes(profile,date,session,values))){status.textContent=noteT('저장하지 못했어. 내용을 유지했으니 다시 시도해 줘.','Could not save. Your text is retained; try again.');return;}
-  d.close();renderRecent();renderCalendar();refreshTrainingNoteEntry();
+  d.close();renderCalendar();refreshTrainingNoteEntry();
  },'primary');
  d.append(status,save,noteButton(noteT('취소','Cancel'),()=>d.close(),'cancel-button'));d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
 }
@@ -135,7 +135,7 @@ function refreshTrainingNoteEntry(force=false){
  const date=$('date').value,session=$('sessionNumber').value||'unassigned',key=sessionNoteKey(date,session);
  let input=$('entryTrainingNote');if(!input){
   const l=noteEl('label'),heading=noteEl('span');heading.id='entryTrainingNoteLabel';input=noteEl('textarea');input.id='entryTrainingNote';input.rows=3;l.append(heading,input);
-  const save=noteButton('',()=>{const d=$('date').value,s=$('sessionNumber').value||'unassigned';if(!d||!approved)return;if(saveTrainingNoteProfile(withTrainingNotes(profile,d,s,{session:input.value}))){$('entryNoteStatus').textContent=noteT('저장되었습니다.','Saved.');renderRecent();renderCalendar();}else $('entryNoteStatus').textContent=noteT('저장하지 못했어. 다시 시도해 줘.','Unable to save. Try again.');});save.id='entryNoteSave';
+  const save=noteButton('',()=>{const d=$('date').value,s=$('sessionNumber').value||'unassigned';if(!d||!approved)return;if(saveTrainingNoteProfile(withTrainingNotes(profile,d,s,{session:input.value}))){$('entryNoteStatus').textContent=noteT('저장되었습니다.','Saved.');renderCalendar();}else $('entryNoteStatus').textContent=noteT('저장하지 못했어. 다시 시도해 줘.','Unable to save. Try again.');});save.id='entryNoteSave';
   const status=noteEl('small');status.id='entryNoteStatus';status.setAttribute('role','status');root.append(l,save,status);input.addEventListener('input',()=>status.textContent='');
  }
  $('entryTrainingNoteLabel').textContent=noteT('훈련 메모 (선택)','Training note (optional)');input.placeholder=noteT('이 세션에서 느낀 점','Notes for this session');$('entryNoteSave').textContent=noteT('메모 저장','Save note');
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const date=$('date').value,session=$('sessionNumber').value||'unassigned',text=$('entryTrainingNote').value,prior=readTrainingNote('session',date,session);
   const legacy=trainingNoteText(noteMap(profile).days[date]),consumeLegacy=!legacy||prior.includes(legacy);
   submitSaved=false;const result=submit.call(this,e);
-  if(submitSaved&&text!==prior){if(!saveTrainingNoteProfile(withTrainingNotes(profile,date,session,{session:text},consumeLegacy))){$('entryTrainingNote').value=text;alert(noteT('훈련은 저장됐지만 메모 저장에 실패했어. 메모 저장을 다시 눌러 줘.','Workout saved, but note failed. Save the note again.'));}else{refreshTrainingNoteEntry(true);renderRecent();renderCalendar();}}
+  if(submitSaved&&text!==prior){if(!saveTrainingNoteProfile(withTrainingNotes(profile,date,session,{session:text},consumeLegacy))){$('entryTrainingNote').value=text;alert(noteT('훈련은 저장됐지만 메모 저장에 실패했어. 메모 저장을 다시 눌러 줘.','Workout saved, but note failed. Save the note again.'));}else{refreshTrainingNoteEntry(true);renderCalendar();}}
   return result;
  };
 });

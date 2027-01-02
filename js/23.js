@@ -456,7 +456,7 @@ const raceLog=(()=>{
  $('workoutForm').addEventListener('input',preview);
  $('workoutForm').addEventListener('change',syncForm);
  $('addSpeedAttempt').addEventListener('click',syncForm);
- new MutationObserver(()=>{refresh();renderRecent();renderCalendar();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ new MutationObserver(()=>{refresh();renderCalendar();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  return {refresh,assign,loadAttempt,makeFields,syncForm,calendar,stats,caption,rate,findMeet,rebuild,meetDetail};
 })();
 window.race44=raceLog;

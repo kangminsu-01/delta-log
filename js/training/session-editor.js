@@ -405,5 +405,5 @@
   }
   return result;
  };
- renderRecent();renderCalendar();
+ renderCalendar();
 })();

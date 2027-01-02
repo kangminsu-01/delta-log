@@ -1,8 +1,8 @@
-// 홈 기록 선택: 일간, 현재 기간 요약, 최근 5일의 선택 상태와 삭제 범위를 완전히 분리한다.
+// 홈 기록 선택: 일간 및 현재 기간 요약의 선택 상태와 삭제 범위를 완전히 분리한다.
 // 데이터 변경은 기존 persist 경로로만 수행하고 대회 및 세션 메모는 삭제하지 않는다.
 (function(){
  const t=(ko,en)=>dlText(ko,en);
- const roots=['dailyWorkouts','dlMonths','recentWorkouts'];
+ const roots=['dailyWorkouts','dlMonths'];
  const states=new Map();
  const recordId=w=>String(w.id);
  function scopeSnapshot(root,rows=workouts){
@@ -13,9 +13,6 @@
    const range=calendarBounds(),sport=$('monthSport').value;
    key=JSON.stringify([range.start,range.end,sport]);
    match=w=>w.date>=range.start&&w.date<range.end&&(!sport||w.category===sport);
-  }else if(root==='recentWorkouts'){
-   const dates=[...new Set(sorted(rows).map(w=>w.date))].slice(0,5);
-   const days=new Set(dates);key=JSON.stringify(dates);match=w=>days.has(w.date);
   }
   const ids=new Set(owner?rows.filter(w=>w.id!=null&&!w.meetId&&match(w)).map(recordId):[]);
   return {key:JSON.stringify([owner,root,key]),ids};
@@ -109,10 +106,9 @@
   sync(root);
  }
  // 렌더러는 기존 카드 모양 그대로 유지. 마무리 단계에서 선택 도구만 붙인다.
- const oldRecent=renderRecent;renderRecent=function(...a){const out=oldRecent(...a);decorate('recentWorkouts');return out;};
  const oldSummary=monthSummary;monthSummary=function(...a){const out=oldSummary(...a);decorate('dlMonths');return out;};
  $('dlMonthly').ontoggle=monthSummary;
  const oldCalendar=renderCalendar;renderCalendar=function(...a){const out=oldCalendar(...a);decorate('dailyWorkouts');return out;};
- window.deltaHomeSelection={scopeSnapshot,state,select,remove,decorate,refreshFor(parent){const el=parent.closest('#dailyWorkouts,#dlMonths,#recentWorkouts');if(el&&state(el.id).on)decorate(el.id);}};
+ window.deltaHomeSelection={scopeSnapshot,state,select,remove,decorate,refreshFor(parent){const el=parent.closest('#dailyWorkouts,#dlMonths');if(el&&state(el.id).on)decorate(el.id);}};
  roots.forEach(decorate);
 })();
