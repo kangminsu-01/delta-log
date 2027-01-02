@@ -73,15 +73,25 @@ if(!session){
  if(restoring)message(dlText('다시 로그인해 줘.','Please sign in again.'));
  return;
 }
-activeUser=session.user;$('authForm').hidden=true;$('authLinks').hidden=true;$('approvalActions').hidden=false;message('Checking membership…');let member;try{if(!navigator.onLine)throw Error('Offline');await authRead315(()=>client.rpc('register_member'),e,deadline);if(e!==epoch||recovery)return;const q=await authRead315(()=>client.from('members').select('*').eq('user_id',session.user.id).single(),e,deadline);if(q.error)throw q.error;member=q.data;if(e!==epoch)return;if(member.status!=='approved'){deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');deltaProdLocal.removeItem(scoped('approved'));return message('Membership status: '+member.status);}deltaProdLocal.setItem(scoped('approved'),JSON.stringify(member));(staySignedIn?deltaProdLocal:deltaProdSession).setItem('deltaOfflineUser',activeUser.id);}catch(err){if(e!==epoch||recovery)return;if(navigator.onLine){if(restoring)return restoreFailed316();return message('Membership check failed: '+err.message);}member=JSON.parse(deltaProdLocal.getItem(scoped('approved'))||'null');if(!member||member.status!=='approved')return message('Connect online to verify approval.');}if(e!==epoch||recovery)return;approved=true;window.deltaIdentity.setMember(member);dirty=deltaProdLocal.getItem(scoped('dirty'))==='1';stamp=JSON.parse(deltaProdLocal.getItem(scoped('stamp'))||'null');refreshData();$('accountName').textContent=member.name;$('avatarFallback').textContent=(member.name||'?').slice(0,1).toUpperCase();$('memberIdentity').textContent=member.team+' · '+member.email;window.deltaIdentity.refresh();$('removePhoto').hidden=!member.avatar;$('resolveConflict').hidden=!conflict;$('memberAvatar').hidden=!member.avatar;if(member.avatar)$('memberAvatar').src=member.avatar;// On first use, load the remote baseline before presenting an empty editable log.
+activeUser=session.user;$('authForm').hidden=true;$('authLinks').hidden=true;$('approvalActions').hidden=false;message('Checking membership…');let member;try{if(!navigator.onLine)throw Error('Offline');
+const readMember=()=>authRead315(()=>client.from('members').select('*').eq('user_id',session.user.id).maybeSingle(),e,deadline);
+let q=restoring&&cachedId===session.user.id?await readMember():null;
+if(e!==epoch||recovery)return;
+if(!q?.data){
+ await authRead315(()=>client.rpc('register_member'),e,deadline);
+ if(e!==epoch||recovery)return;
+ q=await readMember();
+}
+if(!q.data)throw Error('Member unavailable');
+if(q.error)throw q.error;member=q.data;if(e!==epoch)return;if(member.status!=='approved'){deltaProdLocal.removeItem('deltaOfflineUser');deltaProdSession.removeItem('deltaOfflineUser');deltaProdLocal.removeItem(scoped('approved'));return message('Membership status: '+member.status);}deltaProdLocal.setItem(scoped('approved'),JSON.stringify(member));(staySignedIn?deltaProdLocal:deltaProdSession).setItem('deltaOfflineUser',activeUser.id);}catch(err){if(e!==epoch||recovery)return;if(navigator.onLine){if(restoring)return restoreFailed316();return message('Membership check failed: '+err.message);}member=JSON.parse(deltaProdLocal.getItem(scoped('approved'))||'null');if(!member||member.status!=='approved')return message('Connect online to verify approval.');}if(e!==epoch||recovery)return;approved=true;window.deltaIdentity.setMember(member);dirty=deltaProdLocal.getItem(scoped('dirty'))==='1';stamp=JSON.parse(deltaProdLocal.getItem(scoped('stamp'))||'null');refreshData();$('accountName').textContent=member.name;$('avatarFallback').textContent=(member.name||'?').slice(0,1).toUpperCase();$('memberIdentity').textContent=member.team+' · '+member.email;window.deltaIdentity.refresh();$('removePhoto').hidden=!member.avatar;$('resolveConflict').hidden=!conflict;$('memberAvatar').hidden=!member.avatar;if(member.avatar)$('memberAvatar').src=member.avatar;// On first use, load the remote baseline before presenting an empty editable log.
 const firstRead=!stamp&&!dirty&&navigator.onLine;
 if(firstRead){await authDeadline316(sync(),deadline);if(e!==epoch||!activeUser||!approved||recovery)return;}
-document.body.classList.remove('restoring315','auth-checking');document.body.classList.add('authorized');if(window.deltaAfterLogin340)window.deltaAfterLogin340();else openPage('feed');$('authForm').hidden=true;$('authLinks').hidden=true;await refreshAdminAccess(true);if(e!==epoch)return;if(navigator.onLine){channel=client.channel('training-'+activeUser.id).on('postgres_changes',{event:'*',schema:'public',table:'training_data',filter:'user_id=eq.'+activeUser.id},()=>scheduleSync()).subscribe();}if(!firstRead||dirty)await sync();
+document.body.classList.remove('restoring315','auth-checking');document.body.classList.add('authorized');if(window.deltaAfterLogin340)window.deltaAfterLogin340();else openPage('feed');$('authForm').hidden=true;$('authLinks').hidden=true;window.finishDeltaBoot();refreshAdminAccess(true);if(e!==epoch)return;if(navigator.onLine){channel=client.channel('training-'+activeUser.id).on('postgres_changes',{event:'*',schema:'public',table:'training_data',filter:'user_id=eq.'+activeUser.id},()=>scheduleSync()).subscribe();}if(!firstRead||dirty)await sync();
  }catch(err){
    if(e!==epoch||recovery)return;
    if(!document.body.classList.contains('authorized')&&restoring){restoreFailed316();return;}
    throw err;
- }finally{if(e===epoch)document.body.classList.remove('restoring315','auth-checking');}
+  }finally{if(e===epoch){document.body.classList.remove('restoring315','auth-checking');window.finishDeltaBoot();}}
 }
 $('authToggle').onclick=()=>{signup=!signup;$('signupFields').hidden=!signup;$('authSubmit').textContent=signup?'Create account':'Sign in';$('authToggle').textContent=signup?'Back to sign in':'Create account';$('authPassword').autocomplete=signup?'new-password':'current-password';window.deltaSignupPolicy.setMode(signup);message(signup?'Create your account.':'Please sign in to your account.');};
 // 로그인 요청 중 중복 제출 방지 및 오류 안내
@@ -179,15 +189,16 @@ if(!deltaPreview)window.addEventListener('online',()=>{if(recovery)return;if(app
 if(client){
  client.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'&&session?.user?.id){
-   recovery=true;document.body.classList.remove('authorized','restoring315','auth-checking');document.body.classList.add('delta-auth-view');
+   recovery=true;window.finishDeltaBoot();document.body.classList.remove('authorized','restoring315','auth-checking');document.body.classList.add('delta-auth-view');
    // Auth 이벤트 콜백 안에서 SDK 비동기 호출을 수행하지 않는다.
    const openRecovery=()=>window.deltaPasswordChange?.showRecovery(session);
    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openRecovery,{once:true});else setTimeout(openRecovery,0);
   }
  });
- const start=()=>{if(!recovery&&!authBusy)enter().then(()=>{if(!approved)window.deltaSignupPolicy.showCallbackError();}).catch(err=>{message('Login failed. Check your connection and try again.');console.error(err);});};
+ const start=()=>{if(recovery||authBusy)return window.finishDeltaBoot();enter().then(()=>{if(!approved)window.deltaSignupPolicy.showCallbackError();}).catch(err=>{message('Login failed. Check your connection and try again.');console.error(err);});};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-}else {
+ }else {
+ window.finishDeltaBoot();
  document.body.classList.remove('restoring315');
  message(dlText('로그인 연결을 불러오지 못했어. 새로고침해 줘.','Unable to load sign-in. Reload to retry.'));
  $('approvalActions').hidden=false;$('gateLogout').hidden=true;$('retryAuth').onclick=()=>location.reload();

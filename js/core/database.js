@@ -70,7 +70,9 @@ const deltaDeviceSync=(()=>{
    .sort((a,b)=>b[1][1]-a[1][1]);
  }
  let queue=Promise.resolve();
- function update(at=null,upload=false){
+ const cleanName=v=>typeof v==='string'?v.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,24):'';
+ const name=()=>cleanName(deltaProdLocal.getItem(scoped('deviceName')));
+ function update(at=null,upload=false,rename=null){
   if(!activeUser||!approved||!client?.auth||deltaPreview)return;
   const owner=activeUser.id,e=epoch,valid=()=>approved&&activeUser?.id===owner&&epoch===e&&!recovery;
   if(at&&upload)try{deltaProdLocal.setItem(scoped('lastUpload'),at);}catch{}
@@ -81,19 +83,21 @@ const deltaDeviceSync=(()=>{
    if(!valid())return;
    if(error||data?.user?.id!==owner)throw Error('Device list unavailable');
    let meta=data.user.user_metadata||{};
-   if(at){
+   if(at||rename!==null){
+    const syncTime=at?Date.parse(at):Date.parse(deltaProdLocal.getItem(scoped('lastSync'))||'')||0;
     const last=Date.parse(deltaProdLocal.getItem(scoped('lastUpload'))||'')||0;
-    const change={[key]:[kind,Date.parse(at),last]};
+    const change={[key]:[kind,syncTime,last,rename===null?name():cleanName(rename)]};
     // Bound the size of device metadata in the account.
     for(const [k] of entries(meta).filter(([k])=>k!==key).slice(7))change[k]=null;
     const result=await client.auth.updateUser({data:change});
     if(!valid()||result.data?.user?.id!==owner||result.error)throw Error('Receipt unavailable');
     meta=result.data.user.user_metadata||{};
+    if(rename!==null)deltaProdLocal.setItem(scoped('deviceName'),cleanName(rename));
    }
    if(!valid())return;
    deltaProdLocal.setItem(scoped('otherDevices'),JSON.stringify(entries(meta).filter(([k])=>k!==key).slice(0,7)));
    deltaProdLocal.removeItem(scoped('deviceReadFailed'));
-   window.deltaPaintSync?.();
+   window.deltaPaintSync?.();return true;
   }).catch(()=>{if(valid())try{deltaProdLocal.setItem(scoped('deviceReadFailed'),'1');}catch{}});
   return queue;
  }
@@ -101,15 +105,15 @@ const deltaDeviceSync=(()=>{
   if(!activeUser||!approved||deltaPreview)return '';
   try{
    const {tag,kind}=device(),time=value=>value&&Number.isFinite(new Date(value).getTime())?new Date(value).toLocaleString(document.documentElement.lang==='ko'?'ko-KR':'en-US',{hour12:false}):'—';
-   const row=(id,type,at,up,own)=>labels[type]+' · '+id.slice(-4).toUpperCase()+(own?local(' (이 기기)',' (this device)'):'')+'\n'+local('마지막 동기화  ','Last sync  ')+time(at)+'\n'+local('마지막 업로드  ','Last upload  ')+time(up);
+   const row=(id,type,at,up,own,nickname)=>(cleanName(nickname)||labels[type])+' · '+id.slice(-4).toUpperCase()+(own?local(' (이 기기)',' (this device)'):'')+'\n'+local('마지막 동기화  ','Last sync  ')+time(at)+'\n'+local('마지막 업로드  ','Last upload  ')+time(up);
    const others=entries(Object.fromEntries(JSON.parse(deltaProdLocal.getItem(scoped('otherDevices'))||'[]')));
-   return [row(tag,kind,deltaProdLocal.getItem(scoped('lastSync')),deltaProdLocal.getItem(scoped('lastUpload')),true),
-    ...others.map(([k,v])=>row(k,...v.slice(0,3),false)),
+   return [row(tag,kind,deltaProdLocal.getItem(scoped('lastSync')),deltaProdLocal.getItem(scoped('lastUpload')),true,name()),
+    ...others.map(([k,v])=>row(k,...v.slice(0,3),false,v[3])),
     deltaProdLocal.getItem(scoped('deviceReadFailed'))?local('다른 기기의 최신 시각을 확인하지 못했어.','Other device times may be outdated.'):''
    ].filter(Boolean).join('\n\n');
   }catch{return '';}
  }
- return {update,describe};
+ return {update,describe,name,rename:value=>update(null,false,value)};
 })();
 
 function syncReason43(err){
@@ -242,12 +246,14 @@ function planTrainingMerge(base,local,server){
 
 function reviewTrainingMerge(plan){
  return new Promise(resolve=>{
-  const d=document.createElement('dialog'),t=dlText;
-  d.id='deltaSyncReview';
-  d.style.cssText='width:min(94vw,520px);max-height:85dvh;overflow:auto;background:var(--card,#fff);color:var(--text,#222);padding:18px;border-radius:18px';
-  const add=(tag,text,parent=d)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
-  add('h2',t('기록 병합 확인','Review changes'));
-  add('p',t('이 기기와 서버의 차이를 확인해. 저장 전에는 어느 쪽도 바뀌지 않아.','Review both copies. Neither changes until you save.'));
+  const d=document.createElement('div'),t=dlText;
+  d.id='deltaSyncReview';d.setAttribute('role','region');d.setAttribute('aria-labelledby','mergeHeading');
+  const page=document.createElement('div');d.append(page);
+  const add=(tag,text,parent=page)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
+  const cancel=add('button',t('‹  돌아가기','‹  Back'));
+  add('h2',t('훈련 기록 합치기','Merge records')).id='mergeHeading';
+  add('p',t('서로 다른 훈련은 함께 유지해. 같은 기록에 변경이 겹치면 남길 내용을 골라 줘. 저장 전에는 돌아가도 돼.','Separate workouts are kept. Choose which changes to keep for each conflict. You can go back before saving.'));
+  const device=deltaDeviceSync.name()||t('이 기기','This device');
   if(plan.additions.some(a=>a.length)){
    add('p',t('이전 동기화 기준이 없어. 아래 한쪽에만 있는 훈련은 모두 유지해. 삭제했던 기록도 다시 나타날 수 있어.','No previous baseline. All one-sided workouts below will be kept, including possible previous deletions.'));
    plan.additions.forEach((rows,i)=>{
@@ -258,29 +264,55 @@ function reviewTrainingMerge(plan){
     for(const [date,n] of [...byDate].sort())add('div',date+' · '+n+t('건',' records'));
    });
   }
+  const progress=add('h3','');
+  const labels={date:'날짜',exercise:'운동',category:'종목',sets:'세트',weight:'중량',reps:'반복',memo:'메모',session:'세션',place:'장소',time:'시간',note:'메모',duration:'시간',rpe:'RPE'};
+  function describe(v){
+   if(v===undefined)return t('기록 삭제','Delete record');
+   if(v===null||v==='')return '—';
+   if(typeof v!=='object')return String(v);
+   return Object.entries(v).map(([k,x])=>(Array.isArray(v)?Number(k)+1:t(labels[k]||k,k))+' · '+describe(x)).join('\n')||'—';
+  }
   for(const item of plan.decisions){
-   const group=add('section','');
-   group.style.overflowWrap='anywhere';
+   const group=add('div','');group.className='mergeItem';
    add('h3',item.label,group);
+   const buttons=[];
    for(const side of ['left','right']){
-    const detail=add('details','',group);
-    add('summary',side==='left'?t('이 기기 보기','View device'):t('서버 보기','View server'),detail);
-    const pre=add('pre',item[side]===undefined?t('기록 없음','Absent'):JSON.stringify(item[side],null,2),detail);
-    pre.style.cssText='white-space:pre-wrap;max-height:30vh;overflow:auto';
+    const v=item[side],other=item[side==='left'?'right':'left'];
+    const b=add('button',side==='left'?device:t('서버','Server'),group);
+    b.type='button';b.setAttribute('aria-pressed','false');buttons.push(b);
+    let diff=v;
+    if(v&&other&&typeof v==='object'&&typeof other==='object'&&!Array.isArray(v))
+     diff=Object.fromEntries([...new Set([...Object.keys(v),...Object.keys(other)])].filter(k=>!syncEqual(v[k],other[k])).map(k=>[k,v[k]??'—']));
+    add('span',describe(diff),b);
+    b.onclick=()=>{item.choice=side;for(const x of buttons)x.setAttribute('aria-pressed',String(x===b));update();};
+    if(v&&typeof v==='object'){
+     const detail=add('details','',group);add('summary',t('전체 기록 보기','Full record'),detail);add('pre',describe(v),detail);
+    }
    }
-   const select=add('select','',group);
-   select.add(new Option(t('유지할 값 선택','Choose a version'),''));
-   for(const side of ['left','right'])select.add(new Option((side==='left'?t('이 기기','Device'):t('서버','Server'))+(item[side]===undefined?t(' · 삭제',' · Delete'):''),side));
-   select.onchange=()=>{item.choice=select.value;update();};
   }
   const backup=add('button',t('이 기기 백업 내보내기','Export device backup'));
-  backup.type='button';backup.onclick=()=>exportData();
-  const cancel=add('button',t('취소','Cancel')),save=add('button',t('병합하여 양쪽에 저장','Merge and save to both'));
-  cancel.type=save.type='button';save.className='primary';
-  function update(){save.disabled=plan.decisions.some(x=>!x.choice);}
-  update();cancel.onclick=()=>d.close();save.onclick=()=>d.close('merge');
-  d.onclose=()=>{d.remove();resolve(d.returnValue==='merge');};
-  document.body.append(d);d.showModal();
+  backup.onclick=()=>exportData();
+  const save=add('button',t('합쳐서 이 기기와 서버에 저장','Merge and save to both'));save.className='primary';
+  function update(){
+   const n=plan.decisions.filter(x=>!x.choice).length;
+   progress.textContent=n?t('선택할 기록 '+n+'건',n+' remaining'):t('저장 준비 완료','Ready to save');
+   save.disabled=n>0;
+  }
+  const previous=document.activeElement,background=[...document.querySelectorAll('body>main,body>nav')].filter(x=>!x.inert);
+  history.pushState({...history.state,deltaMerge:true},'','#sync-review');
+  function finish(saveIt=false,back=true){
+   if(!d.isConnected)return;
+   window.removeEventListener('popstate',pop,true);window.removeEventListener('keydown',key,true);
+   d.remove();for(const el of background)el.inert=false;
+   if(back&&history.state?.deltaMerge)history.back();
+   previous?.focus({preventScroll:true});resolve(saveIt);
+  }
+  function pop(){finish(false,false);}
+  function key(e){if(e.key==='Escape'){e.stopImmediatePropagation();finish();}}
+  window.addEventListener('popstate',pop,true);window.addEventListener('keydown',key,true);
+  d.close=()=>finish();cancel.onclick=d.close;save.onclick=()=>finish(true);
+  update();for(const el of background)el.inert=true;
+  document.body.append(d);cancel.focus({preventScroll:true});
  });
 }
 // Include the local write generation and persisted stamp in every asynchronous check.

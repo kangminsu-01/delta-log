@@ -35,18 +35,14 @@ function refreshHub(){
 }
 refreshHub();
 // 모바일 프로필 메뉴: PC는 사이드바 More에서 동일 핸들러를 사용한다.
-const hamburger=btn('',()=>setActions(actions.hidden));hamburger.id='profileHamburger313';
-hamburger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-$('feedSettings315').append(hamburger.firstElementChild.cloneNode(true));
-hamburger.setAttribute('aria-controls','profileActions313');hamburger.setAttribute('aria-expanded','false');
-const actions=make('div');actions.id='profileActions313';actions.hidden=true;
-a.append(hamburger,actions);actions.append(gear,logoutButton);if(deltaPreview){logoutButton.hidden=false;logoutButton.disabled=false;logoutButton.onclick=()=>alert(t('미리보기에서는 로그아웃을 실행하지 않습니다.','Log out is disabled in preview.'));}
-function setActions(open){actions.hidden=!open;hamburger.setAttribute('aria-expanded',String(open));}
-const gearOpen=gear.onclick;gear.onclick=e=>{setActions(false);gearOpen?.call(gear,e);};
-const logOut=logoutButton.onclick;logoutButton.onclick=e=>{setActions(false);return logOut?.call(logoutButton,e);};
-document.addEventListener('pointerdown',e=>{if(!actions.hidden&&!actions.contains(e.target)&&!hamburger.contains(e.target))setActions(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!actions.hidden){e.preventDefault();e.stopImmediatePropagation();setActions(false);hamburger.focus();}},true);
-new MutationObserver(()=>{if(!p.classList.contains('delta-sheet')||p.classList.contains('settings-open')||p.classList.contains('record-subpage'))setActions(false);}).observe(p,{attributes:true,attributeFilter:['class']});
+const hamburger=btn('',()=>gear.click());hamburger.id='profileHamburger313';
+for(const b of [hamburger,$('feedSettings315')]){
+ const icon=gear.querySelector('svg').cloneNode(true);
+ icon.setAttribute('width','23');icon.setAttribute('height','23');b.replaceChildren(icon);
+ b.setAttribute('aria-controls','deltaSettings');
+}
+a.append(hamburger);gear.hidden=true;
+$('settingsCategoryList314').after(logoutButton);
 // DOM 참조가 필요한 기존 기록 카드 및 전략 메모는 제거하지 않고 프로필에서만 숨긴다.
 for(const card of [info,pb,$('deltaSeason')?.closest('.card'),$('oneRMCard'),$('bodyHistory'),$('strategyNotes')?.closest('.card'),$('profileNetRecords')])if(card)card.dataset.profileHidden='';
 for(const c of p.children)if(c.tagName==='H1'||c.tagName==='P')c.dataset.profileHidden='';
@@ -136,7 +132,7 @@ if(!r.length){result.append(make('p',t('확인된 1RM 기록 없음','No verifie
 const x=weightEdit,n=field(t('운동명','Exercise'),'text',x?.key),d=field(t('달성 날짜','Date'),'date',x?.date||today()),v=field(t('실제 1RM (kg)','Actual 1RM (kg)'),'number',x?.value);v.type='text';v.inputMode='decimal';const dl=make('datalist');dl.id='recordWeightOptions394';for(const k of keys)dl.append(new Option(k,k));n.setAttribute('list',dl.id);content.append(dl,make('p',t('1회 수행한 추가 중량만 등록하세요.','Enter actual single-rep load; exclude body weight.')));function commit(h){try{saveRMHistory(h);renderAll();weightEdit=null;draw();}catch(e){alert(t('저장 실패','Save failed'));}}content.append(btn(t('저장','SAVE'),()=>{const k=rmKey(n.value);if(!k||!d.value||d.value>today()||!Number.isFinite(+v.value)||+v.value<=0)return alert(t('입력값을 확인해주세요.','Check values.'));const h=rmHistory();if((h[k]||[]).some(z=>z.date===d.value)&&!(x?.key===k&&x.date===d.value)&&!confirm(t('같은 날짜의 1RM을 교체할까요?','Replace 1RM on this date?')))return;if(x)h[x.key]=(h[x.key]||[]).filter(z=>z.date!==x.date);rmPut(h,k,d.value,+v.value,'manual');commit(h);}));if(x)content.append(btn(t('취소','CANCEL'),()=>{weightEdit=null;draw();}));for(const z of all.filter(z=>z.source!=='workout').reverse()){const row=make('div');row.className='record-row';row.append(make('div',z.key+' · '+z.date+' · '+z.value+' kg'),btn(t('수정','EDIT'),()=>{weightEdit=z;draw();}),btn(t('삭제','DELETE'),()=>{if(confirm(t('수동 1RM을 삭제할까요?','Delete manual 1RM?'))){const h=rmHistory();h[z.key]=(h[z.key]||[]).filter(q=>q.date!==z.date);commit(h);}}));content.append(row);}}
 function refresh(){
  refreshHub();edit.textContent=t('프로필 수정','Edit Profile');view.textContent=t('데이터 보관함','View Archive');
- hamburger.setAttribute('aria-label',t('프로필 메뉴','Profile menu'));
+ hamburger.setAttribute('aria-label',t('설정','Settings'));
  gear.setAttribute('aria-label',t('설정','Settings'));$('deltaGearLabel').textContent=t('설정','Settings');
  $('accountLogout').innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span>'+t('로그아웃','Log Out')+'</span>';
  const weight=latestProfileWeight();

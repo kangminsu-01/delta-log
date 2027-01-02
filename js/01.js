@@ -4,4 +4,4 @@ const deltaProdLocal=window.localStorage,deltaProdSession=window.sessionStorage;
 // 운영 환경: 로컬 주소에서도 로그인 우회를 허용하지 않는다.
 const deltaPreview = false; // PROD: 실제 계정 인증 및 동기화 사용
 
-window.deltaLogVersion=(document.currentScript?.src&&new URL(document.currentScript.src).searchParams.get('delta-v'))||'3.15.18';
+window.deltaLogVersion=(document.currentScript?.src&&new URL(document.currentScript.src).searchParams.get('delta-v'))||'3.15.19';

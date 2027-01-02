@@ -1,18 +1,9 @@
-// 모바일 하단 네비: 스크롤 방향을 누적해 작은 움직임에 깜박이지 않게 한다.
 (function(){
- const nav=$('nav').parentElement,desktop=window.deltaDesktopProfile;
- let last=Math.max(0,window.scrollY),travel=0,frame=0;
- function reset(){travel=0;last=Math.max(0,window.scrollY);nav.classList.remove('nav-compact314');}
- function update(){
-  frame=0;const y=Math.max(0,window.scrollY),dy=y-last;last=y;
-  if(desktop.matches||!document.body.classList.contains('authorized')||y<30){reset();return;}
-  if(dy!==0){if(Math.sign(dy)!==Math.sign(travel))travel=0;travel+=dy;}
-  if(travel>=24){nav.classList.add('nav-compact314');travel=0;}
-  if(travel<=-16){nav.classList.remove('nav-compact314');travel=0;}
- }
- window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update);},{passive:true});
- desktop.addEventListener?.('change',reset);
- nav.addEventListener('click',e=>{if(e.target.closest('.nav-button'))reset();});
+ const desktop=window.deltaDesktopProfile;
+ const menu=document.querySelector('#nav [data-page="profile"] svg');
+ const original=menu.innerHTML;
+ function updateMenu(){menu.innerHTML=desktop.matches?original:'<path d="M3 5h18M3 12h18M3 19h18"/>';}
+ updateMenu();desktop.addEventListener?.('change',updateMenu);
  // 통계 기간 헤더에서도 모바일에서 동일한 기간 스와이프 동작을 제공.
  const range=$('homeRange');let start=null;
  range.style.touchAction='pan-y pinch-zoom';

@@ -336,10 +336,24 @@ let ready=false;function refresh(){refreshSpeedLimit();refreshFavorites();const 
 }
 const syncDevices=document.createElement('details');
 const syncDeviceHeading=document.createElement('summary'),syncDeviceList=document.createElement('p');
-syncDevices.append(syncDeviceHeading,syncDeviceList);
+const deviceInput=document.createElement('input'),deviceSave=document.createElement('button'),nameStatus=document.createElement('small');
+deviceInput.maxLength=24;deviceInput.autocomplete='off';deviceInput.id='deviceName319';
+deviceSave.type='button';deviceSave.className='secondary-button';nameStatus.setAttribute('role','status');
+syncDevices.append(syncDeviceHeading,deviceInput,deviceSave,nameStatus,syncDeviceList);
+deviceSave.onclick=async()=>{
+ if(!approved||!activeUser||deltaPreview)return;
+ const e=epoch;
+ deviceSave.disabled=true;
+ try{
+  const ok=navigator.onLine&&await deltaDeviceSync.rename(deviceInput.value);
+  if(e!==epoch)return;
+  nameStatus.textContent=ok?local('저장했어.','Saved.'):local('저장 실패 · 연결을 확인해 줘.','Could not save. Check your connection.');
+  if(ok)deviceInput.value=deltaDeviceSync.name();
+ }finally{deviceSave.disabled=false;}
+};
 syncDeviceList.style.cssText='white-space:pre-line;line-height:1.65;font-size:13px;font-variant-numeric:tabular-nums';
 syncDeviceHeading.style.cssText='padding:12px 0;cursor:pointer;font-weight:600';
-syncDevices.ontoggle=()=>{if(syncDevices.open)deltaDeviceSync.update();};
+syncDevices.ontoggle=()=>{if(syncDevices.open&&approved){deviceInput.value=deltaDeviceSync.name();nameStatus.textContent='';deltaDeviceSync.update();}};
 $('deltaSyncDetail').after(syncDevices);
 function paintSync(){
  const el=$('cloudStatus'),btn=$('syncNow'),detail=$('deltaSyncDetail');
@@ -360,7 +374,11 @@ function paintSync(){
  const write=(n,v)=>{if(n.textContent!==v)n.textContent=v};
  syncCard.dataset.state=key;
  syncDevices.hidden=!approved||deltaPreview;
- write(syncDeviceHeading,local('기기별 동기화 기록','Sync by device'));
+ if(!approved){syncDevices.open=false;deviceInput.value='';nameStatus.textContent='';}
+ write(syncDeviceHeading,local('기기 이름 및 동기화 기록','Device names and sync'));
+ deviceInput.placeholder=local('이 기기 이름 (예: 내 아이폰)','Device name (e.g. My iPhone)');
+ deviceInput.setAttribute('aria-label',local('이 기기 이름','This device name'));
+ write(deviceSave,local('기기 이름 저장','Save device name'));
  write(syncDeviceList,syncDevices.open?deltaDeviceSync.describe(local):'');
  write(badge,'● '+label);write(el,label);
  write(detail,[why?local(...why):'',dirty&&['failed','offline'].includes(key)?local('서버에 반영되지 않은 변경 사항이 있어.','Unsynced changes remain.'):'',local('마지막 동기화  ','Last sync  ')+(last?new Date(last).toLocaleString(document.documentElement.lang==='ko'?'ko-KR':'en-US'):'—')].filter(Boolean).join('\n'));
@@ -369,7 +387,7 @@ function paintSync(){
  btn.hidden=conflict||deltaPreview;
  $('resolveConflict').hidden=!conflict;
  $('resolveConflict').disabled=syncBusy||!navigator.onLine;
- write($('resolveConflict'),local('기록 비교 및 병합','Review and merge'));
+ write($('resolveConflict'),local('기록 비교하고 합치기','Review and merge'));
 }
 window.deltaPaintSync=paintSync;
 syncCard.setAttribute('translate','no');
